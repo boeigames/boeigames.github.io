@@ -1,0 +1,247 @@
+/* BOEI Games: gedeelde code voor de dobbelspellen. Stijl en gedrag komen uit TOEPer, de basis voor alle spellen. */
+(() => {
+const B = window.BOEI = {};
+B.prefs = { sound: true, buzz: true };
+B.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+B.andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
+B.ini = n => (String(n).trim()[0] || '?').toUpperCase();
+const chunk = name => Math.max(1, ...String(name).split(/[\s-]+/).map(w => w.length));
+B.fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(name)));
+B.COLORS = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '#6aa84f', '#d46a9a', '#8d99a6', '#e0b84a'];
+B.rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- de boei, dezelfde als in TOEPer ---------- */
+function buoySvg(skin) {
+  if (skin === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
+  const R = 94, r = 54, G = '#fcc023';
+  const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
+  const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
+  const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
+}
+B.buoySvg = buoySvg;
+
+/* ---------- iconen en bouwstenen (markup zoals TOEPer) ---------- */
+const I = B.ICON = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  stats: '<svg viewBox="0 0 24 24"><path d="M4 5v14h16"/><path d="m8 15 4-5 3 3 5-7"/></svg>',
+  set: '<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
+};
+B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
+B.hubPill = () => `<a class="hubpill" href="../index.html">${I.back}<span>BOEI Games</span></a>`;
+B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm}</span>
+  <button class="ic" data-act="undo" aria-label="Laatste actie terugdraaien" ${canUndo ? '' : 'disabled'}>${I.undo}</button>
+  <button class="ic" data-act="sheet" data-v="stand" aria-label="Stand en verloop">${I.stats}</button>
+  <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
+  <button class="ic" data-act="sheet" data-v="settings" aria-label="Instellingen">${I.set}</button></header>`;
+B.seg = (act, cur, opts, k) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
+B.tog2 = (act, cur, a, b, la, lb, aria) => `<button class="tog2 ${cur === b ? 'r' : ''}" data-act="${act}" data-v="${cur === a ? b : a}" role="switch" aria-checked="${cur === b}" aria-label="${aria}"><span class="${cur === a ? 'on' : ''}">${la}</span><span class="${cur === b ? 'on' : ''}">${lb}</span></button>`;
+B.sw = (act, k, label, on, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${k}" aria-label="${label}"></button></div>`;
+// Zelfde stepper als Limiet in TOEPer.
+B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step" style="margin:0"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
+B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
+B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
+  <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled style="opacity:.25"' : ''}>&times;</button></li>`).join('')}</ol>
+  <div class="row"><button class="ghost" data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>+ Speler</button></div></section>`;
+B.cover = (wm, wmLabel, art) => `<header class="cover"><span class="club">BOEI</span><span class="short"></span>${art || buoySvg()}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1></header>`;
+// Spelerskaart zoals in TOEPer: avatar, naam met labels, een regel eronder, rechts het getal.
+B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
+  <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
+  <span class="p-pts"><b>${o.num}</b><small>${o.unit || ''}</small></span></button></li>`;
+B.pstats = tiles => `<div class="pstats">${tiles.map(([l, v, w]) => `<div class="${w ? 'warn' : ''}"><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
+B.pstep = (act, id, val, label) => `<div class="pstep"><button class="dn" data-act="${act}" data-id="${id}" data-d="-1" ${val ? '' : 'disabled'} aria-label="1 eraf">&minus;1</button><output>${val}<small>${label}</small></output><button class="up" data-act="${act}" data-id="${id}" data-d="1" aria-label="1 erbij">+1</button></div>`;
+B.chart = (hist, players) => {
+  if (hist.length < 2) return '';
+  const W = 320, H = 150, L = 24, R = 74, T = 8, Bt = 18, mx = Math.max(1, ...hist.map(h => Math.max(0, ...Object.values(h))));
+  const x = i => L + (W - L - R) * i / (hist.length - 1), y = v => T + (H - T - Bt) * (1 - v / mx);
+  const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6" font-family="Courier Prime,monospace">${v}</text>`).join('');
+  const lines = players.map(p => `<polyline fill="none" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${hist.map((h, i) => x(i) + ',' + y(h[p.id] || 0)).join(' ')}"/>`).join('');
+  // Namen aan het eind van de lijnen, zoals in TOEPer; schuiven uit elkaar als ze botsen.
+  const last = hist[hist.length - 1], ends = players.map(p => ({ p, v: last[p.id] || 0 })).map(o => Object.assign(o, { ly: y(o.v) })).sort((a, b) => a.ly - b.ly);
+  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 11) ends[i].ly = ends[i - 1].ly + 11;
+  const over = ends.length ? ends[ends.length - 1].ly - (H - 4) : 0; if (over > 0) ends.forEach(e => e.ly -= over);
+  const nm = n => n.length > 9 ? n.slice(0, 8) + '…' : n;
+  const labels = ends.map(e => `<circle cx="${x(hist.length - 1)}" cy="${y(e.v)}" r="3" fill="${e.p.color}"/><text x="${W - R + 8}" y="${e.ly + 3.5}" font-size="10" font-weight="600" fill="currentColor" font-family="Inter,system-ui,sans-serif">${B.esc(nm(e.p.name))} <tspan opacity=".55" font-family="Courier Prime,monospace">${e.v}</tspan></text>`).join('');
+  return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop">${grid}${lines}${labels}</svg></div>`;
+};
+
+/* ---------- toast, geluid, trillen ---------- */
+B.say = (t, ms, loud) => { const el = document.getElementById('toast'); el.textContent = t; el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600); };
+B.buzz = p => { if (!B.prefs.buzz) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let ac = null, nb = null;
+B.audio = () => { if (!B.prefs.sound) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
+const noise = a => { if (nb) return nb; nb = a.createBuffer(1, a.sampleRate * .5, a.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return nb; };
+function clackAt(t, vol, f) {
+  const a = B.audio(); if (!a) return; const T = a.currentTime + t;
+  const s = a.createBufferSource(); s.buffer = noise(a); const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f || 2600; bp.Q.value = 3;
+  const g = a.createGain(); g.gain.setValueAtTime(vol, T); g.gain.exponentialRampToValueAtTime(.001, T + .07);
+  s.connect(bp); bp.connect(g); g.connect(a.destination); s.start(T); s.stop(T + .08);
+  const o = a.createOscillator(), g2 = a.createGain(); o.frequency.setValueAtTime(190, T); o.frequency.exponentialRampToValueAtTime(90, T + .08);
+  g2.gain.setValueAtTime(vol * .7, T); g2.gain.exponentialRampToValueAtTime(.001, T + .1); o.connect(g2); g2.connect(a.destination); o.start(T); o.stop(T + .11);
+}
+function toneAt(t, f, d, vol, type) { const a = B.audio(); if (!a) return; const T = a.currentTime + t, o = a.createOscillator(), g = a.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + .02); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + d + .02); }
+B.sfx = {
+  rattle() { for (let i = 0; i < 9; i++) clackAt(i * .035 + Math.random() * .02, .12 + Math.random() * .1, 2200 + Math.random() * 1800); },
+  land(big) { clackAt(0, big ? .55 : .3, 1900); },
+  tick() { toneAt(0, 660, .12, .12, 'sine'); },
+  dbl() { toneAt(0, 784, .25, .14); toneAt(.1, 1175, .35, .14); },
+  mex() { [523, 659, 784, 1047].forEach((f, i) => toneAt(i * .11, f, .45, .16)); toneAt(.44, 1568, .7, .1, 'sine'); },
+  womp() { const a = B.audio(); if (!a) return; const T = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, T); o.frequency.exponentialRampToValueAtTime(70, T + .5); g.gain.setValueAtTime(.12, T); g.gain.exponentialRampToValueAtTime(.001, T + .55); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + .56); },
+  lose() { [392, 330, 262].forEach((f, i) => toneAt(i * .16, f, .3, .12)); }
+};
+
+/* ---------- 2D-steen (klein) ---------- */
+const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[27, 27], [50, 50], [73, 73]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 25], [71, 25], [29, 50], [71, 50], [29, 75], [71, 75]] };
+B.die2 = (v, cls) => `<svg class="d2 ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="20"/>${(PIPS[v] || []).map(([x, y]) => `<circle class="${v === 1 ? 'p1' : ''}" cx="${x}" cy="${y}" r="${v === 1 ? 12 : 9}"/>`).join('')}</svg>`;
+
+/* ---------- 3D-stenen ----------
+   Massieve kubus (zes vlakken plus een binnenkern). Een worp tolt, stuitert en landt plat:
+   het bovenvlak ligt precies naar je toe, alleen gedraaid op de tafel. */
+const BASE = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+const PG = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+const FACES = [1, 2, 3, 4, 5, 6].map(v => `<div class="f f${v}">${PG[v].map(c => `<i style="grid-area:${Math.ceil(c / 3)}/${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
+const CORE = ['', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'].map(c => `<div class="core ${c}"></div>`).join('');
+const T = o => `rotateZ(${o.z}deg) rotateX(${o.x}deg) rotateY(${o.y}deg)`;
+B.ori = Array.from({ length: 6 }, (_, i) => ({ x: [0, 90, 0, -90, 0, 0][i], y: [0, 0, 180, 0, 90, -90][i], z: (i % 2 ? 9 : -11) }));
+B.flatTo = (i, v) => { const [bx, by] = BASE[v]; B.ori[i] = { x: bx, y: by, z: B.ori[i].z }; };
+B.cube = (i, cls, act) => `<div class="dz ${cls || ''}" id="dz${i}" ${act ? `data-act="${act}" data-i="${i}" role="button" tabindex="0" aria-label="Steen ${i + 1}"` : ''}><div class="sh"></div><div class="toss"><div class="cube" style="transform:${T(B.ori[i])}">${CORE}${FACES}</div></div></div>`;
+function target(v, from) {
+  const [bx, by] = BASE[v];
+  const up = (a, t, k) => t + 360 * Math.ceil((a + k * 360 - t) / 360);
+  return { x: up(from.x, bx, 2 + Math.round(Math.random())), y: up(from.y, by, 1 + Math.round(Math.random() * 2)), z: B.rnd(-24, 24) };
+}
+let anims = [], timers = [], landed = null;
+B.rolling = false;
+// Gooi stenen op de posities in slots naar waarden vals. durs: duur per steen (de laatste landt het laatst).
+B.roll = (slots, vals, durs, done) => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  anims = []; timers = []; B.rolling = true;
+  B.sfx.rattle(); B.buzz(15);
+  slots.forEach((i, j) => {
+    const el = document.getElementById('dz' + i); if (!el) return;
+    const D = reduce ? 200 : durs[j], from = B.ori[i], to = target(vals[j], from);
+    const cubeEl = el.querySelector('.cube'), toss = el.querySelector('.toss'), sh = el.querySelector('.sh'), dx = B.rnd(-28, 28), hgt = B.rnd(90, 125);
+    anims.push(cubeEl.animate([{ transform: T(from) }, { transform: T(to) }], { duration: D, easing: 'cubic-bezier(.16,.62,.22,1)', fill: 'forwards' }));
+    anims.push(toss.animate([
+      { transform: 'translate3d(0,0,0)' },
+      { transform: `translate3d(${dx}px,-${hgt}px,40px)`, offset: .3, easing: 'cubic-bezier(.4,0,.9,.6)' },
+      { transform: 'translate3d(0,0,0)', offset: .6, easing: 'ease-out' },
+      { transform: 'translate3d(0,-16px,0)', offset: .73, easing: 'ease-in' },
+      { transform: 'translate3d(0,0,0)', offset: .84, easing: 'ease-out' },
+      { transform: 'translate3d(0,-4px,0)', offset: .92, easing: 'ease-in' },
+      { transform: 'translate3d(0,0,0)' }], { duration: D, fill: 'forwards' }));
+    anims.push(sh.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.45)', opacity: .35, offset: .3 }, { transform: 'scale(1)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: D, fill: 'forwards' }));
+    if (!reduce) { timers.push(setTimeout(() => B.sfx.land(true), D * .6)); timers.push(setTimeout(() => B.sfx.land(false), D * .84)); }
+    B.ori[i] = to;
+  });
+  const total = reduce ? 220 : Math.max(0, ...durs);
+  landed = () => { if (!B.rolling) return; B.rolling = false; anims.forEach(a => { try { a.finish(); } catch (e) {} }); timers.forEach(clearTimeout); done(); };
+  timers.push(setTimeout(() => landed && landed(), total + 60));
+};
+B.skip = () => { if (B.rolling && landed) landed(); };
+B.burst = host => {
+  if (!host) return; const cols = ['#c8a25a', '#f4efe2', '#8f2a2b'];
+  const b = document.createElement('div'); b.className = 'bits';
+  b.innerHTML = Array.from({ length: 34 }, (_, i) => { const a = i / 34 * 6.283 + B.rnd(-.2, .2), d = B.rnd(90, 190); return `<i style="--c:${cols[i % 3]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;--r:${B.rnd(-400, 400)}deg"></i>`; }).join('');
+  const f = document.createElement('div'); f.className = 'flash';
+  host.appendChild(f); host.appendChild(b); setTimeout(() => { b.remove(); f.remove(); }, 1300);
+};
+
+/* ---------- melden: bugs en ideeën ----------
+   Alles komt samen in Notion (BOEI Games · Bugs en ideeën). De tekst wordt gekopieerd en het meldformulier geopend;
+   zolang er nog geen formulierlink is, gaat het via WhatsApp. */
+B.FEEDBACK_URL = 'https://tally.so/r/xVQM8v';
+B.fb = { type: 'Bug', text: '' };
+B.alpha = (lab = 'Bèta') => `<button class="alpha" data-act="sheet" data-v="melden" aria-label="${lab}. Iets kapot of een idee? Melden."><em class="tag warn">${lab}</em><span>Iets kapot of een idee?</span><b>Melden</b></button>`;
+// De app meldt zich aan met naam, versie en context. Zo staat de echte link al in de knop vóór de tik:
+// sommige telefoon-webviews lezen de link voordat de klik-code draait.
+B.fbApp = { app: '', version: '', ctx: () => '' };
+B.fbInit = (app, version, ctx) => { B.fbApp = { app, version, ctx: ctx || (() => '') }; };
+B.fbUrl = () => {
+  const { app, version, ctx } = B.fbApp, c = ctx() || '', line = B.fbLine(app, version, c);
+  if (!B.fb.text.trim()) return '#';
+  if (/tally\.so/.test(B.FEEDBACK_URL)) return B.FEEDBACK_URL + (B.FEEDBACK_URL.includes('?') ? '&' : '?') + new URLSearchParams({ type: B.fb.type, spel: app, versie: version, context: c, tekst: B.fb.text.trim() });
+  if (B.FEEDBACK_URL) return B.FEEDBACK_URL;
+  return 'https://wa.me/?text=' + encodeURIComponent(line);
+};
+B.meldBody = () => `<h3>Melden</h3>
+  ${B.seg('fb-type', B.fb.type, [['Bug', 'Bug'], ['Idee', 'Idee']])}
+  <textarea id="fb-text" rows="4" maxlength="600" placeholder="${B.fb.type === 'Bug' ? 'Wat ging er mis?' : 'Wat moet erin?'}" aria-label="Beschrijving">${B.esc(B.fb.text)}</textarea>
+  <a class="big" id="fb-go" data-act="fb-send" href="${B.esc(B.fbUrl())}" target="_blank" rel="noopener">Versturen</a>
+  <p class="secnote">${/tally\.so/.test(B.FEEDBACK_URL) ? 'Opent het formulier, al ingevuld. Tik op versturen.' : B.FEEDBACK_URL ? 'De tekst wordt gekopieerd. Plak hem in het formulier en verstuur.' : 'Opent WhatsApp: stuur het naar Tjomme.'}</p>`;
+B.fbLine = (app, version, ctx) => `[${B.fb.type} · ${app} ${version}] ${B.fb.text.trim()}${ctx ? ' (' + ctx + ')' : ''}`;
+// Aanroepen vanuit de klik op de knop zelf: kopieert de tekst en zet de link, de browser opent hem.
+B.fbSend = (el, app, version, ctx) => {
+  if (!B.fb.text.trim()) { B.say('Schrijf eerst wat je wilt melden.'); return false; }
+  const line = B.fbLine(app, version, ctx);
+  B.fbApp = { app, version, ctx: () => ctx || '' };
+  el.href = B.fbUrl();
+  if (B.FEEDBACK_URL && !/tally\.so/.test(B.FEEDBACK_URL)) { try { navigator.clipboard.writeText(line).catch(() => {}); } catch (e) {} B.say('Tekst gekopieerd. Plak hem in het formulier.', 4000); }
+  B.fb.text = '';
+  return true;
+};
+document.addEventListener('input', e => { if (e.target.id === 'fb-text') { B.fb.text = e.target.value; const a = document.getElementById('fb-go'); if (a) a.href = B.fbUrl(); } });
+
+/* ---------- BOEI-golven (zelfde zee als in TOEPer) ----------
+   Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm. */
+const SeaBg = (() => {
+  const sea = document.getElementById('sea'), sx = sea.getContext('2d');
+  const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false;
+  function size() {
+    SD = Math.min(2, window.devicePixelRatio || 1);
+    SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
+    seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
+    const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
+    sprites = [];
+    for (let i = 0; i < 6; i++) {
+      const f = i / 5, col = SEA.line.map((v, k) => Math.round(v + (SEA.crest[k] - v) * f));
+      const c = document.createElement('canvas'); c.width = c.height = px;
+      const g = c.getContext('2d'); g.scale(SD, SD);
+      const m = px / SD / 2;
+      [R, R * .6, R * .2].forEach(rr => { g.beginPath(); g.arc(m, m, rr, 0, 6.2832); g.fillStyle = SEA.fill; g.fill(); g.lineWidth = lw; g.strokeStyle = `rgb(${col})`; g.stroke(); });
+      sprites.push(c);
+    }
+  }
+  function draw(t) {
+    if (!sprites.length) return;
+    const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
+    const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
+    sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
+    const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
+    for (let r = -3; r < rows; r++) {
+      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
+      for (let c = -2; c < cols; c++) {
+        const x0 = c * xs + off;
+        const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
+        const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
+        const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
+        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
+      }
+    }
+  }
+  function loop(t) {
+    if (!on) return;
+    if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
+    requestAnimationFrame(loop);
+  }
+  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } }
+  function stop() { on = false; sea.style.display = 'none'; }
+  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
+  return { start, stop, pauseWhen: f => { paused = f; } };
+})();
+B.sea = SeaBg;
+})();
+
+/* ---------- echte 3D-stenen ----------
+   Pagina's met een import map met data-dice laden dice3d.js: die tekent massieve stenen op de plek van de CSS-stenen.
+   Lukt dat niet (geen WebGL, geen netwerk), dan blijven de CSS-stenen gewoon zichtbaar. */
+if (document.querySelector('script[type="importmap"][data-dice]')) {
+  import('./dice3d.js').then(m => { window.BOEI.dice3d = m.start(); }).catch(e => console.warn('3D-stenen niet geladen', e));
+}

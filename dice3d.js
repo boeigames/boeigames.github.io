@@ -1,0 +1,121 @@
+// Massieve 3D-stenen voor Mexxer en 30er.
+// De CSS-stenen blijven bestaan voor de opmaak, het aantikken en de worp-animaties (zelfde code als altijd),
+// maar zijn onzichtbaar. Elk frame lezen we hun 3D-stand uit en tekenen we op die plek een echte steen:
+// afgeronde, dichte kubus met ingelegde ogen. Je kunt er dus nergens meer tussendoor kijken.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+export function start() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'dice3d';
+  canvas.setAttribute('aria-hidden', 'true');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));   // volle schermresolutie, ook op iPhones (3x)
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3550, 0.8));
+  const key = new THREE.DirectionalLight(0xfff6ea, 2.2); key.position.set(-0.5, 0.8, 1); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbcd2ff, 0.6); rim.position.set(0.8, -0.3, 0.6); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 6000);
+
+  /* ---------- de steen (eenheid 1) ---------- */
+  const body = new RoundedBoxGeometry(1, 1, 1, 7, 0.14);
+  const outlineG = new RoundedBoxGeometry(1.075, 1.075, 1.075, 5, 0.17);
+  // Een oog als kuiltje: donker, met een schaduwrand bovenaan en een lichte rand onderaan.
+  const pipTex = col => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.scale(2, 2);
+    const g = x.createRadialGradient(64, 58, 6, 64, 64, 62);
+    g.addColorStop(0, col); g.addColorStop(0.8, col); g.addColorStop(0.93, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill();
+    const h = x.createLinearGradient(0, 20, 0, 108); h.addColorStop(0, 'rgba(0,0,0,0.45)'); h.addColorStop(0.55, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(255,255,255,0.18)');
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = h; x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+  };
+  const pipMat = { n: new THREE.MeshStandardMaterial({ map: pipTex('#172844'), transparent: true, roughness: 0.55 }), r: new THREE.MeshStandardMaterial({ map: pipTex('#8f2a2b'), transparent: true, roughness: 0.5 }) };
+  const pipG = new THREE.CircleGeometry(0.5, 40);
+
+  // Vlakken precies zoals de CSS-steen ze heeft (zodat de gegooide waarde boven ligt).
+  const S = new THREE.Matrix4().makeScale(1, -1, 1);
+  const css2three = m => new THREE.Matrix4().fromArray(m.toFloat32Array()).premultiply(S).multiply(S);
+  const FACE = { 1: 'rotateY(0deg)', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+  const PG = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const d = (1 - 0.3) / 3;   // celmaat: 15% rand, drie cellen
+  function makeDie() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.2, sheenColor: new THREE.Color(0xffffff) });
+    g.add(new THREE.Mesh(body, mat));
+    const outline = new THREE.Mesh(outlineG, new THREE.MeshBasicMaterial({ color: 0xc8a25a, side: THREE.BackSide, transparent: true }));
+    outline.visible = false; g.add(outline);
+    const mats = [mat, outline.material];
+    for (const v of [1, 2, 3, 4, 5, 6]) {
+      const R = css2three(new DOMMatrix(FACE[v]));
+      const n = new THREE.Vector3(0, 0, 1).applyMatrix4(R), u = new THREE.Vector3(1, 0, 0).applyMatrix4(R), w = new THREE.Vector3(0, -1, 0).applyMatrix4(R);
+      const q = new THREE.Quaternion().setFromRotationMatrix(R);
+      for (const c of PG[v]) {
+        const col = (c - 1) % 3, row = Math.floor((c - 1) / 3);
+        const m = new THREE.Mesh(pipG, v === 1 ? pipMat.r : pipMat.n);
+        const size = d * (v === 1 ? 0.8 : 0.64);
+        m.scale.setScalar(size);
+        m.position.copy(n).multiplyScalar(0.5015).addScaledVector(u, (col - 1) * d).addScaledVector(w, (row - 1) * d);
+        m.quaternion.copy(q);
+        g.add(m);
+      }
+    }
+    g.userData.mats = mats;
+    return g;
+  }
+  const dice = [];
+  const getDie = i => { while (dice.length <= i) { const g = makeDie(); scene.add(g); dice.push(g); } return dice[i]; };
+
+  /* ---------- elk frame: de CSS-steen volgen ---------- */
+  const M = 130, Mx = 14;   // ruimte boven en onder voor de worp, opzij tot de schermrand
+  let last = '', raf = 0;
+  const mtx = el => new DOMMatrix(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform);
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    const table = document.querySelector('.dtable'), stage = table && table.querySelector('.dstage');
+    if (!stage || document.hidden) { if (canvas.parentNode) canvas.remove(); last = ''; return; }
+    if (canvas.parentNode !== table) { table.appendChild(canvas); last = ''; }
+    document.documentElement.classList.add('d3');
+    const tr = table.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const W = Math.round(tr.width + 2 * Mx), H = Math.round(tr.height + 2 * M);
+    const zs = [...stage.querySelectorAll('.dz')];
+    // Alleen tekenen als er iets veranderd is.
+    let sig = W + 'x' + H + '|' + Math.round(sr.left) + ',' + Math.round(sr.top);
+    const st = zs.map(z => { const toss = z.querySelector('.toss'), cube = z.querySelector('.cube'); const a = getComputedStyle(toss).transform, b = getComputedStyle(cube).transform, r = z.getBoundingClientRect(); const s = z.className + a + b + Math.round(r.left) + ',' + Math.round(r.top); sig += s; return { z, toss, cube, r, a, b }; });
+    if (sig === last) return; last = sig;
+    if (canvas.width !== W * renderer.getPixelRatio() || canvas.height !== H * renderer.getPixelRatio()) renderer.setSize(W, H, false);
+    canvas.style.cssText = `position:absolute;left:${-Mx}px;top:${-M}px;width:${W}px;height:${H}px;pointer-events:none;z-index:2`;
+    // Camera zoals de CSS-perspectief: oog op 'perspective' px voor het midden van de stage.
+    const P = parseFloat(getComputedStyle(stage).perspective) || 1400;
+    const cx = sr.left + sr.width / 2 - (tr.left - Mx), cy = sr.top + sr.height / 2 - (tr.top - M);
+    const FW = 2 * Math.max(cx, W - cx), FH = 2 * Math.max(cy, H - cy);
+    camera.fov = 2 * Math.atan(FH / 2 / P) * 180 / Math.PI; camera.aspect = FW / FH; camera.near = 10; camera.far = P * 3;
+    camera.position.set(0, 0, P); camera.lookAt(0, 0, 0);
+    camera.setViewOffset(FW, FH, FW / 2 - cx, FH / 2 - cy, W, H); camera.updateProjectionMatrix();
+    dice.forEach(g => { g.visible = false; });
+    st.forEach((o, i) => {
+      const z = o.z; if (z.classList.contains('empty') || getComputedStyle(z).visibility === 'hidden') return;
+      const g = getDie(i); g.visible = true;
+      const size = o.r.width;
+      const m = css2three(mtx(o.toss).multiply(mtx(o.cube)));
+      const pos = new THREE.Matrix4().makeTranslation(o.r.left + o.r.width / 2 - (sr.left + sr.width / 2), -(o.r.top + o.r.height / 2 - (sr.top + sr.height / 2)), 0);
+      g.matrixAutoUpdate = false;
+      g.matrix.copy(pos).multiply(m).multiply(new THREE.Matrix4().makeScale(size, size, size));
+      g.matrixWorldNeedsUpdate = true;
+      const on = z.classList.contains('sel') || z.classList.contains('kept') || z.classList.contains('hit');
+      g.children[1].visible = on;
+      const idle = z.classList.contains('idle') ? 0.5 : 1;
+      g.children.forEach((c, k) => { if (!c.material) return; c.material.opacity = idle; if (k === 0) c.material.transparent = idle < 1; });
+    });
+    renderer.render(scene, camera);
+  }
+  frame();
+  return { stop() { cancelAnimationFrame(raf); canvas.remove(); document.documentElement.classList.remove('d3'); } };
+}

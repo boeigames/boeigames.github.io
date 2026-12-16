@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krokodiller</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#172844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOEI">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../pwa.js" defer></script>
+<meta name="claude:search" content="Krokodiller, een drankspel met een 3D-krokodil die in een reddingsboei in het water drijft. Om de beurt druk je een tand van de krokodil omlaag; één tand is fout en dan klapt de kaak dicht. Wie gebeten wordt, drinkt. De app houdt de beurt, de stand en de straf bij. Donkerblauw water met golven en een glanzende groene krokodil met een rood-witte boei om zijn middel.">
+<link rel="stylesheet" href="../boei.css">
+<style>
+.top .wm{font-size:clamp(15px,4.6vw,19px);letter-spacing:.08em}
+.cover .wm{font-size:clamp(30px,10.5vw,44px);letter-spacing:.08em}
+.crocslot{position:relative;width:100%;height:clamp(300px,50vh,460px);margin:2px 0 0}
+.cover .crocslot{height:clamp(190px,30vh,250px);margin:6px 0 0}
+#croc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
+.crocwait{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut)}
+.crocslot.ready .crocwait{display:none}
+.crocslot.fail{height:auto;min-height:0;padding:14px 0 0}.crocslot.fail .crocwait{position:static}
+.drag{position:absolute;right:16px;bottom:8px;font-size:11.5px;color:var(--mut);opacity:.75;pointer-events:none}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.strip div{padding:10px 4px 11px;text-align:center}
+.strip div+div{border-left:1px solid var(--rule)}
+.strip dd{margin:6px 0 0;font-family:var(--mono);font-weight:700;font-size:19px;line-height:1}
+.chance{color:var(--gold)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;padding:12px 14px}
+.tgrid button{height:48px;border-radius:4px;border:1px solid var(--rule);background:var(--cream);color:var(--ink);font-family:var(--mono);font-weight:700}
+.tgrid button:disabled{opacity:.25}
+#flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(120% 80% at 50% 45%,rgba(200,32,43,0) 30%,rgba(200,32,43,.55))}
+#flash.on{animation:bflash .75s ease-out}
+@keyframes bflash{0%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#flash.on{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body class="dgb">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="app" class="dg"></div>
+<div id="layer"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../kit.js"></script>
+<script>
+{
+const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
+const VERSION = '0.3.1';
+const CHANGELOG = [
+  { v: '0.3.1', d: '16 dec 2026', items: ['Bèta.'] },
+  { v: '0.3.0', d: '16 dec 2026', items: ['Heet nu Krokodiller.'] },
+  { v: '0.2.3', d: '16 dec 2026', items: ['De staart zwiept door het water, en slaat harder bij een hap.'] },
+  { v: '0.2.2', d: '16 dec 2026', items: ['De krokodil drijft nu in de golven van de achtergrond zelf: onder de waterlijn zie je alleen een schim, en er lopen kringen van hem weg.'] },
+  { v: '0.2.1', d: '16 dec 2026', items: ['Ogen kijken niet meer door de oogleden heen, handen zitten vast aan de armen, en het water is een echte zee die overloopt in de achtergrond.'] },
+  { v: '0.2.0', d: '16 dec 2026', items: ['De krokodil drijft nu in het water, met de boei echt om zijn middel en zijn armen eroverheen.', 'Opnieuw geboetseerd: één doorlopend lijf met schubben, een dikkere snuit, kleinere boze ogen en een echte tong.', 'Plons bij de hap.'] },
+  { v: '0.1.0', d: '16 dec 2026', items: ['Eerste versie. Druk de tanden, ontloop de beet.'] }
+];
+const KEY = 'boei-bijter-v1';
+const WM = 'KROKODILL<i>er</i>';
+const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13 });
+const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, log: [], hist: [], seq: 0, seen: '' });
+let state = blank(), undo = [];
+const ui = { sheet: null, over: null, busy: false };
+const $app = document.getElementById('app'), $layer = document.getElementById('layer');
+
+/* ---------- opslag ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-40) })); } catch (e) {} }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
+  state.rules = Object.assign(DEF(), state.rules || {});
+  B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
+}
+const pushUndo = () => { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); };
+function doUndo() { const s = undo.pop(); if (!s) return; state = JSON.parse(s); ui.over = null; ui.busy = false; syncCroc(); say('Teruggedraaid.'); }
+
+/* ---------- spel ---------- */
+const R = () => state.rules;
+const byId = id => state.players.find(p => p.id === id);
+const alive = () => state.players.filter(p => !p.out);
+const cur = () => state.players[state.turn];
+const left = () => state.N - state.pressed.length;
+const strafTxt = () => R().straf === 'bak' ? 'een bak' : `${R().slok} ${R().slok === 1 ? 'slok' : 'slokken'}`;
+const mkPlayer = (name, i) => ({ id: 'p' + (++state.seq), name, color: B.COLORS[i % B.COLORS.length], bites: 0, teeth: 0, sl: 0, bakken: 0, out: false });
+const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.bites]));
+function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
+function nextFrom(i) { const n = state.players.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (!state.players[j].out) return j; } return i; }
+function newRound() { state.N = R().tanden; state.bad = Math.floor(Math.random() * state.N); state.pressed = []; state.closed = false; if (croc) croc.setTeeth(state.N); }
+function startGame(names) {
+  names = names || state.names.map(n => n.trim()).filter(Boolean);
+  if (names.length < 2) { say('Minstens twee spelers.'); return; }
+  pushUndo();
+  state.seq = 0; state.players = names.map(mkPlayer);
+  state.round = 1; state.turn = 0; state.log = []; state.screen = 'game';
+  newRound(); state.hist = [snap()];
+  if (croc) { croc.setPressed([]); croc.setClosed(false); }
+}
+
+/* ---------- geluid: klik van een tand, en de hap ---------- */
+function click() {
+  const a = B.audio(); if (!a) return; const T = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(1900, T); o.frequency.exponentialRampToValueAtTime(700, T + 0.03);
+  g.gain.setValueAtTime(0.06, T); g.gain.exponentialRampToValueAtTime(0.001, T + 0.05); o.connect(g).connect(a.destination); o.start(T); o.stop(T + 0.06);
+}
+function chomp() {
+  const a = B.audio(); if (!a) return; const T = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(160, T); o.frequency.exponentialRampToValueAtTime(42, T + 0.22);
+  g.gain.setValueAtTime(0.55, T); g.gain.exponentialRampToValueAtTime(0.001, T + 0.3); o.connect(g).connect(a.destination); o.start(T); o.stop(T + 0.32);
+  const n = a.createBufferSource(), buf = a.createBuffer(1, a.sampleRate * 0.12, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  n.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400; const g2 = a.createGain(); g2.gain.value = 0.5;
+  n.connect(f).connect(g2).connect(a.destination); n.start(T);
+}
+function flash() { const f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
+/* ---------- de krokodil ---------- */
+let croc = null, crocFail = false;
+const cv = document.createElement('canvas'); cv.id = 'croc'; cv.setAttribute('aria-label', 'De krokodil. Tik op een tand.');
+import('./croc.js').then(m => {
+  croc = m.createCroc(cv, { teeth: state.screen === 'game' ? state.N : R().tanden, onTooth: i => tap(i) });
+  syncCroc(); mountCroc();
+}).catch(e => { console.error('Krokodil laadt niet', e); crocFail = true; render(); });
+function syncCroc() { if (!croc) return; croc.setTeeth(state.screen === 'game' ? state.N : R().tanden); croc.setPressed(state.screen === 'game' ? state.pressed : []); croc.setClosed(state.screen === 'game' && state.closed); }
+function mountCroc() {
+  const slot = document.getElementById('slot');
+  if (!croc || !slot) { croc && croc.stop(); return; }
+  if (cv.parentNode !== slot) slot.appendChild(cv);
+  slot.classList.add('ready');
+  croc.frame(state.screen === 'setup' ? 'cover' : 'game');
+  if (ui.sheet) croc.stop(); else croc.start();
+}
+
+function tap(i) {
+  if (state.screen !== 'game' || ui.busy || ui.over || ui.sheet || state.closed || state.pressed.includes(i)) return;
+  B.audio(); pushUndo();
+  const p = cur(); state.pressed.push(i); p.teeth++;
+  if (i === state.bad) {
+    state.closed = true; p.bites++;
+    if (R().straf === 'bak') p.bakken++; else p.sl += R().slok;
+    log(`${p.name} wordt gebeten bij tand ${state.pressed.length}.`);
+    ui.busy = true; click(); render();
+    const done = () => { ui.busy = false; ui.over = { id: p.id, name: p.name, n: state.pressed.length, q: ROAST[(state.round * 5 + p.name.length) % ROAST.length] }; render(); };
+    if (croc) croc.press(i, true, () => { chomp(); flash(); buzz([70, 40, 180]); }).then(done);
+    else { chomp(); flash(); buzz([70, 40, 180]); setTimeout(done, 400); }
+  } else {
+    click(); buzz(12);
+    state.turn = nextFrom(state.turn);
+    render(); if (croc) croc.press(i, false);
+  }
+}
+const ROAST = ['Verkeerde tand.', 'Hap.', 'Die zag je niet aankomen.', 'Hij had honger.', 'Tandarts is niks voor jou.', 'Volgende keer een andere tand.'];
+
+/* ---------- weergave ---------- */
+const stafTog = () => B.tog2('straf', R().straf, 'bak', 'slok', 'Bak', 'Slok', 'Straf: ' + strafTxt());
+const slot = () => `<div class="crocslot${crocFail ? ' fail' : ''}" id="slot"><span class="crocwait">${crocFail ? 'De krokodil laadt niet. Gebruik de knoppen.' : 'Krokodil wakker maken…'}</span></div>`;
+
+function viewSetup() {
+  return `<main class="setup">${B.hubPill()}${B.alpha()}
+    ${B.cover(WM, 'Krokodiller', slot())}
+    ${B.names(state.names)}
+    <section class="block"><h2>Spel</h2>
+      <div class="set"><span>Straf</span>${stafTog()}</div>
+      ${R().straf === 'slok' ? B.step('rstep', 'slok', 'Slokken', R().slok, 1, 10) : ''}
+    </section>
+    <button class="big" data-act="start">Spelen</button>
+  </main>`;
+}
+function viewGame() {
+  const p = cur(), l = left();
+  const tg = crocFail ? `<div class="tgrid" role="group" aria-label="Tanden">${Array.from({ length: state.N }, (_, i) => `<button data-act="tooth" data-i="${i}" ${state.pressed.includes(i) || state.closed ? 'disabled' : ''} aria-label="Tand ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
+  return `${B.top(WM, undo.length)}${B.alpha()}
+  <section style="position:relative">${slot()}${crocFail ? '' : '<span class="drag">Sleep om te draaien</span>'}</section>
+  ${tg}
+  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : 'druk een tand'}</small></div></div>
+  <dl class="strip">
+    <div><dt class="lab">Ronde</dt><dd>${String(state.round).padStart(2, '0')}</dd></div>
+    <div><dt class="lab">Tanden</dt><dd>${l}</dd></div>
+    <div><dt class="lab">Kans</dt><dd class="chance">1 op ${l}</dd></div>
+  </dl>
+  <ul class="list">${state.players.map((q, i) => {
+    const tags = (q.out ? '<em class="tag dim">gestopt</em>' : '');
+    const sub = `${q.teeth} ${q.teeth === 1 ? 'tand' : 'tanden'} · ${R().straf === 'bak' ? `${q.bakken} ${q.bakken === 1 ? 'bak' : 'bakken'}` : `${q.sl} ${q.sl === 1 ? 'slok' : 'slokken'}`}`;
+    return B.prow(q, { now: i === state.turn && !state.closed, tags, sub, num: q.bites, unit: 'gebeten' }); }).join('')}</ul>
+  <footer class="bottom"><div class="foot2"><span style="flex:1"></span><button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
+}
+function awards() {
+  const ps = state.players, out = [];
+  const best = k => { const mx = Math.max(...ps.map(p => p[k])); if (mx < 1) return null; const w = ps.filter(p => p[k] === mx); return { names: andList(w.map(p => p.name)), v: mx, elk: w.length > 1 }; };
+  const b = best('bites'), t = best('teeth'), d = best(R().straf === 'bak' ? 'bakken' : 'sl');
+  if (b) out.push(['Prooi', b.names, b.v + '× gebeten']);
+  if (t) out.push(['Tandarts', t.names, t.v + ' tanden']);
+  if (d) out.push(['Dorstig', d.names, R().straf === 'bak' ? `${d.v} ${d.v === 1 ? 'bak' : 'bakken'}` : `${d.v} slokken`]);
+  return out;
+}
+function viewEnd() {
+  const ps = state.players.slice().sort((a, b) => a.bites - b.bites), min = ps[0].bites, win = ps.filter(p => p.bites === min), aw = awards(), wn = andList(win.map(p => p.name));
+  const rounds = state.round - 1;
+  return `<main class="over">${B.hubPill()}${B.alpha()}
+    <header class="hero"><span class="lab">Na ${rounds} ${rounds === 1 ? 'ronde' : 'rondes'}</span><h1><em>Spel</em> klaar</h1></header>
+    <section class="champ"><span class="cr">${B.ICON.crown}</span><span class="ct"><span class="lab">Minst gebeten</span><b style="font-size:${B.fs(wn, 34, 9)}px">${esc(wn)}</b><small>${min}× gebeten</small></span></section>
+    <ol class="rank">${ps.map((p, i) => `<li class="${p.bites === min ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${p.bites === min ? '<em class="tag win">minst</em>' : ''}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
+    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${B.fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
+    <button class="big" data-act="rematch">Revanche</button>
+    <div class="grid2">
+      <button class="ghost" data-act="sheet" data-v="stand">Verloop</button>
+      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
+      <button class="ghost wide" data-act="new">Andere spelers</button>
+    </div>
+  </main>`;
+}
+function viewSheet() {
+  const s = ui.sheet; if (!s) return '';
+  const rules = R(); let body = '';
+  if (s.t === 'stand') {
+    const ps = state.players.slice().sort((a, b) => b.bites - a.bites);
+    const ch = B.chart(state.hist, state.players);
+    body = `<h3>Stand</h3>
+      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
+      ${ch ? `<h2>Verloop</h2>${ch}` : ''}
+      <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
+  }
+  if (s.t === 'player') {
+    const p = byId(s.id); if (!p) { ui.sheet = null; return ''; }
+    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(B.ini(p.name))}</span><span style="font-size:${B.fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+      ${B.pstats([['Gebeten', p.bites], ['Tanden', p.teeth], [rules.straf === 'bak' ? 'Bakken' : 'Slokken', rules.straf === 'bak' ? p.bakken : p.sl]])}
+      <h2>Gebeten corrigeren</h2>${B.pstep('adj', p.id, p.bites, 'gebeten')}
+      <p class="secnote">Alleen voor correcties.</p>
+      <div class="adm"><h2>Speler</h2>
+        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
+        ${state.screen === 'game' ? `<button class="ghost ${p.out ? '' : 'bad'}" data-act="tog-out" data-id="${p.id}">${p.out ? 'Doet weer mee' : 'Stopt ermee'}</button>` : ''}</div>`;
+  }
+  if (s.t === 'rules') {
+    body = `<h3>Regels</h3><div class="rules">
+      <p>Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.</p>
+      <p>Eén tand is fout. Raak je die, dan klapt de kaak dicht: je bent gebeten en drinkt <b>${strafTxt()}</b>.</p>
+      <p>Daarna gaan alle tanden weer omhoog en kiest de krokodil stiekem een nieuwe foute tand. ${rules.begint === 'gebeten' ? 'Wie gebeten is, begint.' : 'De volgende begint.'}</p>
+      <p>Sleep over de krokodil om hem te draaien.</p></div>`;
+  }
+  if (s.t === 'settings') {
+    body = `<h3>Instellingen</h3>
+      <div class="set"><span>Straf</span>${stafTog()}</div>
+      ${rules.straf === 'slok' ? B.step('rstep', 'slok', 'Slokken', rules.slok, 1, 10) : ''}
+      <div class="set col"><span>Na een beet begint</span>${B.seg('rule', rules.begint, [['gebeten', 'Gebetene'], ['volgende', 'De volgende']], 'begint')}</div>
+      ${B.step('rstep', 'tanden', 'Tanden', rules.tanden, 6, 16)}
+      ${state.screen === 'game' && rules.tanden !== state.N ? '<p class="secnote">Nieuw aantal tanden geldt vanaf de volgende ronde.</p>' : ''}
+      <h2>App</h2>
+      ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
+      ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
+      ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
+      <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
+      <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
+      <p class="secnote" style="text-align:center;margin-top:0">Krokodiller ${VERSION}</p>`;
+  }
+  if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
+  if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
+      <button class="big" data-act="end-finish">Afmaken</button>
+      <button class="ghost bad" data-act="end-del">${ui.confirmDel ? 'Zeker? Tik nog een keer' : 'Verwijderen'}</button>`;
+  return B.sheet(body);
+}
+function viewOver() {
+  const o = ui.over; if (!o) return '';
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Hap</span><span class="lab">Gebeten bij tand ${o.n}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} drinkt ${strafTxt()}</b><p>${esc(o.q)}</p><button class="big" data-act="over-ok">Volgende ronde</button></section></div>`;
+}
+
+function render() {
+  document.documentElement.dataset.skin = 'boei';
+  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame();
+  $layer.innerHTML = viewSheet() + viewOver();
+  if (ui.lastScreen !== state.screen) { ui.lastScreen = state.screen; window.scrollTo(0, 0); }
+  mountCroc();
+  save();
+}
+
+/* ---------- acties ---------- */
+const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, sound: state.sound, buzz: state.buzz, seen: state.seen });
+const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, ${state.N} tanden, ${state.pressed.length} gedrukt` : state.screen;
+B.fbInit('Krokodiller', VERSION, fbCtx);
+const acts = {
+  'fb-type'(el) { B.fb.type = el.dataset.v; },
+  'fb-send'(el, e) { if (!B.fbSend(el, 'Krokodiller', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
+  'add-name'() { state.names.push(''); setTimeout(() => { const el = document.getElementById('name-' + (state.names.length - 1)); el && el.focus(); }); },
+  'rm-name'(el) { state.names.splice(+el.dataset.i, 1); },
+  straf(el) { R().straf = el.dataset.v; },
+  start() { B.audio(); startGame(); },
+  undo() { if (ui.busy) return false; doUndo(); },
+  sheet(el) { ui.sheet = { t: el.dataset.v }; ui.confirmDel = false; },
+  close() { ui.sheet = null; },
+  none() { return false; },
+  tooth(el) { tap(+el.dataset.i); return false; },
+  'over-ok'() {
+    const bitten = ui.over && byId(ui.over.id); ui.over = null;
+    state.hist.push(snap()); state.round++;
+    const bi = bitten ? state.players.indexOf(bitten) : state.turn;
+    state.turn = R().begint === 'gebeten' && bitten && !bitten.out ? bi : nextFrom(bi);
+    const n0 = state.N; newRound();
+    if (croc) { if (state.N !== n0) { croc.setTeeth(state.N); croc.setClosed(true); } croc.reset(); }
+  },
+  player(el) { ui.sheet = { t: 'player', id: el.dataset.id }; },
+  adj(el) { pushUndo(); const p = byId(el.dataset.id); p.bites = Math.max(0, p.bites + +el.dataset.d); },
+  rename(el) { const v = (document.getElementById('rename').value || '').trim(); if (!v) return; pushUndo(); byId(el.dataset.id).name = v; ui.sheet = null; },
+  'tog-out'(el) {
+    const p = byId(el.dataset.id); if (!p.out && alive().length <= 2) { say('Minstens twee spelers.'); return; }
+    pushUndo(); p.out = !p.out; ui.sheet = null;
+    if (p.out && cur() === p) state.turn = nextFrom(state.turn);
+    say(p.out ? p.name + ' stopt.' : p.name + ' doet weer mee.');
+  },
+  rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
+  rstep(el) { pushUndo(); const k = el.dataset.k, lim = k === 'tanden' ? [6, 16] : [1, 10]; R()[k] = Math.max(lim[0], Math.min(lim[1], R()[k] + +el.dataset.d)); if (k === 'tanden' && state.screen !== 'game' && croc) croc.setTeeth(R().tanden); },
+  gsw(el) { state[el.dataset.k] = !state[el.dataset.k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (el.dataset.k === 'sound' && state.sound) click(); if (el.dataset.k === 'buzz') buzz(40); },
+  'add-player'() {
+    const inp = document.getElementById('add-player'), name = inp && inp.value.trim(); if (!name) return;
+    pushUndo(); const p = mkPlayer(name, state.players.length); state.players.push(p); state.hist.forEach(h => h[p.id] = 0);
+    say(name + ' doet mee.');
+  },
+  'end-finish'() { pushUndo(); ui.sheet = null; ui.over = null; state.screen = 'end'; sfx.mex(); },
+  'end-del'() { if (!ui.confirmDel) { ui.confirmDel = true; return; } pushUndo(); state = Object.assign(blank(), keepSet()); ui.sheet = null; ui.over = null; syncCroc(); },
+  rematch() { startGame(state.players.map(p => p.name)); },
+  new() { pushUndo(); state = Object.assign(blank(), keepSet()); syncCroc(); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const f = acts[el.dataset.act]; if (!f) return;
+  if (f(el, e) === false) return;
+  render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'add-player') { acts['add-player'](); render(); } });
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
+
+B.sea.pauseWhen(() => !!ui.sheet || !!ui.over);
+load(); B.sea.start();
+const mm = v => String(v || '').split('.').slice(0, 2).join('.');
+if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
+state.seen = VERSION;
+render();
+window.__bijt = { get state() { return state; }, ui, tap, get croc() { return croc; } };
+}
+</script>
+</body>
+</html>

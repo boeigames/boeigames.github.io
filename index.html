@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOEI Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#172844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOEI">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="pwa.js" defer></script>
+<meta name="claude:search" content="Startscherm van BOEI Games, een verzameling drankspel-apps voor een vriendenclub. Je kiest een spel: TOEPer, een scorebord voor het kaartspel toepen, Mexxer, 30er en Krokodiller, en binnenkort Kinger, dobbelspellen die nog in ontwikkeling zijn en pas openen als je de kaart lang ingedrukt houdt. Donkerblauwe achtergrond met golfpatroon, een reddingsboei en crèmekleurige kaarten in paspoortstijl.">
+<style>
+:root{--navy:#172844;--cream:#f4efe2;--gold:#c8a25a;--gold-d:#9a7b3a;--red:#8f2a2b;--ink:#172844;--mut:#6f6a5e;
+  --display:'Cormorant Garamond',Georgia,serif;--body:'Inter',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+*,::before,::after{font-feature-settings:"lnum" 1 !important}
+html,body{min-height:100%}
+body{background:var(--navy);color:var(--cream);font:16px/1.45 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#sea{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column;gap:26px}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 10px}
+.logo{display:flex;align-items:center;justify-content:center;gap:.05em;font-family:'Bodoni Moda',var(--display);font-weight:500;font-size:clamp(76px,24vw,108px);line-height:1;letter-spacing:.03em;color:var(--cream)}
+/* Letters bijgesneden tot kapitaalhoogte, zodat de boei precies op het midden van de letters valt. */
+.logo>span:not(.buoy){text-box:trim-both cap alphabetic}
+.buoy{flex:none;display:block;width:1.1cap;height:1.1cap;animation:swing 6s ease-in-out infinite;transform-origin:50% 50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@supports not (width:1cap){.buoy{width:.74em;height:.74em}}
+.buoy svg{display:block;width:100%;height:100%}
+@keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.sub{font-family:'Bodoni Moda',var(--display);font-style:italic;font-weight:400;font-size:clamp(28px,8.5vw,38px);line-height:1;color:var(--gold);margin-top:22px}
+</style>
+<div class="wrap">
+<header class="head">
+  <h1 class="logo" aria-label="BOEI"><span aria-hidden="true">B</span><span class="buoy"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="74" fill="none" stroke="#f3f2f3" stroke-width="40"/><path d="M186.84 135.97 A94 94 0 0 1 135.97 186.84 L120.66 149.89 A54 54 0 0 0 149.89 120.66Z" fill="#8c2227"/><path d="M64.03 186.84 A94 94 0 0 1 13.16 135.97 L50.11 120.66 A54 54 0 0 0 79.34 149.89Z" fill="#8c2227"/><path d="M13.16 64.03 A94 94 0 0 1 64.03 13.16 L79.34 50.11 A54 54 0 0 0 50.11 79.34Z" fill="#8c2227"/><path d="M135.97 13.16 A94 94 0 0 1 186.84 64.03 L149.89 79.34 A54 54 0 0 0 120.66 50.11Z" fill="#8c2227"/><path d="M149.89 120.66 L186.84 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 149.89 L135.97 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 149.89 L64.03 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 120.66 L13.16 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 79.34 L13.16 64.03" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 50.11 L64.03 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 50.11 L135.97 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M149.89 79.34 L186.84 64.03" stroke="#fcc023" stroke-width="2.2"/><circle cx="100" cy="100" r="94" fill="none" stroke="#fcc023" stroke-width="2.4"/><circle cx="100" cy="100" r="54" fill="none" stroke="#fcc023" stroke-width="2.4"/></svg></span><span aria-hidden="true">EI</span></h1>
+  <p class="sub">Games</p>
+</header>
+
+<style>
+.games{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+.game{position:relative;display:flex;align-items:center;gap:16px;padding:18px 18px 18px 16px;border-radius:4px;background:var(--cream);color:var(--ink);text-decoration:none;
+  box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 4px rgba(143,42,43,.55),0 10px 28px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overflow:hidden;cursor:pointer;transition:transform .1s}
+.game:active{transform:scale(.985)}
+.game:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.game .ico{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--navy)}
+.game .ico svg{width:34px;height:34px}
+.game .tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.game b{font-family:var(--display);font-weight:700;font-size:27px;line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.game b i{font-style:italic;font-weight:600;letter-spacing:.01em;text-transform:none;color:var(--red)}
+.game small{font-size:13.5px;color:var(--mut);line-height:1.35}
+.game .go{flex:none;width:22px;height:22px;fill:none;stroke:var(--red);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stamp{flex:none;width:64px;height:64px;border-radius:50%;border:1.5px dashed var(--red);box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 4px rgba(143,42,43,.55);color:var(--red);
+  display:grid;place-content:center;text-align:center;font-size:15px;font-weight:700;letter-spacing:.16em;line-height:1;text-transform:uppercase;transform:rotate(-12deg)}
+.stamp span{display:block;text-indent:.16em}
+.stamp.nope{animation:nope .45s ease}
+.game.wip{cursor:default}.game.wip .ico,.game.wip .tx{opacity:.6}.game.wip:active{transform:none}
+@keyframes nope{20%{transform:rotate(-24deg) scale(1.08)}45%{transform:rotate(-2deg)}70%{transform:rotate(-18deg)}}
+.beta{display:inline-block;margin-left:6px;padding:3px 6px 2px;border-radius:3px;border:1px solid var(--red);color:var(--red);font-style:normal;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;vertical-align:1px}
+@supports (text-box: trim-both cap alphabetic){.game b,.game small,.stamp span{text-box:trim-both cap alphabetic}.game .tx{gap:11px}.stamp{gap:5px}}
+</style>
+<main>
+  <ul class="games">
+    <li><a class="game" href="toeper/index.html">
+      <span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="8" width="17" height="24" rx="2.5" transform="rotate(-14 17 20)" fill="#f4efe2"/><rect x="15" y="7" width="17" height="24" rx="2.5" transform="rotate(10 23 19)" fill="#f4efe2" stroke="#172844" stroke-width="1.2"/><path d="M23.6 14.5c-1.6-2.3-5 .1-3 2.6l3 3.4 3-3.4c2-2.5-1.4-4.9-3-2.6z" fill="#8f2a2b" transform="rotate(10 23 19)"/></svg></span>
+      <span class="tx"><b>TOEP<i>er</i></b><small>Kaartspel</small></span>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </a></li>
+    <li><a class="game" href="mexxer/index.html">
+      <span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="11" width="17" height="17" rx="3.5" transform="rotate(-12 13.5 19.5)" fill="#f4efe2"/><g fill="#172844" transform="rotate(-12 13.5 19.5)"><circle cx="9.5" cy="15" r="1.7"/><circle cx="17.5" cy="23.5" r="1.7"/></g><rect x="19" y="14" width="17" height="17" rx="3.5" transform="rotate(9 27.5 22.5)" fill="#f4efe2"/><circle cx="27.5" cy="22.5" r="1.8" fill="#8f2a2b"/></svg></span>
+      <span class="tx"><b>MEXX<i>er</i></b><small>Dobbelspel <em class="beta">Bèta</em></small></span>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </a></li>
+    <li><a class="game" href="30er/index.html">
+      <span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="13" height="13" rx="3" transform="rotate(-10 10.5 18.5)" fill="#f4efe2"/><g fill="#172844" transform="rotate(-10 10.5 18.5)"><circle cx="7.6" cy="15" r="1.2"/><circle cx="13.4" cy="15" r="1.2"/><circle cx="7.6" cy="18.5" r="1.2"/><circle cx="13.4" cy="18.5" r="1.2"/><circle cx="7.6" cy="22" r="1.2"/><circle cx="13.4" cy="22" r="1.2"/></g><text x="28" y="25" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="15" fill="#c8a25a">30</text></svg></span>
+      <span class="tx"><b>30<i>er</i></b><small>Dobbelspel <em class="beta">Bèta</em></small></span>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </a></li>
+    <li><a class="game" href="krokodiller/index.html">
+      <span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true" style="width:42px;height:42px"><path d="M8.4 13.4h23.2c.6 0 1 .5 1 1.1l-1.2 7.1H8.6L7.4 14.5c0-.6.4-1.1 1-1.1z" fill="#5c0a14"/><path d="M5.5 21.5h29c0 7.6-6.2 12.5-14.5 12.5S5.5 29.1 5.5 21.5z" fill="#2f9e4c"/><path d="M8.6 21.6h22.8c-.3 5.6-5.2 9.2-11.4 9.2S8.9 27.2 8.6 21.6z" fill="#c4202b"/><path d="M12 24.6c2.3 1.9 5 2.9 8 2.9s5.7-1 8-2.9c-1.6 3.1-4.6 4.8-8 4.8s-6.4-1.7-8-4.8z" fill="#8a1019"/><g fill="#fbf5e8"><rect x="9.4" y="20.4" width="3" height="3.4" rx="1"/><rect x="13.2" y="20.4" width="3" height="3.8" rx="1"/><rect x="17" y="20.4" width="2.9" height="4" rx="1"/><rect x="20.6" y="20.4" width="2.9" height="4" rx="1"/><rect x="24.3" y="20.4" width="3" height="3.8" rx="1"/><rect x="28.1" y="20.4" width="3" height="3.4" rx="1"/></g><g transform="translate(0 -3.2)"><path d="M6.5 15.6c0-4.5 5.8-7.6 13.5-7.6s13.5 3.1 13.5 7.6c0 1.1-.6 1.8-1.6 1.8H8.1c-1 0-1.6-.7-1.6-1.8z" fill="#2f9e4c"/><path d="M8.6 17.4h22.8l-1.1 1.2H9.7z" fill="#8a1019"/><g fill="#fbf5e8"><path d="M10.4 17.4h2.2l-1.1 2.3z"/><path d="M14.4 17.4h2.2l-1.1 2.5z"/><path d="M18.4 17.4h2.2l-1.1 2.6z"/><path d="M22.4 17.4h2.2l-1.1 2.5z"/><path d="M26.4 17.4h2.2l-1.1 2.3z"/></g><g fill="#172844" opacity=".75"><ellipse cx="17.6" cy="11.4" rx=".9" ry=".6"/><ellipse cx="22.4" cy="11.4" rx=".9" ry=".6"/></g><g><circle cx="13.4" cy="8.2" r="3.9" fill="#2f9e4c"/><circle cx="26.6" cy="8.2" r="3.9" fill="#2f9e4c"/><circle cx="13.4" cy="8.6" r="2.9" fill="#fbf5e8"/><circle cx="26.6" cy="8.6" r="2.9" fill="#fbf5e8"/><circle cx="14" cy="9.3" r="1.5" fill="#4f8a1e"/><circle cx="26" cy="9.3" r="1.5" fill="#4f8a1e"/><circle cx="14" cy="9.4" r=".75" fill="#0a0d0b"/><circle cx="26" cy="9.4" r=".75" fill="#0a0d0b"/><path d="M10.2 7.4c1.2-2.5 5.2-2.9 6.4.4z" fill="#1c8a36"/><path d="M29.8 7.4c-1.2-2.5-5.2-2.9-6.4.4z" fill="#1c8a36"/></g>
+</g></svg></span>
+      <span class="tx"><b>KROKODILL<i>er</i></b><small>Krokodil <em class="beta">Bèta</em></small></span>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </a></li>
+    <li><div class="game wip" role="link" aria-disabled="true" tabindex="0" aria-label="Kinger, nog in de maak">
+      <span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="7" width="20" height="27" rx="3" fill="#f4efe2"/><path d="M13.5 22.5l1.6-8 3.6 4 1.3-5.5 1.3 5.5 3.6-4 1.6 8z" fill="#c8a25a"/><rect x="13.5" y="24" width="13" height="2.4" rx=".8" fill="#c8a25a"/><circle cx="20" cy="12.6" r="1.1" fill="#8f2a2b"/></svg></span>
+      <span class="tx"><b>KING<i>er</i></b><small>Kaartspel</small></span>
+      <span class="stamp" aria-hidden="true"><span>WIP</span></span>
+    </div></li>
+  </ul>
+</main>
+
+<style>
+.foot{margin-top:auto;text-align:center;font-size:12px;color:rgba(244,239,226,.5);letter-spacing:.04em}
+#toast{position:fixed;z-index:5;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(92vw,420px);width:max-content;
+  padding:12px 16px;border-radius:4px;background:var(--cream);color:var(--ink);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<p class="foot"><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.11" target="_blank" rel="noopener" style="color:inherit">Bug of idee? Meld het</a> · 0.11</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  // Golfpatroon uit de BOEI-das: drie concentrische cirkels per schub, rij om rij half verschoven.
+  const R = 26, X = 2.1411 * R, Y = .5411 * R, lw = .1411 * R, fill = '#172844', line = 'rgb(29,48,80)';
+  let c = '';
+  for (let k = -1; k <= 3; k++) {
+    const xs = k % 2 === 0 ? [0, X] : [X / 2];
+    xs.forEach(x => { c += `<circle cx="${x}" cy="${k * Y}" r="${R}" fill="${fill}" stroke="${line}" stroke-width="${lw}"/><circle cx="${x}" cy="${k * Y}" r="${.6 * R}" fill="none" stroke="${line}" stroke-width="${lw}"/><circle cx="${x}" cy="${k * Y}" r="${.2 * R}" fill="${line}"/>`; });
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${X}" height="${2 * Y}" viewBox="0 0 ${X} ${2 * Y}"><rect width="100%" height="100%" fill="${fill}"/>${c}</svg>`;
+  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+/* ---------- BOEI-golven (zelfde zee als in TOEPer) ----------
+   Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm. */
+const SeaBg = (() => {
+  const sea = document.getElementById('sea'), sx = sea.getContext('2d');
+  const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false;
+  function size() {
+    SD = Math.min(2, window.devicePixelRatio || 1);
+    SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
+    seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
+    const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
+    sprites = [];
+    for (let i = 0; i < 6; i++) {
+      const f = i / 5, col = SEA.line.map((v, k) => Math.round(v + (SEA.crest[k] - v) * f));
+      const c = document.createElement('canvas'); c.width = c.height = px;
+      const g = c.getContext('2d'); g.scale(SD, SD);
+      const m = px / SD / 2;
+      [R, R * .6, R * .2].forEach(rr => { g.beginPath(); g.arc(m, m, rr, 0, 6.2832); g.fillStyle = SEA.fill; g.fill(); g.lineWidth = lw; g.strokeStyle = `rgb(${col})`; g.stroke(); });
+      sprites.push(c);
+    }
+  }
+  function draw(t) {
+    if (!sprites.length) return;
+    const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
+    const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
+    sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
+    const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
+    for (let r = -3; r < rows; r++) {
+      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
+      for (let c = -2; c < cols; c++) {
+        const x0 = c * xs + off;
+        const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
+        const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
+        const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
+        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
+      }
+    }
+  }
+  function loop(t) {
+    if (!on) return;
+    if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
+    requestAnimationFrame(loop);
+  }
+  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } }
+  function stop() { on = false; sea.style.display = 'none'; }
+  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
+  return { start, stop, pauseWhen: f => { paused = f; } };
+})();
+
+  SeaBg.start();
+
+  const toast = document.getElementById('toast');
+  const say = (t, ms) => { toast.textContent = t; toast.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('show'), ms || 2600); };
+  // Spellen in de maak: zichtbaar, maar nog niet te openen.
+  document.querySelectorAll('.game.wip').forEach(el => { const nope = () => { const st = el.querySelector('.stamp'); st.classList.remove('nope'); void st.offsetWidth; st.classList.add('nope'); say('Kinger is nog in de maak.'); }; el.addEventListener('click', nope); el.addEventListener('keydown', e => { if (e.key === 'Enter') nope(); }); });
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>30er</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#172844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOEI">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../pwa.js" defer></script>
+<meta name="claude:search" content="30er (30en), een dobbelspel met zes stenen. Je gooit met 3D-stenen in de app of voert je eigen worp in, legt elke worp stenen opzij en probeert boven de 31 te komen of onder de 10 te duiken. De app rekent de slokken uit, telt het sparen van enen tot zessen bij en helpt de slokken uit te delen. Donkerblauw met bewegende golven, een reddingsboei en paspoortkaarten.">
+<link rel="stylesheet" href="../boei.css">
+<script type="importmap" data-dice>{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body class="dgb">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="app" class="dg"></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../kit.js"></script>
+<script>
+{
+const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
+const VERSION = '0.6.0';
+const CHANGELOG = [
+  { v: '0.6.0', d: '16 dec 2026', items: ['Per worp leg je één getal opzij. Kies je een ander getal, dan vervangt dat je keuze.'] },
+  { v: '0.5.1', d: '16 dec 2026', items: ['Massieve 3D-stenen met afgeronde randen en ingelegde ogen. Je kijkt nergens meer naar binnen.'] },
+  { v: '0.5.0', d: '16 dec 2026', items: ['Bij uitdelen kun je nu ook gelijk verdelen over iedereen, jezelf inbegrepen.'] },
+  { v: '0.4.1', d: '16 dec 2026', items: ['Strakkere layout: gelijke marges en knoppen, je begint bovenaan na Spelen, niets breekt meer af op kleine schermen.'] },
+  { v: '0.4.0', d: '16 dec 2026', items: ['Heet nu 30er: het spel is 30en. 31en is met kaarten.', 'Bèta.'] },
+  { v: '0.3.1', d: '16 dec 2026', items: ['Melden opent het formulier nu ook op de telefoon.'] },
+  { v: '0.3.0', d: '16 dec 2026', items: ['Slokken tellen vanaf 30: 29 is 1 slok. Precies 30 is een bak. Allebei instelbaar.'] },
+  { v: '0.2.0', d: '16 dec 2026', items: ['Zelfde opbouw en stijl als TOEPer.', 'Pak je een waarde, dan pak je alle stenen met die waarde.', 'Stenen zijn massief en landen plat.'] },
+  { v: '0.1.0', d: '16 dec 2026', items: ['Eerste versie.'] }
+];
+const KEY = 'boei-31er-v1';
+const WM = '30<i>er</i>';
+// Regels die nog open liggen staan als instelling: precies 10, hoe zwaar een mislukte duik telt, een maximum, de startwaarde bij sparen.
+const DEF = () => ({ doel: 31, duik: 10, tienTelt: true, factor: 2, max: 10, verplicht: true, start: 'waarde', basis: 30, dertigBak: true, eenGetal: true });
+const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), mode: 'app', sound: true, buzz: true, cur: 0, round: 1, t: null, log: [], hist: [], seq: 0, seen: '' });
+let state = blank(), undo = [];
+const ui = { sheet: null, over: null, roll: null, fresh: false };
+const $app = document.getElementById('app'), $layer = document.getElementById('layer');
+
+/* ---------- opslag ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-40) })); } catch (e) {} }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
+  state.rules = Object.assign(DEF(), state.rules || {});
+  if (state.hist && state.hist[0] && state.hist[0].sl) state.hist = state.hist.map(h => h.sl); // oud formaat
+  B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
+}
+const pushUndo = () => { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); };
+function doUndo() { const s = undo.pop(); if (!s) return; state = JSON.parse(s); ui.over = null; ui.sheet = null; say('Teruggedraaid.'); }
+
+/* ---------- regels ---------- */
+const R = () => state.rules;
+const byId = id => state.players.find(p => p.id === id);
+const alive = () => state.players.filter(p => !p.out);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const slok = n => n === 1 ? 'slok' : 'slokken';
+// 31 of hoger is sparen, 10 of lager is gedoken, daartussen slokken: het verschil met 31,
+// of (bij een mislukte duik) het verschil met 10 maal de factor, als dat minder is.
+function verdict(s) {
+  const r = R();
+  if (s >= r.doel) return { t: 'hoog', v: Math.min(6, s - r.doel + 1) };
+  if (s < r.duik || (s === r.duik && r.tienTelt)) return { t: 'duik' };
+  if (s === 30 && r.dertigBak) return { t: 'bak' };
+  // Slokken: hoeveel je onder de 30 zit (29 is 1 slok). Instelbaar naar 31.
+  const omhoog = r.basis - s, omlaag = (s - r.duik + (r.tienTelt ? 0 : 1)) * r.factor;
+  let pen = Math.min(omhoog, omlaag); if (r.max) pen = Math.min(pen, r.max);
+  return { t: 'mis', pen, dive: omlaag < omhoog };
+}
+
+/* ---------- spelverloop ---------- */
+const mkPlayer = (name, i) => ({ id: 'p' + (++state.seq), name, color: B.COLORS[i % B.COLORS.length], dr: 0, ge: 0, beurten: 0, duik: 0, hoog: 0, best: 0, bakken: 0, out: false });
+const newTurn = () => ({ phase: 'throw', kept: [], dice: [], sel: [], n: 0, lock: [], sp: null });
+const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.dr]));
+function startGame(names) {
+  names = names || state.names.map(n => n.trim()).filter(Boolean);
+  if (names.length < 2) { say('Minstens twee spelers.'); return; }
+  pushUndo();
+  state.seq = 0; state.players = names.map(mkPlayer);
+  state.round = 1; state.cur = 0; state.log = []; state.screen = 'game';
+  state.hist = [snap()]; state.t = newTurn();
+}
+const cur = () => alive()[state.cur % alive().length];
+function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
+function nextPlayer() {
+  state.hist.push(snap());
+  state.cur++; if (state.cur >= alive().length) { state.cur = 0; state.round++; }
+  state.t = newTurn();
+}
+function scored(s) {
+  const p = cur(), v = verdict(s), t = state.t;
+  p.beurten++; p.best = Math.max(p.best, s); t.score = s;
+  const perfect = s === 6 || s === 36;
+  if (v.t === 'hoog') {
+    p.hoog++; t.phase = 'spare'; t.sp = { v: v.v, total: R().start === 'waarde' ? v.v : 0, left: 6, dice: [], hits: [], n: 0 };
+    log(`${p.name} gooit ${s}${perfect ? ' (perfect)' : ''} en spaart ${v.v}-en.`); sfx.mex(); buzz([40, 60, 40]); ui.burst = true; ui.punch = true;
+  } else if (v.t === 'bak') {
+    p.bakken = (p.bakken || 0) + 1; log(`${p.name} gooit 30: een bak.`);
+    ui.over = { t: 'bak', name: p.name, s }; sfx.lose(); buzz([120, 80, 120]);
+  } else if (v.t === 'duik') {
+    p.duik++; log(`${p.name} duikt: ${s}.`);
+    ui.over = { t: 'duik', name: p.name, s, perfect }; sfx.dbl(); buzz(30);
+  } else {
+    p.dr += v.pen; log(`${p.name} gooit ${s} en drinkt ${v.pen}.`);
+    ui.over = { t: 'mis', name: p.name, s, pen: v.pen, dive: v.dive }; sfx.lose(); buzz([80, 60, 80]);
+  }
+}
+function dealDone(gifts) {
+  const p = cur(), t = state.t, parts = [];
+  Object.entries(gifts).forEach(([id, n]) => { if (n > 0) { byId(id).dr += n; parts.push(byId(id).name + ' ' + n); } });
+  p.ge += t.sp.total; log(`${p.name} deelt ${t.sp.total} uit${parts.length ? ': ' + parts.join(', ') : ''}.`);
+  ui.sheet = null; say('Uitgedeeld.'); nextPlayer();
+}
+
+/* ---------- gooien in de app ---------- */
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+const spread = n => Array.from({ length: n }, (_, j) => 900 + j * (650 / Math.max(1, n - 1))).sort(() => Math.random() - .5);
+function rollThrow() {
+  const t = state.t; pushUndo();
+  if (t.dice.length) {
+    t.dice.forEach((v, i) => { if (t.sel[i]) t.kept.push(v); });
+    if (t.kept.length >= 6) { t.dice = []; scored(sum(t.kept)); return; }
+  }
+  const left = 6 - t.kept.length, force = ui.force; ui.force = null;
+  t.dice = Array.from({ length: left }, (_, i) => force ? force[i] : d6()); t.n++;
+  t.sel = t.dice.map(() => false); t.lock = t.dice.map(() => false); t.forced = false;
+  // 3× een 1 in de eerste worp: verplicht duiken, de enen gaan vanzelf opzij.
+  if (t.n === 1 && R().verplicht && t.dice.filter(v => v === 1).length >= 3) { t.dice.forEach((v, i) => { if (v === 1) { t.sel[i] = true; t.lock[i] = true; } }); t.forced = true; }
+  ui.roll = { slots: t.dice.map((_, i) => i), vals: t.dice.slice(), durs: spread(left) };
+}
+function rollSpare() {
+  const sp = state.t.sp; pushUndo();
+  const force = ui.force; ui.force = null;
+  sp.dice = Array.from({ length: sp.left }, (_, i) => force ? force[i] : d6()); sp.n++;
+  sp.hits = sp.dice.map(v => v === sp.v);
+  const k = sp.hits.filter(Boolean).length;
+  sp.total += k * sp.v; sp.left -= k; sp.last = k;
+  if (sp.left === 0) sp.left = 6; // alles raak: alles mag opnieuw
+  ui.roll = { slots: sp.dice.map((_, i) => i), vals: sp.dice.slice(), durs: spread(sp.dice.length) };
+}
+function reveal() {
+  const t = state.t; ui.fresh = true;
+  if (t.phase === 'spare') { if (t.sp.last) { sfx.dbl(); buzz(30); } else sfx.womp(); }
+  else sfx.tick();
+  render();
+}
+
+/* ---------- weergave ---------- */
+const modeTog = () => B.tog2('mode', state.mode, 'app', 'eigen', 'App', 'Eigen', 'Stenen: ' + (state.mode === 'app' ? 'in de app' : 'eigen stenen'));
+
+function viewSetup() {
+  return `<main class="setup">${B.hubPill()}${B.alpha()}
+    ${B.cover(WM, '30er')}
+    ${B.names(state.names)}
+    <section class="block"><h2>Spel</h2><div class="set"><span>Stenen</span>${modeTog()}</div></section>
+    <button class="big" data-act="start">Spelen</button>
+  </main>`;
+}
+
+function viewThrow() {
+  const t = state.t, rolling = B.rolling || !!ui.roll, ks = sum(t.kept), selSum = sum(t.dice.filter((_, i) => t.sel[i])), nSel = t.sel.filter(Boolean).length;
+  let read;
+  if (rolling) read = `<div class="wait"><i></i><i></i><i></i></div>`;
+  else if (!t.dice.length) read = `<small>Zes stenen</small>`;
+  else read = `<b class="${ui.fresh ? 'pop' : ''}">${ks + selSum}</b><small>${nSel ? `+${selSum} opzij` : 'Tik een waarde om alle stenen daarvan te pakken'}${t.forced ? ' · <span class="chip2 hot">verplicht duiken</span>' : ''}</small>`;
+  return `<div class="dtable"><div class="dstage six" ${rolling ? 'data-act="skip"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
+      const has = i < t.dice.length;
+      const idle = !t.dice.length && !rolling && i < 6 - t.kept.length;
+      return B.cube(i, (has ? '' : idle ? 'idle' : 'empty') + (has && t.sel[i] ? ' sel' : ''), has && !rolling ? 'pick' : ''); }).join('')}</div>
+    <div class="read">${read}</div></div>
+    <div class="tray">${t.kept.length ? t.kept.map(v => B.die2(v)).join('') : '<span>Nog niets opzij</span>'}<b>${ks}</b></div>`;
+}
+function throwActs() {
+  const t = state.t, rolling = B.rolling || !!ui.roll, nSel = t.sel.filter(Boolean).length, all = t.dice.length && nSel === t.dice.length;
+  if (rolling) return `<button class="big" data-act="skip">Snel</button>`;
+  if (!t.dice.length) return `<button class="big" data-act="throw">Gooi</button>`;
+  return `<button class="big" data-act="throw" ${nSel ? '' : 'disabled'}>${all ? 'Klaar' : 'Gooi ' + (t.dice.length - nSel)}</button>`;
+}
+function viewSpare() {
+  const sp = state.t.sp, rolling = B.rolling || !!ui.roll, done = sp.n > 0 && !sp.last && !rolling;
+  let read;
+  if (rolling) read = `<div class="wait"><i></i><i></i><i></i></div>`;
+  else if (!sp.n) read = `<b class="gold">${sp.total}</b><small>${sp.v}-en sparen · ${sp.v} per steen</small>`;
+  else read = `<b class="${done ? '' : 'gold'} ${ui.fresh ? 'pop' : ''}">${sp.total}</b><small>${done ? 'Geen ' + sp.v + ' meer.' : `+${sp.last * sp.v} · nog ${sp.left} ${sp.left === 1 ? 'steen' : 'stenen'}`}</small>`;
+  return `<div class="dtable"><div class="dstage six" ${rolling ? 'data-act="skip"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
+      const has = i < sp.dice.length, idle = !sp.dice.length && !rolling && i < sp.left;
+      return B.cube(i, (has ? '' : idle ? 'idle' : 'empty') + (has && sp.hits[i] && !rolling ? ' hit' : '')); }).join('')}</div>
+    <div class="read">${read}</div></div>`;
+}
+function spareActs() {
+  const sp = state.t.sp, rolling = B.rolling || !!ui.roll, done = sp.n > 0 && !sp.last && !rolling;
+  if (rolling) return `<button class="big" data-act="skip">Snel</button>`;
+  return done ? `<button class="big" data-act="deal">Uitdelen (${sp.total})</button>` : `<button class="big" data-act="spare">Gooi ${sp.left}</button>`;
+}
+function viewEigen() {
+  const t = state.t;
+  if (t.phase === 'spare') {
+    const sp = t.sp; if (ui.ownSp == null) ui.ownSp = sp.total;
+    return `<div class="dtable"><div class="read" style="padding-top:18px"><small>${sp.v}-en sparen. Hoeveel slokken?</small></div>
+      <div class="pad"><button data-act="own-sp" data-d="-${sp.v}" aria-label="Minder">−</button><output>${ui.ownSp}</output><button data-act="own-sp" data-d="${sp.v}" aria-label="Meer">+</button></div></div>`;
+  }
+  if (!ui.own) ui.own = 31;
+  return `<div class="dtable"><div class="read" style="padding-top:18px"><small>Eindscore van de zes stenen</small></div>
+    <div class="pad"><button data-act="own" data-d="-1" aria-label="Minder">−</button><output>${ui.own}</output><button data-act="own" data-d="1" aria-label="Meer">+</button></div></div>`;
+}
+function eigenActs() { return state.t.phase === 'spare' ? `<button class="big" data-act="own-sp-ok">Uitdelen</button>` : `<button class="big" data-act="own-ok">Score ${ui.own || 31}</button>`; }
+
+function viewGame() {
+  const t = state.t, p = cur(), spare = t.phase === 'spare', punch = ui.punch; ui.punch = false;
+  const num = spare ? t.sp.total : sum(t.kept);
+  return `${B.top(WM, undo.length)}${B.alpha()}
+  <section class="stage">
+    <div class="buoy ${punch ? 'punch' : ''}" style="--glow:${spare ? 14 : 0};--num:${spare ? 'var(--gold)' : 'var(--cream)'}" role="img" aria-label="${spare ? 'Gespaard' : 'Score'} ${num}">
+      ${B.buoySvg()}<span class="hole"><span class="lbl">${spare ? 'Slokken' : 'Score'}</span><strong class="num">${num}</strong></span></div>
+    <dl class="fields">
+      <div><dt class="lab">Ronde</dt><dd class="mono">${String(state.round).padStart(2, '0')}</dd></div>
+      <div><dt class="lab">${spare ? 'Sparen' : 'Doel'}</dt><dd class="mono">${spare ? t.sp.v + '-en' : R().doel + ' / ' + R().duik}</dd></div>
+      <div><dt class="lab">Worp</dt><dd class="mono">${spare ? t.sp.n : t.n}</dd></div>
+    </dl>
+  </section>
+  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${spare ? 'spaart ' + t.sp.v + '-en' : 'aan de beurt'}</small></div>${modeTog()}</div>
+  ${state.mode === 'eigen' ? viewEigen() : spare ? viewSpare() : viewThrow()}
+  <ul class="list">${state.players.map(q => B.prow(q, { now: q.id === p.id, tags: (q.id === p.id ? '<em class="tag">beurt</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : ''), sub: `${q.ge} uitgedeeld${q.best ? ' · beste <b>' + q.best + '</b>' : ''}`, num: q.dr, unit: slok(q.dr) })).join('')}</ul>
+  <footer class="bottom">${state.mode === 'eigen' ? eigenActs() : spare ? spareActs() : throwActs()}
+    <div class="foot2"><span style="flex:1"></span><button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div>
+  </footer>`;
+}
+
+function awards() {
+  const ps = state.players, out = [];
+  const best = k => { const mx = Math.max(...ps.map(p => p[k])); if (mx < 1) return null; const w = ps.filter(p => p[k] === mx); return { names: andList(w.map(p => p.name)), v: mx }; };
+  const d = best('duik'), g = best('ge'), s = best('dr'), b = best('best'), k = best('bakken');
+  if (b) out.push(['Topworp', b.names, String(b.v)]);
+  if (g) out.push(['Uitdeler', g.names, g.v + ' uitgedeeld']);
+  if (d) out.push(['Duiker', d.names, d.v + '× gedoken']);
+  if (s) out.push(['Dorstig', s.names, s.v + ' ' + slok(s.v)]);
+  if (k) out.push(['Bakkentrekker', k.names, k.v === 1 ? 'een bak' : k.v + ' bakken']);
+  return out;
+}
+function viewEnd() {
+  const ps = state.players.slice().sort((a, b) => a.dr - b.dr), min = ps[0].dr, win = ps.filter(p => p.dr === min), aw = awards(), wn = andList(win.map(p => p.name));
+  return `<main class="over">${B.hubPill()}${B.alpha()}
+    <header class="hero"><span class="lab">Na ${state.round} ${state.round === 1 ? 'ronde' : 'rondes'}</span><h1><em>Spel</em> klaar</h1></header>
+    <section class="champ"><span class="cr">${B.ICON.crown}</span><span class="ct"><span class="lab">Minst gedronken</span><b style="font-size:${B.fs(wn, 34, 9)}px">${esc(wn)}</b><small>${min} ${slok(min)}</small></span></section>
+    <ol class="rank">${ps.map((p, i) => `<li class="${p.dr === min ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${p.dr === min ? '<em class="tag win">minst</em>' : ''}</span><span class="s">${p.dr}</span></li>`).join('')}</ol>
+    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${B.fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
+    <button class="big" data-act="rematch">Revanche</button>
+    <div class="grid2">
+      <button class="ghost" data-act="sheet" data-v="stand">Verloop</button>
+      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
+      <button class="ghost wide" data-act="new">Andere spelers</button>
+    </div>
+  </main>`;
+}
+
+function viewSheet() {
+  const s = ui.sheet; if (!s) return '';
+  const rules = R(); let body = '';
+  if (s.t === 'deal') {
+    const p = cur(), tot = state.t.sp.total, g = ui.gifts, left = tot - sum(Object.values(g));
+    body = `<h3>Uitdelen <em>${tot}</em></h3>
+      <div class="left"><span>Nog te verdelen</span><b class="${left ? '' : 'zero'}">${left}</b></div>
+      <ul class="deal">${alive().map(q => `<li style="--c:${q.color}"><span class="av">${esc(B.ini(q.name))}</span><span class="n">${esc(q.name)}${q.id === p.id ? '<small>zelf</small>' : ''}</span><div class="pstep"><button class="dn" data-act="gift" data-id="${q.id}" data-d="-1" ${g[q.id] ? '' : 'disabled'} aria-label="Minder aan ${esc(q.name)}">&minus;</button><output>${g[q.id] || 0}</output><button class="up" data-act="gift" data-id="${q.id}" data-d="1" ${left ? '' : 'disabled'} aria-label="Meer aan ${esc(q.name)}">+</button></div></li>`).join('')}</ul>
+      <h2>Gelijk verdelen</h2><div class="grid2"><button class="ghost" data-act="gift-even">Over de rest</button><button class="ghost" data-act="gift-even" data-v="all">Over iedereen</button></div>
+      <button class="big" data-act="gift-ok" ${left ? 'disabled' : ''}>Bevestig</button>`;
+    return B.sheet(body, false);
+  }
+  if (s.t === 'stand') {
+    const ps = state.players.slice().sort((a, b) => b.dr - a.dr);
+    body = `<h3>Stand</h3>
+      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.dr}</span></li>`).join('')}</ol>
+      ${B.chart(state.hist, state.players) ? `<h2>Verloop</h2>${B.chart(state.hist, state.players)}` : ''}
+      <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
+  }
+  if (s.t === 'player') {
+    const p = byId(s.id); if (!p) { ui.sheet = null; return ''; }
+    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(B.ini(p.name))}</span><span style="font-size:${B.fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+      ${B.pstats([['Gedronken', p.dr], ['Uitgedeeld', p.ge], ['Gedoken', p.duik], ['Beste', p.best]])}
+      <h2>Slokken corrigeren</h2>${B.pstep('adj', p.id, p.dr, slok(p.dr))}
+      <p class="secnote">Alleen voor correcties.</p>
+      <div class="adm"><h2>Speler</h2>
+        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
+        ${state.screen === 'game' ? `<button class="ghost ${p.out ? '' : 'bad'}" data-act="tog-out" data-id="${p.id}">${p.out ? 'Doet weer mee' : 'Stopt ermee'}</button>` : ''}</div>`;
+  }
+  if (s.t === 'rules') {
+    body = `<h3>Regels <em>30er</em></h3><div class="rules">
+      <p>Zes stenen. Na elke worp leg je minstens één waarde opzij en gooi je de rest opnieuw. Pak je een waarde, dan pak je alle stenen met die waarde.</p>
+      <p>Doel: <b>${rules.doel}</b> of hoger, of duiken tot <b>${rules.duik}</b>${rules.tienTelt ? ' of lager' : ' (eronder)'}.</p>
+      <p>Daartussen drink je wat je onder de ${rules.basis} zit: 29 is ${rules.basis - 29} ${slok(rules.basis - 29)}.${rules.dertigBak ? ' Precies <b>30</b> is een bak.' : ''} Bij een mislukte duik telt elk punt boven ${rules.duik} ×${rules.factor}; je drinkt de laagste van de twee${rules.max ? ', max ' + rules.max : ''}.</p>
+      ${rules.eenGetal ? '<p>Per worp leg je <b>één getal</b> opzij, wel alle stenen met dat getal.</p>' : ''}
+      ${rules.verplicht ? '<p>Drie enen in de eerste worp: verplicht duiken.</p>' : ''}
+      <p><b>${rules.doel}+</b>: sparen. ${rules.doel} spaart enen, ${rules.doel + 1} tweeën, tot ${rules.doel + 5} zessen. Je begint ${rules.start === 'waarde' ? 'op die waarde' : 'op 0'}. Elke gegooide steen met die waarde telt zijn ogen als slokken en gaat opzij. Geen raak, dan stop je. Alles raak, dan alles opnieuw.</p>
+      <p>De gespaarde slokken deel je uit, ook aan jezelf. 6× een 1 en 6× een 6: regel nog open.</p></div>`;
+  }
+  if (s.t === 'settings') {
+    body = `<h3>Instellingen</h3>
+      <div class="set"><span>Stenen</span>${modeTog()}</div>
+      <h2>Nog open regels</h2>
+      ${B.sw('rsw', 'dertigBak', 'Precies 30 is een bak', rules.dertigBak)}
+      <div class="set col"><span>Slokken tellen vanaf</span>${B.seg('rule-n', rules.basis, [[30, '30'], [31, '31']], 'basis')}</div>
+      ${B.sw('rsw', 'tienTelt', 'Precies 10 is gedoken', rules.tienTelt)}
+      ${B.step('rstep', 'factor', 'Mislukte duik ×', rules.factor, 1, 4)}
+      ${B.step('rstep', 'max', 'Max slokken', rules.max, 0, 20, rules.max || '∞')}
+      <div class="set col"><span>Sparen begint op</span>${B.seg('rule', rules.start, [['waarde', 'De waarde'], ['nul', '0']], 'start')}</div>
+      ${B.sw('rsw', 'eenGetal', 'Eén getal per worp', rules.eenGetal)}
+      ${B.sw('rsw', 'verplicht', '3× 1 = verplicht duiken', rules.verplicht)}
+      <button class="ghost" data-act="rules-reset">Standaard</button>
+      <h2>App</h2>
+      ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
+      ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
+      ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
+      <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
+      <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
+      <p class="secnote" style="text-align:center;margin-top:0">30er ${VERSION}</p>`;
+  }
+  if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
+  if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
+      <button class="big" data-act="end-finish">Afmaken</button>
+      <button class="ghost bad" data-act="end-del">${ui.confirmDel ? 'Zeker? Tik nog een keer' : 'Verwijderen'}</button>`;
+  return B.sheet(body);
+}
+
+function viewOver() {
+  const o = ui.over; if (!o) return '';
+  if (o.t === 'bak') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Bak<br>trekken</span><span class="lab">Precies 30</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} trekt een bak</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+  if (o.t === 'duik') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.perfect ? 'Per<br>fect' : 'Gedoken'}</span><span class="lab">${o.perfect ? '6× een 1' : 'Duik gehaald'}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)}: ${o.s}</b><p>Geen slokken.</p><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.s}</span><span class="lab">${o.dive ? 'Duik mislukt' : 'Geen 31'}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} drinkt ${o.pen}</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+}
+
+function render() {
+  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame();
+  $layer.innerHTML = viewSheet() + viewOver();
+  if (ui.lastScreen !== state.screen) { ui.lastScreen = state.screen; window.scrollTo(0, 0); }
+  ui.fresh = false;
+  save();
+  if (ui.roll) { const R0 = ui.roll; ui.roll = null; requestAnimationFrame(() => B.roll(R0.slots, R0.vals, R0.durs, reveal)); }
+  if (ui.burst) { ui.burst = false; requestAnimationFrame(() => B.burst(document.querySelector('.dtable'))); }
+}
+
+/* ---------- acties ---------- */
+const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, mode: state.mode, sound: state.sound, buzz: state.buzz, seen: state.seen });
+const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, ${state.mode}` : state.screen;
+B.fbInit('30er', VERSION, fbCtx);
+const acts = {
+  'fb-type'(el) { B.fb.type = el.dataset.v; },
+  'fb-send'(el, e) { if (!B.fbSend(el, '30er', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
+  'add-name'() { state.names.push(''); setTimeout(() => { const el = document.getElementById('name-' + (state.names.length - 1)); el && el.focus(); }); },
+  'rm-name'(el) { state.names.splice(+el.dataset.i, 1); },
+  mode(el) { state.mode = el.dataset.v; ui.own = null; ui.ownSp = null; },
+  start() { B.audio(); startGame(); },
+  undo() { if (B.rolling) return false; doUndo(); },
+  sheet(el) { B.skip(); ui.sheet = { t: el.dataset.v }; ui.confirmDel = false; },
+  close() { ui.sheet = null; },
+  none() { return false; },
+  skip() { B.skip(); return false; },
+  // Pak je een waarde, dan pak je alle stenen met die waarde.
+  pick(el) {
+    const t = state.t, v = t.dice[+el.dataset.i];
+    if (t.lock[+el.dataset.i]) { say('Verplicht duiken: de enen blijven opzij.'); return false; }
+    const on = !t.sel[+el.dataset.i];
+    // Eén getal per worp: een ander getal kiezen vervangt de keuze. Bij verplicht duiken zijn de enen al het getal.
+    if (on && R().eenGetal) {
+      if (t.lock.some(Boolean)) { say('Je legt deze worp de enen al opzij.'); return false; }
+      t.dice.forEach((x, i) => { if (x !== v && !t.lock[i]) t.sel[i] = false; });
+    }
+    t.dice.forEach((x, i) => { if (x === v && !t.lock[i]) t.sel[i] = on; });
+    sfx.tick();
+  },
+  throw() { if (B.rolling) { B.skip(); return false; } B.audio(); const t = state.t; if (t.dice.length && !t.sel.some(Boolean)) { say('Leg minstens één waarde opzij.'); return false; } rollThrow(); },
+  spare() { if (B.rolling) { B.skip(); return false; } B.audio(); rollSpare(); },
+  deal() { ui.gifts = {}; ui.sheet = { t: 'deal' }; },
+  gift(el) { const g = ui.gifts, id = el.dataset.id; g[id] = Math.max(0, (g[id] || 0) + +el.dataset.d); },
+  'gift-even'(el) {
+    // Over de rest, of over iedereen inclusief jezelf. Wat overblijft gaat eerst naar de anderen.
+    const p = cur(), others = alive().filter(q => q.id !== p.id), who = el.dataset.v === 'all' ? others.concat([p]) : others, tot = state.t.sp.total; ui.gifts = {};
+    who.forEach((q, i) => ui.gifts[q.id] = Math.floor(tot / who.length) + (i < tot % who.length ? 1 : 0));
+  },
+  'gift-ok'() { pushUndo(); dealDone(ui.gifts); },
+  own(el) { ui.own = Math.max(6, Math.min(36, (ui.own || 31) + +el.dataset.d)); },
+  'own-ok'() { pushUndo(); const s = ui.own || 31; ui.own = null; state.t.kept = [s]; scored(s); },
+  'own-sp'(el) { ui.ownSp = Math.max(0, (ui.ownSp || 0) + +el.dataset.d); },
+  'own-sp-ok'() { state.t.sp.total = ui.ownSp || 0; ui.ownSp = null; if (!state.t.sp.total) { nextPlayer(); return; } acts.deal(); },
+  'over-ok'() { ui.over = null; pushUndo(); nextPlayer(); },
+  player(el) { ui.sheet = { t: 'player', id: el.dataset.id }; },
+  adj(el) { pushUndo(); const p = byId(el.dataset.id); p.dr = Math.max(0, p.dr + +el.dataset.d); },
+  rename(el) { const v = (document.getElementById('rename').value || '').trim(); if (!v) return; pushUndo(); byId(el.dataset.id).name = v; ui.sheet = null; },
+  'tog-out'(el) {
+    const p = byId(el.dataset.id); if (!p.out && alive().length <= 2) { say('Minstens twee spelers.'); return; }
+    const was = cur(); pushUndo(); p.out = !p.out; ui.sheet = null;
+    const i = alive().indexOf(was); state.cur = i >= 0 ? i : state.cur % alive().length;
+    if (p.id === was.id && p.out) state.t = newTurn();
+  },
+  rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
+  'rule-n'(el) { pushUndo(); R()[el.dataset.k] = +el.dataset.v; },
+  rsw(el) { pushUndo(); R()[el.dataset.k] = !R()[el.dataset.k]; },
+  gsw(el) { state[el.dataset.k] = !state[el.dataset.k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (el.dataset.k === 'sound' && state.sound) sfx.tick(); if (el.dataset.k === 'buzz') buzz(40); },
+  rstep(el) { pushUndo(); const k = el.dataset.k; R()[k] = Math.max(0, R()[k] + +el.dataset.d); },
+  'rules-reset'() { pushUndo(); state.rules = DEF(); say('Standaardregels.'); },
+  'add-player'() {
+    const inp = document.getElementById('add-player'), name = inp && inp.value.trim(); if (!name) return;
+    pushUndo(); const p = mkPlayer(name, state.players.length); state.players.push(p); state.hist.forEach(h => h[p.id] = 0);
+    say(name + ' doet mee.');
+  },
+  'end-finish'() { pushUndo(); ui.sheet = null; ui.over = null; state.screen = 'end'; sfx.mex(); },
+  'end-del'() { if (!ui.confirmDel) { ui.confirmDel = true; return; } pushUndo(); state = Object.assign(blank(), keepSet()); ui.sheet = null; ui.over = null; },
+  rematch() { startGame(state.players.map(p => p.name)); },
+  new() { pushUndo(); state = Object.assign(blank(), keepSet()); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const f = acts[el.dataset.act]; if (!f) return;
+  if (f(el, e) === false) return;
+  render();
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'pick') { e.preventDefault(); if (acts.pick(e.target) !== false) render(); }
+  if (e.key === 'Enter' && e.target.id === 'add-player') { acts['add-player'](); render(); }
+});
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
+
+B.sea.pauseWhen(() => B.rolling || !!ui.sheet || !!ui.over);
+load(); B.sea.start();
+const mm = v => String(v || '').split('.').slice(0, 2).join('.');
+if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
+state.seen = VERSION;
+render();
+window.__31 = { get state() { return state; }, ui, force: v => { ui.force = v; } };
+}
+</script>
+</body>
+</html>

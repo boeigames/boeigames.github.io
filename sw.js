@@ -1,0 +1,78 @@
+// Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
+const VERSION = '730f50b7e3';
+const CACHE = 'boei-' + VERSION;
+const ASSETS = [
+  './',
+  '30er/index.html',
+  'boei.css',
+  'dice3d.js',
+  'fonts/alfa-slab-one-latin-400-normal.woff2',
+  'fonts/bodoni-moda-latin-400-italic.woff2',
+  'fonts/bodoni-moda-latin-500-normal.woff2',
+  'fonts/cg-lining.css',
+  'fonts/cormorant-garamond-latin-500-normal.woff2',
+  'fonts/cormorant-garamond-latin-600-italic.woff2',
+  'fonts/cormorant-garamond-latin-600-normal.woff2',
+  'fonts/cormorant-garamond-latin-700-normal.woff2',
+  'fonts/courier-prime-latin-400-normal.woff2',
+  'fonts/courier-prime-latin-700-normal.woff2',
+  'fonts/fonts.css',
+  'fonts/inter-latin-400-normal.woff2',
+  'fonts/inter-latin-500-normal.woff2',
+  'fonts/inter-latin-600-normal.woff2',
+  'fonts/inter-latin-700-normal.woff2',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/icon-maskable.svg',
+  'icons/icon.svg',
+  'index.html',
+  'kit.js',
+  'krokodiller/croc.js',
+  'krokodiller/index.html',
+  'manifest.webmanifest',
+  'mexxer/index.html',
+  'pwa.js',
+  'toeper/index.html',
+  'vendor/three/LICENSE',
+  'vendor/three/addons/environments/RoomEnvironment.js',
+  'vendor/three/addons/geometries/RoundedBoxGeometry.js',
+  'vendor/three/three.module.min.js',
+  '30er/',
+  'krokodiller/',
+  'mexxer/',
+  'toeper/'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('boei-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Pagina's: eerst het netwerk (dan zie je updates meteen), offline uit de cache.
+// De rest (css, js, lettertypes, 3D): eerst de cache, die is per versie volledig.
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./')))
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }))
+  );
+});

@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOEPer</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#172844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOEI">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../pwa.js" defer></script>
+<style>
+:root{
+  /* BOEI reispaspoort style. Layout: navy passport cover with seigaiha waves for the table view (lifebuoy carries the stake, turflijst below, one big button at the bottom); every sheet is a cream passport page with gold hairlines and burgundy stamps. Single committed world by choice. */
+  --navy:#172844;
+  --navy-2:#1a2d4e;
+  --cream:#f4efe2;
+  --gold:#c8a25a;
+  --red:#8f2a2b;
+  --fg:var(--cream);
+  --mut:#9eabc2;
+  --lab:var(--gold);
+  --rule:rgba(200,162,90,.34);
+  --panel:rgba(244,239,226,.05);
+  --danger:#e99086;
+  --ok:#a8d0ae;
+  --btn:var(--gold);
+  --btn-fg:var(--navy);
+  --ink:#14233f;
+  --card:rgba(26,45,78,.9);
+  --display:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Courier Prime','Courier New',monospace;
+  color-scheme:dark;
+}
+.paper{
+  --fg:#14233f; --mut:#7b7260; --lab:#9a7b3a; --rule:rgba(154,123,58,.45); --panel:rgba(20,35,63,.045);
+  --danger:#8f2a2b; --ok:#2f6b4f; --btn:#14233f; --btn-fg:#f4efe2;
+  background:var(--cream); color:var(--fg); color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--navy);
+  color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4;
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+*,::before,::after{font-feature-settings:"lnum" 1 !important}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#sea{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+body.shake #app{animation:shake .42s}
+@keyframes shake{10%{transform:translate(-6px,3px) rotate(-.5deg)}30%{transform:translate(5px,-3px) rotate(.4deg)}50%{transform:translate(-3px,2px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
+
+/* ---------- shared ---------- */
+.lab,h2{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--lab)}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--c);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--body);font-weight:700;font-size:15px;line-height:1;font-variant-numeric:lining-nums tabular-nums;text-align:center;box-shadow:0 0 0 1px var(--rule), 0 0 0 3px transparent}
+.big{width:100%;padding:17px 16px 16px;border-radius:4px;background:var(--btn);color:var(--btn-fg);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.16em;text-transform:uppercase;box-shadow:inset 0 0 0 3px var(--btn), inset 0 0 0 4px color-mix(in srgb,var(--btn-fg) 45%,transparent);transition:transform .08s, filter .08s}
+.big:active{transform:translateY(2px);filter:brightness(.9)}
+.ghost{padding:13px 12px 12px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.ghost:active{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.ghost[disabled]{opacity:.35}
+.ghost.bad{color:var(--danger)}
+.rule{height:1px;background:var(--rule);border:0}
+.wave{height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 5 Q6 1 12 5 T24 5' fill='none' stroke='%23c8a25a' stroke-width='1.3'/%3E%3C/svg%3E") 0 0/24px 10px repeat-x;opacity:.75}
+.wm{font-family:var(--display);font-weight:600;letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+.wm i{font-family:var(--display);font-style:italic;font-weight:600;letter-spacing:.02em;color:var(--cream);font-size:1.02em;margin-left:.04em}
+.stamp{flex:none;width:62px;height:62px;border-radius:50%;border:1.5px dashed var(--red);box-shadow:inset 0 0 0 3px var(--cream), inset 0 0 0 4px rgba(143,42,43,.55);color:var(--red);display:grid;place-content:center;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.14em;line-height:1.5;text-transform:uppercase;transform:rotate(-12deg);background:var(--cream)}
+
+/* ---------- setup ---------- */
+.setup{flex:1;overflow-y:auto;padding:26px 20px 28px;display:flex;flex-direction:column;gap:24px}
+.cover{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 16px 20px;border:1px solid var(--cream);outline:2px solid var(--red);outline-offset:2px;margin:4px}
+.cover .club{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.6em;margin-right:-.6em}
+.cover .short{width:56px;height:1.5px;background:var(--gold)}
+.cover svg{width:92px;height:92px;margin:8px 0 2px;rotate:-13deg;animation:swing 3s ease-in-out infinite alternate,bob 1.5s ease-in-out infinite alternate}
+@keyframes swing{from{rotate:-13deg}to{rotate:13deg}}
+@keyframes bob{from{translate:0 0}to{translate:0 -4px}}
+.cover .wm{font-size:clamp(46px,15vw,64px);line-height:1}
+.cover .lab{color:var(--cream);letter-spacing:.34em}
+.cover p{color:var(--mut);font-size:14.5px;max-width:30ch;margin-top:4px}
+.block{display:flex;flex-direction:column;gap:12px}
+.names{list-style:none;display:flex;flex-direction:column;gap:8px}
+.names li{display:flex;gap:10px;align-items:center}
+.names input,.field input{flex:1;min-width:0;padding:13px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font-weight:600}
+.names input::placeholder,.field input::placeholder{color:var(--mut);font-weight:400;opacity:.8}
+.x{flex:none;width:40px;height:40px;border-radius:4px;color:var(--mut);font-size:22px;line-height:1}
+.x:active{background:var(--panel)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.eleven{position:relative;display:flex;align-items:baseline;justify-content:center;gap:12px;width:100%;padding:16px 16px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);overflow:hidden;transition:transform .15s}
+.eleven b{font-family:var(--mono);font-weight:700;font-size:48px;line-height:.9}
+.eleven span{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.eleven:active{transform:scale(.98)}
+.eleven.on{border-color:transparent;color:#fff;background:linear-gradient(100deg,#ff3b3b,#ff9a1f,#ffe23b,#3bd16f,#2fa8ff,#7b5cff,#e24bff,#ff3b3b) 0 0/300% 100%;animation:rainbow 3s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.55) inset,0 8px 28px rgba(180,90,255,.45)}
+.eleven.on b{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 18px rgba(255,255,255,.6)}
+.eleven.on span{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.eleven.on::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -150% 0/200% 100% no-repeat;animation:shine 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes rainbow{to{background-position:300% 0}}
+@keyframes shine{to{background-position:250% 0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-width:52px;padding:10px 12px 8px;border-radius:4px;border:1px solid var(--rule);font-family:var(--mono);font-weight:700;font-size:17px;background:var(--panel)}
+.chip.on{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
+.step{display:flex;align-items:center;gap:4px;margin-left:auto}
+.step button{width:40px;height:40px;border-radius:4px;border:1px solid var(--rule);font-size:20px;font-weight:600}
+.step output{min-width:40px;text-align:center;font-family:var(--mono);font-weight:700;font-size:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{padding:12px 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);line-height:1.35}
+.seg button.on{background:var(--btn);color:var(--btn-fg)}
+
+/* ---------- game ---------- */
+.top{display:flex;align-items:center;gap:6px;padding:12px 14px 2px}
+.top .wm{font-size:24px;margin-right:auto;line-height:1}
+.ic.hubback{width:36px;color:var(--fg)}
+.hubback svg,.hubpill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hubpill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);color:var(--fg);text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.ic{width:44px;height:44px;border-radius:4px;display:grid;place-items:center;border:1px solid var(--rule);background:var(--panel);font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold)}
+.ic:active{background:rgba(244,239,226,.14)}
+.ic[disabled]{opacity:.3}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.stage{display:flex;align-items:center;gap:18px;padding:10px 18px 14px}
+.fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fields div{display:flex;flex-direction:column;gap:3px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.fields div:last-child{border-bottom:0;padding-bottom:0}
+.fields dd{font-family:var(--display);font-weight:600;font-size:23px;letter-spacing:.05em;text-transform:uppercase;line-height:1.08;overflow-wrap:break-word}
+.fields dd.mono{font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:0}
+.fields dd.sm{font-size:17px;color:var(--mut)}
+.buoy{position:relative;flex:none;width:150px;height:150px;border-radius:50%;filter:drop-shadow(0 0 calc(var(--glow) * 1px) rgba(200,162,90,.75)) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.buoy svg{position:absolute;inset:0;width:100%;height:100%;animation:drift 9s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.buoy .hole{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1px;color:var(--num)}
+.buoy .lbl{font-size:7.5px;font-weight:600;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:var(--gold)}
+.buoy .num{font-family:var(--mono);font-weight:700;font-size:50px;line-height:.86}
+.buoy:active{transform:scale(.96)}
+.buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1)}
+.buoy.punch .num{animation:flip .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes whirl{0%{transform:rotate(-200deg) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-7deg)}}
+@keyframes flip{0%{transform:translateY(-24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+@keyframes punch{0%{transform:scale(.8)}55%{transform:scale(1.05)}100%{transform:none}}
+.ripple{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold);pointer-events:none;animation:ripple .9s ease-out forwards}
+.ripple.r2{animation-delay:.16s}
+.ripple.r3{animation-delay:.32s}
+@keyframes ripple{from{transform:scale(1);opacity:.9}to{transform:scale(2.3);opacity:0}}
+
+.shame{margin:0 14px 10px;display:flex;align-items:center;gap:12px;padding:7px 12px 7px 9px;border-radius:4px;text-align:left;box-shadow:0 0 0 1px var(--cream), 0 0 0 3px var(--red), 0 8px 18px rgba(0,0,0,.3)}
+.shame:active{transform:scale(.985)}
+.shame .sh-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.shame .sh-t b{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;line-height:1.1;overflow-wrap:break-word}
+.shame .sh-t small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.shame .sh-go{flex:none;color:var(--red);width:18px;height:18px}
+.shame .sh-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shame.empty .stamp{opacity:.4}
+.shame.arm{box-shadow:0 0 0 1px var(--cream), 0 0 0 3px var(--gold), 0 8px 18px rgba(0,0,0,.3);animation:armpulse 2.4s ease-in-out infinite}
+.shame.arm .stamp{border-color:#9a7b3a;color:#9a7b3a;box-shadow:inset 0 0 0 3px var(--cream), inset 0 0 0 4px rgba(154,123,58,.55)}
+.shame.arm .sh-go{color:#9a7b3a}
+@keyframes armpulse{50%{box-shadow:0 0 0 1px var(--cream), 0 0 0 3px var(--gold), 0 0 26px rgba(252,192,35,.45)}}
+.armrow{display:flex;gap:7px;align-items:stretch}
+.armrow .tog{flex:1;min-width:0}
+.armrow .newc{flex:none;width:86px;padding:6px 6px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.3;color:var(--lab)}
+.armrow .newc[disabled]{opacity:.4}
+.armrow .newc.done{background:var(--btn);color:var(--btn-fg);border-color:var(--btn);opacity:1}
+.shame.empty .sh-t b{color:var(--mut)}
+.shame.hit{animation:hit .7s ease-out}
+.shame.hit .stamp{animation:stampit .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{0%{transform:scale(1.05);filter:brightness(1.15)}100%{transform:none}}
+@keyframes stampit{0%{transform:rotate(-40deg) scale(3);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+
+.list{flex:1;overflow-y:auto;list-style:none;padding:2px 14px 10px;display:flex;flex-direction:column;gap:7px}
+.p{display:flex;align-items:stretch;gap:8px;border-radius:5px;background:var(--card);border:1px solid var(--rule);padding:6px;transition:opacity .25s}
+.p-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:5px 4px 5px 5px;text-align:left;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.p{position:relative;will-change:transform}
+.p.shift{transition:transform .18s ease}
+.p.dragging{z-index:5;transition:none;box-shadow:0 0 0 2px var(--gold),0 16px 32px rgba(0,0,0,.45);background:var(--navy-2)}
+.p.dragging .p-main{cursor:grabbing}
+.p.holding{animation:hold .42s ease-out}
+@keyframes hold{to{transform:scale(1.025)}}
+body.reorder .list{touch-action:none}
+/* player menu */
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pstats div{display:flex;flex-direction:column;gap:3px;padding:9px 8px 8px;border-radius:4px;background:var(--panel);border:1px solid var(--rule);min-width:0}
+.pstats b{font-family:var(--mono);font-weight:700;font-size:21px;line-height:1}
+.pstats b small{font-size:11px;color:var(--mut);font-weight:400}
+.pstats span{font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lab)}
+.pstats .bar{height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden;margin-top:2px}
+.pstats .bar i{display:block;height:100%;width:var(--w);background:var(--c)}
+.pstats .warn b{color:var(--danger)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{--a:var(--fg);display:flex;align-items:center;gap:11px;padding:12px 12px;border-radius:5px;text-align:left;background:color-mix(in srgb,var(--a) 9%,transparent);border:1.5px solid color-mix(in srgb,var(--a) 55%,transparent);color:var(--fg);min-width:0}
+.act .ico{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#fff}
+.act .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.act .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.act b{font-size:14.5px;font-weight:700;line-height:1.2}
+.act small{font-size:12px;color:var(--mut);line-height:1.25}
+.act:active{filter:brightness(.92);transform:translateY(1px)}
+.act[disabled]{opacity:.42;filter:grayscale(.6)}
+.act.wide{grid-column:1/-1}
+.act.toep{--a:#8f2a2b}
+.act.win{--a:#2f6b4f}
+.act.was{--a:#9a7b3a}
+:root[data-skin="neutral"] .act.toep{--a:#c0392b}
+:root[data-skin="neutral"] .act.win{--a:#23794a}
+:root[data-skin="neutral"] .act.was{--a:#8a6d1f}
+.pstep{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;padding:6px;border-radius:5px;border:1px solid var(--rule);background:var(--panel)}
+.pstep button{height:48px;border-radius:4px;font-family:var(--mono);font-weight:700;font-size:20px;border:1.5px solid}
+.pstep .dn{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.pstep .up{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.pstep button[disabled]{opacity:.35}
+.pstep output{text-align:center;font-family:var(--mono);font-weight:700;font-size:30px;line-height:1}
+.pstep output small{display:block;font-family:var(--body);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.secnote{font-size:12.5px;color:var(--mut);margin-top:-6px}
+.adm{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px dashed var(--rule)}
+.adm .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ghost.ic2{display:flex;align-items:center;justify-content:center;gap:8px}
+.ghost.ic2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.p-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.p-name{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow-wrap:break-word;line-height:1.15}
+.tag{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:3px 6px 2px;border-radius:2px;border:1px solid var(--rule);color:var(--lab);white-space:nowrap}
+.tag.warn{background:var(--red);border-color:var(--red);color:var(--cream)}
+.tag.dim{color:var(--mut)}
+.p-pts{flex:none;text-align:right;font-family:var(--mono);color:var(--mut);font-size:12px}
+.p-pts b{display:block;font-weight:700;font-size:27px;line-height:.95;color:var(--fg)}
+.klop{flex:none;width:62px;border-radius:4px;background:var(--red);color:var(--cream);font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.14em;box-shadow:inset 0 0 0 3px var(--red), inset 0 0 0 4px rgba(244,239,226,.4);transition:transform .08s, filter .08s}
+.klop:active{transform:translateY(2px);filter:brightness(.85)}
+.klop[disabled]{background:none;box-shadow:none;border:1px dashed var(--rule);color:var(--mut);font-family:var(--body);font-weight:600;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;line-height:1.3;padding:0 3px}
+.p.folded{opacity:.5}
+.p.out{opacity:.38}
+.p.out .p-name{text-decoration:line-through}
+.p.pover{border-color:var(--danger)}
+.p.pover .p-pts b{color:var(--danger)}
+
+.turven{display:flex;flex-wrap:wrap;gap:4px 10px;min-height:17px}
+.turf{position:relative;display:inline-flex;gap:4.5px;height:17px;padding:0 2px}
+.turf i{width:2.5px;height:100%;border-radius:2px;background:var(--fg);opacity:.14}
+.turf i:nth-child(2n){transform:rotate(4deg)}
+.turf i:nth-child(3n){transform:rotate(-5deg)}
+.turf b{position:absolute;left:-2px;right:-2px;top:calc(50% - 1.25px);height:2.5px;border-radius:2px;background:var(--fg);opacity:.14;transform:rotate(-22deg)}
+.turf .on{opacity:1}
+.p.pover .turf .on{background:var(--danger)}
+.turf .new{animation:draw .38s ease-out backwards}
+@keyframes draw{from{clip-path:inset(0 0 100% 0);opacity:1}to{clip-path:inset(0)}}
+
+.addrow{list-style:none}
+.addrow button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 12px;border-radius:5px;border:1.5px dashed var(--rule);color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.addrow button span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed currentColor;font-size:17px;font-weight:600;letter-spacing:0;line-height:1}
+.addrow button:active{background:var(--panel);color:var(--fg)}
+.foot2{display:flex;align-items:center;gap:10px}
+.foot2 .hint{flex:1;text-align:left;font-size:12px}
+.wasbtn{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border-radius:4px;border:1.5px solid color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.wasbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wasbtn:active{background:color-mix(in srgb,var(--gold) 24%,transparent)}
+.wasbtn[disabled]{opacity:.35}
+.endbtn{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:11px 10px;border-radius:4px;border:1px solid var(--rule);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.endbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.endbtn:active{background:var(--panel)}
+.endopt{display:flex;flex-direction:column;gap:4px;padding:14px 14px;border-radius:5px;text-align:left;border:1.5px solid var(--rule);background:var(--panel)}
+.endopt b{font-size:15.5px;font-weight:700}
+.endopt small{font-size:13px;color:var(--mut);line-height:1.35}
+.endopt.fin{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.endopt.del{border-color:color-mix(in srgb,var(--danger) 55%,transparent)}
+.endopt.del b{color:var(--danger)}
+.endopt.del.sure{background:var(--danger);border-color:var(--danger)}
+.endopt.del.sure b,.endopt.del.sure small{color:#fff}
+.endopt[disabled]{opacity:.45}
+.bottom{padding:10px 14px 16px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(to top,var(--navy) 62%,transparent)}
+.hint{text-align:center;font-size:12.5px;color:var(--mut)}
+p,small,.sub,.hint,.lead,.sh-t small,.must,.rules p,.bak p,.log li,.award span,.hall .txt{text-wrap:pretty}
+.cover p,.roast,.rijm span,#toast,h1,h2,h3{text-wrap:balance}
+.fbtype{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.fbtype button{padding:12px 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.fbtype button.on{background:var(--btn);color:var(--btn-fg)}
+.fb textarea,.fb input{width:100%;padding:12px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font:inherit;color:inherit;line-height:1.45}
+.fb textarea{min-height:120px;resize:vertical}
+.fb label{display:flex;flex-direction:column;gap:6px}
+.fbnote{padding:12px 14px;border-radius:4px;border:1px dashed var(--rule);font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:10px}
+.fbnote.ok{border-style:solid;border-color:var(--ok);color:var(--fg);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+a.big[aria-disabled="true"]{opacity:.4}
+.fbnote pre{white-space:pre-wrap;font-family:var(--body);font-size:14px;color:var(--fg);background:var(--panel);padding:10px 12px;border-radius:4px}
+.fblist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.fblist li{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:4px;border:1px solid var(--rule);background:var(--panel)}
+.fblist .meta2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.fblist p{font-size:14.5px;overflow-wrap:break-word}
+.fblist .reply{font-size:13.5px;color:var(--mut);font-style:italic}
+.tag.ok{background:var(--ok);border-color:var(--ok);color:var(--cream)}
+.tag.no{border-style:dashed}
+.cl{list-style:none;display:flex;flex-direction:column;gap:18px}
+.cl h4{display:flex;align-items:baseline;gap:10px;font-family:var(--mono);font-size:17px;font-weight:700}
+.cl h4 small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--mut)}
+.cl ul{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+.cl li.now h4::after{content:"nu";font-family:var(--body);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:3px 6px 2px;border-radius:2px;background:var(--btn);color:var(--btn-fg)}
+.ver{text-align:center;font-size:12px;color:var(--mut)}
+.ver button{font-size:12px;color:var(--lab);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- sheets (passport pages) ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(7,13,26,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:10}
+.sheet{position:fixed;z-index:11;left:50%;bottom:0;width:100%;max-width:520px;transform:translateX(-50%);max-height:90%;overflow-y:auto;border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 5px var(--cream), inset 0 0 0 6px var(--red), inset 0 0 0 8px var(--cream), inset 0 0 0 9px rgba(143,42,43,.5);padding:28px 24px 30px;display:flex;flex-direction:column;gap:16px}
+.sheet > *, .over > *, .setup > *{flex-shrink:0}
+.sheet.fresh{animation:rise .3s cubic-bezier(.2,1,.3,1)}
+@keyframes rise{from{transform:translate(-50%,100%)}}
+.sheet-x{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:4px;border:1px solid var(--rule);font-size:22px;line-height:1;color:var(--mut)}
+.sheet-x:active{background:var(--panel)}
+.sheet h3{font-family:var(--display);font-weight:700;font-size:27px;letter-spacing:.05em;text-transform:uppercase;line-height:1.08;text-wrap:balance;overflow-wrap:break-word;padding-right:44px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.sheet h3 em{font-style:normal;color:var(--danger)}
+.sheet .sub{color:var(--mut);font-size:14.5px;margin-top:-4px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.tog{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);text-align:left;width:100%}
+.tog .tn{flex:1;min-width:0;font-weight:600;font-size:16.5px;overflow-wrap:break-word;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.must{padding:10px 12px;border:1px dashed var(--danger);border-radius:4px;font-size:14px;color:var(--danger)}
+.tog .tn .tpt{flex-basis:100%;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.tog.pas .tn .tpt{color:var(--danger)}
+.tog .ts{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ok)}
+.tog.pas{border-color:var(--danger);background:rgba(143,42,43,.09);box-shadow:inset 3px 0 0 var(--danger)}
+.tog.pas .ts{color:var(--danger)}
+.tog.pick .ts{color:var(--lab)}
+.tog:active{background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.boer{display:flex;align-items:center;gap:13px;width:100%;padding:10px 14px 10px 11px;border-radius:4px;border:1px dashed var(--danger);text-align:left;transition:background .2s}
+.boer .bc{flex:none;width:34px;height:46px;border-radius:4px;background:#fff;border:1px solid var(--rule);color:var(--red);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;transform:rotate(-6deg);transition:transform .25s}
+.boer .bt{flex:1;min-width:0;display:flex;flex-direction:column}
+.boer .bt b{font-size:15.5px;font-weight:600}
+.boer .bt small{color:var(--mut);font-size:13px}
+.boer .x2{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--mut)}
+.boer.on{background:var(--red);border-style:solid;color:var(--cream)}
+.boer.on .bt small,.boer.on .x2{color:rgba(244,239,226,.8)}
+.boer.on .bc{transform:rotate(8deg) scale(1.08)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .wide{grid-column:1/-1}
+.set{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.set span{font-weight:600}
+.set small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.sw{flex:none;width:52px;height:30px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:transform .2s, background .2s}
+.sw[aria-checked="true"]{background:var(--btn);border-color:var(--btn)}
+.sw[aria-checked="true"]::after{transform:translateX(22px);background:var(--btn-fg)}
+.field{display:flex;gap:8px}
+.rules{display:flex;flex-direction:column;gap:13px;font-size:15px}
+.rules p{max-width:62ch}
+.rules b{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--danger)}
+.cards{display:flex;gap:5px;flex-wrap:wrap}
+.cards span{width:33px;height:45px;border-radius:4px;background:#fff;border:1px solid var(--rule);color:var(--fg);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px}
+.cards span:nth-child(2n){transform:rotate(3deg)}
+.cards span:nth-child(3n){transform:rotate(-4deg)}
+.cards span:first-child{background:var(--red);border-color:var(--red);color:var(--cream)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--body);font-size:10px;font-weight:600}
+.chart .num{font-family:var(--mono);font-weight:700}
+.chart .ln{animation:drawln 1.1s cubic-bezier(.45,0,.2,1) backwards;animation-delay:var(--d,0s)}
+.chart .ar{animation:fadein .9s ease-out backwards;animation-delay:calc(var(--d,0s) + .35s)}
+.chart .lb{animation:fadein .5s ease-out backwards;animation-delay:calc(var(--d,0s) + .8s)}
+@keyframes drawln{from{stroke-dashoffset:1}}
+@keyframes fadein{from{opacity:0}}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--rule);font-size:14px;font-family:var(--mono)}
+th{font-family:var(--body);color:var(--lab);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left;overflow-wrap:break-word}
+td:first-child{font-family:var(--body);font-weight:600}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.log{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mut)}
+.log b{color:var(--fg);font-weight:600}
+.log .r{font-family:var(--mono);font-weight:700;color:var(--lab);margin-right:4px}
+.shot{width:100%;height:auto;display:block;border-radius:3px;box-shadow:0 6px 22px rgba(20,35,63,.28)}
+.shot-wait{height:220px;display:grid;place-items:center;border:1px dashed var(--rule);color:var(--mut);font-size:14px}
+
+.chartsel{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.selwrap{position:relative;flex:1;max-width:260px}
+.selwrap::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--lab);border-bottom:2px solid var(--lab);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.chartsel select{appearance:none;-webkit-appearance:none;width:100%;padding:11px 36px 11px 12px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font:inherit;font-size:14px;font-weight:600;color:var(--fg)}
+.bars{list-style:none;display:flex;flex-direction:column;gap:12px}
+.bars li{display:grid;grid-template-columns:18px minmax(0,7em) 1fr auto;gap:10px;align-items:center}
+.bars .br{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--lab);text-align:center}
+.bars .bn{font-weight:600;font-size:14.5px;overflow-wrap:break-word;line-height:1.2}
+.bars .bt{position:relative;height:20px;border-radius:3px;background-color:color-mix(in srgb,var(--fg) 7%,transparent);background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--seg) - 1.5px),color-mix(in srgb,var(--fg) 22%,transparent) calc(var(--seg) - 1.5px) var(--seg))}
+.bars .bt::after{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--last);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--danger) 35%,transparent) 0 3px,transparent 3px 6px);border-radius:0 3px 3px 0}
+.bars .bt i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c));box-shadow:0 2px 6px color-mix(in srgb,var(--c) 45%,transparent);transform-origin:left;animation:grow .9s cubic-bezier(.2,1,.3,1) backwards;animation-delay:var(--d,0s);z-index:1}
+@keyframes grow{from{transform:scaleX(0)}}
+.bars .bt .lim{position:absolute;right:-1px;top:-5px;bottom:-5px;width:2px;background:var(--danger);z-index:2}
+.bars li.out .bt i,.bars li.pover .bt i{box-shadow:inset 0 0 0 2px var(--danger),0 2px 6px rgba(143,42,43,.35)}
+.bars .bv{font-family:var(--mono);font-weight:700;font-size:19px;min-width:3.4em;text-align:right}
+.bars .bv small{font-size:11px;color:var(--mut);font-weight:400}
+.bars li.lead .br{color:var(--ok)}
+.pie{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pie svg{width:min(280px,78vw);height:auto;filter:drop-shadow(0 8px 14px rgba(20,35,63,.22))}
+.pie .slices{transform-origin:120px 120px;animation:spinin .9s cubic-bezier(.2,1.2,.3,1) backwards}
+.pie .plb{animation:fadein .5s .7s ease-out backwards}
+@keyframes spinin{from{transform:rotate(-120deg) scale(.4);opacity:0}}
+.pieleg{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.pieleg li{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.pieleg .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pieleg .pn{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word}
+.pieleg .pv{font-family:var(--mono);font-weight:700}
+.pieleg .pv small{font-family:var(--body);font-weight:500;color:var(--mut)}
+.ord,.kl{list-style:none;display:flex;flex-direction:column;gap:7px}
+.ord li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--rule)}
+.ord li.out{opacity:.45}
+.ord .ord-n{flex:none;width:18px;font-family:var(--mono);font-weight:700;font-size:15px;color:var(--lab);text-align:center}
+.ord .who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:4px;text-align:left;font-weight:600;font-size:16px;overflow-wrap:break-word}
+.ord .who span.nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.mv{flex:none;width:44px;height:44px;border-radius:4px;border:1px solid var(--rule);display:grid;place-items:center}
+.mv:active{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.mv[disabled]{opacity:.2}
+.mv svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.p.moved{animation:moved .5s cubic-bezier(.2,1.5,.4,1);border-color:var(--gold)}
+.ord li.moved{animation:moved .45s cubic-bezier(.2,1.5,.4,1);border-color:var(--lab)}
+@keyframes moved{0%{transform:scale(.95);background:rgba(200,162,90,.4)}100%{transform:none}}
+.kl li{display:flex;align-items:center;gap:11px;padding:9px 12px 9px 9px;border-radius:4px;background:var(--panel);border:1px solid var(--rule)}
+.kl .kl-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.kl .kl-n{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600;overflow-wrap:break-word}
+.kl .bar{height:6px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.kl .bar i{display:block;height:100%;width:var(--pc);background:var(--fg);transition:width .6s}
+.kl .kl-s{flex:none;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+.kl .kl-s b{display:block;font-weight:700;font-size:21px;line-height:1;color:var(--fg)}
+.kl li.k{border-color:var(--danger);background:rgba(143,42,43,.08);box-shadow:inset 3px 0 0 var(--danger)}
+.kl li.k .bar i{background:var(--danger)}
+.kl li.k .kl-s b{color:var(--danger)}
+.kl li.none{opacity:.55}
+.roast{font-family:var(--display);font-style:italic;font-weight:600;font-size:21px;line-height:1.2;color:var(--danger);text-align:center;text-wrap:balance;padding:2px 8px}
+
+/* ---------- game over ---------- */
+.over{flex:1;overflow-y:auto;padding:28px 20px 26px;display:flex;flex-direction:column;gap:20px}
+.over .hero{display:flex;flex-direction:column;gap:10px}
+.over h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,12.5vw,66px);letter-spacing:.04em;text-transform:uppercase;line-height:.98;overflow-wrap:break-word;text-wrap:balance;animation:punch .7s cubic-bezier(.2,1.6,.4,1)}
+.over h1 em{font-style:normal;color:var(--gold)}
+.over .lead{font-size:17px;color:var(--mut)}
+.hall{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 18px 18px;border-radius:4px;box-shadow:0 0 0 1px var(--cream), 0 0 0 3px var(--red), 0 10px 24px rgba(0,0,0,.35)}
+.hall .lab,.hall b{padding-right:86px}
+.hall b{font-family:var(--display);font-weight:700;font-size:clamp(32px,10vw,44px);letter-spacing:.05em;text-transform:uppercase;line-height:1;overflow-wrap:break-word}
+.hall span.txt{color:var(--mut);font-size:14.5px}
+.hall q{quotes:none;font-family:var(--display);font-style:italic;font-weight:600;font-size:19px;color:var(--red);line-height:1.2}
+.hall .stamp{position:absolute;right:14px;top:12px;width:78px;height:78px;font-size:9px;transform:rotate(12deg);animation:stampit2 .6s .35s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes stampit2{0%{transform:rotate(44deg) scale(3);opacity:0}100%{transform:rotate(12deg) scale(1);opacity:1}}
+.straflist{display:flex;flex-direction:column;gap:14px}
+.strafrow{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.strafrow:last-child{border-bottom:0;padding-bottom:0}
+.strafrow .sh{display:flex;flex-direction:column;gap:1px}
+.strafrow .sh b{font-size:15px;font-weight:700}
+.strafrow .sh small{font-size:12.5px;color:var(--mut)}
+.fbtype.three{grid-template-columns:1fr 1fr 1fr}
+.pstep.sm{grid-template-columns:44px 1fr 44px;padding:4px}
+.pstep.sm button{height:38px;font-size:18px}
+.pstep.sm output{font-size:17px}
+.champ{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:5px;border:1.5px solid var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 22%,transparent),color-mix(in srgb,var(--gold) 6%,transparent))}
+.champ .cr{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--navy)}
+.champ .cr svg{width:28px;height:28px;fill:currentColor;stroke:none}
+.champ .ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.champ b{font-family:var(--display);font-weight:700;font-size:34px;letter-spacing:.05em;text-transform:uppercase;line-height:1.02;color:var(--gold);overflow-wrap:break-word}
+.champ small{font-size:13px;color:var(--mut)}
+.tag.win{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.rank li.won .s{color:var(--gold)}
+.rank{list-style:none;display:flex;flex-direction:column}
+.rank li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--rule)}
+.rank li:first-child{border-top:1px solid var(--rule)}
+.rank .pos{flex:none;width:20px;font-family:var(--mono);font-weight:700;color:var(--gold)}
+.rank .n{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rank .s{font-family:var(--mono);font-weight:700;font-size:23px}
+.rank li.dead .s{color:var(--danger)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.award{padding:12px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;gap:3px}
+.award b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;overflow-wrap:break-word}
+.award span{font-size:12.5px;color:var(--mut)}
+
+#toast{position:fixed;z-index:20;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);padding:10px 16px;border-radius:3px;background:var(--cream);color:#14233f;box-shadow:0 0 0 1px var(--cream), 0 0 0 2.5px var(--red), 0 8px 20px rgba(0,0,0,.35);font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast.loud{bottom:auto;top:14px;width:max-content;padding:16px 22px;font-family:var(--display);font-style:italic;font-weight:600;font-size:23px;line-height:1.2;text-wrap:balance}
+.rijm{display:flex;flex-direction:column;gap:2px;padding:2px 0 2px 16px;border-left:2px solid var(--gold);font-family:var(--display);font-style:italic;font-weight:600;font-size:20px;line-height:1.3}
+.rijm .lab{font-style:normal;margin-bottom:6px}
+.bakwrap{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:rgba(7,13,26,.82)}
+.bak{position:relative;width:100%;max-width:400px;padding:30px 24px 24px;border-radius:4px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 5px var(--cream), inset 0 0 0 6px var(--red), 0 20px 50px rgba(0,0,0,.5);animation:punch .5s cubic-bezier(.2,1.6,.4,1)}
+.bak .lab,.bak b{padding-right:86px}
+.bak b{font-family:var(--display);font-weight:700;font-size:34px;letter-spacing:.04em;text-transform:uppercase;line-height:1.02;overflow-wrap:break-word}
+.bak p{color:var(--mut);font-size:15px}
+.bak.arm{box-shadow:inset 0 0 0 5px var(--cream), inset 0 0 0 6px #9a7b3a, 0 20px 50px rgba(0,0,0,.5)}
+.bak.arm .stamp{border-color:#9a7b3a;color:#9a7b3a;box-shadow:inset 0 0 0 3px var(--cream), inset 0 0 0 4px rgba(154,123,58,.55);font-size:8.5px}
+.armres{display:flex;flex-direction:column;gap:10px;padding-right:86px}
+.armres div{display:flex;flex-direction:column;gap:2px}
+.armres .lab{padding-right:0}
+.armres b{padding-right:0;font-family:var(--body);font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.3;overflow-wrap:break-word}
+.bak .stamp{position:absolute;right:16px;top:16px;width:78px;height:78px;font-size:9px;transform:rotate(12deg);animation:stampit2 .6s .25s cubic-bezier(.2,1.6,.4,1) backwards}
+
+/* ---------- neutral skin ---------- */
+/* Optisch centreren. Het regelvak wordt bijgesneden tot kapitaalhoogte en basislijn, zodat hoofdletters en cijfers precies in het midden van hun vak staan.
+   De paddings houden de vakken even hoog als voorheen. Letterspatiëring telt ook achter de laatste letter; text-indent compenseert dat. */
+.sheet-x{display:grid;place-items:center}
+.sheet-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cap{display:inline-block;font-style:inherit}
+.big{text-indent:.16em}
+.klop{text-indent:.14em}
+.klop[disabled]{text-indent:.1em}
+.ghost{text-indent:.14em}
+.seg button{text-indent:.1em}
+.fbtype button{text-indent:.12em}
+.armrow .newc{text-indent:.1em}
+.tag{padding-left:calc(6px + .18em)}
+.addrow button .cap{margin-right:-.12em}
+@supports (text-box: trim-both cap alphabetic){
+  .cap,.tag,.big,.klop,.ghost,.armrow .newc,.seg button,.fbtype button,.chip,.pstep button,.cl li.now h4::after{text-box:trim-both cap alphabetic}
+  .tag{padding-top:4.3px;padding-bottom:4.3px}
+  .cl li.now h4::after{padding-top:4.5px;padding-bottom:4.5px}
+  .big{padding-top:23.9px;padding-bottom:23.9px}
+  .ghost{padding-top:15.8px;padding-bottom:15.8px}
+  .chip{padding-top:16px;padding-bottom:16px}
+  .act{padding-top:15.3px;padding-bottom:15.3px}
+  .act .tx{gap:7.6px}
+  .act .tx>*{text-box:trim-both cap alphabetic}
+  .pstats span,.pstats b{text-box:trim-both cap alphabetic}
+  .pstats div{gap:9px}
+}
+/* Statistiektegels: inhoud in het midden, de voortgangsbalk ligt los onderin zodat alle tegels gelijk uitlijnen. */
+.pstats div{position:relative;justify-content:center;padding:20px 8px}
+.pstats .bar{position:absolute;left:8px;right:8px;bottom:9px;margin:0}
+:root[data-skin="neutral"]{--navy:#16181c;--navy-2:#1f2227;--cream:#f3f3f1;--gold:#c9ccd3;--red:#d9483b;--ink:#16181c;--card:#202328;--mut:#9a9da6;--rule:rgba(255,255,255,.16);--danger:#f08377;--ok:#8fd3a5;--btn:#f3f3f1;--btn-fg:#16181c;--display:'Inter',system-ui,-apple-system,sans-serif;--mono:'Inter',system-ui,-apple-system,sans-serif}
+:root[data-skin="neutral"] body{font-variant-numeric:lining-nums tabular-nums}
+:root[data-skin="neutral"] .paper{--fg:#16181c;--mut:#6c6f76;--lab:#6c6f76;--rule:rgba(22,24,28,.16);--panel:rgba(22,24,28,.04);--danger:#c0392b;--ok:#23794a;--btn:#16181c;--btn-fg:#f3f3f1;--red:#c0392b;--cream:#fafaf8;background:#fafaf8}
+:root[data-skin="neutral"] #sea{display:none}
+:root[data-skin="neutral"] .wm{letter-spacing:.01em;font-weight:800;color:var(--cream)}
+:root[data-skin="neutral"] .wm i{font-size:1em;color:var(--mut);margin-left:0}
+:root[data-skin="neutral"] :is(.sheet h3,.over h1,.hall b,.shame .sh-t b,.fields dd,.award b,.rules b,.bak b){letter-spacing:0;font-weight:800}
+:root[data-skin="neutral"] :is(.big,.klop){letter-spacing:.06em;font-weight:800;font-size:15px;box-shadow:none;border-radius:10px}
+:root[data-skin="neutral"] :is(.newc,.ghost,.p,.tog,.chip,.ic,.seg,.names input,.field input,.kl li,.ord li,.award,.mv,.step button,.sheet-x,.boer,.must){border-radius:10px}
+:root[data-skin="neutral"] .sheet{box-shadow:none;border-radius:18px 18px 0 0}
+:root[data-skin="neutral"] :is(.shame,.hall,.bak){box-shadow:0 8px 22px rgba(0,0,0,.35);border-radius:12px}
+:root[data-skin="neutral"] #toast{box-shadow:0 8px 20px rgba(0,0,0,.35);border-radius:10px}
+:root[data-skin="neutral"] .cover{border:0;outline:0;align-items:flex-start;text-align:left;padding:8px 0;margin:0}
+:root[data-skin="neutral"] .cover :is(.club,.short,svg),:root[data-skin="neutral"] .wave{display:none}
+:root[data-skin="neutral"] :is(.roast,.rijm,.hall q,#toast.loud){font-style:normal}
+:root[data-skin="neutral"] .klop[disabled]{font-size:8.5px;letter-spacing:.06em;font-weight:700}
+
+@media (max-height:660px){
+  .buoy{width:124px;height:124px}
+  .buoy .num{font-size:42px}
+  .buoy .lbl{font-size:7px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+
+.award .lab{letter-spacing:.14em}
+@media (max-width:380px){
+  .grid2 .ghost{letter-spacing:.08em;padding-left:8px;padding-right:8px}
+  .award .lab{letter-spacing:.1em}
+}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="app"></div>
+<div id="layer"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const COLORS = ['#c8a25a','#c8524a','#3f9a94','#5b8fd0','#e08a5f','#8fa04e','#9a85cf','#d67aa5'];
+let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
+// Bump VERSION and add an entry on top of CHANGELOG with every release.
+const VERSION = '2.7.4';
+const CHANGELOG = [
+  { v: '2.7.4', d: '16 dec 2026', items: ['Kortere knoppen in de instellingen, niets breekt meer af over twee regels.'] },
+  { v: '2.7.3', d: '16 dec 2026', items: ['Bug of idee melden gaat nu via een formulier dat al is ingevuld. Alles komt op één lijst.'] },
+  { v: '2.7.2', d: '16 dec 2026', items: ['Binnen BOEI Games: terugknop naar het startscherm.'] },
+  { v: '2.7.1', d: '16 dec 2026', items: ['In het neutrale thema heet een spies een rietadt, met eigen rijmpjes.'] },
+  { v: '2.7.0', d: '16 dec 2026', items: ['Armoede: bij het kiezen wie meegaat zie je per speler de tussenstand. Wie past, ziet meteen waar hij op uitkomt. Idee van Julius.', 'Nieuwe kaarten voor 1 punt bij armoede is nu een huisregel die je uit kunt zetten in de instellingen.', 'Tekst in knoppen, labels en vakken staat nu precies in het midden, ook in de samenvattingsafbeelding (het winnaarsvak en de kleine speler).', 'De boei in de samenvattingsafbeelding is nu precies dezelfde als in de app.'] },
+  { v: '2.6.3', d: '10 dec 2026', items: ['Cijfers staan nu recht op de regel in plaats van eronder te hangen, ook in de samenvattingsafbeelding.'] },
+  { v: '2.6.2', d: '1 dec 2026', items: ['Nieuwe geluiden: klop op houten tafel bij een toep, scheepsbel bij winst, misthoorn voor de kleine speler, een fles die opengaat en klokt bij een bak.'] },
+  { v: '2.6.1', d: '1 dec 2026', items: [
+    'Melding als iemand armoede heeft, met een knop om te kiezen wie meegaat. Idee van Julius.',
+    'Na de keuze bij armoede zie je wie meegaat, wie past en wie nieuwe kaarten nam.'
+  ] },
+  { v: '2.6.0', d: '29 nov 2026', items: [
+    'Straffen instellen: kies per onderdeel geen straf, een bak of een spies, en hoeveel.',
+    'Eén straf per onderdeel in plaats van "bak of spies". De rijmpjes passen zich aan.',
+    'Na twee rondes passen moet je altijd mee. Zonder straf kun je dan niet passen.',
+    'Bakkentrekker telt nu alle bakken, ook die voor wie af is. Nieuw: Spieskoning.',
+    'Wie de ronde wint, deelt de volgende. Bij Instellingen terug te zetten naar met de klok mee.'
+  ] },
+  { v: '2.5.2', d: '29 nov 2026', items: ['De winnaar, wie de minste strafpunten heeft, staat groot op het eindscherm en op de afbeelding.'] },
+  { v: '2.5.1', d: '27 nov 2026', items: ['Speler toevoegen: kies zelf met hoeveel punten hij begint, of tik 0 of de hoogste.'] },
+  { v: '2.5.0', d: '27 nov 2026', items: [
+    'Vuile was-knop op het hoofdscherm. Uit te zetten bij Instellingen.',
+    'Toep intrekken in het pasvenster, voor een per ongeluk getikte toep.',
+    'Rustiger en kortere teksten door de hele app.'
+  ] },
+  { v: '2.4.1', d: '27 nov 2026', items: [
+    'Speler toevoegen onder aan de lijst: naam invullen en kiezen of hij met 0 punten begint of gelijk met de hoogste.'
+  ] },
+  { v: '2.4.0', d: '27 nov 2026', items: [
+    'Volgorde aanpassen in het hoofdscherm: houd een speler vast en sleep hem naar de juiste plek.',
+    'Duidelijker spelermenu: toepen is rood, winnen groen, vuile was goud, strafpunten aanpassen met een teller, en de spelersinstellingen apart onderaan.',
+    'Spel beëindigen: maak het potje af (wie de meeste punten heeft, verliest) of verwijder het zonder dat het telt.',
+    'Kies je een potje tot 11, dan regent het BOEI-boeitjes.'
+  ] },
+  { v: '2.3.3', d: '26 nov 2026', items: [
+    'Grote knop voor een potje tot 11 strafpunten, met een regenboog als je hem kiest.'
+  ] },
+  { v: '2.3.2', d: '26 nov 2026', items: [
+    'Het midden van de boei is doorzichtig: je ziet de golven erdoorheen.',
+    'De boei op het startscherm deint vloeiend heen en weer, zonder stilstand in het midden.'
+  ] },
+  { v: '2.3.1', d: '26 nov 2026', items: [
+    'Namen in alle grafieken: bij het verloop staat elke naam aan het eind van zijn lijn, in de cirkel staan ze in de taartpunten.',
+    'Mooiere grafieken: lijnen tekenen zichzelf, zachte vlakken eronder, een rode armoedezone en een staafdiagram dat per vijf punten is ingedeeld.',
+    'De boei op het startscherm deint naar beide kanten.'
+  ] },
+  { v: '2.3.0', d: '26 nov 2026', items: [
+    'Kies je diagram bij Stand en verloop: het verloop, een staafdiagram van de stand of een cirkeldiagram in een boei. Idee van Jelte.',
+    'Twintig rijmpjes in plaats van zes, en je krijgt niet snel twee keer hetzelfde.'
+  ] },
+  { v: '2.2.1', d: '26 nov 2026', items: [
+    'Bug of idee melden werkt: stuur je melding direct via WhatsApp of kopieer hem. Je ziet meteen dat het gelukt is.',
+    'Rustigere golven op de achtergrond.',
+    'Het golflijntje onderaan is één doorlopende lijn.'
+  ] },
+  { v: '2.2.0', d: '26 nov 2026', items: [
+    'Armoede: duidelijk wie er op 14 staat. Eerst kaarten bekijken en vuile was melden, daarna meegaan, passen of voor 1 punt nieuwe kaarten.',
+    'Armoede krijg je één keer, tenzij iemand anders op 14 komt.',
+    'BOEI-regel: wie op precies 11 punten uitkomt, trekt een bak.',
+    'Zelf toepen telt als meegaan in het kleine speler klassement.',
+    'Wie af is, trekt een bak of doet een spies. De rijmpjes zijn daarop herschreven.',
+    'Golfpatroon van de BOEI-das, groter en met deining.',
+    'Reddingsboei volgens het BOEI-logo en een beter leesbare "er" in TOEPer.',
+    'Uitslag als afbeelding zonder lege strook onderaan.',
+    'Bug of idee melden vanuit de app, plus dit versienummer en overzicht.',
+    'Nummers staan netjes midden in de cirkels en "Toeppaspoort" is weg.'
+  ] },
+  { v: '2.1.0', d: '12 nov 2026', items: [
+    'Vuile was: bluf kost de melder 1 punt per controleur.',
+    'Rijmpje voor wie af is.',
+    'Bewegende golven op de achtergrond.',
+    'Namen altijd volledig zichtbaar.',
+    'Neutraal thema naast BOEI.',
+    'Twee rondes op rij gepast bij de eerste toep: de derde keer moet je mee, anders een bak.',
+    'Spotberichten blijven langer staan.'
+  ] },
+  { v: '2.0.0', d: '12 nov 2026', items: [
+    'Nieuwe naam TOEPer, in de BOEI-stijl van het reispaspoort.',
+    'Vuile was met meerdere controleurs.',
+    'Alleen de eerste toep van een ronde telt voor de kleine speler.',
+    'Uitslag delen als afbeelding met stand, verloop en klassement.'
+  ] },
+  { v: '1.3.0', d: '12 nov 2026', items: ['Volgorde aan tafel en deler aanpassen tijdens het spel.'] },
+  { v: '1.2.0', d: '12 nov 2026', items: ['Kleine speler klassement, groot in beeld.', '"Klop" heet nu overal "toep".'] },
+  { v: '1.1.0', d: '12 nov 2026', items: ['Boer op het laatst: dubbele strafpunten.', 'Bier-thema, inmiddels vervangen door BOEI.'] },
+  { v: '1.0.0', d: '12 nov 2026', items: ['Eerste versie: turfbord voor toepen met spelers, inzet, toepen, passen, armoede, vuile was, stand en ongedaan maken.'] }
+];
+const TH = () => prefs.skin === 'neutral'
+  ? { navy:'#16181c', cream:'#fafaf8', gold:'#c9ccd3', goldDark:'#6c6f76', red:'#c0392b', mut:'#6c6f76', grid:'rgba(22,24,28,.12)', rule:'rgba(22,24,28,.22)' }
+  : { navy:'#14233f', cream:'#f4efe2', gold:'#c8a25a', goldDark:'#9a7b3a', red:'#8f2a2b', mut:'#7b7260', grid:'rgba(20,35,63,.12)', rule:'rgba(154,123,58,.5)' };
+const KEY = 'toepen-turfbord-v1';
+const MAXP = 8;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const $app = document.getElementById('app');
+const $layer = document.getElementById('layer');
+const $toast = document.getElementById('toast');
+
+let state, undo = [];
+const ui = { sheet: null, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, shot: null, dl: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
+
+function blank() {
+  return { screen:'setup', names:['','','',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
+    sound:true, buzz:true, round:1, stake:1, dealer:null, lastToeper:null, roundToeps:0, log:[], history:[], over:null, seq:1 };
+}
+// Penalty per event: t is 'geen', 'bak' or 'spies', n how many.
+function defaultStraf() { return { af: { t: 'bak', n: 1 }, derde: { t: 'bak', n: 1 }, elf: { t: 'bak', n: 1 }, ks: { t: 'geen', n: 1 } }; }
+const STRAF_EVENTS = [
+  ['af', 'Af', 'Wie af is of verliest'],
+  ['derde', 'Toch passen als je mee moet', 'Na twee rondes passen moet je mee. Bij geen straf kun je niet passen.'],
+  ['elf', 'Precies 11 punten', 'BOEI-regel'],
+  ['ks', 'Kleine speler van de avond', 'Aan het eind van het potje']
+];
+const newPlayer = (id, name, color) => ({ id, name, color, pts:0, out:false, folded:false, toeps:0, folds:0, wins:0, was:0, boers:0, mee:0, faced:0, streak:0, bakken:0, spiesen:0 });
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pt = n => n + (n === 1 ? ' punt' : ' punten');
+const byId = id => state.players.find(p => p.id === id);
+const alive = () => state.players.filter(p => !p.out);
+const active = () => state.players.filter(p => !p.out && !p.folded);
+const isPover = p => !p.out && p.pts === state.limit - 1;
+const ini = n => (n.trim()[0] || '?').toUpperCase();
+const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1] : (a[0] || '');
+// Doing a toep yourself counts as going along: it adds to both your 'mee' and your total.
+const meeN = p => (p.mee || 0) + (p.toeps || 0);
+const totN = p => (p.faced || 0) + (p.toeps || 0);
+const meePct = p => totN(p) ? Math.round(100 * meeN(p) / totN(p)) : null;
+const meeTxt = p => `${meeN(p)} van ${totN(p)} toepen mee`;
+function kleineSpeler() {
+  const t = state.players.filter(p => totN(p) > meeN(p));
+  if (!t.length) return null;
+  t.sort((a, b) => (meeN(a) / totN(a) - meeN(b) / totN(b)) || ((totN(b) - meeN(b)) - (totN(a) - meeN(a))));
+  return t[0];
+}
+const SHAME = [
+  n => `${n} past. Kleine speler alarm.`,
+  n => `${n} durft weer niet.`,
+  n => `${n} bestelt zeker een 0.0.`,
+  n => `Man overboord: ${n}.`,
+  n => `${n} blijft liever in de haven.`,
+  n => `${n} speelt op safe. Saai.`,
+  n => `Applaus voor ${n}. Grapje.`,
+  n => `Gooi ${n} even een reddingsboei toe.`,
+  n => `${n} heeft de kaarten maar even vast.`,
+  n => `${n} laat het liever aan de groten over.`
+];
+const ROAST = [
+  n => `${n} blijft liever in de haven.`,
+  n => `Bij een toep is ${n} sneller weg dan het bier.`,
+  n => `${n}: groot glas, kleine speler.`,
+  n => `${n} toept alleen in z'n dromen.`,
+  n => `Zwembandjes voor ${n}, graag.`
+];
+const roastFor = ks => ROAST[(totN(ks) - meeN(ks)) % ROAST.length](ks.name);
+const straf = k => (state.straf && state.straf[k]) || defaultStraf()[k];
+const strafOn = k => straf(k).t !== 'geen';
+// Buiten het BOEI-thema heet een spies een rietadt.
+const SP = () => prefs.skin === 'neutral' ? { een: 'een rietadt', mv: 'rietadtjes', S: 'Rietadt' } : { een: 'een spies', mv: 'spiesen', S: 'Spies' };
+// 'een bak', '2 bakken', 'een spies', '3 spiesen'
+const strafTxt = k => { const x = straf(k); if (x.t === 'geen') return 'geen straf'; return x.n === 1 ? (x.t === 'bak' ? 'een bak' : SP().een) : x.n + ' ' + (x.t === 'bak' ? 'bakken' : SP().mv); };
+// 'trekt een bak', 'trekken 2 bakken', 'doet een spies'
+const strafVerb = (k, m) => { const x = straf(k); const one = x.n === 1; return x.t === 'bak' ? `${m ? 'trekken' : 'trekt'} ${one ? 'een bak' : x.n + ' bakken'}` : `${m ? 'doen' : 'doet'} ${one ? SP().een : x.n + ' ' + SP().mv}`; };
+function giveStraf(p, k) { const x = straf(k); if (x.t === 'bak') p.bakken = (p.bakken || 0) + x.n; else if (x.t === 'spies') p.spiesen = (p.spiesen || 0) + x.n; }
+// All penalties of a player over the whole game: those during play plus the ones at the end (out or lost, kleine speler).
+function strafTotaal(p) {
+  const tot = { bak: p.bakken || 0, spies: p.spiesen || 0 }, o = state.over;
+  const add = k => { const x = straf(k); if (x.t !== 'geen') tot[x.t] += x.n; };
+  if (o) {
+    const lost = o.mode === 'last' ? p.id !== o.winner : (o.losers || []).includes(p.id);
+    if (lost) add('af');
+    const ks = kleineSpeler(); if (ks && ks.id === p.id) add('ks');
+  }
+  return tot;
+}
+const mustMee = p => (p.streak || 0) >= 2;
+const elfOn = () => strafOn('elf') && prefs.skin !== 'neutral' && state.limit > 11;
+const armOpen = () => !!(state.arm && state.arm.open && state.screen === 'game');
+function queueBak(names, why) { if (names.length) { ui.bakQ.push({ names, why }); clearTimeout(toast.t); $toast.className = ''; sfx.bak(); buzz([300, 100, 300, 100, 500]); } }
+const RIJM = [
+  ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'een bak voor de verliezer, zo gaat het hier echt.']],
+  ['bak', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus pak maar een pils die in een keer verdwijnt.']],
+  ['bak', (n, m) => [`${n} zat${m ? 'en' : ''} aan tafel met goede moed,`, 'maar toepen, dat gaat niet vanzelf goed.', 'De turflijst is vol, de boot is gezonken,', `nu wordt er een bak door ${m ? 'jullie' : 'jou'} leeggedronken.`]],
+  ['spies', (n, m) => [m ? `Er waren eens toepers, ${n} genaamd,` : `Er was eens een toeper, ${n} genaamd,`, `die werd${m ? 'en' : ''} aan tafel flink beschaamd.`, 'De kaarten vielen steeds verkeerd,', 'dus wordt er nu een spies geserveerd.']],
+  ['bak', (n, m) => [`Daar ga${m ? 'an' : 'at'} ${n}, het hoofd gebogen,`, 'door eigen kaarten zwaar bedrogen.', 'Wie afgaat, krijgt geen paradijs:', 'een bak naar binnen, dat is de prijs.']],
+  ['spies', (n, m) => [`Daar ga${m ? 'an' : 'at'} ${n}, het hoofd gebogen,`, 'door eigen kaarten zwaar bedrogen.', 'Wie afgaat, betaalt de prijs:', 'vandaag is dat een flinke spies.']],
+  ['bak', (n, m) => [m ? `${n}, ach, wat ging er mis?` : `${n}, ${n}, wat ging er mis?`, 'De turflijst zegt precies hoe het is.', 'Te veel gepast of te vaak verloren,', `een bak voor ${m ? 'jullie' : 'jou'}, met schuim van voren.`]],
+  ['bak', (n, m) => ['Het schip is vergaan, de boei bleef drijven,', `maar ${n} ${m ? 'moeten' : 'moet'} aan tafel blijven.`, 'Niet om te toepen, die tijd is voorbij:', `een bak voor ${m ? 'jullie' : 'jou'}, een feestje voor mij.`]],
+  ['bak', (n, m) => ['Toep hier, toep daar, het ging zo snel,', `${n} ${m ? 'speelden' : 'speelde'} een gevaarlijk spel.`, 'Nu staat de teller op het eind,', 'dus drink die pils tot hij verdwijnt.']],
+  ['spies', (n, m, L) => [`${({ 10: 'Tien', 11: 'Elf', 12: 'Twaalf', 15: 'Vijftien', 20: 'Twintig', 21: 'Eenentwintig', 25: 'Vijfentwintig' })[L] || L} streepjes op een rij,`, `voor ${n} is de pret voorbij.`, 'Geen excuus en geen tegenspraak:', `een spies, dat is nu ${m ? 'jullie' : 'jouw'} taak.`]],
+  ['bak', (n, m) => ['De kaarten zijn op, de stand is bekend,', `${n} ${m ? 'zijn' : 'is'} vanavond niet echt een talent.`, 'Dus til die pils maar hoog in de lucht,', 'en drink hem leeg in één flinke zucht.']],
+  ['bak', (n, m) => ['Wie nooit wil toepen en altijd past,', 'zit aan het eind met een bak in de hand vast.', `${n}, dat ${m ? 'weten jullie' : 'weet je'} nu wel goed:`, 'zo gaat het als je het zelf niet doet.']],
+  ['spies', (n, m) => ['Een boer op het laatst, een tien in de mouw,', `maar het geluk liet ${m ? 'jullie' : 'jou'} in de kou.`, `${n}, het is over, het spel is uit:`, 'een spies naar binnen, zonder geluid.']],
+  ['bak', (n, m) => [`Ahoy, matrozen, kijk wie er ${m ? 'zinken' : 'zinkt'}:`, `${n}, ${m ? 'die nu een bak drinken' : 'die nu een bak drinkt'}.`, 'De boei ligt klaar, maar helpt geen zier:', 'wie af is, redt het niet met één bier.']],
+  ['bak', (n, m) => ['Er werd getoept met veel kabaal,', `maar ${n} ${m ? 'verloren' : 'verloor'} het allemaal.`, 'Geen tranen nu, geen zielig gedoe:', 'een bak erin, en proost erop toe.']],
+  ['spies', (n, m) => ['De spanning steeg, de inzet ook,', `tot ${n} ${m ? 'opgingen' : 'opging'} in rook.`, 'Een mooie pils, en dan een spies:', 'dat is de prijs bij zo\'n verlies.']],
+  ['bak', (n, m) => ['Twee zevens, een vrouw en een heer,', `en ${n} ${m ? 'verloren' : 'verloor'} alweer.`, 'Zo gaat het soms aan tafel, vriend:', 'een bak is wat je nu verdient.']],
+  ['bak', (n, m) => ['Klop klop, wie zit er in de knel?', `${n}, en dat zien we wel.`, 'De turflijst vol, het spel gedaan,', `nu zien we ${m ? 'jullie' : 'je'} een bak verslaan.`]],
+  ['spies', (n, m) => ['Wie hoog wil toepen, valt diep neer,', `${n} ${m ? 'weten' : 'weet'} dat nu wel weer.`, 'Geen medelijden en geen genade:', 'een spies, en dan terug naar de kade.']],
+  ['bak', (n, m) => ['Het water kwam tot aan de lippen,', `${n} ${m ? 'konden' : 'kon'} er niet meer uit glippen.`, `Nu zwemt in ${m ? 'jullie' : 'je'} glas de straf:`, `een bak, en dan ${m ? 'zijn jullie' : 'ben je'} ervan af.`]],
+  ['bak', (n, m) => ['Met BOEI aan tafel is het altijd feest,', `maar ${n} ${m ? 'zijn' : 'is'} het minst gelukkig geweest.`, 'Dus hef het glas en drink het leeg,', 'dat is wat je van de tafel kreeg.']],
+  ['spies', (n, m) => ['Met BOEI aan tafel is het altijd feest,', `maar ${n} ${m ? 'zijn' : 'is'} het minst gelukkig geweest.`, 'Geen bak deze keer, maar een spies,', 'een kleine troost bij zo\'n verlies.']],
+  ['riet', (n, m) => ['De kaarten zijn op, het bier staat klaar,', `${n}, ${m ? 'jullie zijn' : 'jij bent'} de sigaar.`, 'Geen glas in één keer, dat gaat te glad:', 'het rietje erin, een rietadt.']],
+  ['riet', (n, m) => ['Wie hoog wil toepen, valt soms plat,', `en ${n} ${m ? 'hebben' : 'heeft'} het nu wel gehad.`, 'Geen bak deze keer, het gaat iets subtieler:', 'een rietadt, en daarna weer gewoon een speler.']],
+  ['riet', (n, m) => ['Het rietje staat klaar, het glas is vol,', `${n}, nu ${m ? 'zijn jullie' : 'ben jij'} aan de rol.`, 'Geen pauze, geen smoes, niet halverwege af:', 'een rietadt is een rietadt, dat is de straf.']],
+  ['geen', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'volgende keer beter, zo gaat het hier echt.']],
+  ['geen', (n, m, L) => [`${({ 10: 'Tien', 11: 'Elf', 12: 'Twaalf', 15: 'Vijftien', 20: 'Twintig', 21: 'Eenentwintig', 25: 'Vijfentwintig' })[L] || L} streepjes op een rij,`, `voor ${n} is de pret voorbij.`, 'Geen excuus en geen tegenspraak:', 'de turflijst spreekt, en dat is de zaak.']],
+  ['geen', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'alleen een turflijst die niet meer verdwijnt.']],
+  ['geen', (n, m) => ['Het schip is vergaan, de boei bleef drijven,', `maar ${n} ${m ? 'moeten' : 'moet'} aan tafel blijven.`, 'Niet om te toepen, die tijd is voorbij:', 'de rest kijkt toe, en lacht erbij.']],
+  ['geen', (n, m) => ['De kaarten zijn op, de stand is bekend,', `${n} ${m ? 'zijn' : 'is'} vanavond niet echt een talent.`, 'Geen schande, geen drama, geen zielig gedoe:', 'volgende ronde weer, en proost erop toe.']]
+];
+// A rhyme that fits the penalty for being out and did not come up in the last games.
+function pickRijm() {
+  const k = straf('af').t === 'spies' && prefs.skin === 'neutral' ? 'riet' : straf('af').t, pool = RIJM.map((r, i) => r[0] === k ? i : -1).filter(i => i >= 0);
+  const fresh = pool.filter(i => !prefs.rijmRecent.includes(i)), from = fresh.length ? fresh : pool;
+  const i = from[Math.floor(Math.random() * from.length)];
+  prefs.rijmRecent = prefs.rijmRecent.concat(i).slice(-8);
+  return i;
+}
+function rijm() {
+  const o = state.over; if (!o) return null;
+  const t = o.mode === 'first' ? (o.losers || []).map(byId).filter(Boolean)
+    : state.players.filter(p => p.out).sort((a, b) => (a.outAt || 0) - (b.outAt || 0)).slice(0, 1);
+  if (!t.length) return null;
+  const r = RIJM[(o.rijm || 0) % RIJM.length];
+  return r[1](andList(t.map(p => p.name)), t.length > 1, state.limit);
+}
+// Names are shown in full: the type shrinks to the longest unbreakable part of the name instead of cutting it off.
+const chunk = name => Math.max(1, ...String(name).split(/[\s-]+/).map(w => w.length));
+const fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(name)));
+
+function buoySvg(skin) {
+  if ((skin || prefs.skin) === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
+  const R = 94, r = 54, G = '#fcc023';
+  const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
+  const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
+  const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
+}
+const WM = 'TOEP<i>er</i>';
+// Binnen BOEI Games staat TOEPer in de map toeper/: dan is er overal een weg terug naar het startscherm.
+const HUB = /\/toeper\//.test(location.pathname);
+const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+const hubBtn = () => HUB ? `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${BACK}</a>` : '';
+const hubPill = () => HUB ? `<a class="hubpill" href="../index.html">${BACK}<span>BOEI Games</span></a>` : '';
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-30), prefs })); } catch (e) {}
+}
+function pushUndo() { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); }
+function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
+function snap() { const pts = {}; state.players.forEach(p => pts[p.id] = p.pts); state.history.push({ r: state.round, pts }); }
+
+function toast(msg, ms, big) {
+  $toast.textContent = msg; $toast.className = 'show' + (big ? ' loud' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => { $toast.className = ''; }, ms || 3000);
+}
+$toast.addEventListener('click', () => { clearTimeout(toast.t); $toast.className = ''; });
+
+/* ---------- sound and buzz ---------- */
+let ac = null;
+function audio() {
+  if (!state.sound) return null;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  } catch (e) { return null; }
+}
+/* Sounds, all made on the spot: knocks on a wooden table, a ship's bell, a foghorn,
+   bubbles and a bottle being opened. Nothing electronic-sounding. */
+let noiseBuf = null;
+function out(a) { if (!out.g || out.a !== a) { out.a = a; out.g = a.createGain(); out.g.gain.value = .85; out.g.connect(a.destination); } return out.g; }
+function noiseSrc(a) {
+  if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) {
+    noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const n = a.createBufferSource(); n.buffer = noiseBuf; return n;
+}
+function env(a, g, t, peak, attack, len) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); }
+// knuckle on a wooden table: a short filtered tap plus a low body thump
+function knockAt(at, pitch) {
+  const a = audio(); if (!a) return;
+  try {
+    const t = a.currentTime + at, n = noiseSrc(a), bp = a.createBiquadFilter(), g = a.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 700 * (pitch || 1); bp.Q.value = 2.5;
+    env(a, g, t, .9, .002, .07); n.connect(bp).connect(g).connect(out(a)); n.start(t); n.stop(t + .08);
+    const o = a.createOscillator(), g2 = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(170 * (pitch || 1), t); o.frequency.exponentialRampToValueAtTime(70, t + .1);
+    env(a, g2, t, .7, .003, .14); o.connect(g2).connect(out(a)); o.start(t); o.stop(t + .16);
+  } catch (e) {}
+}
+// ship's bell: a few inharmonic partials with a long ring
+function bellAt(at, f, len, vol) {
+  const a = audio(); if (!a) return;
+  try {
+    const t = a.currentTime + at;
+    [[1, 1], [2.02, .45], [2.76, .3], [4.07, .16], [5.4, .08]].forEach(([r, v]) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f * r;
+      env(a, g, t, (vol || .28) * v, .004, (len || 1.6) / Math.sqrt(r)); o.connect(g).connect(out(a)); o.start(t); o.stop(t + (len || 1.6) + .05);
+    });
+  } catch (e) {}
+}
+// foghorn: low, slightly wobbly, through a soft filter
+function hornAt(at, f, len) {
+  const a = audio(); if (!a) return;
+  try {
+    const t = a.currentTime + at, lp = a.createBiquadFilter(), g = a.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 3;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .12); g.gain.setValueAtTime(.32, t + len - .25); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    [1, 1.006, 2].forEach((r, i) => {
+      const o = a.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth'; o.frequency.setValueAtTime(f * r, t); o.frequency.linearRampToValueAtTime(f * r * .97, t + len);
+      const og = a.createGain(); og.gain.value = i === 2 ? .15 : .5; o.connect(og).connect(lp); o.start(t); o.stop(t + len + .05);
+    });
+    lp.connect(g).connect(out(a));
+  } catch (e) {}
+}
+// a bubble rising in a glass of beer
+function bubbleAt(at, f0, f1, len, vol) {
+  const a = audio(); if (!a) return;
+  try {
+    const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    env(a, g, t, vol || .3, .004, len); o.connect(g).connect(out(a)); o.start(t); o.stop(t + len + .02);
+  } catch (e) {}
+}
+// a bottle cap coming off: a short hiss
+function psstAt(at) {
+  const a = audio(); if (!a) return;
+  try {
+    const t = a.currentTime + at, n = noiseSrc(a), hp = a.createBiquadFilter(), g = a.createGain();
+    hp.type = 'bandpass'; hp.frequency.setValueAtTime(5200, t); hp.frequency.exponentialRampToValueAtTime(2600, t + .3); hp.Q.value = .8;
+    env(a, g, t, .45, .006, .32); n.connect(hp).connect(g).connect(out(a)); n.start(t); n.stop(t + .34);
+  } catch (e) {}
+}
+const sfx = {
+  knock() { knockAt(0, 1); knockAt(.14, .9); },                    // toep: twee keer op tafel
+  tick() { knockAt(0, 2.2); },                                       // kleine tik op hout
+  fold() { bubbleAt(0, 320, 140, .16, .25); },                       // passen: blub
+  win() { bellAt(0, 784, 1.4, .26); },                               // ronde gewonnen: scheepsbel
+  shame() { hornAt(0, 92, .75); hornAt(.82, 69, 1.25); },            // kleine speler: misthoorn
+  bak() { psstAt(0); [0, 1, 2, 3, 4].forEach(i => bubbleAt(.38 + i * .19, 150, 260, .14, .32)); }, // bak: fles open, klokken
+  alarm() { bellAt(0, 988, .7, .24); bellAt(.3, 988, 1.1, .24); },  // armoede: twee keer de bel
+  over() { bellAt(0, 523, 1.8, .26); bellAt(.45, 392, 2.4, .26); hornAt(.9, 69, 1.1); } // einde: bel, bel, hoorn
+};
+function buzz(pattern) { try { if (state.buzz && navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+function shake() { if (!reduced) { document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 450); } }
+
+/* ---------- game logic ---------- */
+function addPts(p, n) {
+  const before = p.pts;
+  p.pts = Math.max(0, p.pts + n);
+  if (p.pts !== state.limit - 1) delete p.armHad;
+  // BOEI house rule: landing on exactly 11 means a bak.
+  if (elfOn() && before !== 11 && p.pts === 11) {
+    giveStraf(p, 'elf');
+    log(`<b>${esc(p.name)}</b> staat op precies 11: ${strafTxt('elf')}.`);
+    const q = ui.bakQ.find(b => b.why === 'elf' && !b.shown); if (q) q.names.push(p.name); else queueBak([p.name], 'elf');
+  }
+  if (p.pts >= state.limit && !p.out) { p.out = true; p.outAt = state.seq++; }
+  if (p.pts < state.limit && p.out) { p.out = false; delete p.outAt; }
+}
+function nextAlive(id) {
+  const ps = state.players, i = Math.max(0, ps.findIndex(p => p.id === id));
+  for (let k = 1; k <= ps.length; k++) { const p = ps[(i + k) % ps.length]; if (!p.out) return p.id; }
+  return id;
+}
+function startGame() {
+  const names = state.names.map((n, i) => n.trim() || 'Speler ' + (i + 1));
+  state.names = state.names.map(n => n.trim());
+  state.players = names.map((name, i) => newPlayer('p' + i + Date.now().toString(36), name, COLORS[i % COLORS.length]));
+  resetRoundState(state.players[Math.floor(Math.random() * state.players.length)].id);
+  undo = [];
+}
+function resetRoundState(dealerId) {
+  Object.assign(state, { screen:'game', round:1, stake:1, lastToeper:null, roundToeps:0, arm:null, log:[], history:[], over:null, seq:1, dealer: dealerId });
+  ui.shown = {};
+  snap();
+  log(`<b>${esc(byId(dealerId).name)}</b> deelt als eerste.`);
+}
+function rematch() {
+  const loser = state.over && state.over.losers && state.over.losers[0];
+  state.players.forEach(p => { Object.assign(p, newPlayer(p.id, p.name, p.color)); delete p.outAt; delete p.armHad; });
+  resetRoundState(loser && byId(loser) ? loser : state.players[0].id);
+  undo = [];
+}
+function checkOver() {
+  let over = null;
+  if (state.endMode === 'first') {
+    const dead = state.players.filter(p => p.out);
+    if (dead.length) over = { mode:'first', losers: dead.map(p => p.id) };
+  } else if (alive().length <= 1 && state.players.length > 1) {
+    over = { mode:'last', winner: alive()[0] ? alive()[0].id : null };
+  }
+  if (!over) return false;
+  const last = state.history[state.history.length - 1];
+  if (!last || last.r !== state.round) snap(); else state.players.forEach(p => last.pts[p.id] = p.pts);
+  over.rijm = pickRijm();
+  state.over = over; state.screen = 'over'; ui.sheet = null; ui.fx = 'over';
+  sfx.over(); buzz([80, 60, 80, 60, 240]);
+  return true;
+}
+function nextRound(winnerId) {
+  state.round++; state.stake = 1; state.lastToeper = null; state.roundToeps = 0; state.arm = null;
+  state.players.forEach(p => p.folded = false);
+  // House rule: whoever won the round deals the next one. Otherwise it goes round the table.
+  const w = winnerId && byId(winnerId);
+  state.dealer = state.deelt !== 'klok' && w && !w.out ? w.id : nextAlive(state.dealer);
+  ui.fx = 'round';
+  // One armoede round per player on limit-1, unless someone else newly reaches it.
+  const pov = alive().filter(p => isPover(p) && !p.armHad);
+  if (state.armoede && pov.length && alive().length > 1) {
+    state.stake = 2;
+    pov.forEach(p => p.armHad = true);
+    state.arm = { ids: alive().filter(isPover).map(p => p.id), open: true, nieuw: [] };
+    log(`Armoede: <b>${andList(pov.map(p => esc(p.name)))}</b> ${pov.length > 1 ? 'staan' : 'staat'} op ${state.limit - 1}. De ronde start op 2.`);
+    ui.fx = 'arm';
+    ui.bakQ.push({ names: pov.map(p => p.name), why: 'arm' }); sfx.alarm(); buzz([120, 80, 120]);
+  }
+}
+function finishRound(winnerId, auto, boer) {
+  const w = byId(winnerId); w.wins++;
+  const losers = auto ? [] : active().filter(p => p.id !== winnerId);
+  const pts = state.stake * (boer ? 2 : 1);
+  if (state.arm) state.arm.open = false;
+  if (boer) w.boers = (w.boers || 0) + 1;
+  losers.forEach(p => addPts(p, pts));
+  log(auto
+    ? `<b>${esc(w.name)}</b> wint, de rest paste.`
+    : boer
+      ? `<b>${esc(w.name)}</b> slaat de laatste slag met een boer! Dubbel: ${losers.map(p => esc(p.name)).join(', ')} +${pts}.`
+      : `<b>${esc(w.name)}</b> pakt de laatste slag. ${losers.map(p => esc(p.name)).join(', ')} +${pts}.`);
+  snap();
+  if (boer) { sfx.knock(); setTimeout(sfx.knock, 260); buzz([60, 50, 60, 50, 120]); shake(); toast('Boer op het laatst: ' + pt(pts) + ' voor de rest', 5000); }
+  if (checkOver()) return;
+  if (!boer) { sfx.win(); buzz(40); }
+  nextRound(winnerId);
+}
+function canToep(p) {
+  if (p.out || p.folded || active().length < 2) return '';
+  if (state.armoede && isPover(p)) return 'armoede';
+  if (state.noDouble && state.lastToeper === p.id) return 'net getoept';
+  return 'ok';
+}
+function toep(id) {
+  const p = byId(id); if (!p || canToep(p) !== 'ok') return;
+  pushUndo();
+  const cost = state.stake, first = !(state.roundToeps > 0);
+  state.stake++; state.lastToeper = id; p.toeps++; p.streak = 0; state.roundToeps = (state.roundToeps || 0) + 1;
+  if (state.arm) state.arm.open = false;
+  log(`<b>${esc(p.name)}</b> toept. Inzet naar ${state.stake}.`);
+  ui.fx = 'toep'; sfx.knock(); buzz([35, 70, 35]); shake();
+  openSheet({ type:'pass', toeper:id, cost, sel:[], counts:first });
+}
+function confirmPass() {
+  const s = ui.sheet; if (!s || s.type !== 'pass') return;
+  const folders = s.sel.map(byId).filter(Boolean), bak = [];
+  // Only the first toep of a round counts for the kleine speler klassement and the bak rule.
+  if (s.counts) active().filter(p => p.id !== s.toeper).forEach(p => {
+    p.faced = (p.faced || 0) + 1;
+    if (!s.sel.includes(p.id)) { p.mee = (p.mee || 0) + 1; p.streak = 0; }
+    else if (mustMee(p)) { p.streak = 0; if (strafOn('derde')) { giveStraf(p, 'derde'); bak.push(p); } }
+    else p.streak = (p.streak || 0) + 1;
+  });
+  ui.sheet = null;
+  folders.forEach(p => { p.folded = true; p.folds++; addPts(p, s.cost); });
+  if (folders.length) {
+    log(`${folders.map(p => `<b>${esc(p.name)}</b>`).join(', ')} past: +${s.cost}.`);
+    if (bak.length) {
+      log(`${andList(bak.map(p => `<b>${esc(p.name)}</b>`))} paste voor de derde ronde op rij: ${strafTxt('derde')}.`);
+      queueBak(bak.map(p => p.name), 'derde'); ui.fx = 'shame';
+    } else if (s.counts) {
+      toast(SHAME[Math.floor(Math.random() * SHAME.length)](andList(folders.map(p => p.name))), 7000, true);
+      sfx.shame(); buzz([200, 80, 200]); ui.fx = 'shame';
+    } else sfx.fold();
+  }
+  else sfx.tick();
+  if (checkOver()) return;
+  const act = active();
+  if (act.length === 1) finishRound(act[0].id, true);
+}
+function armConfirm() {
+  const s = ui.sheet; if (!state.arm) return;
+  const folders = ((s && s.sel) || []).map(byId).filter(p => p && !p.out && !p.folded);
+  pushUndo(); ui.sheet = null; state.arm.open = false;
+  folders.forEach(p => { p.folded = true; p.folds++; addPts(p, 1); });
+  if (folders.length) { log(`Armoede: ${andList(folders.map(p => `<b>${esc(p.name)}</b>`))} past: +1.`); sfx.fold(); }
+  else { log('Armoede: iedereen speelt mee.'); sfx.tick(); }
+  const mee = active(), nieuw = (state.arm.nieuw || []).map(byId).filter(Boolean);
+  const rows = [['Gaat mee', mee.length ? andList(mee.map(p => p.name)) : 'Niemand']];
+  if (folders.length) rows.push(['Past (+1)', andList(folders.map(p => p.name))]);
+  if (nieuw.length) rows.push(['Nieuwe kaarten (+1)', andList(nieuw.map(p => p.name))]);
+  if (mee.length > 1) ui.bakQ.push({ names: [], why: 'armres', rows });
+  if (checkOver()) return;
+  const act = active(); if (act.length === 1) finishRound(act[0].id, true);
+}
+function armNew(id) {
+  const p = byId(id); if (!p || !state.arm || state.armNieuw === false || state.arm.nieuw.includes(id) || p.pts + 1 >= state.limit) return;
+  pushUndo(); state.arm.nieuw.push(id); p.nieuw = (p.nieuw || 0) + 1; addPts(p, 1);
+  log(`<b>${esc(p.name)}</b> neemt nieuwe kaarten: +1.`); sfx.knock();
+  checkOver();
+}
+function endFinish() {
+  const al = alive(), max = Math.max(0, ...al.map(p => p.pts)); if (!max) return;
+  pushUndo(); ui.sheet = null;
+  const los = al.filter(p => p.pts === max).map(p => p.id);
+  if (state.arm) state.arm.open = false;
+  const last = state.history[state.history.length - 1];
+  if (!last || last.r !== state.round) snap(); else state.players.forEach(p => last.pts[p.id] = p.pts);
+  const over = { mode: 'first', losers: los, early: true, rijm: pickRijm() };
+  log(`Spel beëindigd. ${andList(los.map(id => `<b>${esc(byId(id).name)}</b>`))} ${los.length > 1 ? 'verliezen' : 'verliest'} met ${pt(max)}.`);
+  state.over = over; state.screen = 'over'; ui.fx = 'over'; sfx.over(); buzz([80, 60, 80, 60, 240]);
+}
+function winRound(id) {
+  if (!byId(id)) return;
+  const boer = !!(state.boerDubbel && ui.sheet && ui.sheet.type === 'winner' && ui.sheet.boer);
+  pushUndo(); ui.sheet = null;
+  finishRound(id, false, boer);
+}
+function adjust(id, d) {
+  const p = byId(id); if (!p) return;
+  if (d < 0 && p.pts === 0) return;
+  pushUndo(); addPts(p, d);
+  log(`<b>${esc(p.name)}</b> ${d > 0 ? '+' : ''}${d} (handmatig).`);
+  sfx.tick();
+  checkOver();
+}
+function was(id, outcome) {
+  const p = byId(id); if (!p) return;
+  const checkers = ((ui.sheet && ui.sheet.sel) || []).map(byId).filter(Boolean);
+  pushUndo(); p.was++; ui.sheet = null;
+  const names = andList(checkers.map(c => `<b>${esc(c.name)}</b>`));
+  if (outcome === 'none' || !checkers.length) log(`<b>${esc(p.name)}</b> meldt vuile was. Niemand controleert.`);
+  else if (outcome === 'bluf') {
+    addPts(p, checkers.length);
+    log(`${names} ${checkers.length > 1 ? 'controleren' : 'controleert'} de was van <b>${esc(p.name)}</b>: bluf! ${esc(p.name)} +${checkers.length}.`);
+    toast(p.name + ' betrapt op bluf: +' + checkers.length, 5000); sfx.fold(); buzz(120);
+  } else if (outcome === 'echt') {
+    checkers.forEach(c => addPts(c, 1));
+    log(`De was van <b>${esc(p.name)}</b> klopte. ${names} ${checkers.length > 1 ? 'krijgen elk' : 'krijgt'} +1.`);
+    toast('De was klopte: ' + andList(checkers.map(c => c.name)) + ' +1', 5000); sfx.fold(); buzz(120);
+  }
+  if (checkOver()) return;
+  const act = active(); if (act.length === 1) finishRound(act[0].id, true);
+}
+function removePlayer(id) {
+  if (state.players.length <= 2) { toast('Met minder dan twee kun je niet toepen.'); return; }
+  pushUndo();
+  const p = byId(id);
+  if (state.dealer === id) state.dealer = nextAlive(id);
+  if (state.lastToeper === id) state.lastToeper = null;
+  state.players = state.players.filter(x => x.id !== id);
+  log(`<b>${esc(p.name)}</b> stopt ermee.`);
+  ui.sheet = null;
+  if (checkOver()) return;
+  const act = active(); if (act.length === 1 && alive().length > 1) finishRound(act[0].id, true);
+}
+function addPlayer(name, start) {
+  name = name.trim(); if (!name) return false;
+  if (state.players.length >= MAXP) { toast('De tafel zit vol (max ' + MAXP + ').'); return false; }
+  pushUndo();
+  const used = state.players.map(p => p.color);
+  const color = COLORS.find(c => !used.includes(c)) || COLORS[state.players.length % COLORS.length];
+  const np = newPlayer('p' + Date.now().toString(36), name, color);
+  np.pts = Math.max(0, Math.min(state.limit - 1, start || 0));
+  state.players.push(np);
+  if (state.screen === 'game') np.folded = state.roundToeps > 0 || state.stake > 1;
+  log(`<b>${esc(name)}</b> schuift aan${np.pts ? ' met ' + pt(np.pts) : ''}.`);
+  toast(name + ' schuift aan', 2500); ui.moved = np.id;
+  return true;
+}
+function doUndo() {
+  if (!undo.length) return;
+  state = JSON.parse(undo.pop()); ui.sheet = null; ui.bakQ = []; ui.shown = {}; ui.fx = null;
+  toast('Laatste actie teruggedraaid');
+}
+function setLimit(n) {
+  const maxPts = state.screen === 'game' ? Math.max(0, ...alive().map(p => p.pts)) : 0;
+  state.limit = Math.min(50, Math.max(3, maxPts + 1, n));
+  state.players.forEach(p => { if (p.pts !== state.limit - 1) delete p.armHad; });
+}
+function ranking() {
+  return [...state.players].sort((a, b) => {
+    if (a.out !== b.out) return a.out ? 1 : -1;
+    if (a.out && b.out && state.endMode === 'last') return (b.outAt || 0) - (a.outAt || 0);
+    return a.pts - b.pts;
+  });
+}
+function awards() {
+  const best = k => { const m = Math.max(...state.players.map(p => p[k] || 0)); return m > 0 ? { v: m, names: andList(state.players.filter(p => (p[k] || 0) === m).map(p => p.name)) } : null; };
+  const tot = {}; state.players.forEach(p => { const x = strafTotaal(p); tot[p.id] = x; p._bak = x.bak; p._spies = x.spies; });
+  const out = [], t = best('toeps'), w = best('wins'), b = best('boers'), k = best('_bak'), sp = best('_spies');
+  state.players.forEach(p => { delete p._bak; delete p._spies; });
+  if (w) out.push(['Kapitein', w.names, w.v + (w.v === 1 ? ' ronde' : ' rondes') + ' gewonnen']);
+  if (t) out.push(['Toepkoning', t.names, t.v + ' keer getoept']);
+  if (b) out.push(['Boerenkoning', b.names, b.v + ' keer met een boer']);
+  if (k) out.push(['Bakkentrekker', k.names, k.v + (k.v === 1 ? ' bak' : ' bakken') + (k.names.includes(' en ') ? ' elk' : '')]);
+  if (sp) out.push([SP().S + 'koning', sp.names, (sp.v === 1 ? SP().een.replace('een', '1') : sp.v + ' ' + SP().mv) + (sp.names.includes(' en ') ? ' elk' : '')]);
+  return out;
+}
+function headline() {
+  const o = state.over;
+  if (!o) return { kick: 'Tussenstand', title: 'Ronde ' + state.round, lead: '' };
+  const rd = state.round + (state.round === 1 ? ' ronde' : ' rondes');
+  if (o.mode === 'first') {
+    const names = o.losers.map(byId).filter(Boolean).map(p => p.name);
+    if (o.early) return { kick: 'Spel beëindigd na ' + rd, em: andList(names), rest: names.length > 1 ? 'verliezen' : 'verliest', lead: strafOn('af') ? 'Straf: ' + strafTxt('af') + (names.length > 1 ? ' elk.' : '.') : '' };
+    return { kick: 'Af na ' + rd, em: andList(names), rest: names.length > 1 ? 'zijn af' : 'is af', lead: strafOn('af') ? 'Straf: ' + strafTxt('af') + (names.length > 1 ? ' elk.' : '.') : '' };
+  }
+  const w = byId(o.winner);
+  return { kick: 'Laatste aan tafel na ' + rd, em: w ? w.name : 'Niemand', rest: 'wint', lead: strafOn('af') ? 'De rest: ' + strafTxt('af') + ' elk.' : '' };
+}
+
+/* ---------- render ---------- */
+function openSheet(s) { ui.sheet = s; ui.fresh = true; }
+
+function tally(p) {
+  const from = ui.shown[p.id] == null ? p.pts : ui.shown[p.id];
+  let html = '';
+  for (let g = 0; g * 5 < state.limit; g++) {
+    html += '<span class="turf">';
+    for (let k = 0; k < 5; k++) {
+      const i = g * 5 + k; if (i >= state.limit) break;
+      const cls = i < p.pts ? ('on' + (i >= from ? ' new' : '')) : '';
+      const delay = i >= from ? ` style="animation-delay:${(i - from) * 90}ms"` : '';
+      html += k < 4 ? `<i class="${cls}"${delay}></i>` : `<b class="${cls}"${delay}></b>`;
+    }
+    html += '</span>';
+  }
+  return `<span class="turven" aria-hidden="true">${html}</span>`;
+}
+
+function viewSetup() {
+  const n = state.names.length;
+  return `<main class="setup">${hubPill()}
+    <header class="cover">
+      <span class="club">BOEI</span><span class="short"></span>
+      ${buoySvg()}
+      <h1 class="wm" aria-label="TOEPer">${WM}</h1>
+      <p>Scorebord voor toepen.</p>
+    </header>
+    <section class="block">
+      <h2>Wie zit er aan tafel?</h2>
+      <ol class="names">${state.names.map((nm, i) => `
+        <li><span class="av" style="--c:${COLORS[i % COLORS.length]}">${i + 1}</span>
+        <input id="name-${i}" data-name="${i}" value="${esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}">
+        <button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${n <= 2 ? 'disabled style="opacity:.25"' : ''}>&times;</button></li>`).join('')}
+      </ol>
+      <div class="row">
+        <button class="ghost" data-act="add-name" ${n >= MAXP ? 'disabled' : ''}>+ Speler</button>
+        <button class="ghost" data-act="shuffle-names">Stoelen husselen</button>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Tot hoeveel strafpunten?</h2>
+      <button class="eleven ${state.limit === 11 ? 'on' : ''}" data-act="limit" data-v="11" aria-pressed="${state.limit === 11}"><b>11</b><span>strafpunten</span></button>
+      <div class="chips">
+        ${[10, 15, 20].map(v => `<button class="chip ${state.limit === v ? 'on' : ''}" data-act="limit" data-v="${v}">${v}</button>`).join('')}
+        <div class="step"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Wanneer is het klaar?</h2>
+      <div class="seg">
+        <button class="${state.endMode === 'first' ? 'on' : ''}" data-act="mode" data-v="first">Eerste af verliest</button>
+        <button class="${state.endMode === 'last' ? 'on' : ''}" data-act="mode" data-v="last">Tot één over</button>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Straffen</h2>
+      <button class="ghost" data-act="sheet" data-v="straf">Af: ${strafTxt('af')} · Derde keer: ${strafTxt('derde')}</button>
+    </section>
+    <section class="block">
+      <h2>Thema</h2>
+      <div class="seg">
+        <button class="${prefs.skin !== 'neutral' ? 'on' : ''}" data-act="skin" data-v="boei">BOEI</button>
+        <button class="${prefs.skin === 'neutral' ? 'on' : ''}" data-act="skin" data-v="neutral">Neutraal</button>
+      </div>
+    </section>
+    <button class="big" data-act="start">Delen maar</button>
+    <p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Wat is er nieuw</button> · <button data-act="sheet" data-v="feedback">Bug of idee melden</button></p>
+    <div class="wave"></div>
+  </main>`;
+}
+
+function viewGame() {
+  const dealer = byId(state.dealer), fx = ui.fx, ks = kleineSpeler(), lastT = state.lastToeper && byId(state.lastToeper);
+  const num = state.stake >= 4 ? '#e99086' : state.stake >= 2 ? 'var(--gold)' : 'var(--cream)';
+  return `
+  <header class="top">
+    ${hubBtn()}<span class="wm">${WM}</span>
+    <button class="ic" data-act="undo" aria-label="Laatste actie terugdraaien" ${undo.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ic" data-act="sheet" data-v="stats" aria-label="Stand en verloop"><svg viewBox="0 0 24 24"><path d="M4 5v14h16"/><path d="m8 15 4-5 3 3 5-7"/></svg></button>
+    <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
+    <button class="ic" data-act="sheet" data-v="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+  </header>
+  <section class="stage">
+    <button class="buoy ${fx === 'toep' || fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num}" aria-label="Inzet ${state.stake}. Tik om te toepen.">
+      ${fx === 'toep' ? '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>' : ''}
+      ${buoySvg()}
+      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong></span>
+    </button>
+    <dl class="fields">
+      <div><dt class="lab">Ronde</dt><dd class="mono">${String(state.round).padStart(2, '0')}</dd></div>
+      <div><dt class="lab">Deelt</dt><dd style="font-size:${fs(dealer ? dealer.name : '', 23)}px">${dealer ? esc(dealer.name) : ''}</dd></div>
+      ${lastT ? `<div><dt class="lab">Toepte net</dt><dd class="sm" style="font-size:${fs(lastT.name, 17, 13)}px">${esc(lastT.name)}</dd></div>` : ''}
+    </dl>
+  </section>
+  ${armOpen() ? (() => { const ap = state.arm.ids.map(byId).filter(Boolean), nm = andList(ap.map(p => p.name));
+    return `<button class="shame paper arm ${fx === 'arm' ? 'hit' : ''}" data-act="sheet" data-v="arm" aria-label="Armoede: kies wie meegaat">
+    <span class="stamp">Armoede</span>
+    <span class="sh-t"><b style="font-size:${fs(nm, 22, 13)}px">${esc(nm)} op ${state.limit - 1}</b><small>Inzet 2. Eerst vuile was, dan mee of passen.</small></span>
+    <span class="sh-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+  </button>`; })()
+  : `<button class="shame paper ${ks ? '' : 'empty'} ${fx === 'shame' ? 'hit' : ''}" data-act="sheet" data-v="kleine" aria-label="Kleine speler klassement openen">
+    <span class="stamp">Kleine<br>speler</span>
+    ${ks ? `<span class="sh-t"><b style="font-size:${fs(ks.name, 22, 13)}px">${esc(ks.name)}</b><small>${meeTxt(ks)} (${meePct(ks)}%)</small></span>`
+         : `<span class="sh-t"><b>Nog niemand</b></span>`}
+    <span class="sh-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+  </button>`}
+  <ul class="list">${state.players.map(p => {
+    const ct = canToep(p), pov = isPover(p);
+    const tags = [
+      p.out ? '<em class="tag dim">af</em>' : '',
+      p.folded && !p.out ? '<em class="tag dim">gepast</em>' : '',
+      pov ? `<em class="tag warn">op ${state.limit - 1}</em>` : '',
+      ks && ks.id === p.id ? '<em class="tag warn">kleine speler</em>' : '',
+      p.id === state.dealer && !p.out ? '<em class="tag">deelt</em>' : ''
+    ].join('');
+    return `<li class="p ${ui.moved === p.id ? 'moved' : ''} ${p.folded ? 'folded' : ''} ${p.out ? 'out' : ''} ${pov ? 'pover' : ''}" data-pid="${p.id}" style="--c:${p.color}">
+      <button class="p-main" data-act="player" data-id="${p.id}" aria-label="${esc(p.name)}, ${pt(p.pts)} van ${state.limit}. Open acties.">
+        <span class="av">${esc(ini(p.name))}</span>
+        <span class="p-info"><span class="p-name">${esc(p.name)}${tags}</span>${tally(p)}</span>
+        <span class="p-pts"><b>${p.pts}</b>/${state.limit}</span>
+      </button>
+      <button class="klop" data-act="toep" data-id="${p.id}" ${ct === 'ok' ? '' : 'disabled'} aria-label="${esc(p.name)} toept">${ct === 'ok' || ct === '' ? 'TOEP' : ct}</button>
+    </li>`; }).join('')}
+  ${state.players.length < MAXP ? '<li class="addrow"><button data-act="sheet" data-v="add"><span>+</span><i class="cap">Speler toevoegen</i></button></li>' : ''}
+  </ul>
+  <footer class="bottom">
+    <button class="big" data-act="sheet" data-v="winner">Laatste slag is binnen</button>
+    <div class="foot2">
+      ${state.wasKnop !== false ? `<button class="wasbtn" data-act="sheet" data-v="was-who" ${state.roundToeps > 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg><i class="cap">Vuile was</i></button>` : '<span style="flex:1"></span>'}
+      <button class="endbtn" data-act="sheet" data-v="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Spel beëindigen</button>
+    </div>
+  </footer>`;
+}
+
+function winners() {
+  const o = state.over; if (!o) return [];
+  if (o.mode === 'last') return o.winner && byId(o.winner) ? [byId(o.winner)] : [];
+  const al = alive(); if (!al.length) return [];
+  const min = Math.min(...al.map(p => p.pts));
+  return al.filter(p => p.pts === min);
+}
+function viewOver() {
+  const h = headline(), r = ranking(), aw = awards(), ks = kleineSpeler(), rj = rijm(), wn = winners(), wIds = wn.map(p => p.id);
+  const crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>';
+  const champ = wn.length && state.over.mode !== 'last' ? `<section class="champ"><span class="cr">${crown}</span><span class="ct"><span class="lab">${wn.length > 1 ? 'Winnaars' : 'Winnaar'}</span><b style="font-size:${fs(andList(wn.map(p => p.name)), 34, 9)}px">${esc(andList(wn.map(p => p.name)))}</b><small>Minste strafpunten: ${wn[0].pts}</small></span></section>` : '';
+  return `<main class="over">${hubPill()}
+    <header class="hero"><span class="lab">${esc(h.kick)}</span>
+      <h1 style="font-size:calc(clamp(40px,12.5vw,66px) * ${Math.min(1, 9.5 / chunk(h.em))})"><em>${esc(h.em)}</em> ${h.rest}</h1>
+      ${h.lead ? `<p class="lead">${h.lead}</p>` : ''}</header>
+    ${champ}
+    ${rj ? `<blockquote class="rijm"><span class="lab">Rijmpje voor de verliezer</span>${rj.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>` : ''}
+    ${ks ? `<section class="hall paper"><span class="stamp">Kleine<br>speler</span><span class="lab">Kleine speler van de avond</span><b style="font-size:${fs(ks.name, 40, 8)}px">${esc(ks.name)}</b><span class="txt">${meeTxt(ks)} (${meePct(ks)}%).${strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''}</span><q>${esc(roastFor(ks))}</q></section>` : ''}
+    <ol class="rank">${r.map((p, i) => `<li class="${p.out ? 'dead' : ''} ${wIds.includes(p.id) ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(ini(p.name))}</span><span class="n">${esc(p.name)}${wIds.includes(p.id) ? '<em class="tag win">winnaar</em>' : ''}${p.out ? '<em class="tag warn">af</em>' : ''}</span><span class="s">${p.pts}</span></li>`).join('')}</ol>
+    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
+    <button class="big" data-act="export">Deel als afbeelding</button>
+    <div class="grid2">
+      <button class="ghost" data-act="rematch">Revanche</button>
+      <button class="ghost" data-act="sheet" data-v="stats">Verloop</button>
+      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
+      <button class="ghost" data-act="new-game">Andere spelers</button>
+    </div>
+    <div class="wave"></div>
+  </main>`;
+}
+
+function barChart() {
+  const lim = state.limit, r = ranking();
+  return `<ol class="bars" aria-label="Strafpunten per speler">${r.map((p, i) => `<li class="${p.out ? 'out' : isPover(p) ? 'pover' : ''} ${i === 0 && !p.out ? 'lead' : ''}" style="--c:${p.color};--w:${Math.min(100, 100 * p.pts / lim)}%;--seg:${(500 / lim).toFixed(3)}%;--last:${state.armoede ? (100 / lim).toFixed(3) : 0}%;--d:${(i * .08).toFixed(2)}s">
+    <span class="br">${i + 1}</span>
+    <span class="bn">${esc(p.name)}</span>
+    <span class="bt"><i></i><b class="lim" title="Limiet ${lim}"></b></span>
+    <span class="bv">${p.pts}<small>/${lim}</small></span></li>`).join('')}</ol>
+    <p class="sub" style="margin:0">Vakje is 5 punten. Rode streep is ${lim}.</p>`;
+}
+function pieChart() {
+  const ps = state.players.filter(p => p.pts > 0), tot = ps.reduce((a, p) => a + p.pts, 0);
+  const boei = prefs.skin !== 'neutral', TAU = Math.PI * 2, cx = 120, cy = 120, R = 112, ri = 82, rp = 76;
+  const pt2 = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2);
+  let ring = '';
+  if (boei) {
+    const G = '#fcc023', d2r = d => d * Math.PI / 180;
+    ring = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f3f2f3"/>` +
+      [45, 135, 225, 315].map(m => `<path d="M${pt2(R, d2r(m - 22.5))} A${R} ${R} 0 0 1 ${pt2(R, d2r(m + 22.5))} L${pt2(ri, d2r(m + 22.5))} A${ri} ${ri} 0 0 0 ${pt2(ri, d2r(m - 22.5))}Z" fill="#8c2227"/>`).join('') +
+      [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${pt2(ri, d2r(d))} L${pt2(R, d2r(d))}" stroke="${G}" stroke-width="2.4"/>`).join('') +
+      `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${G}" stroke-width="2.6"/><circle cx="${cx}" cy="${cy}" r="${ri}" fill="#172844" stroke="${G}" stroke-width="2.6"/>`;
+  } else {
+    ring = `<circle cx="${cx}" cy="${cy}" r="${(R + ri) / 2}" fill="none" stroke="rgba(22,24,28,.12)" stroke-width="${R - ri}"/><circle cx="${cx}" cy="${cy}" r="${ri}" fill="#16181c"/>`;
+  }
+  let slices = '', labels = '';
+  if (tot) {
+    let a = -Math.PI / 2;
+    ps.forEach(p => {
+      const f = p.pts / tot, a2 = a + f * TAU, mid = (a + a2) / 2;
+      slices += f >= .9999 ? `<circle cx="${cx}" cy="${cy}" r="${rp}" fill="${p.color}"/>`
+        : `<path d="M${cx} ${cy} L${pt2(rp, a)} A${rp} ${rp} 0 ${f > .5 ? 1 : 0} 1 ${pt2(rp, a2)}Z" fill="${p.color}" stroke="#172844" stroke-width="2.2" stroke-linejoin="round"/>`;
+      if (f >= .07) {
+        const lr = f >= .9999 ? 0 : f > .3 ? 44 : 50, lx = cx + lr * Math.cos(mid), ly = cy + lr * Math.sin(mid);
+        const room = f >= .9999 ? 120 : Math.min(70, 2 * lr * Math.sin(Math.min(Math.PI / 2, f * Math.PI)) + 8), fz = Math.max(7, Math.min(11, room / Math.max(1, p.name.length * .6)));
+        labels += `<g class="plb" style="paint-order:stroke;stroke:#fbf8f0;stroke-width:2.6px;stroke-linejoin:round"><text x="${lx.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="middle" fill="#14233f" font-size="${fz.toFixed(1)}" font-weight="700" font-family="Inter, system-ui, sans-serif">${esc(p.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="#14233f" font-size="9" font-weight="700" font-family="'Courier Prime', monospace">${p.pts} · ${Math.round(100 * f)}%</text></g>`;
+      }
+      a = a2;
+    });
+  }
+  const legend = tot ? `<ul class="pieleg">${ps.slice().sort((x, y) => y.pts - x.pts).map(p => `<li style="--c:${p.color}"><span class="dot"></span><span class="pn">${esc(p.name)}</span><span class="pv">${p.pts} <small>${Math.round(100 * p.pts / tot)}%</small></span></li>`).join('')}</ul>` : '';
+  return `<figure class="pie"><svg viewBox="0 0 240 240" role="img" aria-label="Verdeling van alle strafpunten over de spelers">${ring}<g class="slices">${slices}</g>${labels}${tot ? '' : `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#9eabc2" font-size="13" font-family="Inter, system-ui, sans-serif">Nog geen punten</text>`}</svg>
+    <figcaption class="sub" style="margin:0">${tot} strafpunten in totaal.</figcaption></figure>${legend}`;
+}
+function chart() {
+  const h = state.history; if (h.length < 2) return '<p class="sub" style="margin:0">Nog geen ronde gespeeld.</p>';
+  const C = TH(), lim = state.limit, W = 340, H = 214, L = 24, R = 104, T = 12, B = 24, n = h.length;
+  const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (1 - Math.min(v, lim) / lim) * (H - T - B);
+  const last = h[n - 1];
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop van de strafpunten per ronde, met de naam van elke speler aan het eind van zijn lijn"><defs>`;
+  state.players.forEach((p, i) => { s += `<linearGradient id="ga${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.color}" stop-opacity=".15"/><stop offset="1" stop-color="${p.color}" stop-opacity="0"/></linearGradient>`; });
+  s += '</defs>';
+  // armoede zone just under the limit
+  if (state.armoede) s += `<rect x="${L}" y="${y(lim)}" width="${W - L - R}" height="${y(lim - 1) - y(lim)}" fill="${C.red}" opacity=".1"/><text x="${L + 4}" y="${y(lim - 1) - 2.5}" fill="${C.red}" font-size="7.5" letter-spacing=".12em" opacity=".8">ARMOEDE</text>`;
+  for (let t = 0; t < lim; t += 5) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grid}" stroke-dasharray="${t ? '2 3' : ''}"/><text class="num" x="${L - 6}" y="${y(t) + 3}" text-anchor="end" fill="${C.mut}" font-size="9">${t}</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(lim)}" y2="${y(lim)}" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="5 4"/><text class="num" x="${L - 6}" y="${y(lim) + 3}" text-anchor="end" fill="${C.red}" font-size="9">${lim}</text>`;
+  const step = Math.ceil(n / 9);
+  h.forEach((e, i) => { if (i % step === 0 || i === n - 1) s += `<text class="num" x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="${C.mut}" font-size="8.5">${i === 0 ? 'start' : e.r}</text>`; });
+  const order = state.players.map((p, i) => ({ p, i, v: last.pts[p.id] || 0 })).sort((a, b) => b.v - a.v);
+  order.forEach(({ p, i }, k) => {
+    const pts = h.map((e, j) => [x(j), y(e.pts[p.id] == null ? 0 : e.pts[p.id])]);
+    const d = pts.map((q, j) => (j ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    const dl = (k * .12).toFixed(2) + 's';
+    s += `<path class="ar" style="--d:${dl}" d="${d} L${pts[n - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)}Z" fill="url(#ga${i})"/>`;
+    s += `<path class="ln" style="--d:${dl}" pathLength="1" stroke-dasharray="1" d="${d}" fill="none" stroke="${p.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n <= 16) pts.slice(1, -1).forEach(q => { s += `<circle class="lb" style="--d:${dl}" cx="${q[0]}" cy="${q[1]}" r="1.9" fill="${p.color}"/>`; });
+  });
+  // names at the end of each line, pushed apart so they never overlap
+  const ends = order.map(o => ({ p: o.p, v: o.v, y0: y(o.v), y: y(o.v) })).sort((a, b) => a.y0 - b.y0);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(e => e.y -= over);
+  const xe = x(n - 1), tx = xe + 14, maxW = W - tx - 18;
+  ends.forEach((e, k) => {
+    const fz = Math.min(10, maxW / Math.max(1, e.p.name.length * .58));
+    s += `<g class="lb" style="--d:${(.8 + k * .05).toFixed(2)}s">`;
+    if (Math.abs(e.y - e.y0) > 1) s += `<path d="M${xe + 5} ${e.y0} L${xe + 10} ${e.y}" stroke="${e.p.color}" stroke-width="1.2" fill="none"/>`;
+    s += `<circle cx="${xe}" cy="${e.y0}" r="4.6" fill="${e.p.color}" stroke="${C.cream}" stroke-width="2"/>`;
+    s += `<text x="${tx}" y="${e.y + 3.5}" fill="${C.navy}" font-size="${fz.toFixed(1)}">${esc(e.p.name)}</text><text class="num" x="${W - 2}" y="${e.y + 3.5}" text-anchor="end" fill="${e.p.out ? C.red : C.navy}" font-size="10">${e.v}</text></g>`;
+  });
+  return s + '</svg>';
+}
+function viewSheet() {
+  const s = ui.sheet; if (!s) return '';
+  let body = '';
+  const row = (p, cls, status, act, extra) => `<button class="tog ${cls}" data-act="${act}" data-id="${p.id}" ${extra || ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}</span><span class="ts">${status}</span></button>`;
+
+  if (s.type === 'pass') {
+    const t = s.toeper && byId(s.toeper);
+    const others = active().filter(p => p.id !== s.toeper);
+    const must = s.counts ? others.filter(mustMee) : [];
+    body = `<h3>${t ? `<em>${esc(t.name)}</em> toept` : '<em>Armoede</em>'}, inzet ${state.stake}</h3>
+      <p class="sub">Wie past? Passen kost ${pt(s.cost)}.${s.counts ? '' : ' Telt niet voor de kleine speler.'}</p>
+      ${must.length ? `<p class="must"><b>${esc(andList(must.map(p => p.name)))}</b> ${must.length > 1 ? 'moeten' : 'moet'} mee${strafOn('derde') ? ', anders ' + strafTxt('derde') : ''}.</p>` : ''}
+      <div class="opts">${others.map(p => { const on = s.sel.includes(p.id), m = must.includes(p);
+        return `<button class="tog ${on ? 'pas' : ''}" data-act="tog-pass" data-id="${p.id}" data-must="${m ? 1 : ''}" aria-pressed="${on}" ${m && !strafOn('derde') ? 'disabled' : ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${m ? '<em class="tag warn">moet mee</em>' : ''}</span><span class="ts">${on ? 'past +' + s.cost + (m ? ' en straf' : '') : 'gaat mee'}</span></button>`; }).join('')}</div>
+      <button class="big" data-act="confirm-pass">Spelen</button>
+      ${t ? '<button class="ghost" data-act="toep-cancel">Toep intrekken</button>' : ''}`;
+  }
+  if (s.type === 'arm' && state.arm) {
+    const ap = state.arm.ids.map(byId).filter(Boolean), nm = andList(ap.map(p => esc(p.name)));
+    body = `<h3>Armoede: <em>${nm}</em> ${ap.length > 1 ? 'staan' : 'staat'} op ${state.limit - 1}</h3>
+      <p class="sub">Inzet 2, ${ap.length > 1 ? 'zij mogen' : 'mag'} niet toepen. ${state.armNieuw !== false ? 'Passen of nieuwe kaarten kost 1 punt.' : 'Passen kost 1 punt.'}</p>
+      <button class="ghost" data-act="arm-was">Iemand meldt vuile was</button>
+      <div class="opts">${active().map(p => { const on = s.sel.includes(p.id), took = state.arm.nieuw.includes(p.id), cant = p.pts + 1 >= state.limit;
+        return `<div class="armrow"><button class="tog ${on ? 'pas' : ''}" data-act="tog-arm" data-id="${p.id}" aria-pressed="${on}" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${state.arm.ids.includes(p.id) ? `<em class="tag warn">op ${state.limit - 1}</em>` : ''}<small class="tpt">${p.pts}${on ? ' → ' + (p.pts + 1) : ''} van ${state.limit}</small></span><span class="ts">${on ? (p.pts + 1 >= state.limit ? 'past, af' : 'past +1') : 'gaat mee'}</span></button>
+          ${state.armNieuw !== false ? `<button class="newc ${took ? 'done' : ''}" data-act="arm-new" data-id="${p.id}" ${took || cant || on ? 'disabled' : ''}>${took ? 'Nieuwe kaarten genomen' : cant ? 'Geen nieuwe kaarten' : 'Nieuwe kaarten +1'}</button>` : ''}</div>`; }).join('')}</div>
+      <button class="big" data-act="arm-confirm">Spelen</button>`;
+  }
+  if (s.type === 'arm-was' || s.type === 'was-who') {
+    body = `<h3>Wie meldt <em>vuile was</em>?</h3>
+      <div class="opts">${active().map(p => row(p, 'pick', 'meldt', 'arm-was-pick')).join('')}</div>`;
+  }
+  if (s.type === 'winner') {
+    const m = state.boerDubbel && s.boer ? 2 : 1;
+    body = `<h3>Wie pakte de <em>laatste slag</em>?</h3>
+      ${state.boerDubbel ? `<button class="boer ${s.boer ? 'on' : ''}" data-act="tog-boer" aria-pressed="${!!s.boer}"><span class="bc"><i class="cap">B</i></span><span class="bt"><b>Met een boer gewonnen</b><small>Dubbele punten voor de rest</small></span><span class="x2">&times;2</span></button>` : ''}
+      <p class="sub" style="margin:0">De rest krijgt ${pt(state.stake * m)}.</p>
+      <div class="opts">${active().map(p => row(p, 'pick', 'wint', 'win')).join('')}</div>`;
+  }
+  if (s.type === 'pick') {
+    const can = active().filter(p => canToep(p) === 'ok');
+    body = `<h3>Wie <em>toept</em> er?</h3>
+      <p class="sub">De inzet gaat van ${state.stake} naar ${state.stake + 1}.</p>
+      <div class="opts">${can.length ? can.map(p => row(p, 'pick', 'toept', 'toep')).join('') : '<p class="sub" style="margin:0">Niemand mag nu toepen.</p>'}</div>`;
+  }
+  if (s.type === 'player') {
+    const p = byId(s.id); if (!p) return '';
+    const ct = canToep(p), pc = meePct(p);
+    const I = {
+      toep: '<svg viewBox="0 0 24 24"><path d="M7 11V7a2 2 0 0 1 4 0v3m0-1V6a2 2 0 0 1 4 0v4m0-1a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3.5 15a2 2 0 0 1 3.4-2L7 13"/></svg>',
+      win: '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+      was: '<svg viewBox="0 0 24 24"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg>',
+      order: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+      stop: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+    };
+    const toepWhy = ct === 'ok' ? `Inzet van ${state.stake} naar ${state.stake + 1}` : ct === 'armoede' ? 'Mag niet bij armoede' : ct === 'net getoept' ? 'Toepte net, eerst een ander' : p.out ? 'Is af' : p.folded ? 'Heeft gepast' : 'Kan nu niet';
+    const winWhy = p.out ? 'Is af' : p.folded ? 'Heeft gepast' : `Rest krijgt ${pt(state.stake)}`;
+    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span style="font-size:${fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+      <div class="pstats" style="--c:${p.color}">
+        <div class="${isPover(p) || p.out ? 'warn' : ''}"><span>Punten</span><b>${p.pts}<small>/${state.limit}</small></b><span class="bar" style="--w:${Math.min(100, 100 * p.pts / state.limit)}%"><i></i></span></div>
+        <div><span>Getoept</span><b>${p.toeps}</b></div>
+        <div class="${pc != null && pc < 50 ? 'warn' : ''}"><span>Mee</span><b>${pc == null ? '-' : pc + '<small>%</small>'}</b></div>
+        <div><span>Gewonnen</span><b>${p.wins}</b></div>
+      </div>
+      ${mustMee(p) ? `<p class="must">${esc(p.name)} paste al twee rondes op rij en moet de volgende keer mee.</p>` : ''}
+      <h2>Deze ronde</h2>
+      <div class="acts">
+        <button class="act toep" data-act="toep" data-id="${p.id}" ${ct === 'ok' ? '' : 'disabled'}><span class="ico">${I.toep}</span><span class="tx"><b>Toept</b><small>${toepWhy}</small></span></button>
+        <button class="act win" data-act="win" data-id="${p.id}" ${p.out || p.folded ? 'disabled' : ''}><span class="ico">${I.win}</span><span class="tx"><b>Wint de ronde</b><small>${winWhy}</small></span></button>
+        <button class="act was wide" data-act="was-open" data-id="${p.id}" ${p.out ? 'disabled' : ''}><span class="ico">${I.was}</span><span class="tx"><b>Meldt vuile was</b><small>4 plaatjes, of 3 plaatjes en een zeven</small></span></button>
+      </div>
+      <h2>Strafpunten corrigeren</h2>
+      <div class="pstep">
+        <button class="dn" data-act="adj" data-id="${p.id}" data-d="-1" ${p.pts === 0 ? 'disabled' : ''} aria-label="1 strafpunt eraf">&minus;1</button>
+        <output>${p.pts}<small>van ${state.limit}</small></output>
+        <button class="up" data-act="adj" data-id="${p.id}" data-d="1" aria-label="1 strafpunt erbij">+1</button>
+      </div>
+      <p class="secnote">Alleen voor correcties.</p>
+      <div class="adm">
+        <h2>Speler</h2>
+        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
+        <div class="row2">
+          <button class="ghost ic2" data-act="sheet" data-v="order">${I.order}Volgorde</button>
+          <button class="ghost ic2 bad" data-act="remove" data-id="${p.id}">${I.stop}Stopt ermee</button>
+        </div>
+      </div>`;
+  }
+  if (s.type === 'was') {
+    const p = byId(s.id); if (!p) return '';
+    const others = alive().filter(o => o.id !== p.id), n = s.sel.length;
+    const who = andList(s.sel.map(byId).filter(Boolean).map(c => esc(c.name)));
+    body = `<h3><em>${esc(p.name)}</em> meldt vuile was</h3>
+      <p class="sub">Wie controleert?</p>
+      <div class="opts">${others.map(o => row(o, s.sel.includes(o.id) ? 'pas' : '', s.sel.includes(o.id) ? 'controleert' : 'gelooft het', 'tog-was', `aria-pressed="${s.sel.includes(o.id)}"`)).join('')}</div>
+      ${n ? `<h2>Uitkomst</h2>
+        <div class="opts">
+          <button class="big" data-act="was" data-id="${p.id}" data-v="bluf">Bluf: ${esc(p.name)} +${n}</button>
+          <button class="ghost" data-act="was" data-id="${p.id}" data-v="echt">De was klopte: ${who} ${n > 1 ? 'elk ' : ''}+1</button>
+        </div>`
+      : `<button class="big" data-act="was" data-id="${p.id}" data-v="none">Niemand controleert</button>`}`;
+  }
+  if (s.type === 'rules') {
+    body = `<h3>Spiekbriefje</h3>
+      <div class="rules">
+        <div class="cards" aria-label="Kaartvolgorde van hoog naar laag: 10, 9, 8, 7, aas, heer, vrouw, boer">${['10','9','8','7','A','H','V','B'].map(c => `<span><i class="cap">${c}</i></span>`).join('')}</div>
+        <p><b>Kaarten.</b> 32 kaarten, zeven tot en met aas. De tien is het hoogst, de boer het laagst. Geen troef.</p>
+        <p><b>Delen.</b> Iedereen krijgt vier kaarten. Links van de deler komt uit. ${state.deelt === 'klok' ? 'Het delen gaat met de klok mee.' : 'Wie de ronde wint, deelt de volgende.'}</p>
+        <p><b>Spelen.</b> Kleur bekennen is verplicht. De hoogste kaart in de gevraagde kleur pakt de slag en komt daarna uit.</p>
+        <p><b>Winnen.</b> Alleen de vierde slag telt. Wie die pakt krijgt niks, de rest krijgt de inzet als strafpunten.</p>
+        <p><b>Toepen.</b> Klop op tafel en roep toep: de inzet gaat 1 omhoog. De anderen gaan mee of passen. Passen kost de inzet van voor de toep. Twee keer achter elkaar toepen mag niet.</p>
+        <p><b>Kleine speler.</b> Wie past bij de eerste toep van een ronde, krijgt een aantekening. Ben je bij de eerste toep meegegaan en pas je bij een latere, dan telt dat niet. Zelf toepen telt als meegaan. Wie het minst vaak meegaat, is de kleine speler van de avond.</p>
+        <p><b>Derde keer mee.</b> Twee rondes op rij gepast bij de eerste toep? Dan moet je de derde keer mee.${strafOn('derde') ? ` Toch passen: ${strafTxt('derde')}.` : ''}</p>
+        <p><b>Af.</b> Wie af is, krijgt een rijmpje${strafOn('af') ? ' en ' + strafTxt('af') : ''}.</p>
+        <p><b>Boer op het laatst.</b> Pak je de laatste slag met een boer, dan krijgt de rest dubbele strafpunten.</p>
+        <p><b>Armoede.</b> Sta je op ${state.limit - 1}, 1 punt onder de limiet, dan wordt de volgende ronde een armoederonde: de inzet start op 2 en jij mag niet toepen. Iedereen bekijkt eerst z'n kaarten en mag dan nog vuile was melden. Daarna kiest iedereen: meegaan, passen voor 1 punt of voor 1 punt nieuwe kaarten. Overleef je je armoederonde, dan krijg je geen tweede, tenzij iemand anders op ${state.limit - 1} komt.</p>
+        ${elfOn() ? `<p><b>Precies 11.</b> Kom je op precies 11 punten uit: ${strafTxt('elf')}.</p>` : ''}
+        <p><b>Vuile was.</b> Vier plaatjes (A, H, V, B), of drie plaatjes en een zeven: je mag je hand inruilen. Iedereen die het niet gelooft mag controleren. Was het bluf, dan krijgt de bluffer 1 strafpunt per controleur. Klopte de was, dan krijgen alle controleurs 1 strafpunt.</p>
+        <p><b>Fluiten.</b> Drie tienen in je hand: fluiten. Vier tienen: opstaan.</p>
+        <p class="sub" style="margin:0">Elke tafel speelt het net anders. Zet jullie huisregels bij Instellingen.</p>
+        <button class="ghost" data-act="sheet" data-v="feedback">Klopt er iets niet? Meld het</button>
+      </div>`;
+  }
+  if (s.type === 'order') {
+    const up = '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>', down = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+    const n = state.players.length;
+    body = `<h3>Volgorde aan <em>tafel</em></h3>
+      <p class="sub">Met de klok mee. Tik op een naam om die te laten delen.</p>
+      <ol class="ord">${state.players.map((p, i) => `<li class="${ui.moved === p.id ? 'moved' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}">
+        <span class="ord-n">${i + 1}</span>
+        <button class="who" data-act="set-dealer" data-id="${p.id}" ${p.out ? 'disabled' : ''} aria-label="${esc(p.name)} laten delen"><span class="av">${esc(ini(p.name))}</span><span class="nm">${esc(p.name)}${p.id === state.dealer ? '<em class="tag">deelt</em>' : ''}${p.out ? '<em class="tag dim">af</em>' : ''}</span></button>
+        <button class="mv" data-act="move" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="${esc(p.name)} een plek omhoog">${up}</button>
+        <button class="mv" data-act="move" data-id="${p.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="${esc(p.name)} een plek omlaag">${down}</button>
+      </li>`).join('')}</ol>
+      <div class="grid2"><button class="ghost" data-act="shuffle-seats">Husselen</button><button class="ghost" data-act="close">Klaar</button></div>`;
+  }
+  if (s.type === 'kleine') {
+    const ks = kleineSpeler();
+    const tested = state.players.filter(p => totN(p) > 0).sort((a, b) => (meePct(b) - meePct(a)) || (totN(b) - totN(a)));
+    const untested = state.players.filter(p => !(totN(p) > 0));
+    body = `<h3>Kleine speler <em>klassement</em></h3>
+      <p class="sub">Hoe vaak ga je mee met een toep. Zelf toepen telt als mee.</p>
+      ${tested.length ? `<ol class="kl">${tested.map((p, i) => {
+        const pc = meePct(p), isK = ks && ks.id === p.id, top = i === 0 && pc === 100 && !isK;
+        return `<li class="${isK ? 'k' : ''}" style="--c:${p.color};--pc:${pc}%"><span class="av">${esc(ini(p.name))}</span>
+          <span class="kl-m"><span class="kl-n">${esc(p.name)}${isK ? '<em class="tag warn">kleine speler</em>' : ''}${top ? '<em class="tag">durfal</em>' : ''}</span><span class="bar"><i></i></span></span>
+          <span class="kl-s"><b>${pc}%</b>${meeN(p)} van ${totN(p)}</span></li>`; }).join('')}
+        ${untested.map(p => `<li class="none" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="kl-m"><span class="kl-n">${esc(p.name)}</span><small style="color:var(--mut)">Nog nooit voor de keus gestaan</small></span></li>`).join('')}</ol>`
+      : '<p class="sub" style="margin:0">Nog niet getoept.</p>'}
+      ${ks ? `<p class="roast">${esc(roastFor(ks))}</p>` : ''}`;
+  }
+  if (s.type === 'stats') {
+    const cs = prefs.chart;
+    body = `<h3>Stand en verloop</h3>
+      <label class="chartsel"><span class="lab">Diagram</span>
+        <span class="selwrap"><select id="chart-style" aria-label="Soort diagram">
+          <option value="lijn" ${cs === 'lijn' ? 'selected' : ''}>Verloop per ronde</option>
+          <option value="staaf" ${cs === 'staaf' ? 'selected' : ''}>Staafdiagram van de stand</option>
+          <option value="cirkel" ${cs === 'cirkel' ? 'selected' : ''}>Cirkeldiagram in een boei</option>
+        </select></span></label>
+      ${cs === 'staaf' ? barChart() : cs === 'cirkel' ? pieChart() : chart()}
+      <table><thead><tr><th>Speler</th><th>Punten</th><th>Toep</th><th>Mee</th><th>Winst</th></tr></thead><tbody>
+      ${ranking().map(p => `<tr><td style="--c:${p.color}"><span class="dot"></span>${esc(p.name)}</td><td>${p.pts}</td><td>${p.toeps}</td><td>${meePct(p) == null ? '-' : meePct(p) + '%'}</td><td>${p.wins}</td></tr>`).join('')}
+      </tbody></table>
+      <button class="big" data-act="export">Deel als afbeelding</button>
+      <h2>Logboek</h2>
+      <ol class="log">${state.log.slice(0, 60).map(l => `<li><span class="r">R${l.r}</span>${l.t}</li>`).join('')}</ol>`;
+  }
+  if (s.type === 'export') {
+    const sh = ui.shot;
+    body = `<h3>Uitslag als <em>afbeelding</em></h3>
+      ${sh && sh.url ? `<img class="shot" src="${sh.url}" alt="Samenvatting met stand, verloop en kleine speler klassement">` : `<div class="shot-wait">${sh && sh.failed ? 'Tekenen lukte hier niet.' : 'Bezig met tekenen'}</div>`}
+      ${sh && sh.url ? `<div class="opts">
+        ${ui.dl ? '<button class="big" data-act="save-img">Opslaan of delen</button>' : ''}
+        <div class="grid2"><button class="ghost" data-act="copy-img">Kopieer afbeelding</button><button class="ghost" data-act="copy">Kopieer als tekst</button></div>
+      </div>
+      <p class="sub" style="margin:0">Of houd de afbeelding ingedrukt.</p>` : ''}`;
+  }
+  if (s.type === 'settings') {
+    const sw = (k, label, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!state[k]}" data-act="switch" data-k="${k}" aria-label="${label}"></button></div>`;
+    body = `<h3>Instellingen</h3>
+      <div class="set"><span>Thema</span></div>
+      <div class="seg">
+        <button class="${prefs.skin !== 'neutral' ? 'on' : ''}" data-act="skin" data-v="boei">BOEI</button>
+        <button class="${prefs.skin === 'neutral' ? 'on' : ''}" data-act="skin" data-v="neutral">Neutraal</button>
+      </div>
+      <div class="grid2"><button class="ghost" data-act="sheet" data-v="order">Volgorde</button><button class="ghost" data-act="sheet" data-v="straf">Straffen</button></div>
+      <div class="set"><span>Limiet<small>Bij dit aantal strafpunten ben je af</small></span>
+        <div class="step" style="margin:0"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div></div>
+      <div class="seg">
+        <button class="${state.endMode === 'first' ? 'on' : ''}" data-act="mode" data-v="first">Eerste af verliest</button>
+        <button class="${state.endMode === 'last' ? 'on' : ''}" data-act="mode" data-v="last">Tot één over</button>
+      </div>
+      ${sw('armoede', 'Armoede', 'Op 1 punt onder de limiet: een ronde om 2, die speler mag niet toepen, iedereen mag passen of voor 1 punt nieuwe kaarten nemen')}
+      ${state.armoede ? sw('armNieuw', 'Nieuwe kaarten bij armoede', 'Huisregel: wie meegaat mag voor 1 punt nieuwe kaarten nemen') : ''}
+      ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
+      <div class="set"><span>Wie deelt</span></div>
+      <div class="seg">
+        <button class="${state.deelt !== 'klok' ? 'on' : ''}" data-act="deelt" data-v="winnaar">Winnaar</button>
+        <button class="${state.deelt === 'klok' ? 'on' : ''}" data-act="deelt" data-v="klok">Met de klok</button>
+      </div>
+      ${sw('boerDubbel', 'Boer op het laatst is dubbel', 'Laatste slag met een boer: de rest krijgt dubbele strafpunten')}
+      ${sw('wasKnop', 'Vuile was-knop', 'Op het hoofdscherm')}
+      ${sw('sound', 'Geluid', 'Klop op tafel bij elke toep')}
+      ${sw('buzz', 'Trillen', 'Werkt alleen op telefoons die dat toestaan')}
+      <h2>Speler erbij</h2>
+      <div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Schuift aan</button></div>
+      <h2>Over de app</h2>
+      <div class="grid2"><button class="ghost" data-act="sheet" data-v="feedback">Bug of idee</button><button class="ghost" data-act="sheet" data-v="changelog">Wat is nieuw</button></div>
+      <button class="ghost bad" data-act="new-game">${ui.confirmNew ? 'Zeker weten? Tik nog een keer' : 'Stoppen en nieuw spel'}</button>
+      <p class="ver">TOEPer ${VERSION}</p>`;
+  }
+  if (s.type === 'add') {
+    const hi = Math.max(0, ...alive().map(p => p.pts)), max = state.limit - 1, n = Math.max(0, Math.min(max, ui.addPts || 0));
+    const busy = state.roundToeps > 0 || state.stake > 1;
+    body = `<h3>Speler <em>toevoegen</em></h3>
+      <label class="fb" style="display:flex;flex-direction:column;gap:6px"><span class="lab">Naam</span><input id="add-name" maxlength="16" autocomplete="off" placeholder="Wie schuift er aan?" value="${esc(ui.addName || '')}"></label>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="lab">Begint met</span>
+        <div class="pstep">
+          <button class="dn" data-act="add-pts" data-d="-1" ${n === 0 ? 'disabled' : ''} aria-label="1 punt minder">&minus;1</button>
+          <output>${n}<small>${n === 1 ? 'punt' : 'punten'}</small></output>
+          <button class="up" data-act="add-pts" data-d="1" ${n >= max ? 'disabled' : ''} aria-label="1 punt meer">+1</button>
+        </div>
+        <div class="fbtype" role="group" aria-label="Snel kiezen">
+          <button class="${n === 0 ? 'on' : ''}" data-act="add-pts" data-v="0">0 punten</button>
+          <button class="${hi && n === Math.min(hi, max) ? 'on' : ''}" data-act="add-pts" data-v="${Math.min(hi, max)}">Hoogste (${Math.min(hi, max)})</button>
+        </div></div>
+      ${busy ? '<p class="sub" style="margin:0">Doet mee vanaf de volgende ronde.</p>' : ''}
+      <button class="big" data-act="add-go">Schuift aan</button>
+      <p class="sub" style="margin:0">Komt onderaan. Vasthouden en slepen naar zijn plek.</p>`;
+  }
+  if (s.type === 'end') {
+    const al = alive(), max = Math.max(0, ...al.map(p => p.pts)), los = al.filter(p => p.pts === max);
+    const who = andList(los.map(p => esc(p.name)));
+    body = `<h3>Spel <em>beëindigen</em></h3>
+      <p class="sub">Na ${state.round} ${state.round === 1 ? 'ronde' : 'rondes'}.</p>
+      <button class="endopt fin" data-act="end-finish" ${max === 0 ? 'disabled' : ''}><b>Afmaken</b><small>${max === 0 ? 'Nog geen strafpunten.' : `Meeste punten verliest: ${who} (${max}).`}</small></button>
+      <button class="endopt del ${ui.confirmDel ? 'sure' : ''}" data-act="end-discard"><b>${ui.confirmDel ? 'Zeker weten? Tik nog een keer' : 'Verwijderen'}</b><small>Telt niet. Namen blijven staan.</small></button>
+      <button class="ghost" data-act="close">Verder spelen</button>`;
+  }
+  if (s.type === 'straf') {
+    const ev = STRAF_EVENTS.filter(e => e[0] !== 'elf' || prefs.skin !== 'neutral');
+    body = `<h3>Straffen</h3>
+      <div class="straflist">${ev.map(([k, nm, sub]) => { const x = straf(k);
+        return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
+          <div class="fbtype three" role="group" aria-label="Straf bij ${nm}">${['geen', 'bak', 'spies'].map(t => `<button class="${x.t === t ? 'on' : ''}" data-act="straf-t" data-k="${k}" data-v="${t}" aria-pressed="${x.t === t}">${t === 'geen' ? 'Geen' : t === 'bak' ? 'Bak' : SP().S}</button>`).join('')}</div>
+          ${x.t !== 'geen' ? `<div class="pstep sm"><button class="dn" data-act="straf-n" data-k="${k}" data-d="-1" ${x.n <= 1 ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${strafTxt(k)}</output><button class="up" data-act="straf-n" data-k="${k}" data-d="1" ${x.n >= 5 ? 'disabled' : ''} aria-label="Meer">+</button></div>` : ''}
+        </div>`; }).join('')}</div>`;
+  }
+  if (s.type === 'changelog') {
+    body = `<h3>Wat is er <em>nieuw</em></h3>
+      <ol class="cl">${CHANGELOG.map(c => `<li class="${c.v === VERSION ? 'now' : ''}"><h4>${c.v}<small>${c.d}</small></h4><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></li>`).join('')}</ol>
+      <button class="ghost" data-act="sheet" data-v="feedback">Bug of idee melden</button>`;
+  }
+  if (s.type === 'feedback') {
+    const f = ui.fb, st = ui.fbState, ready = f.text.trim().length >= 3;
+    const STATUS = { nieuw: ['Nieuw', ''], geaccepteerd: ['Geaccepteerd', 'ok'], afgewezen: ['Afgewezen', 'no'], doorgevoerd: ['Doorgevoerd', 'ok'] };
+    const list = (ui.fbList || []).slice(0, 40);
+    const done = st === 'wa' ? (/tally\.so/.test(FEEDBACK_URL) ? '<p class="fbnote ok" id="fb-done" role="status">Het formulier is geopend, al ingevuld. Tik daar op versturen. Dank je.</p>' : '<p class="fbnote ok" id="fb-done" role="status">WhatsApp is geopend met je melding. Kies de groep of stuur hem naar Tjomme. Dank je.</p>')
+      : st === 'copied' ? '<p class="fbnote ok" id="fb-done" role="status">Gekopieerd. Plak je melding in de groepsapp of stuur hem naar Tjomme. Dank je.</p>'
+      : st === 'nocopy' ? `<div class="fbnote" id="fb-done" role="status"><span>Kopiëren lukt hier niet automatisch. Houd de tekst hieronder ingedrukt om hem te kopiëren.</span><pre>${esc(fbText())}</pre></div>`
+      : st === 'ok' ? '<p class="fbnote ok" id="fb-done" role="status">Verstuurd. Dank je.</p>' : '';
+    body = `<h3>Bug of <em>idee</em></h3>
+      <p class="sub">Gaat naar Tjomme.</p>
+      <div class="fb" style="display:flex;flex-direction:column;gap:12px">
+        <div class="fbtype" role="group" aria-label="Soort melding">
+          <button class="${f.type === 'bug' ? 'on' : ''}" data-act="fb-type" data-v="bug" aria-pressed="${f.type === 'bug'}">Bug</button>
+          <button class="${f.type === 'idee' ? 'on' : ''}" data-act="fb-type" data-v="idee" aria-pressed="${f.type === 'idee'}">Idee</button>
+        </div>
+        <label><span class="lab">${f.type === 'bug' ? 'Wat ging er mis?' : 'Wat is je idee?'}</span>
+          <textarea id="fb-text" maxlength="1500" placeholder="${f.type === 'bug' ? 'Bijvoorbeeld: bij armoede kreeg Joris een punt te veel.' : 'Bijvoorbeeld: een eretitel voor wie de meeste bakken trekt.'}">${esc(f.text)}</textarea></label>
+        <label><span class="lab">Je naam</span><input id="fb-name" maxlength="30" autocomplete="off" placeholder="Mag leeg blijven" value="${esc(f.name)}"></label>
+        ${done}
+        ${ui.db ? `<button class="big" data-act="fb-send" ${ready ? '' : 'disabled'}>Versturen</button>` : `<a class="big" id="fb-wa" data-act="fb-wa" href="${waLink()}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none" aria-disabled="${!ready}">${/tally\.so/.test(FEEDBACK_URL) ? 'Versturen' : 'Stuur via WhatsApp'}</a>`}
+        <button class="ghost" data-act="fb-copy" id="fb-copybtn" ${ready ? '' : 'disabled'}>Kopieer tekst</button>
+        <p class="hint" id="fb-hint" ${ready ? 'hidden' : ''}>Eerst iets invullen.</p>
+      </div>
+      ${list.length ? `<h2>Eerder gemeld</h2><ol class="fblist">${list.map(x => { const sx = STATUS[x.status] || STATUS.nieuw;
+        return `<li><span class="meta2"><em class="tag">${x.type === 'idee' ? 'Idee' : 'Bug'}</em><em class="tag ${sx[1]}">${sx[0]}${x.status === 'doorgevoerd' && x.inVersion ? ' in ' + esc(x.inVersion) : ''}</em>${x.name ? esc(x.name) : 'Anoniem'}${x.version ? ' · versie ' + esc(x.version) : ''}</span><p>${esc(x.text || '')}</p>${x.reply ? `<span class="reply">${esc(x.reply)}</span>` : ''}</li>`; }).join('')}</ol>` : ''}`;
+  }
+  const fresh = ui.fresh ? 'fresh' : '';
+  return `<div class="backdrop" data-act="close"></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"><button class="sheet-x" data-act="close" aria-label="${s.type === 'pass' ? 'Klaar' : 'Sluiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${body}</section>`;
+}
+
+function viewBak() {
+  const b = ui.bakQ[0]; if (!b) return '';
+  b.shown = true;
+  const m = b.names.length > 1, nm = andList(b.names);
+  if (b.why === 'arm') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><b style="font-size:${fs(nm, 34, 8.5)}px">${esc(nm)} ${m ? 'staan' : 'staat'} op ${state.limit - 1}</b><p>Inzet 2. Eerst kaarten bekijken.</p><button class="big" data-act="arm-open">Kies wie meegaat</button><button class="ghost" data-act="bak-skip">Later</button></section></div>`;
+  if (b.why === 'armres') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><div class="armres">${b.rows.map(r => `<div><span class="lab">${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div><button class="big" data-act="bak-skip">Spelen</button></section></div>`;
+  const lab = b.why === 'elf' ? 'Precies 11 punten' : 'Derde keer gepast', k = b.why === 'elf' ? 'elf' : 'derde', isB = straf(k).t === 'bak';
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog" aria-label="Straf"><span class="stamp">${isB ? 'Bak<br>trekken' : SP().S}</span><span class="lab">${lab}</span><b style="font-size:${fs(nm, 34, 8.5)}px">${esc(nm)} ${strafVerb(k, m)}</b><button class="big" data-act="bak-done">Klaar</button></section></div>`;
+}
+
+function render() {
+  const ae = document.activeElement, focusId = ae && ae.id && /^(fb-|name-|rename|add-player|add-name)/.test(ae.id) ? ae.id : '', sel = focusId && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
+  const keep = $app.querySelector('.list, .setup, .over');
+  const scroll = keep ? keep.scrollTop : 0, kind = keep ? keep.className : '';
+  const sheetEl = $layer.querySelector('.sheet'), sheetScroll = sheetEl ? sheetEl.scrollTop : 0;
+  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'over' ? viewOver() : viewGame();
+  $layer.innerHTML = viewSheet() + viewBak();
+  const now = $app.querySelector('.list, .setup, .over');
+  if (now && now.className === kind) now.scrollTop = scroll;
+  const ns = $layer.querySelector('.sheet'); if (ns && !ui.fresh) ns.scrollTop = sheetScroll;
+  if (state.screen === 'game') state.players.forEach(p => ui.shown[p.id] = p.pts);
+  if (ui.fx === 'over') confetti();
+  ui.fx = null; ui.fresh = false; ui.moved = null;
+  if (focusId) { const f = document.getElementById(focusId); if (f) { f.focus({ preventScroll: true }); if (sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+  save();
+}
+/* ---------- feedback: stored in the app's shared database, read and answered by Claude ---------- */
+// Meldingen gaan naar het BOEI Games-formulier in Tally (vooraf ingevuld, komt in Notion). Zonder link: WhatsApp.
+const FEEDBACK_URL = 'https://tally.so/r/xVQM8v';
+function waLink() {
+  const f = ui.fb;
+  if (/tally\.so/.test(FEEDBACK_URL)) return FEEDBACK_URL + (FEEDBACK_URL.includes('?') ? '&' : '?') + new URLSearchParams({ type: f.type === 'idee' ? 'Idee' : 'Bug', spel: 'TOEPer', versie: VERSION, context: state.screen === 'game' ? `ronde ${state.round}, tot ${state.limit}` : state.screen, tekst: f.text.trim(), naam: f.name.trim() });
+  return 'https://wa.me/?text=' + encodeURIComponent(fbText());
+}
+function fbShowDone() { setTimeout(() => { const d = document.getElementById('fb-done'); if (d) d.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }, 30); }
+function fbText() {
+  const f = ui.fb;
+  return `TOEPer ${VERSION}, ${f.type === 'idee' ? 'idee' : 'bug'}${f.name.trim() ? ' van ' + f.name.trim() : ''}:\n${f.text.trim()}`;
+}
+function fbSend() {
+  const f = ui.fb; if (f.text.trim().length < 3) return false;
+  if (!ui.db) return;
+  ui.fbState = 'busy';
+  const doc = { type: f.type, text: f.text.trim().slice(0, 1500), name: f.name.trim().slice(0, 30), version: VERSION, status: 'nieuw', createdAt: new Date().toISOString() };
+  const go = () => ui.db.collection('feedback').add(doc);
+  go().catch(e => (e && e.code === 'unavailable') ? new Promise(r => setTimeout(r, 400 + Math.random() * 600)).then(go) : Promise.reject(e))
+    .then(() => { ui.fbState = 'ok'; ui.fb.text = ''; sfx.win(); if (ui.sheet && ui.sheet.type === 'feedback') { render(); fbShowDone(); } },
+          () => { ui.fbState = ''; ui.db = null; if (ui.sheet && ui.sheet.type === 'feedback') { render(); toast('Versturen lukte niet. Stuur je melding via WhatsApp.', 4000); } });
+}
+function fbListen(db) {
+  try {
+    db.collection('feedback').orderBy('createdAt', 'desc').limit(60).onSnapshot(snap => {
+      ui.fbList = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      if (ui.sheet && ui.sheet.type === 'feedback') render();
+    }, () => {});
+  } catch (e) {}
+}
+
+/* ---------- summary image ---------- */
+// Canvas negeert font-feature-settings: daarom een kopie van Cormorant met rechte cijfers (lnum) als eigen familie.
+let liningP = null;
+function liningFont() {
+  if (liningP) return liningP;
+  liningP = (async () => {
+    try {
+      const css = await (await fetch('../fonts/cg-lining.css')).text();
+      const jobs = css.split('@font-face').slice(1).map(b => {
+        const src = (b.match(/src:\s*([^;]+);/) || [])[1]; if (!src) return null;
+        const ur = (b.match(/unicode-range:\s*([^;]+);/) || [])[1];
+        const f = new FontFace('CG Lining', src, { weight: (b.match(/font-weight:\s*(\d+)/) || [, '600'])[1], style: (b.match(/font-style:\s*(\w+)/) || [, 'normal'])[1], unicodeRange: ur || 'U+0-10FFFF', featureSettings: '"lnum" 1' });
+        document.fonts.add(f); return f.load().catch(() => null);
+      }).filter(Boolean);
+      await Promise.all(jobs);
+    } catch (e) {}
+  })();
+  return liningP;
+}
+let buoyImg = null;
+function buoyImage() {
+  if (buoyImg) return Promise.resolve();
+  return new Promise(res => {
+    try {
+      const svg = buoySvg('boei').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" ');
+      const im = new Image(); im.onload = () => { buoyImg = im; res(); }; im.onerror = () => res();
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (e) { res(); }
+  });
+}
+function loadFonts() {
+  const want = ['700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '700 40px "Courier Prime"', '400 40px "Courier Prime"', '600 40px Inter', '400 40px Inter', '700 40px Inter'];
+  try {
+    return Promise.race([Promise.all(want.map(f => document.fonts.load(f)).concat(liningFont(), buoyImage())), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  } catch (e) { return Promise.resolve(); }
+}
+function drawSummary(opt) {
+  opt = opt || {}; const E = opt.gap || 0; let nGap = 0; const gap = b => { nGap++; return b + E; };
+  const C = TH(), boei = prefs.skin !== 'neutral';
+  const W = 1080, PAD = 84, IN = W - PAD * 2, MAXH = 4800;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = MAXH;
+  const g = cv.getContext('2d');
+  const sans = 'Inter, system-ui, sans-serif';
+  const F = boei
+    ? { d: '"CG Lining", "Cormorant Garamond", Georgia, serif', b: sans, m: '"Courier Prime", "Courier New", monospace', dw: '700', dh: '600', it: 'italic 600' }
+    : { d: sans, b: sans, m: sans, dw: '800', dh: '800', it: '600' };
+  let y = 0;
+  const spaced = (txt, x, yy, sp, align) => {
+    const chars = [...txt], ws = chars.map(c => g.measureText(c).width), total = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    g.textAlign = 'left';
+    chars.forEach((c, i) => { g.fillText(c, cx, yy); cx += ws[i] + sp; });
+    return total;
+  };
+  const wrap = (txt, maxW) => {
+    const words = txt.split(' '), lines = []; let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  };
+  // Names are never cut off: the font shrinks until the whole name fits.
+  const shrink = (txt, maxW, weight, size, fam, min) => { let fz = size; g.font = weight + ' ' + fz + 'px ' + fam; while (fz > min && g.measureText(txt).width > maxW) { fz -= 1; g.font = weight + ' ' + fz + 'px ' + fam; } return fz; };
+  const rule = (yy, x0, x1, col, lw) => { g.strokeStyle = col || C.rule; g.lineWidth = lw || 2; g.beginPath(); g.moveTo(x0 == null ? PAD : x0, yy); g.lineTo(x1 == null ? W - PAD : x1, yy); g.stroke(); };
+  // Optische hoogte van hoofdletters/cijfers in een font, gemeten in plaats van geschat.
+  const capOf = f => { g.font = f; return g.measureText('HXEB').actualBoundingBoxAscent; };
+  const label = (txt, yy, x, align) => { g.font = '600 21px ' + F.b; g.fillStyle = C.goldDark; return spaced(txt.toUpperCase(), x == null ? PAD : x, yy, 6, align); };
+  // De boei in de afbeelding is dezelfde SVG als in de app (buoySvg), vooraf ingeladen door loadFonts.
+  const buoy = (cx, cy, R) => { if (!buoyImg) return; const sz = R * 200 / 94; g.drawImage(buoyImg, cx - sz / 2, cy - sz / 2, sz, sz); };
+  const stamp = (cx, cy, R, rot) => {
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    g.strokeStyle = C.red; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.stroke();
+    g.setLineDash([]); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R - 10, 0, 6.2832); g.stroke();
+    g.fillStyle = C.red; g.font = '700 ' + Math.round(R * .2) + 'px ' + F.b;
+    spaced('KLEINE', 0, -R * .08, R * .05, 'center'); spaced('SPELER', 0, R * .2, R * .05, 'center');
+    g.restore();
+  };
+  const tallyMarks = (x, yy, n, col) => {
+    g.strokeStyle = col; g.lineWidth = 4; g.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const grp = Math.floor(i / 5), k = i % 5, gx = x + grp * 62;
+      g.beginPath();
+      if (k < 4) { g.moveTo(gx + k * 10 + (k % 2 ? 1.5 : -1), yy - 15); g.lineTo(gx + k * 10 + (k % 2 ? -1.5 : 1), yy + 15); }
+      else { g.moveTo(gx - 7, yy + 9); g.lineTo(gx + 38, yy - 9); }
+      g.stroke();
+    }
+  };
+
+  const h = headline(), r = ranking(), ks = kleineSpeler(), aw = awards(), rj = rijm(), hist = state.history, lim = state.limit;
+  const now = new Date(), dd = n => String(n).padStart(2, '0');
+  const date = dd(now.getDate()) + '.' + dd(now.getMonth() + 1) + '.' + now.getFullYear();
+
+  // cover block
+  if (boei) {
+    y = 128; g.fillStyle = C.navy; g.font = '600 26px ' + F.d; spaced('BOEI', W / 2, y, 18, 'center');
+    rule(y + 24, W / 2 - 46, W / 2 + 46, C.gold, 2.5);
+    buoy(W / 2, y + 122, 68);
+    y += 300;
+    g.font = '700 118px ' + F.d; const wA = g.measureText('TOEP').width + 3 * 12;
+    g.font = 'italic 600 120px ' + F.d; const wB = g.measureText('er').width + 8;
+    const wx = W / 2 - (wA + wB) / 2;
+    g.font = '700 118px ' + F.d; g.fillStyle = C.navy; spaced('TOEP', wx, y, 12, 'left');
+    g.font = 'italic 600 120px ' + F.d; g.fillStyle = C.red; g.textAlign = 'left'; g.fillText('er', wx + wA + 8, y);
+    y += 62; g.font = '700 25px ' + F.m; g.fillStyle = C.mut;
+    spaced(date + '  ·  RONDE ' + dd(state.round) + '  ·  TOT ' + lim, W / 2, y, 3, 'center');
+  } else {
+    y = 190; g.font = '800 104px ' + F.b; g.fillStyle = C.navy; g.textAlign = 'left'; g.fillText('TOEP', PAD, y);
+    const w1 = g.measureText('TOEP').width; g.fillStyle = C.mut; g.fillText('er', PAD + w1, y);
+    y += 56; g.font = '600 26px ' + F.b; g.fillStyle = C.mut; g.fillText(date + '  ·  ronde ' + state.round + '  ·  tot ' + lim, PAD, y);
+  }
+  y += 44; rule(y);
+
+  // headline and rhyme
+  y += gap(56); label(h.kick, y);
+  g.font = F.dh + ' ' + (boei ? 76 : 68) + 'px ' + F.d; g.fillStyle = C.navy; g.textAlign = 'left';
+  const headTxt = (h.em ? h.em + ' ' + h.rest : h.title).toUpperCase();
+  wrap(headTxt, IN).forEach(line => { y += 82; g.fillText(line, PAD, y); });
+  if (h.lead) { y += 52; g.font = '400 30px ' + F.b; g.fillStyle = C.mut; g.fillText(h.lead, PAD, y); }
+  const wn = winners(), wIds = wn.map(p => p.id);
+  if (wn.length && state.over.mode !== 'last') {
+    y += gap(56); const top = y - 30;
+    const nm = andList(wn.map(p => p.name)).toUpperCase();
+    const fz = shrink(nm, IN - 160, F.dw, 60, F.d, 30), nf = F.dw + ' ' + fz + 'px ' + F.d, sf = '400 26px ' + F.b;
+    g.font = nf; const lines = wrap(nm, IN - 160);
+    // Blok van kapitaalhoogte label tot basislijn onderregel, met gelijke ruimte boven en onder.
+    const lc = capOf('600 21px ' + F.b), nc = capOf(nf), sc = capOf(sf), G1 = 20, G2 = 18, step = fz + 8, PV = 36;
+    const blockH = lc + G1 + nc + (lines.length - 1) * step + G2 + sc, boxH = blockH + PV * 2;
+    g.globalAlpha = .16; g.fillStyle = C.gold; g.fillRect(PAD, top, IN, boxH); g.globalAlpha = 1;
+    g.strokeStyle = C.gold; g.lineWidth = 3; g.strokeRect(PAD, top, IN, boxH);
+    let yy = top + PV + lc; label(wn.length > 1 ? 'Winnaars' : 'Winnaar', yy, PAD + 32);
+    yy += G1 + nc - step; g.font = nf; g.fillStyle = C.goldDark; g.textAlign = 'left';
+    lines.forEach(l => { yy += step; g.fillText(l, PAD + 32, yy); });
+    g.font = sf; g.fillStyle = C.mut; g.fillText('Minste strafpunten: ' + wn[0].pts, PAD + 32, yy + G2 + sc);
+    // crown
+    const cxr = W - PAD - 78, cyr = top + boxH / 2;
+    g.beginPath(); g.arc(cxr, cyr, 46, 0, 6.2832); g.fillStyle = C.gold; g.fill();
+    g.beginPath(); g.moveTo(cxr - 26, cyr - 12); g.lineTo(cxr - 13, cyr + 2); g.lineTo(cxr, cyr - 20); g.lineTo(cxr + 13, cyr + 2); g.lineTo(cxr + 26, cyr - 12); g.lineTo(cxr + 20, cyr + 20); g.lineTo(cxr - 20, cyr + 20); g.closePath(); g.fillStyle = C.navy; g.fill();
+    y = top + boxH;
+  }
+  if (rj) {
+    y += gap(60); label('Rijmpje voor de verliezer', y);
+    const top = y + 14;
+    g.font = F.it + ' ' + (boei ? 40 : 32) + 'px ' + F.d; g.fillStyle = C.navy; g.textAlign = 'left';
+    rj.forEach(line => wrap(line, IN - 30).forEach(l => { y += 50; g.fillText(l, PAD + 30, y); }));
+    g.strokeStyle = C.gold; g.lineWidth = 3; g.beginPath(); g.moveTo(PAD + 2, top); g.lineTo(PAD + 2, y + 14); g.stroke();
+  }
+
+  // standings
+  y += gap(64); label('Stand', y); y += 22; rule(y);
+  r.forEach((p, i) => {
+    const cy = y + 44;
+    g.font = '700 30px ' + F.m; g.fillStyle = C.goldDark; g.textAlign = 'left'; g.fillText(String(i + 1), PAD, cy + 10);
+    g.beginPath(); g.arc(PAD + 62, cy, 13, 0, 6.2832); g.fillStyle = p.color; g.fill();
+    const isW = wIds.includes(p.id);
+    shrink(p.name, p.out ? 310 : isW ? 250 : 380, '600', 35, F.b, 18); g.fillStyle = C.navy; g.textAlign = 'left';
+    g.fillText(p.name, PAD + 92, cy + 12);
+    if (isW) {
+      const nx = PAD + 92 + g.measureText(p.name).width + 16;
+      g.fillStyle = C.gold; g.fillRect(nx, cy - 15, 128, 30);
+      g.font = '700 16px ' + F.b; g.fillStyle = C.navy; spaced('WINNAAR', nx + 64, cy + 6, 3, 'center');
+    }
+    if (p.out) {
+      const nx = PAD + 92 + g.measureText(p.name).width + 16;
+      g.fillStyle = C.red; g.fillRect(nx, cy - 15, 54, 30);
+      g.font = '700 16px ' + F.b; g.fillStyle = C.cream; spaced('AF', nx + 27, cy + 6, 3, 'center');
+    }
+    tallyMarks(PAD + 500, cy, Math.min(p.pts, 25), p.out ? C.red : C.navy);
+    g.font = '700 44px ' + F.m; g.fillStyle = p.out ? C.red : C.navy; g.textAlign = 'right'; g.fillText(String(p.pts), W - PAD, cy + 15);
+    y += 88; rule(y, null, null, null, 1.5);
+  });
+
+  // chart with each name at the end of its line
+  if (hist.length >= 2) {
+    y += gap(64); label('Verloop', y); y += 34;
+    const cx0 = PAD + 50, cx1 = W - PAD - 200, cy0 = y, cH = opt.chartH || 300, cy1 = cy0 + cH;
+    const X = i => cx0 + i * (cx1 - cx0) / (hist.length - 1), Y = v => cy1 - Math.min(v, lim) / lim * cH;
+    if (state.armoede) { g.globalAlpha = .1; g.fillStyle = C.red; g.fillRect(cx0, Y(lim), cx1 - cx0, Y(lim - 1) - Y(lim)); g.globalAlpha = 1; }
+    g.font = '400 22px ' + F.m; g.textAlign = 'right';
+    for (let t = 0; t < lim; t += 5) { rule(Y(t), cx0, cx1, C.grid, 1.5); g.fillStyle = C.mut; g.fillText(String(t), cx0 - 14, Y(t) + 7); }
+    g.setLineDash([10, 8]); rule(Y(lim), cx0, cx1, C.red, 2.5); g.setLineDash([]);
+    g.fillStyle = C.red; g.font = '700 22px ' + F.m; g.fillText(String(lim), cx0 - 14, Y(lim) + 7);
+    const fin = p => hist[hist.length - 1].pts[p.id] || 0;
+    const ord = state.players.slice().sort((a, b) => fin(b) - fin(a));
+    ord.forEach(p => {
+      const path = () => { g.beginPath(); hist.forEach((e, i) => { const px = X(i), py = Y(e.pts[p.id] == null ? 0 : e.pts[p.id]); i ? g.lineTo(px, py) : g.moveTo(px, py); }); };
+      const gr = g.createLinearGradient(0, cy0, 0, cy1); gr.addColorStop(0, p.color + "26"); gr.addColorStop(1, p.color + '00');
+      path(); g.lineTo(X(hist.length - 1), Y(0)); g.lineTo(X(0), Y(0)); g.closePath(); g.fillStyle = gr; g.fill();
+      path(); g.strokeStyle = p.color; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+    });
+    const ends = ord.map(p => ({ p, v: fin(p), y0: Y(fin(p)), y: Y(fin(p)) })).sort((a, b) => a.y0 - b.y0);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
+    const ov = ends.length ? ends[ends.length - 1].y - (cy1 + 6) : 0; if (ov > 0) ends.forEach(e => e.y -= ov);
+    ends.forEach(e => {
+      if (Math.abs(e.y - e.y0) > 2) { g.strokeStyle = e.p.color; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx1 + 12, e.y0); g.lineTo(cx1 + 26, e.y); g.stroke(); }
+      g.beginPath(); g.arc(cx1, e.y0, 11, 0, 6.2832); g.fillStyle = e.p.color; g.fill(); g.strokeStyle = C.cream; g.lineWidth = 4; g.stroke();
+      shrink(e.p.name, 130, '600', 25, F.b, 14); g.fillStyle = C.navy; g.textAlign = 'left'; g.fillText(e.p.name, cx1 + 32, e.y + 9);
+      g.font = '700 26px ' + F.m; g.fillStyle = e.p.out ? C.red : C.navy; g.textAlign = 'right'; g.fillText(String(e.v), W - PAD, e.y + 9);
+    });
+    g.font = '400 20px ' + F.m; g.fillStyle = C.mut; g.textAlign = 'left'; g.fillText('START', cx0, cy1 + 34);
+    g.textAlign = 'right'; g.fillText('RONDE ' + hist[hist.length - 1].r, cx1, cy1 + 34);
+    y = cy1 + 34;
+  }
+
+  // kleine speler klassement
+  const tested = state.players.filter(p => totN(p) > 0).sort((a, b) => (meePct(b) - meePct(a)) || (totN(b) - totN(a)));
+  if (tested.length) {
+    y += gap(64); label('Kleine speler klassement', y);
+    y += 36; g.font = '400 25px ' + F.b; g.fillStyle = C.mut; g.textAlign = 'left'; g.fillText('Hoe vaak ging je mee met een toep? Zelf toepen telt mee.', PAD, y);
+    y += 26;
+    tested.forEach(p => {
+      const isK = ks && ks.id === p.id, cy = y + 36, pc = meePct(p), col = isK ? C.red : C.navy;
+      if (isK) { g.globalAlpha = .08; g.fillStyle = C.red; g.fillRect(PAD - 20, y + 2, IN + 40, 68); g.globalAlpha = 1; g.fillRect(PAD - 20, y + 2, 6, 68); }
+      shrink(p.name, 285, '600', 31, F.b, 16); g.fillStyle = col; g.textAlign = 'left'; g.fillText(p.name, PAD, cy + 11);
+      g.globalAlpha = .1; g.fillStyle = C.navy; g.fillRect(PAD + 300, cy - 7, 330, 14); g.globalAlpha = 1;
+      g.fillStyle = col; g.fillRect(PAD + 300, cy - 7, 330 * pc / 100, 14);
+      g.font = '700 36px ' + F.m; g.textAlign = 'right'; g.fillText(pc + '%', PAD + 770, cy + 12);
+      g.font = '400 24px ' + F.m; g.fillStyle = C.mut; g.fillText(meeN(p) + ' van ' + totN(p), W - PAD, cy + 9);
+      y += 72;
+    });
+    if (ks) {
+      // Roast and stamp share one band; both are centred on its middle.
+      const rf = F.it + ' ' + (boei ? 44 : 36) + 'px ' + F.d, sf = '400 26px ' + F.b, SR = 84;
+      g.font = rf; let rw = IN - 240, rl = wrap(roastFor(ks), rw);
+      // balance the lines so no single word ends up alone
+      while (rl.length > 1 && rw > 300 && wrap(roastFor(ks), rw - 10).length === rl.length) { rw -= 10; }
+      rl = wrap(roastFor(ks), rw);
+      g.font = sf; const sl = wrap('Kleine speler van de avond: ' + ks.name + '.' + (strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''), IN - 240);
+      // Tekstblok gemeten van kapitaalhoogte eerste regel tot basislijn laatste regel, gecentreerd op de stempel.
+      const rc = capOf(rf), sc = capOf(sf), G = 54 - sc;
+      const textH = rc + (rl.length - 1) * 50 + G + sc + (sl.length - 1) * 38;
+      const bandH = Math.max(textH, SR * 2 + 16), top = y + 40, ty = top + (bandH - textH) / 2;
+      let by = ty + rc;
+      g.font = rf; g.fillStyle = C.red; g.textAlign = 'left';
+      rl.forEach((line, i) => { if (i) by += 50; g.fillText(line, PAD, by); });
+      by += G + sc - 38;
+      g.font = sf; g.fillStyle = C.mut;
+      sl.forEach(line => { by += 38; g.fillText(line, PAD, by); });
+      stamp(W - PAD - SR - 6, top + bandH / 2, SR, .2);
+      y = top + bandH;
+    }
+  }
+
+  // awards
+  if (aw.length) {
+    y += gap(64); label('Eretitels', y); y += 22; rule(y);
+    const per = aw.length === 4 ? 2 : Math.min(3, aw.length), colW = IN / per;
+    for (let row = 0; row * per < aw.length; row++) {
+      let rowH = 0;
+      aw.slice(row * per, row * per + per).forEach((a, i) => {
+        const x = PAD + i * colW; let yy = y + 48;
+        g.font = '600 18px ' + F.b; g.fillStyle = C.goldDark; spaced(a[0].toUpperCase(), x, yy, 5, 'left');
+        const nm = a[1].toUpperCase(), fz = shrink(nm, colW - 30, F.dw, boei ? 42 : 36, F.d, 30);
+        g.fillStyle = C.navy; g.textAlign = 'left';
+        wrap(nm, colW - 30).forEach(l => { yy += fz + 8; g.fillText(l, x, yy); });
+        yy += 36; g.font = '400 23px ' + F.b; g.fillStyle = C.mut; g.fillText(a[2], x, yy);
+        rowH = Math.max(rowH, yy - y);
+      });
+      y += rowH + 26;
+    }
+  }
+
+  // footer
+  y += gap(56);
+  if (boei) {
+    g.strokeStyle = C.gold; g.lineWidth = 2.5; g.beginPath();
+    for (let x = PAD + 110; x <= W - PAD - 150; x += 4) { const yy = y + Math.sin((x - PAD) / 11) * 5; x === PAD + 110 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+    g.stroke();
+    g.font = '700 19px ' + F.b; g.fillStyle = C.navy; spaced('BOEI', PAD, y + 7, 6, 'left');
+    spaced('TOEPER', W - PAD, y + 7, 6, 'right');
+  } else {
+    rule(y - 20); g.font = '700 22px ' + F.b; g.fillStyle = C.mut; g.textAlign = 'right'; g.fillText('TOEPer', W - PAD, y + 22);
+  }
+  y += 80;
+
+  const outH = Math.min(Math.max(y, opt.minH || 0), MAXH), shift = Math.max(0, Math.round((outH - y) / 2));
+  const out = document.createElement('canvas'); out.width = W; out.height = outH;
+  const o = out.getContext('2d');
+  o.fillStyle = C.cream; o.fillRect(0, 0, W, out.height);
+  o.drawImage(cv, 0, shift);
+  if (boei) {
+    o.strokeStyle = C.red; o.lineWidth = 4; o.strokeRect(30, 30, W - 60, out.height - 60);
+    o.lineWidth = 1.5; o.strokeRect(40, 40, W - 80, out.height - 80);
+  }
+  out.natural = y; out.gaps = nGap;
+  return out;
+}
+// Lay the summary out as a phone screen (1080 x 1920). Spare room goes into a taller chart and evenly into the
+// gaps between sections, so there is never a strip of empty paper at the bottom. A long game simply gets a taller page.
+function summaryImage() {
+  const TARGET = 1920, base = { gap: 0, chartH: 300 }, first = drawSummary(base);
+  if (first.natural >= TARGET) return first;
+  let extra = TARGET - first.natural;
+  const grow = state.history.length >= 2 ? Math.min(160, extra * .4) : 0; extra -= grow;
+  const g = Math.min(110, extra / Math.max(1, first.gaps));
+  return drawSummary({ gap: g, chartH: 300 + grow, minH: TARGET });
+}
+function buildShot() {
+  if (ui.shot && ui.shot.url) { try { URL.revokeObjectURL(ui.shot.url); } catch (e) {} }
+  ui.shot = {};
+  return loadFonts().then(() => new Promise(res => {
+    try { summaryImage().toBlob(b => { if (b) ui.shot = { blob: b, url: URL.createObjectURL(b) }; else ui.shot = { failed: true }; res(); }, 'image/png'); }
+    catch (e) { ui.shot = { failed: true }; res(); }
+  }));
+}
+function resultText() {
+  const lines = ['TOEPer, uitslag na ' + state.round + ' rondes (tot ' + state.limit + ')'];
+  ranking().forEach((p, i) => lines.push((i + 1) + '. ' + p.name + ': ' + p.pts + (p.out ? ' (af)' : '')));
+  const ks = kleineSpeler();
+  if (ks) lines.push('', 'Kleine speler: ' + ks.name + ', ' + meeTxt(ks) + ' (' + meePct(ks) + '%)');
+  return lines.join('\n');
+}
+
+/* ---------- events ---------- */
+const acts = {
+  'add-name'() { if (state.names.length < MAXP) state.names.push(''); },
+  'rm-name'(el) { if (state.names.length > 2) state.names.splice(+el.dataset.i, 1); },
+  'move'(el) {
+    const ps = state.players, i = ps.findIndex(p => p.id === el.dataset.id), j = i + (+el.dataset.d);
+    if (i < 0 || j < 0 || j >= ps.length) return;
+    pushUndo(); [ps[i], ps[j]] = [ps[j], ps[i]]; ui.moved = ps[j].id; sfx.tick();
+  },
+  'shuffle-seats'() {
+    pushUndo(); const a = state.players;
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    log('Stoelen gehusseld.'); sfx.knock(); toast('Stoelen gehusseld');
+  },
+  'set-dealer'(el) {
+    const p = byId(el.dataset.id); if (!p || p.out || state.dealer === p.id) return;
+    pushUndo(); state.dealer = p.id; log(`<b>${esc(p.name)}</b> deelt nu.`); sfx.tick();
+  },
+  'shuffle-names'() { const a = state.names; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } sfx.tick(); },
+  'limit'(el) { const was = state.limit; setLimit(+el.dataset.v); if (state.limit === 11 && was !== 11) { sfx.win(); buzz([30, 40, 30]); confetti(true); } },
+  'limit-step'(el) { setLimit(state.limit + (+el.dataset.d)); if (state.screen === 'game') checkOver(); },
+  'mode'(el) { state.endMode = el.dataset.v; if (state.screen === 'game') checkOver(); },
+  'start'() { startGame(); sfx.knock(); buzz(40); ui.fx = 'round'; },
+  'undo'() { doUndo(); },
+  'sheet'(el) { if (el.dataset.v === 'feedback') ui.fbState = ''; ui.confirmDel = false; if (el.dataset.v === 'add') setTimeout(() => { const f = document.getElementById('add-name'); if (f) f.focus(); }, 320); openSheet({ type: el.dataset.v, sel: [] }); ui.confirmNew = false; },
+  'close'() { if (ui.sheet && ui.sheet.type === 'pass') confirmPass(); else ui.sheet = null; },
+  'pick-toeper'() { openSheet({ type:'pick' }); },
+  'player'(el) { openSheet({ type:'player', id: el.dataset.id }); },
+  'toep'(el) { ui.sheet = null; toep(el.dataset.id); },
+  'tog-pass'(el) {
+    const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id);
+    if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id);
+    const on = i < 0;
+    el.classList.toggle('pas', on); el.setAttribute('aria-pressed', on);
+    el.querySelector('.ts').textContent = on ? 'past +' + s.cost + (el.dataset.must ? ' en straf' : '') : 'gaat mee';
+    sfx.tick();
+    return false;
+  },
+  'confirm-pass'() { confirmPass(); },
+  'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); toast('Toep ingetrokken', 2000); },
+  'end-finish'() { endFinish(); },
+  'deelt'(el) { state.deelt = el.dataset.v === 'klok' ? 'klok' : 'winnaar'; sfx.tick(); },
+  'straf-t'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); state.straf[k] = { t: ['geen', 'bak', 'spies'].includes(el.dataset.v) ? el.dataset.v : 'bak', n: straf(k).n || 1 }; sfx.tick(); },
+  'straf-n'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); const x = straf(k); state.straf[k] = { t: x.t, n: Math.max(1, Math.min(5, x.n + (+el.dataset.d))) }; sfx.tick(); },
+  'add-pts'(el) { const max = state.limit - 1; ui.addPts = el.dataset.v != null ? +el.dataset.v : (ui.addPts || 0) + (+el.dataset.d); ui.addPts = Math.max(0, Math.min(max, ui.addPts)); sfx.tick(); },
+  'add-go'() {
+    const nm = (document.getElementById('add-name') || {}).value || '';
+    if (!nm.trim()) { toast('Vul eerst een naam in.', 2000); const f = document.getElementById('add-name'); if (f) f.focus(); return false; }
+    if (addPlayer(nm, ui.addPts || 0)) { ui.sheet = null; ui.addName = ''; ui.addPts = 0; sfx.knock(); }
+  },
+  'end-discard'() {
+    if (!ui.confirmDel) { ui.confirmDel = true; return; }
+    ui.confirmDel = false; ui.sheet = null;
+    state.names = state.players.map(p => p.name); state.screen = 'setup'; state.over = null; state.arm = null; undo = [];
+    toast('Potje verwijderd', 2500);
+  },
+  'fb-type'(el) { ui.fb.type = el.dataset.v === 'idee' ? 'idee' : 'bug'; },
+  'fb-send'() { fbSend(); },
+  'fb-wa'(el, e) {
+    if (ui.fb.text.trim().length < 3) { if (e) e.preventDefault(); toast('Schrijf eerst wat er is.', 2500); return false; }
+    el.href = waLink(); ui.fbState = 'wa'; setTimeout(() => { render(); fbShowDone(); }, 60); return false;
+  },
+  'fb-copy'() {
+    if (ui.fb.text.trim().length < 3) return false;
+    const fail = () => { ui.fbState = 'nocopy'; render(); fbShowDone(); };
+    try { navigator.clipboard.writeText(fbText()).then(() => { ui.fbState = 'copied'; render(); fbShowDone(); }, fail); } catch (e) { fail(); }
+    return false;
+  },
+  'bak-done'() { ui.bakQ.shift(); sfx.win(); },
+  'bak-skip'() { ui.bakQ.shift(); sfx.tick(); },
+  'arm-open'() { ui.bakQ.shift(); openSheet({ type: 'arm', sel: [] }); },
+  'arm-confirm'() { armConfirm(); },
+  'arm-new'(el) { armNew(el.dataset.id); },
+  'tog-arm'(el) { const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id); if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id); sfx.tick(); },
+  'arm-was'() { ui.armSel = (ui.sheet && ui.sheet.sel) || []; openSheet({ type:'arm-was' }); },
+  'arm-was-pick'(el) { openSheet({ type:'was', id: el.dataset.id, sel: [], back: armOpen() ? 'arm' : '' }); },
+  'skin'(el) { prefs.skin = el.dataset.v === 'neutral' ? 'neutral' : 'boei'; applySkin(); },
+  'tog-boer'() { ui.sheet.boer = !ui.sheet.boer; if (ui.sheet.boer) sfx.knock(); else sfx.tick(); },
+  'win'(el) { winRound(el.dataset.id); },
+  'adj'(el) { adjust(el.dataset.id, +el.dataset.d); },
+  'was-open'(el) { openSheet({ type:'was', id: el.dataset.id, sel: [] }); },
+  'tog-was'(el) { const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id); if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id); sfx.tick(); },
+  'was'(el) { const back = ui.sheet && ui.sheet.back; was(el.dataset.id, el.dataset.v); if (back === 'arm' && armOpen() && !ui.sheet) openSheet({ type:'arm', sel: ui.armSel || [] }); },
+  'rename'(el) {
+    const v = document.getElementById('rename').value.trim(), p = byId(el.dataset.id);
+    if (v && p && v !== p.name) { pushUndo(); p.name = v; toast('Naam aangepast'); }
+  },
+  'remove'(el) { removePlayer(el.dataset.id); },
+  'add-player'() { const i = document.getElementById('add-player'); addPlayer(i.value); },
+  'switch'(el) { const k = el.dataset.k; state[k] = !state[k]; if (k === 'sound' && state.sound) sfx.knock(); if (k === 'buzz') buzz(40); },
+  'new-game'() {
+    if (state.screen === 'game' && !ui.confirmNew) { ui.confirmNew = true; return; }
+    ui.confirmNew = false; ui.sheet = null;
+    state.names = state.players.length ? state.players.map(p => p.name) : state.names;
+    state.screen = 'setup'; state.over = null; undo = [];
+  },
+  'rematch'() { rematch(); sfx.knock(); ui.fx = 'round'; },
+  'export'() {
+    openSheet({ type:'export' });
+    buildShot().then(() => { if (ui.sheet && ui.sheet.type === 'export') render(); });
+  },
+  'save-img'() {
+    if (!ui.dl || !ui.shot || !ui.shot.blob) return false;
+    ui.dl.save({ filename: 'toeper-uitslag.png', data: ui.shot.blob }).then(
+      () => toast('Afbeelding opgeslagen'),
+      e => toast(e && e.code === 'declined' ? 'Niet opgeslagen' : 'Opslaan lukte hier niet. Houd de afbeelding ingedrukt.'));
+    return false;
+  },
+  'copy-img'() {
+    try {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': ui.shot.blob })]).then(() => toast('Afbeelding gekopieerd'), () => toast('Kopieren lukte hier niet. Houd de afbeelding ingedrukt.'));
+    } catch (e) { toast('Kopieren lukte hier niet. Houd de afbeelding ingedrukt.'); }
+    return false;
+  },
+  'copy'() {
+    try {
+      navigator.clipboard.writeText(resultText()).then(() => toast('Uitslag gekopieerd'), () => toast('Kopieren lukte hier niet'));
+    } catch (e) { toast('Kopieren lukte hier niet'); }
+    return false;
+  }
+};
+
+/* ---------- hold a player and drag him to his seat ---------- */
+const HOLD_MS = 420;
+let press = null, drag = null, eatClick = false;
+function dragStart() {
+  const el = press && press.el; if (!el || !el.isConnected) { press = null; return; }
+  const rows = [...$app.querySelectorAll('.list .p')];
+  const idx = rows.indexOf(el); if (idx < 0) { press = null; return; }
+  const pitch = rows.length > 1 ? rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top : el.offsetHeight + 7;
+  drag = { el, rows, idx, to: idx, pitch, y0: press.y, list: $app.querySelector('.list') };
+  el.classList.remove('holding'); el.classList.add('dragging');
+  rows.forEach(r => { if (r !== el) r.classList.add('shift'); });
+  document.body.classList.add('reorder');
+  buzz(25); sfx.tick();
+}
+function dragMove(y) {
+  const d = drag, dy = y - d.y0;
+  d.el.style.transform = `translateY(${dy}px) scale(1.03)`;
+  const to = Math.max(0, Math.min(d.rows.length - 1, d.idx + Math.round(dy / d.pitch)));
+  if (to !== d.to) { d.to = to; buzz(8); }
+  d.rows.forEach((r, i) => {
+    if (r === d.el) return;
+    const sh = (d.to > d.idx && i > d.idx && i <= d.to) ? -d.pitch : (d.to < d.idx && i < d.idx && i >= d.to) ? d.pitch : 0;
+    r.style.transform = sh ? `translateY(${sh}px)` : '';
+  });
+  const lr = d.list.getBoundingClientRect();
+  if (y < lr.top + 36) d.list.scrollTop -= 8; else if (y > lr.bottom - 36) d.list.scrollTop += 8;
+}
+function dragEnd(commit) {
+  const d = drag; drag = null; document.body.classList.remove('reorder');
+  if (!d) return;
+  eatClick = true; setTimeout(() => { eatClick = false; }, 120);
+  if (commit && d.to !== d.idx) {
+    pushUndo();
+    const [p] = state.players.splice(d.idx, 1); state.players.splice(d.to, 0, p);
+    log(`<b>${esc(p.name)}</b> zit nu op plek ${d.to + 1}.`); sfx.knock(); ui.moved = p.id;
+  }
+  render();
+}
+document.addEventListener('pointerdown', e => {
+  if (state.screen !== 'game' || ui.sheet || ui.bakQ.length || e.button > 0) return;
+  const main = e.target.closest('.list .p-main'); if (!main) return;
+  const el = main.closest('.p');
+  press = { el, x: e.clientX, y: e.clientY, id: e.pointerId, t: setTimeout(dragStart, HOLD_MS) };
+  el.classList.add('holding');
+});
+document.addEventListener('pointermove', e => {
+  if (drag) { e.preventDefault(); dragMove(e.clientY); return; }
+  if (press && (Math.abs(e.clientX - press.x) > 8 || Math.abs(e.clientY - press.y) > 8)) { clearTimeout(press.t); press.el.classList.remove('holding'); press = null; }
+}, { passive: false });
+const pressEnd = commit => () => { if (press) { clearTimeout(press.t); press.el.classList.remove('holding'); press = null; } if (drag) dragEnd(commit); };
+document.addEventListener('pointerup', pressEnd(true));
+document.addEventListener('pointercancel', pressEnd(false));
+document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (e.target.closest('.list .p-main')) e.preventDefault(); });
+
+document.addEventListener('click', e => {
+  if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = acts[el.dataset.act]; if (!fn) return;
+  if (fn(el, e) !== false) render();
+});
+document.addEventListener('input', e => {
+  const i = e.target.dataset && e.target.dataset.name;
+  if (i != null) { state.names[+i] = e.target.value; save(); }
+  if (e.target.id === 'add-name') ui.addName = e.target.value;
+  if (e.target.id === 'fb-text' || e.target.id === 'fb-name') {
+    ui.fb[e.target.id === 'fb-text' ? 'text' : 'name'] = e.target.value;
+    const ok = ui.fb.text.trim().length >= 3;
+    const b = $layer.querySelector('[data-act="fb-send"]'); if (b) b.disabled = !ok;
+    const c = document.getElementById('fb-copybtn'); if (c) c.disabled = !ok;
+    const w = document.getElementById('fb-wa'); if (w) { w.href = waLink(); w.setAttribute('aria-disabled', String(!ok)); }
+    const h = document.getElementById('fb-hint'); if (h) h.hidden = ok;
+    if (ui.fbState && ui.fbState !== 'busy') { ui.fbState = ''; const d = document.getElementById('fb-done'); if (d) d.remove(); }
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'chart-style') { prefs.chart = ['lijn', 'staaf', 'cirkel'].includes(e.target.value) ? e.target.value : 'lijn'; sfx.tick(); render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.sheet) { acts.close(); render(); }
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'add-player') { acts['add-player'](); render(); }
+  if (e.target.id === 'add-name') { if (acts['add-go']() !== false) render(); }
+  if (e.target.id === 'rename') { const b = $layer.querySelector('[data-act="rename"]'); if (b) b.click(); }
+  if (e.target.dataset && e.target.dataset.name != null) {
+    const next = document.getElementById('name-' + (+e.target.dataset.name + 1)); if (next) next.focus();
+  }
+});
+
+/* ---------- confetti ---------- */
+const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+let W = 0, H = 0, bits = [], running = false;
+function size() {
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+}
+// The BOEI lifebuoy as a small sprite, used as confetti for the 11-point game.
+let buoySprite = null;
+function getBuoySprite() {
+  if (buoySprite) return buoySprite;
+  const S = 96, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), m = S / 2, R = S / 2 - 3, ri = R * .574, rad = d => d * Math.PI / 180;
+  g.beginPath(); g.arc(m, m, R, 0, 6.2832); g.arc(m, m, ri, 0, 6.2832, true); g.fillStyle = '#f3f2f3'; g.fill('evenodd');
+  [45, 135, 225, 315].forEach(a => { g.beginPath(); g.arc(m, m, R, rad(a - 22.5), rad(a + 22.5)); g.arc(m, m, ri, rad(a + 22.5), rad(a - 22.5), true); g.closePath(); g.fillStyle = '#8c2227'; g.fill(); });
+  g.strokeStyle = '#fcc023'; g.lineWidth = 3;
+  for (let d = 22.5; d < 360; d += 45) { g.beginPath(); g.moveTo(m + ri * Math.cos(rad(d)), m + ri * Math.sin(rad(d))); g.lineTo(m + R * Math.cos(rad(d)), m + R * Math.sin(rad(d))); g.stroke(); }
+  g.beginPath(); g.arc(m, m, R, 0, 6.2832); g.stroke(); g.beginPath(); g.arc(m, m, ri, 0, 6.2832); g.stroke();
+  return (buoySprite = c);
+}
+function confetti(boei) {
+  if (reduced) return;
+  size();
+  const C = TH();
+  const n = boei ? 70 : 110;
+  for (let i = 0; i < n; i++) bits.push(boei ? {
+    boei: true, x: W / 2 + (Math.random() - .5) * 120, y: H * .32, vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
+    r: Math.random() * 6.28, vr: (Math.random() - .5) * .25, w: 14 + Math.random() * 18, ph: Math.random() * 6.28, life: 1
+  } : {
+    x: W / 2 + (Math.random() - .5) * 80, y: H * .3, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 3,
+    r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 8, c: [C.gold, C.cream, C.red, '#e0c48a'][i % 4], life: 1
+  });
+  if (!running) { running = true; requestAnimationFrame(frame); }
+}
+function frame() {
+  cx.clearRect(0, 0, W, H);
+  bits = bits.filter(b => b.y < H + 30 && b.life > 0);
+  bits.forEach(b => {
+    b.vy += b.boei ? .24 : .32; b.x += b.vx; b.y += b.vy; b.vx *= .99; b.r += b.vr; b.life -= .004;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r);
+    if (b.boei) {
+      // a lifebuoy tumbling through the air: it flips by squashing on one axis
+      b.ph += .09; if (b.vy > 2.5) b.vy = 2.5 + (b.vy - 2.5) * .9;
+      cx.scale(1, .35 + .65 * Math.abs(Math.cos(b.ph))); cx.drawImage(getBuoySprite(), -b.w / 2, -b.w / 2, b.w, b.w);
+    } else { cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); }
+    cx.restore();
+  });
+  if (bits.length) requestAnimationFrame(frame); else running = false;
+}
+window.addEventListener('resize', size);
+
+/* ---------- seigaiha sea ----------
+   Geometry copied from the BOEI tie pattern (Boei_das.ai): every wave is three concentric circles with radii R, 0.6R and 0.2R,
+   filled with the sea colour and outlined with a slightly lighter line of 0.141R. Waves in a row sit 2.141R apart;
+   each next row is shifted half a step sideways and 0.541R down, and is drawn over the row above, so only the arches show.
+   Motion: a long swell rolls down the screen. Each wave moves on a small circle (like water in a real wave) and the
+   outlines brighten on the crest, so you see bands of light swell passing through the pattern. */
+const sea = document.getElementById('sea'), sx = sea.getContext('2d');
+const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
+let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], seaOn = false, seaLast = 0;
+function seaSize() {
+  SD = Math.min(2, window.devicePixelRatio || 1);
+  SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
+  seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
+  const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
+  sprites = [];
+  for (let i = 0; i < 6; i++) {
+    const f = i / 5, col = SEA.line.map((v, k) => Math.round(v + (SEA.crest[k] - v) * f));
+    const c = document.createElement('canvas'); c.width = c.height = px;
+    const g = c.getContext('2d'); g.scale(SD, SD);
+    const m = px / SD / 2;
+    [R, R * .6, R * .2].forEach(rr => { g.beginPath(); g.arc(m, m, rr, 0, 6.2832); g.fillStyle = SEA.fill; g.fill(); g.lineWidth = lw; g.strokeStyle = `rgb(${col})`; g.stroke(); });
+    sprites.push(c);
+  }
+}
+function drawSea(t) {
+  if (!sprites.length) return;
+  const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
+  const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
+  sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
+  const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
+  for (let r = -3; r < rows; r++) {
+    const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
+    for (let c = -2; c < cols; c++) {
+      const x0 = c * xs + off;
+      const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
+      const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
+      const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
+      sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
+    }
+  }
+}
+function seaLoop(t) {
+  if (!seaOn) return;
+  if (!document.hidden && !ui.sheet && !ui.bakQ.length && t - seaLast > 40) { seaLast = t; drawSea(t); }
+  requestAnimationFrame(seaLoop);
+}
+function applySkin() {
+  document.documentElement.dataset.skin = prefs.skin === 'neutral' ? 'neutral' : 'boei';
+  if (prefs.skin === 'neutral') { seaOn = false; return; }
+  seaSize(); drawSea(performance.now());
+  if (!reduced && !seaOn) { seaOn = true; requestAnimationFrame(seaLoop); }
+}
+window.addEventListener('resize', () => { if (prefs.skin !== 'neutral') { seaSize(); drawSea(performance.now()); } });
+
+/* ---------- boot ---------- */
+setTimeout(liningFont, 2500);
+function start(data) {
+  let saved = data && data.state ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; } }
+  state = Object.assign(blank(), saved && saved.state ? saved.state : {});
+  undo = saved && Array.isArray(saved.undo) ? saved.undo : [];
+  if (!state.straf) { state.straf = defaultStraf(); if (state.bakRegel === false) state.straf.derde.t = 'geen'; if (state.elfBak === false) state.straf.elf.t = 'geen'; }
+  if (saved && saved.prefs && saved.prefs.skin) prefs.skin = saved.prefs.skin;
+  if (saved && saved.prefs && saved.prefs.seen) prefs.seen = saved.prefs.seen;
+  if (saved && saved.prefs && ['lijn', 'staaf', 'cirkel'].includes(saved.prefs.chart)) prefs.chart = saved.prefs.chart;
+  if (saved && saved.prefs && Array.isArray(saved.prefs.rijmRecent)) prefs.rijmRecent = saved.prefs.rijmRecent.slice(-8);
+  const mm = v => String(v || '').split('.').slice(0, 2).join('.');
+  if (saved && saved.state && mm(prefs.seen) !== mm(VERSION)) openSheet({ type: 'changelog', sel: [] });
+  prefs.seen = VERSION;
+  if (state.screen !== 'setup' && !state.players.length) state.screen = 'setup';
+  applySkin(); size(); render();
+}
+const cl = window.claude, hot = cl && cl.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ state, undo: undo.slice(-20), prefs }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+try {
+  if (cl && typeof cl.use === 'function') {
+    cl.use('downloads').then(d => { ui.dl = d || null; if (ui.sheet && ui.sheet.type === 'export') render(); }, () => {});
+    cl.use('db').then(db => { if (!db) return; ui.db = db; fbListen(db); }, () => {});
+  }
+} catch (e) {}
+})();
+</script>
+</body>
+</html>
