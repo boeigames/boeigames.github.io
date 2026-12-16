@@ -18,7 +18,12 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 
 ## Meldingen
 - Bugs en ideeën komen binnen via Tally (formulier `xVQM8v`, https://tally.so/r/xVQM8v) met verborgen velden type, spel, versie, context, tekst, naam.
-- Een ronde gaat via de skill /updateboei: ophalen, samen keuren, bouwen, publiceren, afvinken.
+- Status per melding staat in `meldingen.json` (alleen ids, status, versie, notitie; geen namen of meldtekst, de repo is openbaar).
+- Een ronde gaat via de skill /updateboei (`.claude/skills/updateboei/`): ophalen, samen keuren, bouwen, afvinken, pushen.
+
+## Publiceren
+- `main` is live: elke push staat binnen ongeveer een minuut op https://tjomme123.github.io/boei/.
+- Push alleen na akkoord van Tjomme. Vraag het in één losse alinea.
 
 ## Testen
 - Lokaal: `python3 -m http.server` in de map erboven en open `/boei/`.

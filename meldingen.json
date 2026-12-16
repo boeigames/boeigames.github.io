@@ -1,0 +1,31 @@
+{
+  "uitleg": "Status per Tally-inzending, bijgehouden door /updateboei. Alleen ids, geen teksten of namen.",
+  "laatsteRonde": "2026-12-16",
+  "meldingen": {
+    "M191vql": {
+      "status": "klaar",
+      "versie": "Mexxer 0.7.2",
+      "notitie": "Vast na een gratis worp van 31"
+    },
+    "db5WODN": {
+      "status": "niet doen",
+      "versie": "",
+      "notitie": "Geen inhoud"
+    },
+    "0VpdEWA": {
+      "status": "klaar",
+      "versie": "30er 0.5.0",
+      "notitie": "Gelijk verdelen over iedereen"
+    },
+    "0VpVZoN": {
+      "status": "klaar",
+      "versie": "Mexxer 0.7.3",
+      "notitie": "015 ridder, 050 honderdman"
+    },
+    "6DXDW95": {
+      "status": "later",
+      "versie": "",
+      "notitie": "Kaart Kinger op startscherm als WIP, regels volgen"
+    }
+  }
+}
