@@ -17,7 +17,7 @@ Een ronde langs alle meldingen van vrienden over BOEI Games. Tjomme beslist wat 
   - formId `xVQM8v`, link https://tally.so/r/xVQM8v.
   - Vragen: "Bug of idee?", "Welk spel?" (TOEPer, Mexxer, 30er, Krokodiller, Startscherm), "Wat is er?", "Je naam" (mag leeg).
   - Verborgen velden: type, spel, versie, context, tekst, naam.
-  - Tally is de enige bron.
+  - Tally is de enige bron. Er is geen Notion meer.
 - **Status per melding**: `meldingen.json` in de root van de repo.
   ```json
   {
@@ -57,13 +57,15 @@ Een ronde langs alle meldingen van vrienden over BOEI Games. Tjomme beslist wat 
 ### 3. Bouwen
 Huisstijl en toon: zie `CLAUDE.md`. Daarnaast:
 - **TOEPer is de designbasis.** Gedeelde onderdelen zijn overal gelijk: bewegende seigaiha-golven, de boei, kleuren, knoppen, spelerkaarten en sheets. Pas je een gedeeld onderdeel aan, doe het dan in alle spellen.
-- Mexxer heeft daarnaast een Mexico-skin. In de neutrale skin van TOEPer heet een spies een "rietadt".
+- BOEI-stijl: navy, crème, goud, rood. Mexxer heeft daarnaast een Mexico-skin. In de neutrale skin van TOEPer heet een spies een "rietadt".
+- Tekst: nuchter en kort, niet cringe, geen em dashes. Altijd "een bak" en "een spies", nooit "1 bak".
+- Mexxer, 30er en Krokodiller staan in bèta: een Bèta-label op het startscherm en de Bèta-balk met Melden in het spel. Alle spellen zijn gewoon klikbaar. Kinger staat als WIP-kaart op het startscherm, niet speelbaar.
 - Het spel heet 30er (30en), niet 31er: 31en is met kaarten. De opslagsleutel `boei-31er-v1` blijft zo, voor bestaande spellen. Krokodiller gebruikt `boei-bijter-v1`.
 
 Architectuur:
 - Per spel één `index.html` met vanilla JS. `render()` bouwt `#app` en `#layer` opnieuw op.
 - Klikken lopen via `data-act` naar een `acts`-map. State staat in localStorage, met een undo-stack.
-- Mexxer, 30er en Krokodiller gebruiken `../boei.css` en `../kit.js` (`window.BOEI`), met `body.dgb` en `#app.dg`. TOEPer staat nog los.
+- Mexxer, 30er en Krokodiller gebruiken `../boei.css` en `../kit.js` (`window.BOEI`), met `body.dgb` en `#app.dg` zodat de pagina scrollt. TOEPer staat nog los.
 - De meldknop gebruikt `B.fbInit(spel, VERSION, ctx)`, zodat de Tally-link al in de knop staat.
 - 3D (stenen, krokodil) via three.js uit `vendor/three/`, met een import map. Nooit een CDN.
 
