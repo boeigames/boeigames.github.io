@@ -1,7 +1,11 @@
-/* BOEI Games: gedeelde stijl. Dit is de stijl van TOEPer, de basis voor alle spellen. */
+/* BOEI Games: gedeelde stijl voor alle spellen.
+   Elk spel laadt dit bestand en zet in zijn eigen <style> alleen wat echt bij dat spel hoort.
+   Thema's: data-skin="neutral" (verderop in dit bestand) en data-skin="mexico" (in mexxer/index.html). */
 
 :root{
-  /* BOEI reispaspoort style. Layout: navy passport cover with seigaiha waves for the table view (lifebuoy carries the stake, turflijst below, one big button at the bottom); every sheet is a cream passport page with gold hairlines and burgundy stamps. Single committed world by choice. */
+  /* Kleuren en letters. Het ontwerp is een BOEI-reispaspoort: de speltafel is een navy omslag met seigaiha-golven
+     (de boei draagt de inzet, de spelerslijst eronder, één grote knop onderin); elke sheet is een crème paspoortpagina
+     (.paper) met gouden haarlijnen en rode stempels. */
   --navy:#172844;
   --navy-2:#1a2d4e;
   --cream:#f4efe2;
@@ -45,7 +49,7 @@ button{cursor:pointer;border:0;background:none}
 body.shake #app{animation:shake .42s}
 @keyframes shake{10%{transform:translate(-6px,3px) rotate(-.5deg)}30%{transform:translate(5px,-3px) rotate(.4deg)}50%{transform:translate(-3px,2px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
 
-/* ---------- shared ---------- */
+/* ---------- basisonderdelen: labels, avatars, knoppen, lijnen, woordmerk ---------- */
 .lab,h2{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--lab)}
 .av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--c);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--body);font-weight:700;font-size:15px;line-height:1;font-variant-numeric:lining-nums tabular-nums;text-align:center;box-shadow:0 0 0 1px var(--rule), 0 0 0 3px transparent}
 .big{width:100%;padding:17px 16px 16px;border-radius:4px;background:var(--btn);color:var(--btn-fg);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.16em;text-transform:uppercase;box-shadow:inset 0 0 0 3px var(--btn), inset 0 0 0 4px color-mix(in srgb,var(--btn-fg) 45%,transparent);transition:transform .08s, filter .08s}
@@ -60,7 +64,7 @@ body.shake #app{animation:shake .42s}
 .wm i{font-family:var(--display);font-style:italic;font-weight:600;letter-spacing:.02em;color:var(--cream);font-size:1.02em;margin-left:.04em}
 .stamp{flex:none;width:62px;height:62px;border-radius:50%;border:1.5px dashed var(--red);box-shadow:inset 0 0 0 3px var(--cream), inset 0 0 0 4px rgba(143,42,43,.55);color:var(--red);display:grid;place-content:center;text-align:center;font-size:7.5px;font-weight:700;letter-spacing:.14em;line-height:1.5;text-transform:uppercase;transform:rotate(-12deg);background:var(--cream)}
 
-/* ---------- setup ---------- */
+/* ---------- spel instellen ---------- */
 .setup{flex:1;overflow-y:auto;padding:26px 20px 28px;display:flex;flex-direction:column;gap:24px}
 .cover{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 16px 20px;border:1px solid var(--cream);outline:2px solid var(--red);outline-offset:2px;margin:4px}
 .cover .club{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.6em;margin-right:-.6em}
@@ -99,7 +103,7 @@ body.shake #app{animation:shake .42s}
 .seg button{padding:12px 8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);line-height:1.35}
 .seg button.on{background:var(--btn);color:var(--btn-fg)}
 
-/* ---------- game ---------- */
+/* ---------- spelscherm ---------- */
 .top{display:flex;align-items:center;gap:6px;padding:12px 14px 2px}
 .top .wm{font-size:24px;margin-right:auto;line-height:1}
 .ic.hubback{width:36px;color:var(--fg)}
@@ -167,7 +171,7 @@ body.shake #app{animation:shake .42s}
 .p.holding{animation:hold .42s ease-out}
 @keyframes hold{to{transform:scale(1.025)}}
 body.reorder .list{touch-action:none}
-/* player menu */
+/* spelersmenu */
 .pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .pstats div{display:flex;flex-direction:column;gap:3px;padding:9px 8px 8px;border-radius:4px;background:var(--panel);border:1px solid var(--rule);min-width:0}
 .pstats b{font-family:var(--mono);font-weight:700;font-size:21px;line-height:1}
@@ -282,7 +286,7 @@ a.big[aria-disabled="true"]{opacity:.4}
 .ver{text-align:center;font-size:12px;color:var(--mut)}
 .ver button{font-size:12px;color:var(--lab);text-decoration:underline;text-underline-offset:3px}
 
-/* ---------- sheets (passport pages) ---------- */
+/* ---------- sheets (paspoortpagina's) ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(7,13,26,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:10}
 .sheet{position:fixed;z-index:11;left:50%;bottom:0;width:100%;max-width:520px;transform:translateX(-50%);max-height:90%;overflow-y:auto;border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 5px var(--cream), inset 0 0 0 6px var(--red), inset 0 0 0 8px var(--cream), inset 0 0 0 9px rgba(143,42,43,.5);padding:28px 24px 30px;display:flex;flex-direction:column;gap:16px}
 .sheet > *, .over > *, .setup > *{flex-shrink:0}
@@ -405,7 +409,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .kl li.none{opacity:.55}
 .roast{font-family:var(--display);font-style:italic;font-weight:600;font-size:21px;line-height:1.2;color:var(--danger);text-align:center;text-wrap:balance;padding:2px 8px}
 
-/* ---------- game over ---------- */
+/* ---------- einde spel ---------- */
 .over{flex:1;overflow-y:auto;padding:28px 20px 26px;display:flex;flex-direction:column;gap:20px}
 .over .hero{display:flex;flex-direction:column;gap:10px}
 .over h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,12.5vw,66px);letter-spacing:.04em;text-transform:uppercase;line-height:.98;overflow-wrap:break-word;text-wrap:balance;animation:punch .7s cubic-bezier(.2,1.6,.4,1)}
@@ -466,8 +470,8 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .armres b{padding-right:0;font-family:var(--body);font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.3;overflow-wrap:break-word}
 .bak .stamp{position:absolute;right:16px;top:16px;width:78px;height:78px;font-size:9px;transform:rotate(12deg);animation:stampit2 .6s .25s cubic-bezier(.2,1.6,.4,1) backwards}
 
-/* ---------- neutral skin ---------- */
-/* Optisch centreren. Het regelvak wordt bijgesneden tot kapitaalhoogte en basislijn, zodat hoofdletters en cijfers precies in het midden van hun vak staan.
+/* ---------- optisch centreren ----------
+   Optisch centreren. Het regelvak wordt bijgesneden tot kapitaalhoogte en basislijn, zodat hoofdletters en cijfers precies in het midden van hun vak staan.
    De paddings houden de vakken even hoog als voorheen. Letterspatiëring telt ook achter de laatste letter; text-indent compenseert dat. */
 .sheet-x{display:grid;place-items:center}
 .sheet-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -497,6 +501,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 /* Statistiektegels: inhoud in het midden, de voortgangsbalk ligt los onderin zodat alle tegels gelijk uitlijnen. */
 .pstats div{position:relative;justify-content:center;padding:20px 8px}
 .pstats .bar{position:absolute;left:8px;right:8px;bottom:9px;margin:0}
+/* ---------- thema: neutraal (in TOEPer te kiezen bij Instellingen) ---------- */
 :root[data-skin="neutral"]{--navy:#16181c;--navy-2:#1f2227;--cream:#f3f3f1;--gold:#c9ccd3;--red:#d9483b;--ink:#16181c;--card:#202328;--mut:#9a9da6;--rule:rgba(255,255,255,.16);--danger:#f08377;--ok:#8fd3a5;--btn:#f3f3f1;--btn-fg:#16181c;--display:'Inter',system-ui,-apple-system,sans-serif;--mono:'Inter',system-ui,-apple-system,sans-serif}
 :root[data-skin="neutral"] body{font-variant-numeric:lining-nums tabular-nums}
 :root[data-skin="neutral"] .paper{--fg:#16181c;--mut:#6c6f76;--lab:#6c6f76;--rule:rgba(22,24,28,.16);--panel:rgba(22,24,28,.04);--danger:#c0392b;--ok:#23794a;--btn:#16181c;--btn-fg:#f3f3f1;--red:#c0392b;--cream:#fafaf8;background:#fafaf8}
@@ -523,9 +528,11 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
 
-/* ===================== Dobbelspellen (Mexxer, 30er) =====================
-   Zelfde opbouw als TOEPer: top, boei met getal, velden, tafel met stenen, spelerslijst, knoppen onderin.
-   De pagina scrolt als geheel; de knoppen onderin blijven staan. */
+/* ===================== Dobbelspellen (Mexxer, 30er, Krokodiller) =====================
+   Opbouw: top, boei met getal, velden, tafel met stenen, spelerslijst, knoppen onderin.
+   De pagina scrolt als geheel; de knoppen onderin blijven staan.
+   Regels die alleen hier mogen gelden, staan onder :where(.dg) of :where(.dgb). Zo raken ze de kaartspellen niet
+   en blijft de specificiteit gelijk, waardoor de eigen stijl van een spel nog steeds wint. */
 #app.dg{height:auto;min-height:100%}
 .dg .list{flex:none;overflow:visible;padding-bottom:4px}
 .dg .bottom{position:sticky;bottom:0;z-index:4}
@@ -571,7 +578,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .core.c4{transform:translateZ(calc(var(--s) * .42))}.core.c5{transform:translateZ(calc(var(--s) * -.42))}
 .core.c6{transform:rotateX(90deg) translateZ(calc(var(--s) * .42))}.core.c7{transform:rotateX(90deg) translateZ(calc(var(--s) * -.42))}
 .core.c8{transform:rotateY(90deg) translateZ(calc(var(--s) * .42))}.core.c9{transform:rotateY(90deg) translateZ(calc(var(--s) * -.42))}
-.sh{position:absolute;left:6%;right:6%;bottom:-12%;height:16%;border-radius:50%;background:rgba(0,0,0,.42);filter:blur(6px)}
+.dz .sh{position:absolute;left:6%;right:6%;bottom:-12%;height:16%;border-radius:50%;background:rgba(0,0,0,.42);filter:blur(6px)}
 .dz.sel{transform:translateY(-8px)}
 .dz.sel .f,.dz.hit .f,.dz.kept .f{box-shadow:inset 0 0 0 3px var(--gold),inset -5px -7px 12px rgba(80,60,20,.12)}
 .dz.sel::after,.dz.hit::after{content:"";position:absolute;left:22%;right:22%;bottom:-26%;height:4px;border-radius:2px;background:var(--gold)}
@@ -621,9 +628,6 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .left b{font-family:var(--mono);font-weight:700;font-size:44px;line-height:1;color:var(--danger)}
 .left b.zero{color:var(--ok)}
 .chartbox svg{width:100%;height:auto;display:block}
-.hubpill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);color:var(--fg);text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.ic.hubback{width:36px;color:var(--fg)}
-.hubback svg,.hubpill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.dz,.read b.pop{animation:none!important;transition:none!important}}
 .set.col{flex-direction:column;align-items:stretch;gap:8px}
 .set.col>span{font-weight:600}
@@ -634,12 +638,12 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .alpha span{flex:1;font-size:13px}
 .alpha b{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .setup .alpha{margin:0}
-.sheet textarea{width:100%;padding:12px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);color:var(--fg);font:inherit;font-size:16px;resize:vertical}
+:where(.dgb) .sheet textarea{width:100%;padding:12px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);color:var(--fg);font:inherit;font-size:16px;resize:vertical}
 a.big{display:block;text-align:center;text-decoration:none}
-/* Dobbelspellen: de pagina zelf scrolt (TOEPer scrolt binnen de lijst). */
+/* Dobbelspellen: de hele pagina scrolt, niet alleen de spelerslijst. */
 html:has(#app.dg),body:has(#app.dg),body.dgb{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
 
-/* Consistentie-pass (16 dec): zelfde marges en controls in alle dobbelspellen */
+/* Dobbelspellen: gelijke marges en knoppen */
 .over .alpha{margin:0}
 .sheet h3 + .rank li:first-child{border-top:0}
 .step button:disabled{opacity:.35}
@@ -651,6 +655,223 @@ html:has(#app.dg),body:has(#app.dg),body.dgb{height:auto;min-height:100%;overflo
   .award .lab{letter-spacing:.1em}
 }
 @media (max-width:380px){[data-skin="mexico"] .big{letter-spacing:.05em}}
-.top .wm{font-size:clamp(19px,6.2vw,24px);padding-right:6px}
+:where(.dg) .top .wm{font-size:clamp(19px,6.2vw,24px);padding-right:6px}
 .deal .n small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--mut)}
 .d3 .dz .cube{visibility:hidden}
+
+/* ===================== Glas (Liquid Glass): de basis =====================
+   De regels staan in ontwerp/GLASREGELS.md; de breking tekent glaslaag.js (via B.glas in kit.js).
+   Losse onderdelen (data-glas, .gk, .gkaart, .rood, ...) voor nieuwe schermen en de ontwerppagina's.
+   Kort: glas alleen voor bediening (en de spelerskaarten), nooit glas op glas, één gouden hoofdknop per scherm,
+   kleur in het glas en niet als verloop, tekst eentonig, capsules, beweging met een veer. */
+
+:root{
+  /* veren, naar Apple's "snappy" en "bouncy" */
+  --veer:linear(0,.085,.26,.45,.618,.75,.847,.914,.956,.982,.996,1.003,1.006,1.006,1.005,1.004,1.003,1.002,1.001,1.001,1);
+  --veer-tijd:.6s;
+  --speels:linear(0,.122,.366,.613,.808,.938,1.01,1.041,1.046,1.038,1.027,1.016,1.007,1.002,.999,.998,.998,.998,.999,.999,1);
+  --speels-tijd:.9s;
+  /* letters: San Francisco op Apple, anders Inter; serif alleen voor wordmark en grote titels */
+  --ui:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;
+  /* glas */
+  --rand:rgb(255 255 255 / .16);
+  --schaduw:0 8px 22px rgb(2 8 20 / .22);
+  --vul:rgb(255 255 255 / .035);
+  /* rood: diep en intens, geen glas */
+  --rood-diep:#8c2227; /* hetzelfde rood als de boei */
+  --rood-licht:#a3303a;
+  --gloed:rgb(214 52 60 / .6);
+}
+
+/* de laag waarin glaslaag.js de breking tekent, net boven de golven */
+canvas.glaslaag{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ---------- glas: de basis voor alles met data-glas ----------
+   Zonder :where, zodat het wint van de oude stijl in boei.css (zoals .p). Laat het glazen element zelf vervagen,
+   niet een ouder: glaslaag.js neemt alleen de opacity van het element zelf mee. */
+[data-glas]{border:0;background:var(--vul);box-shadow:inset 0 0 0 .5px var(--rand),var(--schaduw);
+  transition:transform var(--veer-tijd) var(--veer),background-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){:is(button,a)[data-glas]:hover{--rand:rgb(255 255 255 / .3)}}
+
+/* knop: neutrale capsule */
+.gk{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;
+  font-family:var(--ui);font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--cream);white-space:nowrap}
+.gk svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gk:active{transform:scale(1.05)}
+.gk[disabled]{opacity:.35;pointer-events:none}
+a.gk{text-decoration:none}
+/* goud: de ene hoofdknop per scherm, lichtgevend goudglas (de tint zit in de breking) */
+.gk.goud{min-height:56px;padding:0 24px;font-size:17px;color:var(--ink);background:none;--rand:rgb(255 236 190 / .7)}
+.gk.goud:active{transform:scale(1.03);background-color:rgb(255 240 200 / .14)}
+.gk.breed{display:flex;width:100%}
+/* rond: icoonknop */
+.gk.rond{width:44px;padding:0;flex:none}
+.gk.rond svg{width:20px;height:20px;stroke-width:1.8}
+.gk.rond:active{transform:scale(1.1)}
+
+/* kaart: glazen paneel (spelerskaarten, groepen) */
+.gkaart{border-radius:26px;padding:6px}
+
+/* balk: zwevende boven- of onderbalk */
+.gbalk{border-radius:999px;padding:6px}
+
+/* blad: groot glas (onderblad, dialoog). Zet er geen ander glas op: binnenin vullingen gebruiken.
+   Een blad over pagina-inhoud krijgt geen data-glas (de breking ziet alleen de golven), maar matglas. */
+.gblad{border-radius:34px;padding:22px 18px;--schaduw:0 -10px 40px rgb(2 8 20 / .35)}
+.gblad:not([data-glas]){background:rgb(28 46 80 / .62);-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .2),inset 0 1px 0 rgb(255 255 255 / .1),0 -6px 40px rgb(2 8 20 / .4)}
+/* dim: de donkere laag achter een blad */
+.gdim{position:fixed;inset:0;z-index:20;background:rgb(3 9 20 / .5);opacity:0;pointer-events:none;transition:opacity .3s}
+.gdim.open{opacity:1;pointer-events:auto}
+
+/* vulling: wat op glas ligt (regel 3) */
+.vul{background:rgb(255 255 255 / .08);border-radius:999px}
+/* label op glas, zoals bèta of deelt */
+.gchip{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:rgb(255 255 255 / .08);font:600 11.5px/1 var(--ui);color:rgb(244 239 226 / .82)}
+
+/* pagina die mag scrollen (boei.css zet body op overflow:hidden voor de spelschermen) */
+html:has(body.rol){height:auto}
+body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
+
+/* ---------- rood: diep, intens, geen glas ---------- */
+.rood{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:20px;
+  background:var(--rood-diep);color:#fff;font-family:var(--ui);font-size:13px;font-weight:800;letter-spacing:.06em;text-indent:.06em;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 0 0 .5px rgb(255 255 255 / .16),0 4px 12px rgb(110 0 12 / .45);
+  transition:transform var(--speels-tijd) var(--speels),background-color .2s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.rood:active{transform:scale(1.07);background-color:var(--rood-licht)}
+.rood[disabled]{background:rgb(255 255 255 / .08);color:rgb(244 239 226 / .5);box-shadow:none;animation:none;pointer-events:none}
+/* gloed: als er iets op het spel staat */
+.rood.gloed{animation:gloed 2.4s ease-in-out infinite}
+@keyframes gloed{
+  0%,100%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 0 0 .5px rgb(255 255 255 / .16),0 4px 12px rgb(110 0 12 / .45),0 0 0 0 transparent}
+  50%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),inset 0 0 0 .5px rgb(255 255 255 / .2),0 4px 14px rgb(110 0 12 / .5),0 0 22px 3px var(--gloed)}}
+
+/* ---------- zonder WebGL of met het glas uit: matglas ---------- */
+:is(.geen-webgl,.zonder-glas) [data-glas]{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+:is(.geen-webgl,.zonder-glas) [data-glas="goud"]{background-color:rgb(214 172 92 / .85)}
+
+/* ---------- toegankelijkheid ---------- */
+@media (prefers-reduced-motion:reduce){
+  [data-glas],.rood{transition:none}
+  .rood.gloed{animation:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 0 16px 2px var(--gloed)}}
+@media (prefers-contrast:more){
+  [data-glas]{--rand:rgb(255 255 255 / .85)}
+  .gkaart,.gblad{background:rgb(23 40 68 / .94)}}
+
+/* ===================== Glas: de spellen =====================
+   kit.js zet de class glas op <html> zolang het BOEI-thema aan staat (niet bij neutraal of Mexico).
+   Dan worden de bestaande onderdelen glas: de knoppen bovenin, spelerskaarten, de gouden knop, de gewone knoppen.
+   Welke onderdelen echte breking krijgen staat in kit.js (GLAS_KAART). Onderbladen zijn matglas (ze liggen over
+   de inhoud), met een dichte gouden knop. De omslag, de boei en de stenen blijven zoals ze zijn. */
+
+/* gedeeld: rand, schaduw en veer van glas */
+.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button){border:0;background:var(--vul);
+  box-shadow:inset 0 0 0 .5px var(--rand),var(--schaduw);transition:transform var(--veer-tijd) var(--veer),background-color .2s,box-shadow .2s}
+
+/* knoppen bovenin */
+.glas .top .ic{border-radius:999px;color:var(--cream)}
+.glas .top .ic.hubback{width:44px}
+.glas .top .ic:active{transform:scale(1.1);background:var(--vul)}
+.glas .hubpill{border-radius:999px;padding:0 14px 0 10px;font-family:var(--ui);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.glas .hubpill:active{transform:scale(1.05)}
+
+/* spelerskaarten */
+.glas .p{border-radius:26px}
+.glas .p:has(.p-main:active){transform:scale(.985)}
+.glas .p.now{--rand:rgb(232 200 140 / .75);background:rgb(214 172 92 / .12)}
+.glas .p.pover{--rand:rgb(233 144 134 / .6)}
+.glas .p.moved{--rand:rgb(232 200 140 / .75)}
+.glas .p.dragging{background:var(--navy-2);box-shadow:inset 0 0 0 1px var(--gold),0 16px 32px rgb(0 0 0 / .45)}
+.glas .tag{font:600 11px/1 var(--ui);letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;border:0;background:rgb(255 255 255 / .1);color:rgb(244 239 226 / .85)}
+.glas .tag.warn{background:var(--rood-diep);color:#fff}
+.glas .tag.ok{background:var(--ok);color:var(--ink)}
+.glas .tag.win{background:var(--gold);color:var(--ink)}
+.glas .tag.no{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .25)}
+
+/* TOEP: diep rood als de boei, geen glas */
+.glas .klop{border-radius:20px;background:var(--rood-diep);color:#fff;font-family:var(--ui);font-size:13px;font-weight:800;letter-spacing:.06em;text-indent:.06em;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 0 0 .5px rgb(255 255 255 / .16),0 4px 12px rgb(110 0 12 / .45);
+  transition:transform var(--speels-tijd) var(--speels),background-color .2s}
+.glas .klop:active{transform:scale(1.07);filter:none;background-color:var(--rood-licht)}
+.glas .p.pover .klop:not([disabled]){animation:gloed 2.4s ease-in-out infinite}
+.glas .klop[disabled]{background:rgb(255 255 255 / .06);box-shadow:none;border:0;color:var(--mut);font-family:var(--ui);letter-spacing:0;text-indent:0;text-transform:none;font-weight:600;font-size:10px}
+
+/* de gouden knop: op het scherm goudglas (de tint zit in de breking), in een onderblad dicht goud */
+.glas .big{min-height:56px;border-radius:999px;padding:0 20px;background:none;color:var(--ink);font-family:var(--ui);font-size:17px;font-weight:600;letter-spacing:0;text-indent:0;text-transform:none;
+  --rand:rgb(255 236 190 / .7);box-shadow:inset 0 0 0 .5px var(--rand),var(--schaduw);transition:transform var(--veer-tijd) var(--veer),background-color .2s}
+.glas .big:active{transform:scale(1.03);filter:none;background-color:rgb(255 240 200 / .14)}
+.glas a.big{display:flex;align-items:center;justify-content:center}
+.glas .big.hot{background:var(--rood-diep);color:#fff;--rand:rgb(255 200 190 / .35)}
+.glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
+.glas .sheet .big:active{background-color:#e0bb72}
+
+/* gewone knoppen */
+.glas :is(.ghost,.wasbtn,.endbtn){border-radius:999px;font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;text-indent:0;text-transform:none;color:var(--cream)}
+.glas .ghost.bad{color:var(--danger)}
+.glas :is(.ghost,.wasbtn,.endbtn):active{transform:scale(1.04);background:var(--vul)}
+.glas .addrow button{border-radius:999px;font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--cream)}
+.glas .addrow button span{border:0;background:rgb(255 255 255 / .1)}
+.glas .addrow button:active{transform:scale(1.03)}
+.glas .bottom{background:none}
+
+/* spel instellen */
+.glas :is(.names input,.field input){border:0;border-radius:14px;background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12)}
+.glas .x{border-radius:999px}
+.glas .step button{border:0;border-radius:999px;background:rgb(255 255 255 / .08)}
+.glas .chip{border:0;border-radius:999px;background:rgb(255 255 255 / .08);font-family:var(--ui);font-weight:700}
+.glas .chip.on{background:var(--gold);color:var(--ink)}
+.glas .eleven{border:0;border-radius:22px;background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12)}
+.glas .alpha{border:0;border-radius:18px;background:rgb(140 34 39 / .3);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
+.glas .alpha b{letter-spacing:0;text-transform:none;font-family:var(--ui);font-size:13px}
+
+/* keuzebalk en schakelaar */
+.glas :is(.seg,.fbtype){border:0;border-radius:999px;padding:3px;gap:2px;background:rgb(255 255 255 / .07)}
+.glas :is(.seg,.fbtype) button{border-radius:999px;font-family:var(--ui);font-size:13px;letter-spacing:0;text-indent:0;text-transform:none;transition:background-color .25s,color .25s}
+.glas :is(.seg,.fbtype) button.on{background:rgb(255 255 255 / .16);color:var(--cream);box-shadow:0 2px 8px rgb(0 0 0 / .18)}
+.glas .pstep{border:0;border-radius:999px;background:rgb(255 255 255 / .06)}
+.glas .pstep button{border:0;border-radius:999px;background:rgb(255 255 255 / .08)}
+.glas .sw{width:51px;height:31px;border:0;background:rgb(120 120 128 / .36)}
+.glas .sw::after{top:2px;left:2px;width:27px;height:27px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .25);transition:transform .45s var(--veer)}
+.glas .sw[aria-checked="true"]{background:var(--gold)}
+.glas .sw[aria-checked="true"]::after{transform:translateX(20px);background:#fff}
+
+/* onderbladen: matglas, donker, zwevend */
+.glas .backdrop{background:rgb(3 9 20 / .5)}
+.glas .sheet.paper{--fg:var(--cream);--mut:#9eabc2;--lab:var(--gold);--rule:rgb(255 255 255 / .12);--panel:rgb(255 255 255 / .06);
+  --danger:#e99086;--ok:#a8d0ae;--btn:var(--gold);--btn-fg:var(--ink);color-scheme:dark;
+  bottom:8px;width:calc(100% - 16px);max-width:504px;max-height:calc(90% - 8px);border-radius:34px;padding:26px 20px 24px;
+  background:rgb(28 46 80 / .78);-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .2),inset 0 1px 0 rgb(255 255 255 / .1),0 -6px 40px rgb(2 8 20 / .4)}
+.glas .sheet.fresh{animation:rise var(--veer-tijd) var(--veer)}
+@keyframes rise{from{transform:translate(-50%,110%)}}
+.glas .sheet h3{letter-spacing:.02em;text-transform:none;font-size:30px;font-weight:600}
+.glas .sheet-x{border:0;border-radius:999px;background:rgb(255 255 255 / .08);color:var(--cream)}
+.glas .sheet :is(.tog,.boer,.ghost){border-radius:16px}
+.glas .sheet .tog{border:0;background:rgb(255 255 255 / .06)}
+.glas .sheet .tog.pas{background:rgb(233 144 134 / .12);box-shadow:inset 0 0 0 1px var(--danger)}
+.glas .sheet .ghost{box-shadow:none;background:rgb(255 255 255 / .08);border-radius:999px}
+.glas .sheet textarea{border:0;border-radius:14px;background:rgb(255 255 255 / .06)}
+
+/* kaartjes in het spiekbriefje: echte kaarten, ook op het donkere blad */
+.glas .cards{gap:6px}
+.glas .cards span{width:35px;height:49px;border:0;border-radius:6px;background:#fbf7ee;color:var(--ink);box-shadow:0 3px 8px rgb(0 0 0 / .35)}
+.glas .cards span:first-child{background:var(--rood-diep);color:#fff}
+
+/* kleine speler en armoede: glazen kaart met het stempel */
+.glas .shame.paper{--fg:var(--cream);--mut:#9eabc2;color-scheme:dark;border-radius:24px;padding:8px 14px 8px 10px;background:var(--vul);
+  box-shadow:inset 0 0 0 .5px var(--rand),var(--schaduw);transition:transform var(--veer-tijd) var(--veer)}
+.glas .shame .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4px rgb(233 144 134 / .45)}
+.glas .shame .sh-go{color:var(--mut)}
+.glas .shame.arm{--rand:rgb(232 200 140 / .7)}
+.glas .shame.arm .stamp{color:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 4px rgb(214 172 92 / .45)}
+
+/* melding */
+.glas #toast{border-radius:999px;padding:11px 18px;background:rgb(28 46 80 / .82);color:var(--cream);font-family:var(--ui);font-weight:600;
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .22),0 8px 24px rgb(2 8 20 / .35)}
+.glas #toast.loud{border-radius:28px;font-family:var(--display);font-weight:600;color:var(--cream)}
+
+/* zonder WebGL of met het glas uit: matglas */
+:is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+
+@media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .p.pover .klop{animation:none}}
+@media (prefers-contrast:more){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.big){--rand:rgb(255 255 255 / .85)}.glas .p{background:rgb(23 40 68 / .94)}}

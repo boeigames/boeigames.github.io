@@ -1,0 +1,3 @@
+liquidglass.dev, MIT-licentie (zie LICENSE).
+Bron: https://github.com/gentpan/liquidglass, map lib/, commit d5db099ef00828496aa2733e4f35542c05a0b1f8.
+Ongewijzigd overgenomen: liquid-glass.js, components.js, glass-webgl.js. Bijwerken: de nieuwe versies uit lib/ hierover kopiëren.

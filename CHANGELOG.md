@@ -1,5 +1,21 @@
 # Changelog
 
+## Startscherm 0.13, TOEPer 2.8.0, Mexxer 0.8.0, 30er 0.7.0, Krokodiller 0.4.0 (17 december 2026)
+- Nieuwe BOEI-stijl: Liquid Glass op de golven. Knoppen, spelerskaarten en de gouden knop zijn helder glas met echte lichtbreking (WebGL), naar de regels van Apple (iOS 26 en 27). Zie `ontwerp/GLASREGELS.md`.
+- TOEP is diep rood, hetzelfde rood als de boei, en gloeit bij een speler die bijna af is.
+- Menu's (sheets) zijn donker matglas in plaats van crème papier, met een dichte gouden knop.
+- Nieuw startscherm: glazen tegels in plaats van crème kaarten, nieuwe spel-icoontjes die reageren als je drukt. Het logo met de boei is hetzelfde.
+- Alleen in het BOEI-thema. Het neutrale thema (TOEPer) en het Mexico-thema (Mexxer) blijven zoals ze waren. Zonder WebGL wordt het matglas.
+- TOEPer gebruikt nu ook `kit.js` voor de golven, in plaats van een eigen kopie.
+- Code: het glas staat in `boei.css` (glasdeel), `kit.js` (`B.glas`), `glaslaag.js` en `zeeglas.js`. Ontwerppagina's in `ontwerp/` (stijlgids, startscherm, spelscherm, eerste proef).
+
+## Startscherm 0.12, TOEPer 2.7.5, Mexxer 0.7.5, 30er 0.6.1, Krokodiller 0.3.2 (16 december 2026)
+- Eén gedeelde stijl: TOEPer gebruikt nu ook `boei.css`, in plaats van een eigen kopie. TOEPer ziet er precies hetzelfde uit.
+- Het startscherm haalt de bewegende golven uit `kit.js`, in plaats van een eigen kopie.
+- In Mexxer, 30er en Krokodiller is het terug-pijltje even groot als in TOEPer (20 in plaats van 18 pixels).
+- Comments in de code beschrijven BOEI Games als geheel.
+- Nieuw: stijlgids voor de Liquid Glass-versie van de BOEI-stijl in `ontwerp/` (nog niet gekoppeld aan de spellen). Gebruikt liquidglass.dev (MIT), lokaal in `vendor/liquidglass/`.
+
 ## Startscherm 0.11 (16 december 2026)
 - BOEI Games staat nu op GitHub en is een installeerbare web app.
 - Werkt offline: lettertypes en 3D staan lokaal, alles wordt bij het eerste bezoek opgeslagen.

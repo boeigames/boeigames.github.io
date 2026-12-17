@@ -5,14 +5,14 @@ import hashlib, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', 'tools', '.github', '.claude'}
 SKIP_FILES = {'sw.js', 'meldingen.json', 'README.md', 'CLAUDE.md', 'CHANGELOG.md', '.nojekyll', '.gitignore'}
-files = sorted(p for p in ROOT.rglob('*') if p.is_file()
+files = sorted((p for p in ROOT.rglob('*') if p.is_file()
                and not (set(p.relative_to(ROOT).parts[:-1]) & SKIP_DIRS)
-               and p.name not in SKIP_FILES)
+               and p.name not in SKIP_FILES), key=lambda p: p.relative_to(ROOT).as_posix())
 h = hashlib.sha256()
 for p in files:
-    h.update(str(p.relative_to(ROOT)).encode()); h.update(p.read_bytes())
+    h.update(p.relative_to(ROOT).as_posix().encode()); h.update(p.read_bytes())
 version = h.hexdigest()[:10]
-assets = ['./'] + [str(p.relative_to(ROOT)) for p in files]
+assets = ['./'] + [p.relative_to(ROOT).as_posix() for p in files]
 # mappen met een index.html ook als map-URL cachen (toeper/ naast toeper/index.html)
 assets += [a[:-len('index.html')] for a in assets if a.endswith('/index.html')]
 lines = ',\n  '.join(repr(a) for a in assets)

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../boei.css">
 <script type="importmap" data-dice>{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 <style>
-/* Mexico-thema: dezelfde opbouw als TOEPer, in de kleuren van de vlag. */
+/* Mexico-thema: de BOEI-opbouw in de kleuren van de Mexicaanse vlag. */
 :root[data-skin="mexico"]{--navy:#006847;--navy-2:#0a5a40;--gold:#ffffff;--red:#ce1126;--fg:#ffffff;--mut:#cfe7dc;--lab:#ffffff;--rule:rgba(255,255,255,.32);--panel:rgba(255,255,255,.08);--card:rgba(0,84,57,.92);--btn:#ffffff;--btn-fg:#006847;--danger:#ffb3b3;--display:'Alfa Slab One',Georgia,serif}
 :root[data-skin="mexico"] .paper{--lab:#006847;--btn:#ce1126;--btn-fg:#fff;--danger:#ce1126;--ok:#006847;--rule:rgba(0,104,71,.35)}
 [data-skin="mexico"] #sea{display:none}
@@ -41,8 +41,10 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.7.4';
+const VERSION = '0.8.0';
 const CHANGELOG = [
+  { v: '0.8.0', d: '17 dec 2026', items: ['Nieuw uiterlijk: glas op de golven, net als in de andere spellen. Het Mexico-thema blijft zoals het was.'] },
+  { v: '0.7.5', d: '16 dec 2026', items: ['Het terug-pijltje is net zo groot als in de andere spellen.'] },
   { v: '0.7.4', d: '16 dec 2026', items: ['Massieve 3D-stenen met afgeronde randen en ingelegde ogen. Je kijkt nergens meer naar binnen.'] },
   { v: '0.7.3', d: '16 dec 2026', items: ['De 100 man heet nu zoals jullie hem noemen: bij 015 de ridder, bij 050 de honderdman (gemeld door Bram).'] },
   { v: '0.7.2', d: '16 dec 2026', items: ['Bleef hangen op Opnieuw als je gratis worp 31 werd. Nu deel je uit en gooi je gewoon opnieuw.'] },

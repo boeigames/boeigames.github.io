@@ -3,8 +3,10 @@
 Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon, vaak offline, met één telefoon op tafel.
 
 ## Stijl
-- BOEI-huisstijl: navy, cream, goud, rood; seigaiha-golven; reddingsboei. TOEPer is de basis voor het ontwerp van alle spellen.
-- Gedeelde onderdelen zien er overal hetzelfde uit. Eerst kijken of iets al in `boei.css` of `kit.js` (`window.BOEI`) zit.
+- BOEI-huisstijl: navy, cream, goud, rood; seigaiha-golven; reddingsboei. Gebaseerd op het BOEI-reispaspoort.
+- Eén stijl voor alles: `boei.css` en `kit.js` (`window.BOEI`) zijn de bron, alle spellen laden ze. Eerst daar kijken. In de `<style>` van een spel alleen wat echt bij dat spel hoort (zoals het Mexico-thema).
+- De BOEI-stijl is Liquid Glass: glas op de golven, alleen in het BOEI-thema (`html.glas`). Regels in `ontwerp/GLASREGELS.md`. Welke onderdelen echte breking krijgen staat in `kit.js` (`GLAS_KAART`); de breking zelf in `glaslaag.js` en `zeeglas.js`. Nooit glas op glas; menu's (sheets) zijn matglas.
+- Regels in `boei.css` die maar voor één soort spel gelden, afschermen (bijvoorbeeld `:where(.dg)` voor de dobbelspellen), zodat ze de andere spellen niet raken.
 - Tekst in het Nederlands: nuchter, kort, niet cringe. Geen em-dashes. Altijd "een bak", "een spies".
 
 ## Versies
@@ -13,7 +15,7 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 
 ## Offline
 - Niets laden van een CDN of externe site (behalve de Tally-meldlink). Nieuwe libraries en lettertypes horen in `vendor/` of `fonts/`.
-- Na elke wijziging `python3 tools/gen_sw.py` draaien, anders krijgen geïnstalleerde apps de update niet.
+- Na elke wijziging `python3 tools/gen_sw.py` draaien, anders krijgen geïnstalleerde apps de update niet. Op Windows heet het `py` in plaats van `python3`.
 - Alle paden relatief houden: de site draait op `/boei/` bij GitHub Pages.
 
 ## Meldingen

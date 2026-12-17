@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="nl" data-eigen-glas data-skin="boei">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOEI Glas: stijlgids</title>
+<meta name="theme-color" content="#172844">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../boei.css">
+<style>
+/* Stijlgids glas. De basis staat in boei.css en glaslaag.js; hier alleen de indeling van deze pagina
+   en de nieuwe bediening (segment, schakelaar, teller, labels, invoer, melding, onderblad).
+   Let op: glas breekt alleen de golven. Zet glas dus nooit op een vlak of op ander glas. */
+html{background:var(--navy);scrollbar-width:none}
+html,body{height:auto}
+body{overflow:visible;overflow-x:clip}
+.gids{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(64px + env(safe-area-inset-bottom));
+  font-family:var(--ui);color:var(--cream);display:flex;flex-direction:column;gap:56px}
+.gids :where(h1,h2,h3,p){font-family:var(--ui);letter-spacing:0;text-transform:none;color:inherit}
+.zacht{color:var(--mut)}
+a.gk{text-decoration:none}
+
+/* ---------- tekststijlen (Apple) ---------- */
+.t-lt{font-size:34px;line-height:41px;font-weight:700}
+.t-t1{font-size:28px;line-height:34px;font-weight:700}
+.t-t2{font-size:22px;line-height:28px;font-weight:700}
+.t-t3{font-size:20px;line-height:25px;font-weight:600}
+.t-hl{font-size:17px;line-height:22px;font-weight:600}
+.t-bd{font-size:17px;line-height:22px;font-weight:400}
+.t-co{font-size:16px;line-height:21px;font-weight:400}
+.t-sh{font-size:15px;line-height:20px;font-weight:400}
+.t-fn{font-size:13px;line-height:18px;font-weight:400}
+.t-c1{font-size:12px;line-height:16px;font-weight:400}
+.t-c2{font-size:11px;line-height:13px;font-weight:400}
+.t-serif{font-family:var(--display);font-weight:600;letter-spacing:.04em}
+.t-mono{font-family:var(--mono);font-weight:700}
+
+/* ---------- kop ---------- */
+.kop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:6px}
+.kop .buoy{margin-bottom:12px}
+.kop .wm{font-size:44px;line-height:1;margin-right:-.14em}
+.kop h1{margin-top:6px}
+.kop .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+
+/* ---------- secties ---------- */
+.gids > section{display:flex;flex-direction:column;gap:16px;scroll-margin-top:24px}
+.gids > section > header{display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.gids > section > header p{color:var(--mut)}
+.label{font-size:13px;line-height:18px;color:var(--mut);padding:0 4px;margin-bottom:-6px}
+/* plaat: een rustig vlak voor inhoud. Nooit glas erop: het glas breekt alleen de golven. */
+.plaat{background:rgb(12 24 46 / .62);border-radius:26px;padding:2px 18px;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .05)}
+.plaat > li,.plaat > div{list-style:none;padding:14px 0}
+.plaat > * + *{border-top:.5px solid rgb(255 255 255 / .09)}
+
+/* kleur */
+.verhouding{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin:2px 4px 0}
+.verhouding i{flex:var(--f);background:var(--k)}
+.kleur{display:flex;align-items:center;gap:14px}
+.staal{flex:none;width:46px;height:46px;border-radius:14px;background:var(--k);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .18)}
+.kleur div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.kleur b{font-weight:600;font-size:17px;line-height:22px;display:flex;gap:8px;align-items:baseline}
+.kleur b code{font-family:var(--mono);font-weight:400;font-size:13px;color:var(--mut)}
+
+/* letters */
+.stijl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.stijl > span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stijl small{flex:none;font-size:12px;line-height:16px;color:var(--mut);font-family:var(--ui);font-weight:400;letter-spacing:0}
+
+/* glas */
+.soorten{display:grid;grid-template-columns:1fr 1fr;gap:30px 12px}
+.soort{display:flex;flex-direction:column;gap:12px;text-align:center}
+.soort .plek{height:64px;display:grid;place-items:center}
+.soort .uitleg{display:flex;flex-direction:column;gap:1px;padding:0 4px}
+.soort .uitleg b{font-size:15px;line-height:20px;font-weight:600}
+.soort .uitleg span{font-size:13px;line-height:18px;color:var(--mut)}
+.soort.heel{grid-column:1 / -1;text-align:left}
+.mini-kaart{display:flex;align-items:center;gap:11px;width:100%;padding:12px 16px 12px 12px}
+.mini-kaart .av{width:36px;height:36px}
+.mini-kaart b{font-size:17px;font-weight:600;flex:1}
+.mini-kaart .t-mono{font-size:24px}
+.gbalk.demo{display:flex;gap:2px}
+.gbalk .item{width:48px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--cream)}
+.gbalk .item.aan{background:rgb(255 255 255 / .12)}
+.gbalk .item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gblad.demo{width:100%;display:flex;flex-direction:column;gap:10px;padding:16px}
+.gblad.demo .greep{align-self:center;width:36px;height:5px;border-radius:999px;background:rgb(255 255 255 / .25);margin:-6px 0 2px}
+.rij{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 6px 0 16px;border-radius:22px}
+.rij.vul{border-radius:22px}
+
+/* knoppen */
+.knoprij{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.knoprij.midden{justify-content:center}
+.gk[disabled]{opacity:1;color:rgb(244 239 226 / .32)}
+.rood.toep{width:72px;font-size:13px}
+.welniet{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scherm{display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;border-radius:26px;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+.scherm .gk{min-height:40px;font-size:14px}
+.scherm .gk.goud{min-height:44px;font-size:15px}
+.oordeel{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;margin-bottom:2px}
+.oordeel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.oordeel.wel{color:var(--cream)}
+.oordeel.niet{color:#f07b86}
+
+/* ---------- bediening: nieuw ---------- */
+/* segment: glazen spoor, de keuze is een vulling die met de veer verschuift (nooit glas op glas) */
+.gseg{--n:2;--i:0;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:999px;min-height:44px;width:100%}
+.gseg button{position:relative;z-index:1;min-height:36px;padding:0 10px;border-radius:999px;font-family:var(--ui);font-size:15px;font-weight:600;color:rgb(244 239 226 / .6);transition:color .25s}
+.gseg button[aria-checked="true"]{color:var(--cream)}
+.gseg .duim{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n));border-radius:999px;background:rgb(255 255 255 / .13);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .1);transform:translateX(calc(var(--i) * 100%));transition:transform var(--veer-tijd) var(--veer),scale var(--veer-tijd) var(--veer)}
+.gseg:active .duim{scale:1.04 1.08}
+.gseg.vul{background:rgb(255 255 255 / .07)}
+.gseg.vul .duim{background:rgb(255 255 255 / .16)}
+/* schakelaar: vulling, goud als hij aan staat */
+.gsw{position:relative;flex:none;width:60px;height:32px;border-radius:999px;background:rgb(255 255 255 / .16);transition:background-color .3s;-webkit-tap-highlight-color:transparent}
+.gsw::after{content:"";position:absolute;top:3px;left:3px;width:36px;height:26px;border-radius:999px;background:#fbf8f1;
+  box-shadow:0 1px 1px rgb(0 0 0 / .12),0 3px 8px rgb(0 0 0 / .22);transition:transform var(--veer-tijd) var(--veer),scale .4s var(--veer)}
+.gsw[aria-checked="true"]{background:var(--gold)}
+.gsw[aria-checked="true"]::after{transform:translateX(18px)}
+.gsw:active::after{scale:1.14 1}
+/* teller: min, getal, plus in één vulling */
+.gteller{flex:none;display:flex;align-items:center;height:40px;border-radius:999px;background:rgb(255 255 255 / .08)}
+.gteller button{width:46px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--cream);transition:background-color .15s}
+.gteller button:active{background:rgb(255 255 255 / .12)}
+.gteller button[disabled]{color:rgb(244 239 226 / .28)}
+.gteller svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.gteller output{min-width:30px;text-align:center;font-family:var(--mono);font-weight:700;font-size:20px;line-height:1}
+.gteller output.op{animation:op .45s var(--veer)}
+.gteller output.neer{animation:neer .45s var(--veer)}
+@keyframes op{from{transform:translateY(9px);opacity:0}}
+@keyframes neer{from{transform:translateY(-9px);opacity:0}}
+/* labels (vast) en keuzes (aan te tikken): vullingen, gewone letters */
+.gtag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgb(255 255 255 / .1);
+  font-family:var(--ui);font-style:normal;font-size:12px;font-weight:600;line-height:1;color:var(--cream);white-space:nowrap}
+.gtag.fel{background:var(--rood-diep);color:#fff}
+.gtag.goud{background:rgb(200 162 90 / .22);color:#ecd9b0}
+.gkeuzes{display:flex;flex-wrap:wrap;gap:8px}
+.gkeuze{min-height:36px;padding:0 15px;border-radius:999px;background:rgb(255 255 255 / .07);font-family:var(--ui);font-size:15px;font-weight:600;color:rgb(244 239 226 / .62);
+  transition:background-color .2s,color .2s,transform var(--veer-tijd) var(--veer)}
+.gkeuze:active{transform:scale(1.06)}
+.gkeuze[aria-pressed="true"]{background:rgb(255 255 255 / .18);color:var(--cream)}
+/* invoer: vulling op glas */
+.ginvoer{width:100%;height:44px;padding:0 16px;border:0;border-radius:999px;background:rgb(255 255 255 / .08);font-family:var(--ui);font-size:17px;color:var(--cream);caret-color:var(--gold);outline:0;transition:background-color .2s}
+.ginvoer::placeholder{color:rgb(244 239 226 / .4)}
+.ginvoer:focus{background:rgb(255 255 255 / .13)}
+/* de glazen groep met bediening erin */
+.gkaart.groep{padding:4px 16px}
+.groep > div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0}
+.groep > div + div{border-top:.5px solid rgb(255 255 255 / .1)}
+.groep > div.stapel{flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
+.groep .t-bd{flex:1}
+/* melding: glazen capsule die van boven invalt. Ligt over inhoud, dus ook vervaging. */
+.gtoast{position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top));left:50%;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 16px;border-radius:999px;
+  font-family:var(--ui);font-size:15px;font-weight:600;color:var(--cream);white-space:nowrap;
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);background-color:rgb(23 40 68 / .3);
+  transform:translate(-50%,calc(-100% - 30px - env(safe-area-inset-top)));transition:transform .35s cubic-bezier(.4,0,1,1)}
+.gtoast.aan{transform:translate(-50%,0);transition:transform var(--speels-tijd) var(--speels)}
+.gtoast .stip{width:8px;height:8px;border-radius:50%;background:var(--rood-licht);box-shadow:0 0 8px var(--gloed)}
+/* onderblad: veert omhoog over een gedimde achtergrond. Ligt over inhoud: matglas, binnenin vullingen. */
+.gdim{position:fixed;inset:0;z-index:30;background:rgb(3 9 20 / .52);opacity:0;pointer-events:none;transition:opacity .35s}
+.gdim.aan{opacity:1;pointer-events:auto}
+.gblad.onder{position:fixed;z-index:31;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:504px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:10px 16px 16px;
+  -webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);background:rgb(26 44 76 / .62);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .18),0 -10px 40px rgb(2 8 20 / .35);
+  transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .4s cubic-bezier(.4,0,1,1),visibility 0s .4s}
+.gblad.onder.aan{transform:none;visibility:visible;transition:transform var(--veer-tijd) var(--veer),visibility 0s}
+.gblad.onder .greep{align-self:center;width:36px;height:5px;border-radius:999px;background:rgb(255 255 255 / .28)}
+.gblad.onder header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-left:4px}
+.vul.rond{width:36px;height:36px;display:grid;place-items:center;color:var(--cream)}
+.vul.rond svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.vul.rond:active{background:rgb(255 255 255 / .16)}
+.bladrijen{display:flex;flex-direction:column;border-radius:22px;background:rgb(255 255 255 / .06);padding:0 6px 0 16px}
+.bladrijen > div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.bladrijen > div + div{border-top:.5px solid rgb(255 255 255 / .1)}
+/* hoofdknop binnen glas: effen goud als vulling (geen tweede glas) */
+.vul.goud{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;background:var(--gold);color:var(--ink);font-family:var(--ui);font-size:17px;font-weight:600;
+  transition:transform var(--veer-tijd) var(--veer),filter .15s}
+.vul.goud:active{transform:scale(1.03);filter:brightness(1.08)}
+
+/* ---------- spelerskaart ---------- */
+.kaarten{list-style:none;display:flex;flex-direction:column;gap:8px}
+.kaarten .p{border:0;background:var(--vul);transition:transform var(--veer-tijd) var(--veer)}
+.kaarten .p:has(.p-main:active){transform:scale(.985)}
+.kaarten .p-name{font-family:var(--ui);font-size:17px}
+.kaarten .p-pts{font-size:12px}
+
+/* ---------- beweging ---------- */
+.veren{display:flex;flex-direction:column;gap:12px}
+.veer{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;text-align:left;padding:14px 16px;border-radius:26px;background:rgb(12 24 46 / .62);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .05)}
+.veer svg.curve{grid-row:span 2;width:64px;height:48px;overflow:visible}
+.veer .naam{display:flex;justify-content:space-between;gap:10px}
+.baan{position:relative;height:36px;border-radius:999px;background:rgb(255 255 255 / .06);container-type:inline-size}
+.bal{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:var(--gold);box-shadow:0 2px 8px rgb(0 0 0 / .3)}
+.veer[data-veer="kort"] .bal{transition:transform var(--veer-tijd) var(--veer)}
+.veer[data-veer="speels"] .bal{transition:transform var(--speels-tijd) var(--speels)}
+.veer.rechts .bal{transform:translateX(calc(100cqw - 36px))}
+
+/* ---------- regels ---------- */
+.regel{display:flex;align-items:center;gap:14px}
+.regel .beeld{flex:none;width:64px;height:44px;position:relative;display:grid;place-items:center}
+.regel .tekst{display:flex;flex-direction:column;gap:1px;min-width:0}
+.regel .tekst b{font-size:15px;line-height:20px;font-weight:600}
+.regel .tekst span{font-size:13px;line-height:18px;color:var(--mut)}
+.b-glas{border-radius:999px;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .38);background:rgb(255 255 255 / .05)}
+.b-vul{border-radius:999px;background:rgb(255 255 255 / .22)}
+.b-goud{border-radius:999px;background:var(--gold)}
+.b-rood{border-radius:12px;background:var(--rood-diep)}
+.b-ic{display:grid;place-items:center;color:var(--cream)}
+.b-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.b-druk{transition:transform var(--veer-tijd) var(--veer)}
+.b-druk:active{transform:scale(1.12)}
+
+.voet{text-align:center;font-size:12px;line-height:16px;color:var(--mut)}
+/* beeldjes per seconde (testhulp) */
+.fps{position:fixed;z-index:50;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:3px 8px;border-radius:999px;
+  background:rgb(6 14 30 / .55);font-family:var(--mono);font-size:11px;line-height:14px;color:var(--mut);pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  .gseg .duim,.gsw::after,.gtoast,.gtoast.aan,.gblad.onder,.gblad.onder.aan,.veer .bal,.gkeuze,.vul.goud,.kaarten .p{transition:none}
+  .gteller output.op,.gteller output.neer{animation:none}}
+@media (prefers-contrast:more){
+  .gseg button{color:var(--cream)}
+  .plaat,.veer{background:rgb(12 24 46 / .94)}
+  .gblad.onder,.gtoast{background-color:rgb(23 40 68 / .96)}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+
+<main class="gids">
+
+  <!-- 1. kop -->
+  <header class="kop">
+    <div class="buoy" style="--glow:0" aria-hidden="true" id="boei"></div>
+    <span class="wm" aria-label="BOEI">BOEI</span>
+    <h1 class="t-lt">Stijlgids glas</h1>
+    <p class="t-fn zacht">16 december 2026</p>
+    <nav class="links" aria-label="Schermen">
+      <a class="gk" data-glas="knop" href="start.html">Startscherm</a>
+      <a class="gk" data-glas="knop" href="spel.html">Spelscherm</a>
+      <a class="gk" data-glas="knop" href="proef.html">Eerste proef</a>
+    </nav>
+  </header>
+
+  <!-- 2. kleur -->
+  <section id="kleur">
+    <header><h2 class="t-t2">Kleur</h2><p class="t-sh">Vooral navy. Goud en rood zijn accenten, cream is tekst.</p></header>
+    <div class="verhouding" aria-hidden="true">
+      <i style="--f:70;--k:#172844;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3);border-radius:999px 0 0 999px"></i><i style="--f:10;--k:#9eabc2"></i><i style="--f:10;--k:#f4efe2"></i><i style="--f:6;--k:#c8a25a"></i><i style="--f:4;--k:#8c2227"></i>
+    </div>
+    <ul class="plaat">
+      <li class="kleur"><span class="staal" style="--k:#172844"></span><div><b>Navy <code>#172844</code></b><span class="t-fn zacht">De zee. De basis van elk scherm.</span></div></li>
+      <li class="kleur"><span class="staal" style="--k:#c8a25a"></span><div><b>Goud <code>#c8a25a</code></b><span class="t-fn zacht">Wordmark en de ene hoofdknop per scherm.</span></div></li>
+      <li class="kleur"><span class="staal" style="--k:#8c2227"></span><div><b>Rood <code>#8c2227</code></b><span class="t-fn zacht">Wat er in het spel gebeurt: toepen, bijna af.</span></div></li>
+      <li class="kleur"><span class="staal" style="--k:#f4efe2"></span><div><b>Cream <code>#f4efe2</code></b><span class="t-fn zacht">Tekst en lijnen. Geen grote vlakken.</span></div></li>
+      <li class="kleur"><span class="staal" style="--k:#9eabc2"></span><div><b>Mut <code>#9eabc2</code></b><span class="t-fn zacht">Uitleg, eenheden en wat uit staat.</span></div></li>
+    </ul>
+  </section>
+
+  <!-- 3. letters -->
+  <section id="letters">
+    <header><h2 class="t-t2">Letters</h2><p class="t-sh">Het systeemlettertype in Apple's maten. Gewone letters, geen extra spatiëring.</p></header>
+    <ul class="plaat">
+      <li class="stijl"><span class="t-lt">Toepen</span><small>Large Title 34</small></li>
+      <li class="stijl"><span class="t-t1">Nieuw spel</span><small>Title 1 28</small></li>
+      <li class="stijl"><span class="t-t2">Spelers</span><small>Title 2 22</small></li>
+      <li class="stijl"><span class="t-t3">Ronde 7</span><small>Title 3 20</small></li>
+      <li class="stijl"><span class="t-hl">Bram deelt</span><small>Headline 17</small></li>
+      <li class="stijl"><span class="t-bd">Wie toept, verhoogt de inzet.</span><small>Body 17</small></li>
+      <li class="stijl"><span class="t-co">Tik op een speler.</span><small>Callout 16</small></li>
+      <li class="stijl"><span class="t-sh">Tot 15 strafpunten</span><small>Subhead 15</small></li>
+      <li class="stijl"><span class="t-fn">Vorige ronde: Cas ging af.</span><small>Footnote 13</small></li>
+      <li class="stijl"><span class="t-c1">Versie 0.12</span><small>Caption 12</small></li>
+      <li class="stijl"><span class="t-c2">Bijgewerkt vandaag</span><small>Caption 11</small></li>
+    </ul>
+    <p class="label">Eigen karakter</p>
+    <ul class="plaat">
+      <li class="stijl"><span class="wm" style="font-size:34px;line-height:41px">TOEP<i>er</i></span><small>Wordmark, Cormorant</small></li>
+      <li class="stijl"><span class="t-serif" style="font-size:28px;line-height:34px">Laatste ronde</span><small>Grote titel, Cormorant</small></li>
+      <li class="stijl"><span class="t-mono" style="font-size:27px;line-height:30px">12<span class="zacht" style="font-size:13px;font-weight:400">/15</span></span><small>Scores, Courier Prime</small></li>
+    </ul>
+  </section>
+
+  <!-- 4. glas -->
+  <section id="glas">
+    <header><h2 class="t-t2">Glas</h2><p class="t-sh">Een dunne laag om te bedienen, recht op de golven. Zet het uit om met matglas te vergelijken.</p></header>
+    <div class="gseg" data-glas="balk" role="radiogroup" aria-label="Glas of matglas" style="--n:2" id="glasknop">
+      <span class="duim" aria-hidden="true"></span>
+      <button role="radio" aria-checked="true" data-v="1">Glas</button>
+      <button role="radio" aria-checked="false" data-v="0">Matglas</button>
+    </div>
+    <div class="soorten">
+      <div class="soort heel"><div class="plek" style="height:auto">
+        <div class="gkaart mini-kaart" data-glas="kaart"><span class="av" style="--c:#3f9a94">C</span><b>Cas</b><span class="t-mono">12</span></div></div>
+        <div class="uitleg"><b>Kaart</b><span>Spelerskaarten. De breking zit in een smalle rand, het midden blijft rustig.</span></div></div>
+      <div class="soort"><div class="plek"><button class="gk" data-glas="knop">Vuile was</button></div>
+        <div class="uitleg"><b>Knop</b><span>Neutrale capsule, cream tekst.</span></div></div>
+      <div class="soort"><div class="plek"><button class="gk rond" data-glas="rond" aria-label="Terug" data-icoon="undo"></button></div>
+        <div class="uitleg"><b>Rond</b><span>Icoon, minstens 44 punten.</span></div></div>
+      <div class="soort"><div class="plek"><button class="gk goud" data-glas="goud">Klaar</button></div>
+        <div class="uitleg"><b>Goud</b><span>De hoofdactie. Eén per scherm.</span></div></div>
+      <div class="soort"><div class="plek"><div class="gbalk demo" data-glas="balk"><button class="item aan" aria-label="Spel" data-icoon="flag"></button><button class="item" aria-label="Stand" data-icoon="stats"></button><button class="item" aria-label="Instellingen" data-icoon="set"></button></div></div>
+        <div class="uitleg"><b>Balk</b><span>Zweeft boven of onder. Wat erin zit is geen glas.</span></div></div>
+      <div class="soort heel"><div class="plek" style="height:auto">
+        <div class="gblad demo" data-glas="blad"><span class="greep" aria-hidden="true"></span><span class="t-hl" style="padding:0 4px">Stand na ronde 7</span>
+          <div class="rij vul"><span class="t-sh">Bram</span><span class="t-mono" style="padding-right:12px">9</span></div>
+          <div class="rij vul"><span class="t-sh">Anna</span><span class="t-mono" style="padding-right:12px">3</span></div></div></div>
+        <div class="uitleg"><b>Blad</b><span>Groot glas, breekt het meest. Binnenin alleen vullingen.</span></div></div>
+    </div>
+  </section>
+
+  <!-- 5. knoppen -->
+  <section id="knoppen">
+    <header><h2 class="t-t2">Knoppen</h2><p class="t-sh">Capsules. Druk erop: het glas zwelt op en veert terug.</p></header>
+    <p class="label">Hoofdactie</p>
+    <button class="gk goud breed" data-glas="goud">Laatste slag is binnen</button>
+    <p class="label">Neutraal</p>
+    <div class="knoprij">
+      <button class="gk" data-glas="knop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg>Vuile was</button>
+      <button class="gk" data-glas="knop" data-icoon="flag">Spel beëindigen</button>
+    </div>
+    <p class="label">Iconen</p>
+    <div class="knoprij">
+      <button class="gk rond" data-glas="rond" aria-label="Terug" data-icoon="back"></button>
+      <button class="gk rond" data-glas="rond" aria-label="Ongedaan maken" data-icoon="undo"></button>
+      <button class="gk rond" data-glas="rond" aria-label="Stand" data-icoon="stats"></button>
+      <button class="gk rond" data-glas="rond" aria-label="Instellingen" data-icoon="set"></button>
+    </div>
+    <p class="label">Uit</p>
+    <div class="knoprij">
+      <button class="gk" data-glas="knop" disabled data-icoon="undo">Ongedaan maken</button>
+      <button class="gk rond" data-glas="rond" disabled aria-label="Stand" data-icoon="stats"></button>
+    </div>
+    <p class="label">Rood: effen, geen glas. Gloeit als er iets op het spel staat.</p>
+    <div class="knoprij">
+      <button class="rood toep">TOEP</button>
+      <button class="rood toep gloed">TOEP</button>
+    </div>
+    <p class="label">Eén goud per scherm</p>
+    <div class="welniet">
+      <div class="scherm"><span class="oordeel wel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Wel</span>
+        <button class="gk goud breed" data-glas="goud">Verder</button>
+        <button class="gk breed" data-glas="knop">Stand</button></div>
+      <div class="scherm"><span class="oordeel niet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Niet</span>
+        <button class="gk goud breed" data-glas="goud">Verder</button>
+        <button class="gk goud breed" data-glas="goud">Stand</button></div>
+    </div>
+  </section>
+
+  <!-- 6. bediening -->
+  <section id="bediening">
+    <header><h2 class="t-t2">Bediening</h2><p class="t-sh">Op glas liggen vullingen, nooit een tweede laag glas.</p></header>
+    <p class="label">Segment</p>
+    <div class="gseg" data-glas="balk" role="radiogroup" aria-label="Spelen tot" style="--n:3" id="segdemo">
+      <span class="duim" aria-hidden="true"></span>
+      <button role="radio" aria-checked="false">Tot 10</button>
+      <button role="radio" aria-checked="true">Tot 15</button>
+      <button role="radio" aria-checked="false">Tot 21</button>
+    </div>
+    <p class="label">In een glazen groep</p>
+    <div class="gkaart groep" data-glas="kaart">
+      <div><span class="t-bd">Spelers</span>
+        <div class="gteller" id="teller"><button data-d="-1" aria-label="Minder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output aria-live="polite">4</output><button data-d="1" aria-label="Meer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+      <div><span class="t-bd">Geluid</span><button class="gsw" role="switch" aria-checked="true" aria-label="Geluid"></button></div>
+      <div><span class="t-bd">Trillen</span><button class="gsw" role="switch" aria-checked="false" aria-label="Trillen"></button></div>
+      <div class="stapel"><span class="t-fn zacht">Strafpunten per ronde</span>
+        <div class="gkeuzes"><button class="gkeuze" aria-pressed="true">1</button><button class="gkeuze" aria-pressed="false">2</button><button class="gkeuze" aria-pressed="false">3</button><button class="gkeuze" aria-pressed="false">Oplopend</button></div></div>
+      <div class="stapel"><span class="t-fn zacht">Labels</span>
+        <div class="gkeuzes"><em class="gtag">deelt</em><em class="gtag goud">aan de beurt</em><em class="gtag fel">bijna af</em></div></div>
+      <div class="stapel"><label class="t-fn zacht" for="naam">Naam</label><input class="ginvoer" id="naam" placeholder="Speler 5" autocomplete="off" maxlength="16"></div>
+    </div>
+    <p class="label">Melding en blad</p>
+    <div class="knoprij">
+      <button class="gk" data-glas="knop" id="toonmelding">Toon melding</button>
+      <button class="gk" data-glas="knop" id="openblad">Open blad</button>
+    </div>
+  </section>
+
+  <!-- 7. kaart -->
+  <section id="kaart">
+    <header><h2 class="t-t2">Spelerskaart</h2><p class="t-sh">Tik op de kaart voor een strafpunt. Vanaf 12 is de speler bijna af en gloeit TOEP.</p></header>
+    <ul class="kaarten"><li class="p gkaart" data-glas="kaart" id="speler" style="--c:#c8524a"></li></ul>
+  </section>
+
+  <!-- 8. beweging -->
+  <section id="beweging">
+    <header><h2 class="t-t2">Beweging</h2><p class="t-sh">Twee veren, alleen als je iets aanraakt. Tik om af te spelen.</p></header>
+    <div class="veren">
+      <button class="veer" data-veer="kort"><svg class="curve" viewBox="0 0 64 48" aria-hidden="true"></svg>
+        <span class="naam"><span class="t-hl">Kort</span><span class="t-fn zacht">600 ms, bijna geen naveren</span></span><span class="baan"><span class="bal"></span></span></button>
+      <button class="veer" data-veer="speels"><svg class="curve" viewBox="0 0 64 48" aria-hidden="true"></svg>
+        <span class="naam"><span class="t-hl">Speels</span><span class="t-fn zacht">900 ms, veert iets door</span></span><span class="baan"><span class="bal"></span></span></button>
+    </div>
+    <p class="t-fn zacht" style="padding:0 4px">Kort voor knoppen, segmenten en bladen. Speels voor rood en meldingen. Met <i>beweging beperken</i> aan staan golven en veren stil. <span id="rm"></span></p>
+  </section>
+
+  <!-- 9. regels -->
+  <section id="regels">
+    <header><h2 class="t-t2">Regels</h2><p class="t-sh">De zes die het vaakst misgaan.</p></header>
+    <ul class="plaat">
+      <li class="regel"><span class="beeld"><span class="b-glas b-ic" style="width:56px;height:28px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span></span>
+        <span class="tekst"><b>Glas is voor bediening</b><span>Knoppen, balken en de spelerskaart. Tekst staat op de golven.</span></span></li>
+      <li class="regel"><span class="beeld"><span class="b-glas" style="width:60px;height:36px;display:grid;place-items:center"><span class="b-vul" style="width:36px;height:20px"></span></span></span>
+        <span class="tekst"><b>Nooit glas op glas</b><span>Wat op glas ligt, krijgt een dunne vulling.</span></span></li>
+      <li class="regel"><span class="beeld" style="display:flex;gap:4px;justify-content:center"><span class="b-goud" style="width:26px;height:18px"></span><span class="b-glas" style="width:16px;height:18px"></span><span class="b-glas" style="width:16px;height:18px"></span></span>
+        <span class="tekst"><b>Eén gouden knop</b><span>De hoofdactie. De rest is neutraal glas.</span></span></li>
+      <li class="regel"><span class="beeld"><span class="b-rood" style="width:44px;height:30px"></span></span>
+        <span class="tekst"><b>Geen verlopen</b><span>Kleur zit in het glas, of is één effen vlak zoals het rood.</span></span></li>
+      <li class="regel"><span class="beeld" style="display:flex;gap:6px;justify-content:center;font-weight:600;font-size:13px"><span class="b-glas" style="width:28px;height:24px;display:grid;place-items:center;color:var(--cream)">Aa</span><span class="b-goud" style="width:28px;height:24px;display:grid;place-items:center;color:var(--ink)">Aa</span></span>
+        <span class="tekst"><b>Tekst is eentonig</b><span>Cream op glas, navy op goud. Geen gouden tekst op glas.</span></span></li>
+      <li class="regel"><span class="beeld"><button class="b-glas b-druk" style="width:56px;height:28px" aria-label="Druk mij"></button></span>
+        <span class="tekst"><b>Beweging bij aanraken</b><span>Indrukken zwelt op en veert terug. Niets beweegt zomaar.</span></span></li>
+    </ul>
+  </section>
+
+  <p class="voet">BOEI Games · Stijlgids glas · 16 december 2026</p>
+</main>
+
+<div class="gtoast" data-glas="knop" role="status" aria-live="polite" id="melding"><span class="stip" aria-hidden="true"></span><span id="meldtekst">Bram toept. De inzet is 2.</span></div>
+<div class="gdim" id="dim"></div>
+<section class="gblad onder" role="dialog" aria-modal="true" aria-labelledby="bladtitel" id="blad">
+  <span class="greep" aria-hidden="true"></span>
+  <header><h2 class="t-t3" id="bladtitel" style="font-family:var(--ui);letter-spacing:0;text-transform:none;color:var(--cream)">Nieuw spel</h2>
+    <button class="vul rond" id="sluitblad" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="gseg vul" role="radiogroup" aria-label="Spelen tot" style="--n:3;--i:1">
+    <span class="duim" aria-hidden="true"></span>
+    <button role="radio" aria-checked="false">Tot 10</button><button role="radio" aria-checked="true">Tot 15</button><button role="radio" aria-checked="false">Tot 21</button>
+  </div>
+  <div class="bladrijen">
+    <div><span class="t-bd">Spelers</span><div class="gteller"><button data-d="-1" aria-label="Minder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output aria-live="polite">4</output><button data-d="1" aria-label="Meer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+    <div><span class="t-bd">Vuile was</span><button class="gsw" role="switch" aria-checked="true" aria-label="Vuile was"></button></div>
+  </div>
+  <button class="vul goud" id="startblad">Spel starten</button>
+</section>
+<span class="fps" id="fps" aria-hidden="true">… fps</span>
+
+<script src="../kit.js"></script>
+<script type="module">
+import { startGlas } from '../glaslaag.js';
+const B = window.BOEI, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// iOS zet :active alleen als er een touchstart-luisteraar is.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+// Iconen en de boei uit kit.js.
+$('#boei').innerHTML = B.buoySvg();
+for (const el of $$('[data-icoon]')) el.insertAdjacentHTML('afterbegin', B.ICON[el.dataset.icoon]);
+
+// ---------- segment: de vulling schuift met de veer ----------
+function segment(el, kies) {
+  const knoppen = [...el.querySelectorAll('button')];
+  el.style.setProperty('--n', knoppen.length);
+  el.style.setProperty('--i', Math.max(0, knoppen.findIndex(b => b.getAttribute('aria-checked') === 'true')));
+  knoppen.forEach((b, i) => b.addEventListener('click', () => {
+    knoppen.forEach(k => k.setAttribute('aria-checked', String(k === b)));
+    el.style.setProperty('--i', i);
+    kies && kies(i);
+  }));
+}
+$$('.gseg').forEach(el => el.id !== 'glasknop' && segment(el));
+
+// ---------- schakelaar, teller, keuzes ----------
+document.addEventListener('click', e => {
+  const sw = e.target.closest('.gsw');
+  if (sw) sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+  const stap = e.target.closest('.gteller button');
+  if (stap) {
+    const t = stap.parentElement, out = t.querySelector('output'), d = +stap.dataset.d;
+    const n = Math.min(10, Math.max(2, +out.textContent + d));
+    if (n !== +out.textContent) {
+      out.textContent = n;
+      out.classList.remove('op', 'neer'); void out.offsetWidth; out.classList.add(d > 0 ? 'op' : 'neer');
+    }
+    t.querySelector('[data-d="-1"]').disabled = n <= 2;
+    t.querySelector('[data-d="1"]').disabled = n >= 10;
+  }
+  const keuze = e.target.closest('.gkeuze');
+  if (keuze) for (const k of keuze.parentElement.children) k.setAttribute('aria-pressed', String(k === keuze));
+});
+
+// ---------- melding ----------
+const melding = $('#melding');
+function meld(tekst) {
+  $('#meldtekst').textContent = tekst;
+  melding.classList.remove('aan'); void melding.offsetWidth; melding.classList.add('aan');
+  clearTimeout(meld.t); meld.t = setTimeout(() => melding.classList.remove('aan'), 2600);
+}
+$('#toonmelding').addEventListener('click', () => meld('Bram toept. De inzet is 2.'));
+
+// ---------- onderblad ----------
+const blad = $('#blad'), dim = $('#dim');
+let terug = null;
+function open() { terug = document.activeElement; blad.classList.add('aan'); dim.classList.add('aan'); setTimeout(() => $('#sluitblad').focus({ preventScroll: true }), 50); }
+function dicht() { blad.classList.remove('aan'); dim.classList.remove('aan'); terug && terug.focus({ preventScroll: true }); }
+$('#openblad').addEventListener('click', open);
+$('#sluitblad').addEventListener('click', dicht);
+dim.addEventListener('click', dicht);
+$('#startblad').addEventListener('click', () => { dicht(); setTimeout(() => meld('Spel gestart. Bram deelt.'), 250); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && blad.classList.contains('aan')) dicht(); });
+
+// ---------- spelerskaart, zoals in proef.html ----------
+const LIMIT = 15, speler = { n: 'Bram', pts: 9 };
+let nieuw = -1;
+function turven(p) {
+  let html = '';
+  for (let g = 0; g * 5 < LIMIT; g++) {
+    html += '<span class="turf">';
+    for (let k = 0; k < 5; k++) { const i = g * 5 + k; const cls = (i < p ? 'on' : '') + (i === nieuw ? ' new' : ''); html += k < 4 ? `<i class="${cls}"></i>` : `<b class="${cls}"></b>`; }
+    html += '</span>';
+  }
+  return `<span class="turven" aria-hidden="true">${html}</span>`;
+}
+function kaart() {
+  const li = $('#speler'), p = speler.pts, bijna = p >= 12;
+  li.classList.toggle('pover', bijna);
+  li.innerHTML = `<button class="p-main" aria-label="${speler.n}, ${p} van ${LIMIT}. Tik voor een strafpunt.">
+      <span class="av">${speler.n[0]}</span>
+      <span class="p-info"><span class="p-name">${speler.n}<em class="gtag">deelt</em>${bijna ? '<em class="gtag fel">bijna af</em>' : ''}</span>${turven(p)}</span>
+      <span class="p-pts"><b>${p}</b>/${LIMIT}</span>
+    </button>
+    <button class="rood toep${bijna ? ' gloed' : ''}" aria-label="${speler.n} toept">TOEP</button>`;
+  nieuw = -1;
+}
+$('#speler').addEventListener('click', e => {
+  if (e.target.closest('.toep')) { meld(`${speler.n} toept.`); return; }
+  if (!e.target.closest('.p-main')) return;
+  speler.pts = speler.pts >= LIMIT ? 0 : speler.pts + 1;
+  nieuw = speler.pts - 1;
+  kaart();
+});
+kaart();
+
+// ---------- veren: de curve uit boei.css getekend ----------
+const css = getComputedStyle(document.documentElement);
+for (const v of $$('.veer')) {
+  const pts = css.getPropertyValue(v.dataset.veer === 'kort' ? '--veer' : '--speels').match(/-?[\d.]+/g).map(Number);
+  const y = w => 42 - w * 34, lijn = pts.map((w, i) => `${(i / (pts.length - 1) * 64).toFixed(1)},${y(w).toFixed(1)}`).join(' ');
+  v.querySelector('svg').innerHTML = `<line x1="0" x2="64" y1="${y(1)}" y2="${y(1)}" stroke="rgb(255 255 255 / .18)" stroke-dasharray="2 3"/><polyline points="${lijn}" fill="none" stroke="#c8a25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  v.addEventListener('click', () => v.classList.toggle('rechts'));
+}
+$('#rm').textContent = rustig ? 'Op dit toestel staat het aan.' : 'Op dit toestel staat het uit.';
+
+// ---------- golven en glas ----------
+B.sea.start();
+const glas = startGlas();
+segment($('#glasknop'), i => glas && glas.aan(i === 0));
+if (!glas) $('#glasknop').querySelectorAll('button').forEach(b => b.disabled = true);
+
+// Beeldjes per seconde (testhulp).
+let n = 0, t0 = performance.now();
+(function tel(t) { n++; if (t - t0 >= 500) { $('#fps').textContent = Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; } requestAnimationFrame(tel); })(t0);
+</script>
+</body>
+</html>

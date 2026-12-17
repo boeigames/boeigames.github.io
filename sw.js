@@ -1,5 +1,5 @@
 // Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
-const VERSION = '730f50b7e3';
+const VERSION = 'c05c1f2626';
 const CACHE = 'boei-' + VERSION;
 const ASSETS = [
   './',
@@ -21,6 +21,7 @@ const ASSETS = [
   'fonts/inter-latin-500-normal.woff2',
   'fonts/inter-latin-600-normal.woff2',
   'fonts/inter-latin-700-normal.woff2',
+  'glaslaag.js',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -33,15 +34,27 @@ const ASSETS = [
   'krokodiller/index.html',
   'manifest.webmanifest',
   'mexxer/index.html',
+  'ontwerp/GLASREGELS.md',
+  'ontwerp/index.html',
+  'ontwerp/proef.html',
+  'ontwerp/spel.html',
+  'ontwerp/start.html',
   'pwa.js',
   'toeper/index.html',
+  'vendor/liquidglass/BRON.txt',
+  'vendor/liquidglass/LICENSE',
+  'vendor/liquidglass/components.js',
+  'vendor/liquidglass/glass-webgl.js',
+  'vendor/liquidglass/liquid-glass.js',
   'vendor/three/LICENSE',
   'vendor/three/addons/environments/RoomEnvironment.js',
   'vendor/three/addons/geometries/RoundedBoxGeometry.js',
   'vendor/three/three.module.min.js',
+  'zeeglas.js',
   '30er/',
   'krokodiller/',
   'mexxer/',
+  'ontwerp/',
   'toeper/'
 ];
 

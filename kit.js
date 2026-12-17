@@ -1,4 +1,4 @@
-/* BOEI Games: gedeelde code voor de dobbelspellen. Stijl en gedrag komen uit TOEPer, de basis voor alle spellen. */
+/* BOEI Games: gedeelde code voor de spellen (window.BOEI). Hoort bij boei.css. */
 (() => {
 const B = window.BOEI = {};
 B.prefs = { sound: true, buzz: true };
@@ -10,7 +10,7 @@ B.fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(n
 B.COLORS = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '#6aa84f', '#d46a9a', '#8d99a6', '#e0b84a'];
 B.rnd = (a, b) => a + Math.random() * (b - a);
 
-/* ---------- de boei, dezelfde als in TOEPer ---------- */
+/* ---------- de boei ---------- */
 function buoySvg(skin) {
   if (skin === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
   const R = 94, r = 54, G = '#fcc023';
@@ -21,7 +21,7 @@ function buoySvg(skin) {
 }
 B.buoySvg = buoySvg;
 
-/* ---------- iconen en bouwstenen (markup zoals TOEPer) ---------- */
+/* ---------- iconen en bouwstenen ---------- */
 const I = B.ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
@@ -42,14 +42,14 @@ B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm
 B.seg = (act, cur, opts, k) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
 B.tog2 = (act, cur, a, b, la, lb, aria) => `<button class="tog2 ${cur === b ? 'r' : ''}" data-act="${act}" data-v="${cur === a ? b : a}" role="switch" aria-checked="${cur === b}" aria-label="${aria}"><span class="${cur === a ? 'on' : ''}">${la}</span><span class="${cur === b ? 'on' : ''}">${lb}</span></button>`;
 B.sw = (act, k, label, on, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${k}" aria-label="${label}"></button></div>`;
-// Zelfde stepper als Limiet in TOEPer.
+// Stepper: min, getal, plus.
 B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step" style="margin:0"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
 B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
 B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
   <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled style="opacity:.25"' : ''}>&times;</button></li>`).join('')}</ol>
   <div class="row"><button class="ghost" data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>+ Speler</button></div></section>`;
 B.cover = (wm, wmLabel, art) => `<header class="cover"><span class="club">BOEI</span><span class="short"></span>${art || buoySvg()}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1></header>`;
-// Spelerskaart zoals in TOEPer: avatar, naam met labels, een regel eronder, rechts het getal.
+// Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal.
 B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
   <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
   <span class="p-pts"><b>${o.num}</b><small>${o.unit || ''}</small></span></button></li>`;
@@ -61,7 +61,7 @@ B.chart = (hist, players) => {
   const x = i => L + (W - L - R) * i / (hist.length - 1), y = v => T + (H - T - Bt) * (1 - v / mx);
   const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6" font-family="Courier Prime,monospace">${v}</text>`).join('');
   const lines = players.map(p => `<polyline fill="none" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${hist.map((h, i) => x(i) + ',' + y(h[p.id] || 0)).join(' ')}"/>`).join('');
-  // Namen aan het eind van de lijnen, zoals in TOEPer; schuiven uit elkaar als ze botsen.
+  // Namen aan het eind van de lijnen; ze schuiven uit elkaar als ze botsen.
   const last = hist[hist.length - 1], ends = players.map(p => ({ p, v: last[p.id] || 0 })).map(o => Object.assign(o, { ly: y(o.v) })).sort((a, b) => a.ly - b.ly);
   for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 11) ends[i].ly = ends[i - 1].ly + 11;
   const over = ends.length ? ends[ends.length - 1].ly - (H - 4) : 0; if (over > 0) ends.forEach(e => e.ly -= over);
@@ -187,7 +187,7 @@ B.fbSend = (el, app, version, ctx) => {
 };
 document.addEventListener('input', e => { if (e.target.id === 'fb-text') { B.fb.text = e.target.value; const a = document.getElementById('fb-go'); if (a) a.href = B.fbUrl(); } });
 
-/* ---------- BOEI-golven (zelfde zee als in TOEPer) ----------
+/* ---------- BOEI-golven ----------
    Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm. */
 const SeaBg = (() => {
   const sea = document.getElementById('sea'), sx = sea.getContext('2d');
@@ -231,12 +231,38 @@ const SeaBg = (() => {
     if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
     requestAnimationFrame(loop);
   }
-  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } }
+  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
   function stop() { on = false; sea.style.display = 'none'; }
   window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
   return { start, stop, pauseWhen: f => { paused = f; } };
 })();
 B.sea = SeaBg;
+
+/* ---------- glas (Liquid Glass) ----------
+   In het BOEI-thema krijgt <html> de class glas (zie boei.css) en breekt glaslaag.js de golven onder de onderdelen
+   hieronder. Andere thema's (neutraal, Mexico) blijven zoals ze waren. Pagina's die het glas zelf regelen
+   (de ontwerppagina's) zetten data-eigen-glas op <html>. */
+const GLAS_KAART = {
+  '.top .ic': 'rond',
+  '.p, .shame': 'kaart',
+  '.big:not(.hot)': 'goud',
+  '.hubpill, .ghost, .wasbtn, .endbtn, .addrow button': 'knop',
+};
+const html = document.documentElement, kitSrc = document.currentScript && document.currentScript.src;
+const eigenGlas = html.hasAttribute('data-eigen-glas');
+const glasThema = () => !html.dataset.skin || html.dataset.skin === 'boei';
+const volgThema = () => html.classList.toggle('glas', !eigenGlas && glasThema());
+volgThema();
+new MutationObserver(volgThema).observe(html, { attributes: true, attributeFilter: ['data-skin'] });
+let glasGestart = false;
+function startGlas() {
+  if (glasGestart || eigenGlas || !kitSrc) return;
+  glasGestart = true;
+  import(new URL('glaslaag.js', kitSrc).href).then(m => {
+    const sea = document.getElementById('sea');
+    B.glas = m.startGlas({ kaart: GLAS_KAART, buiten: '.sheet, .backdrop, #toast', actief: () => glasThema() && sea.style.display !== 'none' });
+  }).catch(e => { html.classList.add('geen-webgl'); console.warn('Glas niet geladen, matglas:', e); });
+}
 })();
 
 /* ---------- echte 3D-stenen ----------

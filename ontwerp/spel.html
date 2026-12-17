@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="nl" data-eigen-glas data-skin="boei">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOEI Glas: spelscherm</title>
+<meta name="theme-color" content="#172844">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../boei.css">
+<style>
+/* Spelscherm TOEPer, volgende proef op de gedeelde glasbasis (boei.css, glaslaag.js).
+   Glas: de knoppen bovenin, de spelerskaarten, de knoppen onderin en de melding. TOEP is massief rood, geen glas.
+   Bladen liggen over de inhoud, dus daar geen WebGL maar matglas (backdrop-filter); binnenin alleen vullingen. */
+
+/* ---------- kop ---------- */
+.top{gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 2px}
+.top .wm{font-size:24px}
+.top .gk.rond .vraag{font-size:19px;font-weight:600;line-height:1}
+@media (max-width:374px){.top{gap:6px}.top .wm{font-size:21px;letter-spacing:.1em}}
+
+/* ---------- velden naast de boei ---------- */
+.fields dd.zacht{font-family:var(--ui);font-size:17px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
+
+/* ---------- testbalk ---------- */
+.testbalk{display:flex;align-items:center;gap:8px;margin:0 16px 8px;font-family:var(--ui);font-size:12px;color:var(--mut)}
+.testbalk b{font-family:var(--mono);font-size:14px;color:var(--gold);min-width:3ch;display:inline-block}
+.testbalk .ruimte{flex:1}
+.testbalk :is(button,a){height:28px;padding:0 11px;display:inline-flex;align-items:center;border-radius:999px;background:rgb(255 255 255 / .06);color:var(--cream);font-family:var(--ui);font-size:12px;font-weight:600;text-decoration:none}
+.testbalk :is(button,a):active{background:rgb(255 255 255 / .14)}
+
+/* ---------- spelerskaarten: glas ---------- */
+.list{gap:8px;padding-top:4px}
+.list .p{border:0;border-radius:26px;background:var(--vul);gap:8px;
+  transition:transform var(--veer-tijd) var(--veer),background-color .2s,box-shadow .2s}
+.list .p:has(.p-main:active){transform:scale(1.02)}
+.list .p > *{transition:opacity .3s}
+.list .p.out > *{opacity:.4}
+.list .p.out .p-name{text-decoration:line-through;text-decoration-thickness:1.5px}
+.p-main{gap:12px}
+.p-name{font-family:var(--ui);font-size:17px;font-weight:600;gap:6px}
+.p .tag{font-family:var(--ui);font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;padding:4px 8px;border:0;border-radius:999px;background:rgb(255 255 255 / .1);color:var(--cream);line-height:1}
+.p .tag.warn{background:var(--rood-diep);color:#fff}
+.p .tag.dim{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .18);color:var(--mut)}
+.p-pts{min-width:38px}
+.p-pts b.bump{animation:bump var(--speels-tijd) var(--speels)}
+@keyframes bump{from{scale:1.45}}
+/* een nieuwe turf veert erin */
+.turf i,.turf b{transform-origin:50% 100%}
+.turf b{transform-origin:0 50%}
+.turf .nieuw{animation:turf var(--speels-tijd) var(--speels) backwards;animation-delay:var(--d,0s)}
+.turf i.nieuw{--van:1 0}
+.turf b.nieuw{--van:0 1}
+@keyframes turf{from{scale:var(--van);opacity:1}}
+
+/* TOEP: diep rood, binnen de kaart concentrisch (26 - 6 = 20) */
+.p .rood{flex:none;width:66px;border-radius:20px}
+.p .rood[disabled]{background:rgb(255 255 255 / .05);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1);color:var(--mut);
+  font-size:11px;font-weight:600;letter-spacing:0;text-indent:0;line-height:1.2;padding:0 6px;animation:none}
+
+/* ---------- onderin ---------- */
+.bottom{position:relative;background:none;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+.foot2{gap:10px}
+.foot2 .gk{flex:1;min-width:0}
+.foot2 .gk[hidden]{display:none}
+.gk svg{flex:none}
+@media (max-width:374px){.foot2 .gk{padding:0 12px}.foot2 .gk svg{display:none}}
+
+/* ---------- melding: glazen capsule boven de knoppen, op de golven ---------- */
+.melding{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;max-width:calc(100% - 28px);width:max-content;
+  display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 6px 6px 18px;border-radius:999px;
+  background:rgb(8 16 32 / .34);font-family:var(--ui);font-size:15px;font-weight:600;line-height:1.25;color:var(--cream);
+  visibility:hidden;transform:translateY(26px) scale(.7);opacity:1;
+  transition:transform .32s cubic-bezier(.4,0,1,1),visibility 0s .32s}
+.melding.aan{visibility:visible;transform:none;transition:transform var(--speels-tijd) var(--speels),visibility 0s}
+.melding:not(:has(button:not([hidden]))){padding-right:18px}
+.melding span{text-wrap:balance}
+.melding button{flex:none;height:36px;padding:0 14px;font-family:var(--ui);font-size:14px;font-weight:600;color:var(--cream)}
+.melding button:active{background:rgb(255 255 255 / .18)}
+
+/* ---------- blad: matglas over de inhoud, glijdt omhoog met de veer ---------- */
+.dim{position:fixed;inset:0;z-index:30;background:rgb(3 9 20 / .5);opacity:0;pointer-events:none;transition:opacity .35s ease}
+.open .dim{opacity:1;pointer-events:auto}
+.blad{position:fixed;z-index:31;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px);max-width:504px;margin:0 auto;
+  max-height:calc(100% - 56px - env(safe-area-inset-top));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;
+  padding:10px 18px 20px;border-radius:34px;background:rgb(28 46 80 / .62);-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .2),inset 0 1px 0 rgb(255 255 255 / .1),0 -6px 40px rgb(2 8 20 / .4);
+  font-family:var(--ui);color:var(--cream);outline:0;
+  transform:translateY(calc(100% + 30px));visibility:hidden;transition:transform .5s var(--veer),visibility 0s .5s}
+.open .blad{transform:none;visibility:visible;transition:transform var(--veer-tijd) var(--veer),visibility 0s}
+.blad::-webkit-scrollbar{display:none}
+/* één keer onzichtbaar tekenen na het laden: de eerste vervaging kost anders een hapering bij openen */
+.warm :is(.blad,.dim){z-index:-1;visibility:visible;pointer-events:none}
+.warm.op .blad{transform:none;transition:none}
+.greep{width:36px;height:5px;border-radius:3px;background:rgb(255 255 255 / .28);margin:0 auto 10px}
+.blad-kop{display:flex;align-items:center;gap:12px;margin-bottom:16px;touch-action:none}
+.greep{touch-action:none}
+.blad h2{flex:1;min-width:0;font-family:var(--display);font-weight:600;font-size:28px;line-height:1.05;letter-spacing:0;text-transform:none;color:var(--cream);text-wrap:balance}
+.blad h2 em{font-style:italic;color:var(--gold)}
+.sluit{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255 / .1);color:var(--cream)}
+.sluit::before{content:"";position:absolute;inset:-4px}
+.sluit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sluit:active{background:rgb(255 255 255 / .2)}
+.blad-in{display:flex;flex-direction:column;gap:10px}
+.blad .kopje{margin:8px 0 -2px 16px;font-size:13px;font-weight:600;color:var(--mut)}
+.blad .uitleg{margin:-2px 16px 0;font-size:13px;color:var(--mut);text-wrap:pretty}
+.blad p.tekst{font-size:15px;line-height:1.45;color:rgb(244 239 226 / .9);text-wrap:pretty}
+.blad p.tekst b{color:var(--cream);font-weight:700}
+
+/* vullingen op het blad (geen glas op glas) */
+.groep{display:flex;flex-direction:column;border-radius:18px;background:rgb(255 255 255 / .07);overflow:hidden}
+.rij{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;width:100%;text-align:left;font-size:16px;font-weight:500;color:var(--cream)}
+.rij + .rij{box-shadow:inset 0 .5px 0 rgb(255 255 255 / .12)}
+.rij > span:first-child:not(.av,.r),.rij .naam,.log .rij > span:last-child{flex:1;min-width:0}
+.rij small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:1px}
+button.rij{transition:background-color .15s}
+button.rij:active{background:rgb(255 255 255 / .1)}
+.rij .av{width:30px;height:30px;font-size:13px;box-shadow:none}
+.rij .waarde{min-width:3.6em;text-align:right;font-family:var(--mono);font-weight:700;font-size:17px;color:var(--cream)}
+.rij .waarde small{display:inline;font-size:12px;color:var(--mut);font-weight:400}
+.rij .pijl{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rij.gevaar{justify-content:center;color:var(--danger);font-weight:600}
+.rij .keus{font-size:13px;font-weight:600;color:var(--mut)}
+.rij[aria-pressed="true"] .keus{color:var(--danger)}
+.rij .vink{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .3);display:grid;place-items:center;transition:background-color .2s,box-shadow .2s}
+.rij .vink svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;scale:0;transition:scale .5s var(--speels)}
+.rij[aria-pressed="true"] .vink{background:var(--rood-diep);box-shadow:none}
+.rij[aria-pressed="true"] .vink svg{scale:1}
+.rij.verliest .naam::after{content:"verliest";margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--rood-diep);color:#fff;font-size:11px;font-weight:600;vertical-align:2px}
+.balkje{display:block;height:3px;margin-top:6px;border-radius:2px;background:rgb(255 255 255 / .1);overflow:hidden}
+.balkje i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--c)}
+.log{gap:0}
+.log .rij{min-height:44px;font-size:14px;color:rgb(244 239 226 / .85)}
+.log .r{flex:none;width:22px;font-family:var(--mono);font-weight:700;color:var(--gold)}
+
+/* knoppen op het blad: rood voor een spelgebeurtenis, anders een vulling */
+.blad .rood,.vulknop{width:100%;min-height:52px;border-radius:999px;font-size:17px;letter-spacing:0;text-indent:0;font-weight:700}
+.vulknop{display:flex;align-items:center;justify-content:center;background:rgb(255 255 255 / .1);color:var(--cream);font-family:var(--ui);font-weight:600;transition:background-color .15s,transform var(--veer-tijd) var(--veer)}
+.vulknop:active{background:rgb(255 255 255 / .18);transform:scale(1.03)}
+.knoppen{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+
+/* gesegmenteerd: een vulling met een lichtere duim die veert */
+.seg2{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:3px;border-radius:999px;background:rgb(255 255 255 / .08)}
+.seg2 .duim{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:rgb(255 255 255 / .2);
+  box-shadow:0 2px 8px rgb(0 0 0 / .18);transform:translateX(calc(var(--i) * 100%));transition:transform var(--veer-tijd) var(--veer),scale .3s var(--veer)}
+.seg2:active .duim{scale:1.04}
+.seg2 button{position:relative;height:38px;font-family:var(--mono);font-size:17px;font-weight:700;color:var(--mut);transition:color .2s}
+.seg2 button[aria-checked="true"]{color:var(--cream)}
+
+/* schakelaar: goud als hij aan staat */
+.sw2{position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:rgb(255 255 255 / .16);transition:background-color .25s}
+.sw2::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .28);
+  transition:transform var(--veer-tijd) var(--veer),width .3s var(--veer)}
+.sw2[aria-checked="true"]{background:var(--gold)}
+.sw2[aria-checked="true"]::after{transform:translateX(20px)}
+.sw2:active::after{width:33px}
+.sw2[aria-checked="true"]:active::after{transform:translateX(14px)}
+.versie{margin-top:6px;text-align:center;font-size:12px;color:var(--mut)}
+
+@media (prefers-reduced-motion:reduce){.melding,.melding.aan,.blad,.open .blad{transition:visibility 0s}}
+@media (prefers-contrast:more){.blad{background:rgb(23 40 68 / .96)}.melding{background:rgb(8 16 32 / .85)}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="app">
+  <header class="top">
+    <a class="gk rond" data-glas="rond" href="../index.html" aria-label="Terug naar BOEI Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+    <span class="wm">TOEP<i>er</i></span>
+    <button class="gk rond" data-glas="rond" data-act="terug" id="terug" aria-label="Laatste actie terugdraaien" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="gk rond" data-glas="rond" data-act="blad" data-v="stand" aria-label="Stand en verloop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14h16"/><path d="m8 15 4-5 3 3 5-7"/></svg></button>
+    <button class="gk rond" data-glas="rond" data-act="blad" data-v="regels" aria-label="Spelregels"><span class="vraag" aria-hidden="true">?</span></button>
+    <button class="gk rond" data-glas="rond" data-act="blad" data-v="instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
+  </header>
+  <section class="stage">
+    <button class="buoy" data-act="inzet" aria-label="Inzet 1. Tik om de inzet te verhogen.">
+      <span class="hole"><span class="lbl">Inzet</span><strong class="num">1</strong></span>
+    </button>
+    <dl class="fields"></dl>
+  </section>
+  <div class="testbalk"><span>Beeldjes per seconde <b id="fps">…</b></span><span class="ruimte"></span><button data-act="glas" id="glasknop">Glas uit</button><a href="index.html">Stijlgids</a></div>
+  <ul class="list"></ul>
+  <footer class="bottom">
+    <div class="melding" data-glas="balk" role="status" aria-live="polite"><span></span><button class="vul" data-act="terug" hidden>Terug</button></div>
+    <button class="gk goud breed" data-glas="goud" data-act="blad" data-v="slag">Laatste slag is binnen</button>
+    <div class="foot2">
+      <button class="gk" data-glas="knop" data-act="blad" data-v="was" id="wasknop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg>Vuile was</button>
+      <button class="gk" data-glas="knop" data-act="blad" data-v="eind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Spel beëindigen</button>
+    </div>
+  </footer>
+</div>
+<div class="dim" data-act="dicht"></div>
+<section class="blad" role="dialog" aria-modal="true" aria-labelledby="blad-titel" tabindex="-1"><div class="greep" aria-hidden="true"></div><div class="blad-in"></div></section>
+
+<script src="../kit.js"></script>
+<script type="module">
+import { startGlas } from '../glaslaag.js';
+const B = window.BOEI, $ = s => document.querySelector(s), html = document.documentElement;
+const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VEER = getComputedStyle(html).getPropertyValue('--veer').trim() || 'ease-out';
+const PIJL = '<svg class="pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const VINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+// ---------- spelstand (alleen voor de proef, geen echte spelregels-motor) ----------
+let S = {
+  limit: 15, round: 7, stake: 1, dealer: 1, last: null, toeps: 0,
+  noDouble: true, wasKnop: true, sound: true, buzz: true,
+  players: [
+    { n: 'Anna', c: '#c8a25a', pts: 3 },
+    { n: 'Bram', c: '#c8524a', pts: 9 },
+    { n: 'Cas', c: '#3f9a94', pts: 12 },
+    { n: 'Dirk', c: '#5b8fd0', pts: 0 },
+  ],
+  log: [[6, 'Bram pakt de laatste slag. De rest +1.'], [6, 'Cas toept. Inzet naar 2.']],
+};
+const hist = []; // ongedaan maken: kopieën van de stand
+const bewaar = wat => { hist.push({ S: structuredClone(S), wat }); if (hist.length > 30) hist.shift(); };
+const log = t => { S.log.unshift([S.round, t]); S.log.length = Math.min(S.log.length, 12); };
+const af = p => p.pts >= S.limit;
+const bijna = p => !af(p) && p.pts >= S.limit - 3;
+const inSpel = () => S.players.filter(p => !af(p));
+const magToepen = (p, i) => !af(p) && !(S.noDouble && S.last === i);
+B.prefs.sound = S.sound; B.prefs.buzz = S.buzz;
+
+// ---------- het scherm: één keer opbouwen, daarna alleen bijwerken (zo veren de kaarten echt terug) ----------
+const app = $('#app'), lijst = $('.list'), boei = $('.buoy');
+boei.insertAdjacentHTML('afterbegin', B.buoySvg());
+boei.querySelector('svg').addEventListener('animationend', e => { if (e.animationName === 'whirl') boei.classList.remove('punch'); });
+lijst.innerHTML = S.players.map((p, i) => `
+  <li class="p gkaart" data-glas="kaart" style="--c:${p.c}">
+    <button class="p-main" data-act="turf" data-i="${i}"></button>
+    <button class="rood" data-act="toep" data-i="${i}"></button>
+  </li>`).join('');
+
+const turven = (p, van) => {
+  let h = '', n = 0;
+  for (let g = 0; g * 5 < S.limit; g++) {
+    h += '<span class="turf">';
+    for (let k = 0; k < 5; k++) {
+      const i = g * 5 + k; if (i >= S.limit) break;
+      const nieuw = van != null && i >= van && i < p.pts;
+      const cls = (i < p.pts ? 'on' : '') + (nieuw ? ' nieuw' : ''), d = nieuw ? ` style="--d:${(n++) * 90}ms"` : '';
+      h += k < 4 ? `<i class="${cls}"${d}></i>` : `<b class="${cls}"${d}></b>`;
+    }
+    h += '</span>';
+  }
+  return `<span class="turven" aria-hidden="true">${h}</span>`;
+};
+
+function bij(fx = {}) {
+  $('#terug').disabled = !hist.length;
+  // de boei: precies zoals in TOEPer
+  const num = S.stake >= 4 ? '#e99086' : S.stake >= 2 ? 'var(--gold)' : 'var(--cream)';
+  boei.style.setProperty('--glow', (Math.min(S.stake, 4) - 1) * 9);
+  boei.style.setProperty('--num', num);
+  boei.querySelector('.num').textContent = S.stake;
+  boei.setAttribute('aria-label', `Inzet ${S.stake}. Tik om de inzet te verhogen.`);
+  if (fx.punch && !rustig) { boei.classList.remove('punch'); void boei.offsetWidth; boei.classList.add('punch'); }
+  if (fx.rimpel && !rustig) {
+    boei.querySelectorAll('.ripple').forEach(r => r.remove());
+    boei.insertAdjacentHTML('afterbegin', '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>');
+    setTimeout(() => boei.querySelectorAll('.ripple').forEach(r => r.remove()), 1400);
+  }
+  const deler = S.players[S.dealer], last = S.last != null ? S.players[S.last] : null;
+  $('.fields').innerHTML = `
+    <div><dt class="lab">Ronde</dt><dd class="mono">${String(S.round).padStart(2, '0')}</dd></div>
+    <div><dt class="lab">Deelt</dt><dd style="font-size:${B.fs(deler.n, 23)}px">${deler.n}</dd></div>
+    ${last ? `<div><dt class="lab">Toepte net</dt><dd class="zacht">${last.n}</dd></div>` : ''}`;
+  // de kaarten
+  S.players.forEach((p, i) => {
+    const li = lijst.children[i], uit = af(p), bijnaAf = bijna(p), mag = magToepen(p, i);
+    li.classList.toggle('out', uit);
+    li.classList.toggle('pover', bijnaAf);
+    const tags = (uit ? '<em class="tag dim">af</em>' : '') + (i === S.dealer && !uit ? '<em class="tag">deelt</em>' : '') + (bijnaAf ? '<em class="tag warn">bijna af</em>' : '');
+    const m = li.querySelector('.p-main');
+    m.setAttribute('aria-label', `${p.n}, ${p.pts} van ${S.limit}. Tik voor een strafpunt.`);
+    m.innerHTML = `<span class="av">${p.n[0]}</span>
+      <span class="p-info"><span class="p-name">${p.n}${tags}</span>${turven(p, fx.van ? fx.van[i] : null)}</span>
+      <span class="p-pts"><b class="${fx.van && fx.van[i] != null && fx.van[i] !== p.pts && !rustig ? 'bump' : ''}">${p.pts}</b>/${S.limit}</span>`;
+    const k = li.querySelector('.rood');
+    k.disabled = !mag;
+    k.textContent = uit ? 'Af' : mag ? 'TOEP' : 'Net getoept';
+    k.setAttribute('aria-label', mag ? `${p.n} toept` : uit ? `${p.n} is af` : `${p.n} toepte net`);
+    k.classList.toggle('gloed', mag && bijnaAf); // spanning: wie bijna af is en nog kan toepen
+  });
+  const was = $('#wasknop');
+  was.hidden = !S.wasKnop;
+  was.disabled = S.toeps > 0; // na een toep is het te laat voor vuile was
+}
+
+// ---------- melding ----------
+const melding = $('.melding');
+let meldTimer;
+function meld(tekst, terug) {
+  melding.querySelector('span').textContent = tekst;
+  melding.querySelector('button').hidden = !terug;
+  melding.classList.remove('aan'); void melding.offsetWidth; melding.classList.add('aan');
+  clearTimeout(meldTimer);
+  meldTimer = setTimeout(() => melding.classList.remove('aan'), terug ? 4200 : 2800);
+}
+
+// ---------- spelacties ----------
+function schud() { if (rustig) return; document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
+app.addEventListener('animationend', e => { if (e.animationName === 'shake') document.body.classList.remove('shake'); });
+
+function toep(i) {
+  const p = S.players[i]; if (!magToepen(p, i)) return;
+  bewaar(`${p.n} toept`);
+  S.stake = Math.min(9, S.stake + 1); S.last = i; S.toeps++;
+  log(`${p.n} toept. Inzet naar ${S.stake}.`);
+  bij({ punch: true, rimpel: true });
+  schud(); B.sfx.land(true); setTimeout(() => B.sfx.land(false), 150); B.buzz([35, 70, 35]);
+  meld(`${p.n} toept. Inzet ${S.stake}.`, true);
+}
+function inzet() { // de boei zelf: inzet rond 1 tot 4, zoals in de vorige proef
+  bewaar('inzet');
+  S.stake = S.stake >= 4 ? 1 : S.stake + 1;
+  bij({ punch: true }); B.buzz(12);
+}
+function turf(i) {
+  const p = S.players[i]; if (af(p)) return;
+  bewaar(`strafpunt voor ${p.n}`);
+  const van = S.players.map(q => q.pts);
+  p.pts++;
+  log(`${p.n} +1.`);
+  bij({ van }); B.sfx.tick(); B.buzz(10);
+  if (af(p)) { B.sfx.lose(); meld(`${p.n} is af en drinkt een bak.`, true); }
+  else if (bijna(p) && !bijna({ pts: p.pts - 1 })) meld(`${p.n} staat op ${p.pts}. Bijna af.`);
+}
+function slag(w) {
+  const winnaar = S.players[w], van = S.players.map(q => q.pts), wasAf = S.players.map(af);
+  bewaar(`laatste slag voor ${winnaar.n}`);
+  const rest = S.players.filter((p, i) => i !== w && !af(p));
+  rest.forEach(p => p.pts = Math.min(S.limit, p.pts + S.stake));
+  log(`${winnaar.n} pakt de laatste slag. De rest +${S.stake}.`);
+  const nuAf = S.players.filter((p, i) => af(p) && !wasAf[i]).map(p => p.n);
+  const punt = S.stake;
+  S.round++; S.stake = 1; S.last = null; S.toeps = 0; S.dealer = w;
+  dicht();
+  bij({ van, punch: true });
+  B.sfx.dbl(); B.buzz(40);
+  const over = inSpel();
+  if (over.length === 1) meld(`${over[0].n} wint het spel.`, true);
+  else if (nuAf.length) meld(`${winnaar.n} pakt de slag. ${B.andList(nuAf)} ${nuAf.length > 1 ? 'zijn' : 'is'} af en ${nuAf.length > 1 ? 'drinken' : 'drinkt'} een bak.`, true);
+  else meld(`${winnaar.n} pakt de laatste slag. De rest +${punt}.`, true);
+}
+function was(i, uitkomst, sel) {
+  const p = S.players[i], ctrl = sel.map(j => S.players[j]), van = S.players.map(q => q.pts);
+  bewaar(`vuile was van ${p.n}`);
+  if (uitkomst === 'bluf') { p.pts = Math.min(S.limit, p.pts + ctrl.length); log(`Vuile was van ${p.n} was bluf. ${p.n} +${ctrl.length}.`); }
+  if (uitkomst === 'echt') { ctrl.forEach(c => c.pts = Math.min(S.limit, c.pts + 1)); log(`De was van ${p.n} klopte. ${B.andList(ctrl.map(c => c.n))} +1.`); }
+  if (uitkomst === 'niemand') log(`${p.n} meldt vuile was. Niemand controleert.`);
+  dicht();
+  bij({ van });
+  if (uitkomst === 'bluf') { B.sfx.womp(); schud(); meld(`Bluf. ${p.n} +${ctrl.length}.`, true); }
+  else if (uitkomst === 'echt') { B.sfx.tick(); meld(`De was klopte. ${B.andList(ctrl.map(c => c.n))} +1.`, true); }
+  else meld(`${p.n} krijgt nieuwe kaarten.`, true);
+}
+function eind() {
+  const max = Math.max(...S.players.map(p => p.pts)), los = S.players.filter(p => p.pts === max);
+  bewaar('spel beëindigd');
+  S.players.forEach(p => p.pts = 0);
+  Object.assign(S, { round: 1, stake: 1, last: null, toeps: 0, log: [] });
+  dicht();
+  bij({ punch: true });
+  B.sfx.lose();
+  meld(max ? `${B.andList(los.map(p => p.n))} ${los.length > 1 ? 'verliezen en drinken' : 'verliest en drinkt'} een bak. Nieuw spel.` : 'Nieuw spel.', true);
+}
+function terug() {
+  const h = hist.pop(); if (!h) return;
+  S = h.S; B.prefs.sound = S.sound; B.prefs.buzz = S.buzz;
+  bij({ punch: false });
+  meld('Teruggedraaid.');
+}
+
+// ---------- bladen ----------
+const blad = $('.blad'), inhoud = $('.blad-in');
+const kop = t => `<div class="blad-kop"><h2 id="blad-titel">${t}</h2><button class="sluit" data-act="dicht" aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+const av = p => `<span class="av" style="--c:${p.c}">${p.n[0]}</span>`;
+let wasStap = null; // { i, sel: [] }
+const BLADEN = {
+  instellingen: () => `${kop('Instellingen')}
+    <p class="kopje">Limiet</p>
+    <div class="seg2" role="radiogroup" aria-label="Limiet" style="--n:3;--i:${[10, 15, 21].indexOf(S.limit)}"><span class="duim"></span>
+      ${[10, 15, 21].map(v => `<button role="radio" aria-checked="${S.limit === v}" data-act="limiet" data-v="${v}">${v}</button>`).join('')}</div>
+    <p class="uitleg">Bij zoveel strafpunten ben je af.</p>
+    <p class="kopje">Spel</p>
+    <div class="groep">
+      ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
+      ${sw('wasKnop', 'Vuile was-knop', 'Op het spelscherm')}
+    </div>
+    <p class="kopje">Telefoon</p>
+    <div class="groep">
+      ${sw('sound', 'Geluid', 'Klop op tafel bij elke toep')}
+      ${sw('buzz', 'Trillen', 'Werkt alleen op telefoons die dat toestaan')}
+    </div>
+    <div class="groep" style="margin-top:12px"><button class="rij gevaar" data-act="blad" data-v="eind">Spel beëindigen</button></div>
+    <p class="versie">TOEPer, proef spelscherm</p>`,
+  regels: () => `${kop('Spelregels')}
+    <p class="tekst"><b>Winnen.</b> Alleen de vierde slag telt. Wie die pakt krijgt niks, de rest krijgt de inzet als strafpunten.</p>
+    <p class="tekst"><b>Toepen.</b> Klop op tafel en roep toep: de inzet gaat 1 omhoog. De anderen gaan mee of passen. Twee keer achter elkaar toepen mag niet.</p>
+    <p class="tekst"><b>Vuile was.</b> Vier plaatjes, of drie plaatjes en een zeven: je mag je hand inruilen. Wie het niet gelooft, controleert. Bluf kost 1 punt per controleur.</p>
+    <p class="tekst"><b>Af.</b> Op ${S.limit} strafpunten ben je af en drink je een bak.</p>
+    <div class="knoppen"><button class="vulknop" data-act="dicht">Begrepen</button></div>`,
+  stand: () => {
+    const rang = S.players.map((p, i) => ({ p, i })).sort((a, b) => a.p.pts - b.p.pts);
+    return `${kop('Stand')}
+    <div class="groep">${rang.map(({ p }) => `<div class="rij">${av(p)}<span class="naam">${p.n}<span class="balkje" style="--c:${p.c};--w:${Math.round(p.pts / S.limit * 100)}%"><i></i></span></span><span class="waarde">${p.pts}<small>/${S.limit}</small></span></div>`).join('')}</div>
+    <p class="kopje">Verloop</p>
+    <div class="groep log">${S.log.length ? S.log.slice(0, 6).map(([r, t]) => `<div class="rij"><span class="r">${r}</span><span>${t}</span></div>`).join('') : '<div class="rij"><span>Nog niks gebeurd.</span></div>'}</div>`;
+  },
+  slag: () => `${kop('Wie pakte de laatste slag?')}
+    <p class="uitleg" style="margin-top:-8px">De rest krijgt er ${S.stake} bij.</p>
+    <div class="groep">${S.players.map((p, i) => af(p) ? '' : `<button class="rij" data-act="slag" data-i="${i}">${av(p)}<span class="naam">${p.n}</span>${PIJL}</button>`).join('')}</div>`,
+  was: () => {
+    if (!wasStap) return `${kop('Wie meldt <em>vuile was</em>?')}
+      <div class="groep">${S.players.map((p, i) => af(p) ? '' : `<button class="rij" data-act="was-wie" data-i="${i}">${av(p)}<span class="naam">${p.n}</span>${PIJL}</button>`).join('')}</div>`;
+    const p = S.players[wasStap.i], sel = wasStap.sel, n = sel.length;
+    return `${kop(`<em>${p.n}</em> meldt vuile was`)}
+      <p class="kopje">Wie controleert?</p>
+      <div class="groep">${S.players.map((q, j) => j === wasStap.i || af(q) ? '' : `<button class="rij" data-act="was-ctrl" data-i="${j}" aria-pressed="${sel.includes(j)}">${av(q)}<span class="naam">${q.n}</span><span class="keus">${sel.includes(j) ? 'controleert' : 'gelooft het'}</span><span class="vink">${VINK}</span></button>`).join('')}</div>
+      <div class="knoppen">${n
+        ? `<button class="rood" data-act="was-uit" data-v="bluf">Bluf: ${p.n} +${n}</button><button class="vulknop" data-act="was-uit" data-v="echt">De was klopte: ${n > 1 ? 'elk ' : ''}+1</button>`
+        : `<button class="vulknop" data-act="was-uit" data-v="niemand">Niemand controleert</button>`}</div>`;
+  },
+  eind: () => {
+    const max = Math.max(...S.players.map(p => p.pts));
+    const rang = [...S.players].sort((a, b) => a.pts - b.pts);
+    return `${kop('Spel beëindigen?')}
+    <p class="uitleg" style="margin-top:-8px">Wie de meeste strafpunten heeft, verliest.</p>
+    <div class="groep">${rang.map(p => `<div class="rij ${max && p.pts === max ? 'verliest' : ''}">${av(p)}<span class="naam">${p.n}</span><span class="waarde">${p.pts}</span></div>`).join('')}</div>
+    <div class="knoppen"><button class="rood" data-act="eind">Beëindigen</button><button class="vulknop" data-act="dicht">Verder spelen</button></div>`;
+  },
+};
+function sw(k, label, sub) {
+  return `<div class="rij"><span>${label}<small>${sub}</small></span><button class="sw2" role="switch" aria-checked="${!!S[k]}" aria-label="${label}" data-act="schakel" data-k="${k}"></button></div>`;
+}
+
+let open = null, opener = null;
+function toon(soort) {
+  // inhoud wisselen; is het blad al open, dan veert de hoogte mee
+  const h0 = blad.offsetHeight;
+  inhoud.innerHTML = BLADEN[soort]();
+  if (open && !rustig) {
+    const h1 = blad.offsetHeight;
+    if (h0 !== h1) blad.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 550, easing: VEER });
+    inhoud.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }
+  open = soort;
+}
+function openBlad(soort, el) {
+  if (!open) opener = el || document.activeElement;
+  toon(soort);
+  html.classList.add('open');
+  app.inert = true;
+  blad.scrollTop = 0;
+  blad.focus({ preventScroll: true });
+}
+function dicht() {
+  if (!open) return;
+  open = null;
+  html.classList.remove('open');
+  app.inert = false;
+  if (opener && opener.focus) opener.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dicht(); });
+
+// omlaag vegen om te sluiten
+blad.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.greep, .blad-kop') || e.target.closest('button')) return;
+  const y0 = e.clientY, t0 = performance.now(); let dy = 0;
+  blad.setPointerCapture(e.pointerId);
+  blad.style.transition = 'none';
+  const beweeg = ev => { dy = ev.clientY - y0; blad.style.transform = `translateY(${dy > 0 ? dy : dy / 6}px)`; };
+  const los = () => {
+    blad.removeEventListener('pointermove', beweeg); blad.removeEventListener('pointerup', los); blad.removeEventListener('pointercancel', los);
+    blad.style.transition = ''; blad.style.transform = '';
+    if (dy > 110 || (dy > 30 && dy / (performance.now() - t0) > .5)) dicht();
+  };
+  blad.addEventListener('pointermove', beweeg); blad.addEventListener('pointerup', los); blad.addEventListener('pointercancel', los);
+});
+
+// ---------- tikken ----------
+let glas = null, glasAan = true;
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const a = el.dataset.act, i = +el.dataset.i;
+  if (a === 'toep') toep(i);
+  else if (a === 'inzet') inzet();
+  else if (a === 'turf') turf(i);
+  else if (a === 'terug') terug();
+  else if (a === 'blad') { if (el.dataset.v === 'was') wasStap = null; if (open) toon(el.dataset.v); else openBlad(el.dataset.v, el); }
+  else if (a === 'dicht') dicht();
+  else if (a === 'slag') slag(i);
+  else if (a === 'was-wie') { wasStap = { i, sel: [] }; toon('was'); }
+  else if (a === 'was-ctrl') {
+    const s = wasStap.sel, k = s.indexOf(i);
+    if (k >= 0) s.splice(k, 1); else s.push(i);
+    // alleen de rij en de knoppen bijwerken, zodat het vinkje kan veren
+    el.setAttribute('aria-pressed', s.includes(i)); el.querySelector('.keus').textContent = s.includes(i) ? 'controleert' : 'gelooft het';
+    const tmp = document.createElement('div'); tmp.innerHTML = BLADEN.was();
+    const h0 = blad.offsetHeight;
+    inhoud.querySelector('.knoppen').replaceWith(tmp.querySelector('.knoppen'));
+    const h1 = blad.offsetHeight;
+    if (h0 !== h1 && !rustig) blad.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 550, easing: VEER });
+    B.sfx.tick();
+  }
+  else if (a === 'was-uit') was(wasStap.i, el.dataset.v, wasStap.sel);
+  else if (a === 'eind') eind();
+  else if (a === 'limiet') {
+    S.limit = +el.dataset.v;
+    const seg = el.parentElement;
+    seg.style.setProperty('--i', [10, 15, 21].indexOf(S.limit));
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b === el));
+    bij(); B.sfx.tick();
+  }
+  else if (a === 'schakel') {
+    const k = el.dataset.k; S[k] = !S[k];
+    el.setAttribute('aria-checked', S[k]);
+    B.prefs.sound = S.sound; B.prefs.buzz = S.buzz;
+    bij(); if (S[k]) B.sfx.tick();
+  }
+  else if (a === 'glas' && glas) { glasAan = !glasAan; glas.aan(glasAan); el.textContent = glasAan ? 'Glas uit' : 'Glas aan'; }
+});
+
+bij();
+B.sea.start();
+glas = startGlas();
+if (!glas) { const k = $('#glasknop'); k.textContent = 'Geen WebGL'; k.disabled = true; }
+setTimeout(() => {
+  if (open) return;
+  // achter de golven: één keer open en weer dicht glijden
+  inhoud.innerHTML = BLADEN.instellingen(); blad.setAttribute('aria-hidden', 'true'); html.classList.add('warm', 'op');
+  setTimeout(() => html.classList.remove('op'), 250);
+  setTimeout(() => { html.classList.remove('warm'); blad.removeAttribute('aria-hidden'); }, 900);
+}, 700);
+
+// beeldjes per seconde
+let frames = 0, t0 = performance.now();
+(function tel(t) { frames++; if (t - t0 >= 1000) { $('#fps').textContent = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; } requestAnimationFrame(tel); })(t0);
+</script>
+</body>
+</html>

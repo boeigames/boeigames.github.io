@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="nl" data-eigen-glas data-skin="boei">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOEI Glas: proef</title>
+<meta name="theme-color" content="#172844">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../boei.css">
+<style>
+/* Proef: het TOEPer-spelscherm, met spelerskaarten, TOEP-knoppen en de grote knop als glas.
+   De lichtbreking tekent WebGL in #glas, op de echte golven uit #sea. Deze CSS legt alleen de tint,
+   de glans en de schaduw erover. Alles hieronder geldt alleen als body.glas aan staat. */
+#glas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body:not(.glas) #glas{display:none}
+
+/* Helder glas: bijna geen tint, één dunne lichtrand, een zachte schaduw. Kleur zit alleen in een vlakke
+   waas (goud of rood), nooit in een verloop. Knoppen zijn capsules, tekst in Inter zonder spatiëring. */
+.glas{--veer:linear(0,.085,.26,.45,.618,.75,.847,.914,.956,.982,.996,1.003,1.006,1.006,1.005,1.004,1.003,1.002,1.001,1.001,1);
+  --speels:linear(0,.122,.366,.613,.808,.938,1.01,1.041,1.046,1.038,1.027,1.016,1.007,1.002,.999,.998,.998,.998,.999,.999,1);
+  --ui:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif}
+.glas .bottom{background:none}
+.glas :where(.p,.klop,.big,.top .ic,.wasbtn,.endbtn){border:0;--rand:rgb(255 255 255 / .16);
+  box-shadow:inset 0 0 0 .5px var(--rand),0 8px 22px rgb(2 8 20 / .22);
+  transition:transform .6s var(--veer),background-color .2s}
+.glas .p{border-radius:26px;background:rgb(255 255 255 / .035)}
+.glas .p:has(.p-main:active){transform:scale(.985)}
+.glas .klop{width:66px;border-radius:20px;background:rgb(206 58 54 / .5);--rand:rgb(255 200 190 / .38);
+  font-family:var(--ui);font-size:13px;font-weight:700;letter-spacing:.06em;text-indent:.06em;transition-duration:.9s;transition-timing-function:var(--speels)}
+.glas .klop:active{transform:scale(1.07);background-color:rgb(222 72 64 / .62)}
+.glas .big{border-radius:999px;padding:18px 16px;background:none;--rand:rgb(255 236 190 / .7);color:var(--ink);
+  font-family:var(--ui);font-size:17px;font-weight:600;letter-spacing:-.005em;text-indent:0;text-transform:none}
+.glas .big:active{transform:scale(1.03);background-color:rgb(255 240 200 / .14)}
+.glas .top .ic{border-radius:999px;background:rgb(255 255 255 / .04);color:var(--cream)}
+.glas .top .ic.hubback{width:44px}
+.glas .top .ic:active{transform:scale(1.1)}
+.glas :is(.wasbtn,.endbtn){border-radius:999px;padding:13px 16px;font-family:var(--ui);letter-spacing:0;font-size:14px;font-weight:600;text-transform:none;color:var(--cream);background:rgb(255 255 255 / .03)}
+.glas :is(.wasbtn,.endbtn):active{transform:scale(1.05)}
+@media (hover:hover){.glas :is(.p,.klop,.big,.top .ic,.wasbtn,.endbtn):hover{--rand:rgb(255 255 255 / .3)}}
+/* Kaarten vlak: Apple ziet spelerskaarten als inhoud, niet als bediening. Dan een rustig navy vlak, geen glas. */
+.glas.vlak .p{background:rgb(30 50 86 / .78);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .07)}
+/* toegankelijkheid */
+@media (prefers-reduced-motion:reduce){.glas :is(.p,.klop,.big,.top .ic,.wasbtn,.endbtn){transition:none}}
+@media (prefers-contrast:more){.glas :is(.p,.klop,.big,.top .ic,.wasbtn,.endbtn){--rand:rgb(255 255 255 / .8)}.glas .p{background:rgb(23 40 68 / .92)}}
+/* zonder WebGL: matglas, de goudtint dan in CSS */
+.glas.geen-webgl .big{background:rgb(214 172 92 / .8)}
+.glas.geen-webgl :is(.p,.klop,.big,.top .ic,.wasbtn,.endbtn){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+
+.proefbalk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px 8px;font-size:11px;color:var(--mut)}
+.proefbalk b{font-family:var(--mono);font-size:15px;color:var(--gold)}
+.proefbalk .knoppen{display:flex;gap:6px}
+.proefbalk button{padding:7px 11px;border-radius:14px;border:1px solid var(--rule);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+</style>
+</head>
+<body class="glas">
+<canvas id="sea" aria-hidden="true"></canvas>
+<canvas id="glas" aria-hidden="true"></canvas>
+<div id="app"></div>
+
+<script src="../kit.js"></script>
+<script type="module">
+const B = window.BOEI, app = document.getElementById('app');
+const LIMIT = 15;
+const spelers = [
+  { n: 'Anna', c: '#c8a25a', pts: 3 },
+  { n: 'Bram', c: '#c8524a', pts: 9, deelt: true },
+  { n: 'Cas', c: '#3f9a94', pts: 12 },
+  { n: 'Dirk', c: '#5b8fd0', pts: 0 },
+];
+let inzet = 1, punch = false;
+
+// Turven zoals in TOEPer.
+const tally = p => {
+  let html = '';
+  for (let g = 0; g * 5 < LIMIT; g++) {
+    html += '<span class="turf">';
+    for (let k = 0; k < 5; k++) { const i = g * 5 + k; if (i >= LIMIT) break; const cls = i < p.pts ? 'on' : ''; html += k < 4 ? `<i class="${cls}"></i>` : `<b class="${cls}"></b>`; }
+    html += '</span>';
+  }
+  return `<span class="turven" aria-hidden="true">${html}</span>`;
+};
+
+// Het TOEPer-spelscherm, dezelfde markup als viewGame() in toeper/index.html.
+function render() {
+  const num = inzet >= 4 ? '#e99086' : inzet >= 2 ? 'var(--gold)' : 'var(--cream)';
+  app.innerHTML = `
+  <header class="top">
+    ${B.hubBtn()}<span class="wm">TOEP<i>er</i></span>
+    <button class="ic" aria-label="Laatste actie terugdraaien">${B.ICON.undo}</button>
+    <button class="ic" aria-label="Stand en verloop">${B.ICON.stats}</button>
+    <button class="ic" aria-label="Spelregels"><i class="cap">?</i></button>
+    <button class="ic" aria-label="Instellingen">${B.ICON.set}</button>
+  </header>
+  <section class="stage">
+    <button class="buoy ${punch ? 'punch' : ''}" data-act="inzet" style="--glow:${(inzet - 1) * 9};--num:${num}" aria-label="Inzet ${inzet}. Tik om te toepen.">
+      ${B.buoySvg()}
+      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${inzet}</strong></span>
+    </button>
+    <dl class="fields">
+      <div><dt class="lab">Ronde</dt><dd class="mono">07</dd></div>
+      <div><dt class="lab">Deelt</dt><dd style="font-size:23px">Bram</dd></div>
+    </dl>
+  </section>
+  <div class="proefbalk"><span>Beeldjes per seconde <b id="fps">…</b></span><span class="knoppen"><button data-act="kaarten">${document.body.classList.contains('vlak') ? 'Kaarten glas' : 'Kaarten vlak'}</button><button data-act="vergelijk">${document.body.classList.contains('glas') ? 'Origineel' : 'Glas'}</button></span></div>
+  <ul class="list">${spelers.map((p, i) => `
+    <li class="p ${p.pts >= 12 ? 'pover' : ''}" style="--c:${p.c}">
+      <button class="p-main" aria-label="${p.n}, ${p.pts} van ${LIMIT}.">
+        <span class="av">${p.n[0]}</span>
+        <span class="p-info"><span class="p-name">${p.n}${p.deelt ? '<em class="tag">deelt</em>' : ''}${p.pts >= 12 ? `<em class="tag warn">bijna af</em>` : ''}</span>${tally(p)}</span>
+        <span class="p-pts"><b>${p.pts}</b>/${LIMIT}</span>
+      </button>
+      <button class="klop" data-act="toep" data-i="${i}" aria-label="${p.n} toept">TOEP</button>
+    </li>`).join('')}
+  </ul>
+  <footer class="bottom">
+    <button class="big">Laatste slag is binnen</button>
+    <div class="foot2">
+      <button class="wasbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg><i class="cap">Vuile was</i></button>
+      <button class="endbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Spel beëindigen</button>
+    </div>
+  </footer>`;
+  punch = false;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'inzet' || a === 'toep') { inzet = inzet >= 4 ? 1 : inzet + 1; punch = true; B.buzz && B.buzz(12); }
+  if (a === 'vergelijk') document.body.classList.toggle('glas');
+  if (a === 'kaarten') document.body.classList.toggle('vlak');
+  render();
+});
+render();
+B.sea.start();
+
+// ---------- glas: breking in WebGL ----------
+// Elk glazen element krijgt een lens op dezelfde plek. Elk beeldje lezen we de posities (ook tijdens
+// het indrukken), en minstens 30 keer per seconde nemen we de golven opnieuw over.
+// Subtiel: de breking zit in een smalle rand, het midden blijft rustig, nauwelijks kleurschifting.
+const LICHT = { curvature: 4, chroma: 0.03, specularWidth: 1, lightAngle: -135 };
+const OPTIEK = {
+  p:     { ...LICHT, refraction: 12, bezel: 0.3, specular: 0.4 },
+  klop:  { ...LICHT, refraction: 9, bezel: 0.5, specular: 0.5 },
+  big:   { ...LICHT, refraction: 14, bezel: 0.5, specular: 0.5, tint: [0.86, 0.68, 0.34, 0.9] },
+  knop:  { ...LICHT, refraction: 7, bezel: 0.55, specular: 0.45 },
+};
+const soortVan = el => el.classList.contains('p') ? 'p' : el.classList.contains('klop') ? 'klop' : el.classList.contains('big') ? 'big' : 'knop';
+let glas = null;
+try {
+  const { createZeeglas } = await import('../zeeglas.js');
+  glas = createZeeglas(document.getElementById('glas'), document.getElementById('sea'));
+} catch (err) {
+  document.body.classList.add('geen-webgl');
+  console.warn('Geen WebGL, matglas:', err);
+}
+
+if (glas) {
+  let sleutel = '', laatst = 0;
+  // Vorm op rustmaat (offsetWidth/Height), plek en grootte zoals nu op het scherm (met indrukken erbij).
+  const lees = () => [...app.querySelectorAll((document.body.classList.contains('vlak') ? '' : '.p, ') + '.klop, .big, .top .ic, .wasbtn, .endbtn')].map(el => {
+    const r = el.getBoundingClientRect();
+    const soort = soortVan(el);
+    const mw = el.offsetWidth, mh = el.offsetHeight;
+    const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, mw / 2, mh / 2);
+    return { ...OPTIEK[soort], x: r.left, y: r.top, width: r.width, height: r.height, mw, mh, radius };
+  });
+  (function teken(t) {
+    requestAnimationFrame(teken);
+    if (!document.body.classList.contains('glas')) return;
+    const lenzen = lees(), k = JSON.stringify(lenzen);
+    if (k === sleutel && t - laatst < 33) return; // golven: minstens 30 keer per seconde bijwerken
+    sleutel = k; laatst = t;
+    glas.render(lenzen);
+  })(performance.now());
+}
+
+// Beeldjes per seconde.
+let frames = 0, t0 = performance.now();
+(function tel(t) { frames++; if (t - t0 >= 1000) { const f = document.getElementById('fps'); if (f) f.textContent = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; } requestAnimationFrame(tel); })(t0);
+</script>
+</body>
+</html>
