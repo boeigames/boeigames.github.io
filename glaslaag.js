@@ -34,6 +34,9 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
   if (!canvas) {
     canvas = document.createElement('canvas');
     canvas.className = 'glaslaag';
+    // Plek en maat staan hier zelf, niet alleen in boei.css: met een oude stylesheet uit de cache zou het canvas
+    // anders in de pagina komen te staan en bij elk beeldje groeien.
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';
     canvas.setAttribute('aria-hidden', 'true');
     bron.after(canvas);
   }

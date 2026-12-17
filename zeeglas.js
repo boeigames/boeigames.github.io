@@ -92,7 +92,8 @@ export function createZeeglas(canvas, source) {
 
   return {
     render(lenzen) {
-      const r = ratio(), W = canvas.clientWidth, H = canvas.clientHeight;
+      // Maat van de golven (vast, schermvullend), nooit van dit canvas zelf: dat kan niet gaan meegroeien.
+      const r = ratio(), W = source.clientWidth || innerWidth, H = source.clientHeight || innerHeight;
       const bw = Math.round(W * r), bh = Math.round(H * r);
       if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
       gl.viewport(0, 0, bw, bh);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Startscherm 0.13.1 (17 december 2026)
+- Fix: na de update kon het startscherm alleen nog golven tonen en raar scrollen. De nieuwe pagina draaide met css uit de oude offline-opslag, waardoor de glaslaag eindeloos groeide. Het glas staat nu op zichzelf.
+- Na een update herlaadt de app één keer, zodat oude en nieuwe bestanden nooit meer door elkaar lopen.
+
 ## Startscherm 0.13, TOEPer 2.8.0, Mexxer 0.8.0, 30er 0.7.0, Krokodiller 0.4.0 (17 december 2026)
 - Nieuwe BOEI-stijl: Liquid Glass op de golven. Knoppen, spelerskaarten en de gouden knop zijn helder glas met echte lichtbreking (WebGL), naar de regels van Apple (iOS 26 en 27). Zie `ontwerp/GLASREGELS.md`.
 - TOEP is diep rood, hetzelfde rood als de boei, en gloeit bij een speler die bijna af is.
