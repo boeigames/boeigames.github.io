@@ -1,5 +1,11 @@
 # Changelog
 
+## Startscherm 0.13.2, TOEPer 2.8.1, Mexxer 0.8.1, 30er 0.7.1, Krokodiller 0.5.0 (17 december 2026)
+- Nieuw adres: https://boeigames.github.io/ (repo `boeigames/boeigames.github.io`). Het oude adres stuurt door.
+- Fix: in de iPhone-app op het beginscherm vielen de knoppen bovenin een spel onder de statusbalk, waardoor je er niet op kon tikken en niet terug kon (gemeld door Krokodil kanjer, en anoniem).
+- Fix: bij snel scrollen liep de lichtbreking van het glas achter. Een element dat tijdens het scrollen snel beweegt, is nu even matglas en krijgt daarna de breking terug (anoniem gemeld).
+- Krokodiller: nieuwe instelling "Tanden per beurt". Eén (standaard), 1 tot 3, of doorschuiven: de volgende moet minstens zoveel tanden drukken als jij, hoogstens 3 (twee keer anoniem gemeld).
+
 ## Startscherm 0.13.1 (17 december 2026)
 - Fix: na de update kon het startscherm alleen nog golven tonen en raar scrollen. De nieuwe pagina draaide met css uit de oude offline-opslag, waardoor de glaslaag eindeloos groeide. Het glas staat nu op zichzelf.
 - Na een update herlaadt de app één keer, zodat oude en nieuwe bestanden nooit meer door elkaar lopen.

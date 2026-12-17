@@ -75,8 +75,15 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
     return v;
   };
 
+  // Snel scrollen: iOS schuift de pagina sneller dan wij de lenzen bijhouden, dan loopt de breking achter.
+  // Een element dat tijdens het scrollen snel beweegt, wordt even matglas (class glas-snel); daarna komt de breking terug.
+  const SNEL = 1, TERUG = 220; // drempel in px per ms; terugkomen in ms
+  let gescrold = -1e9;
+  document.addEventListener('scroll', () => { gescrold = performance.now(); }, { capture: true, passive: true });
+  const spoor = new WeakMap(); // element -> vorige plek, en tot wanneer het te snel ging
+
   const maat = new WeakMap(); // element -> rustmaat en hoekstraal, opnieuw gelezen als maat of class verandert
-  function lees() {
+  function lees(t) {
     const lenzen = [];
     for (const el of document.querySelectorAll(zoek)) {
       const optiek = SOORTEN[soortVan(el)];
@@ -84,7 +91,14 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      const alpha = +getComputedStyle(el).opacity;
+      let s = spoor.get(el);
+      if (!s) spoor.set(el, s = { x: r.left, y: r.top, t, tot: -1e9, mat: false });
+      const dt = t - s.t;
+      if (dt > 0 && t - gescrold < 100 && Math.hypot(r.left - s.x, r.top - s.y) / dt > SNEL) s.tot = t;
+      s.x = r.left; s.y = r.top; s.t = t;
+      const terug = Math.min(1, (t - s.tot) / TERUG);
+      if ((terug < 1) !== s.mat) { s.mat = terug < 1; el.classList.toggle('glas-snel', s.mat); }
+      const alpha = +getComputedStyle(el).opacity * terug;
       if (!alpha) continue;
       const mw = el.offsetWidth, mh = el.offsetHeight;
       let m = maat.get(el);
@@ -111,7 +125,7 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
     const nu = aan && actief();
     if (nu !== zichtbaar) { zichtbaar = nu; canvas.style.display = nu ? '' : 'none'; sleutel = ''; }
     if (!nu) return;
-    const lenzen = lees();
+    const lenzen = lees(t);
     const k = lenzen.map(l => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.width.toFixed(1)},${l.height.toFixed(1)},${l.alpha.toFixed(2)}`).join('|');
     if (k === sleutel && t - laatst < 33) return; // golven: minstens 30 keer per seconde bijwerken
     sleutel = k; laatst = t;

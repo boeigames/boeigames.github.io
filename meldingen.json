@@ -1,6 +1,6 @@
 {
   "uitleg": "Status per Tally-inzending, bijgehouden door /updateboei. Alleen ids, geen teksten of namen.",
-  "laatsteRonde": "2026-12-16",
+  "laatsteRonde": "2026-12-17",
   "meldingen": {
     "M191vql": {
       "status": "klaar",
@@ -26,6 +26,31 @@
       "status": "later",
       "versie": "",
       "notitie": "Kaart Kinger op startscherm als WIP, regels volgen"
+    },
+    "kbVyWO1": {
+      "status": "klaar",
+      "versie": "TOEPer 2.8.1, Mexxer 0.8.1, 30er 0.7.1, Krokodiller 0.5.0",
+      "notitie": "Bovenbalk onder de iPhone-statusbalk"
+    },
+    "1W1lPoM": {
+      "status": "klaar",
+      "versie": "TOEPer 2.8.1, Mexxer 0.8.1, 30er 0.7.1, Krokodiller 0.5.0",
+      "notitie": "Zelfde oorzaak: terugknop onder de statusbalk"
+    },
+    "9NzWGpE": {
+      "status": "klaar",
+      "versie": "Startscherm 0.13.2",
+      "notitie": "Snel scrollen: even matglas"
+    },
+    "RW75yal": {
+      "status": "klaar",
+      "versie": "Krokodiller 0.5.0",
+      "notitie": "Tanden per beurt: een, 1 tot 3, doorschuiven"
+    },
+    "M19bebp": {
+      "status": "klaar",
+      "versie": "Krokodiller 0.5.0",
+      "notitie": "Samen met RW75yal"
     }
   }
 }

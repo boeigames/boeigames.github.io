@@ -104,7 +104,7 @@ body.shake #app{animation:shake .42s}
 .seg button.on{background:var(--btn);color:var(--btn-fg)}
 
 /* ---------- spelscherm ---------- */
-.top{display:flex;align-items:center;gap:6px;padding:12px 14px 2px}
+.top{display:flex;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top)) 14px 2px}
 .top .wm{font-size:24px;margin-right:auto;line-height:1}
 .ic.hubback{width:36px;color:var(--fg)}
 .hubback svg,.hubpill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -747,8 +747,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
   50%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),inset 0 0 0 .5px rgb(255 255 255 / .2),0 4px 14px rgb(110 0 12 / .5),0 0 22px 3px var(--gloed)}}
 
 /* ---------- zonder WebGL of met het glas uit: matglas ---------- */
-:is(.geen-webgl,.zonder-glas) [data-glas]{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
-:is(.geen-webgl,.zonder-glas) [data-glas="goud"]{background-color:rgb(214 172 92 / .85)}
+:is(.geen-webgl,.zonder-glas) [data-glas],[data-glas].glas-snel{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+:is(.geen-webgl,.zonder-glas) [data-glas="goud"],[data-glas="goud"].glas-snel{background-color:rgb(214 172 92 / .85)}
 
 /* ---------- toegankelijkheid ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -871,7 +871,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas #toast.loud{border-radius:28px;font-family:var(--display);font-weight:600;color:var(--cream)}
 
 /* zonder WebGL of met het glas uit: matglas */
-:is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+:is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame),.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame).glas-snel{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
 
 @media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .p.pover .klop{animation:none}}
 @media (prefers-contrast:more){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.big){--rand:rgb(255 255 255 / .85)}.glas .p{background:rgb(23 40 68 / .94)}}

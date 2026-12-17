@@ -51,8 +51,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const CHANGELOG = [
+  { v: '0.5.0', d: '17 dec 2026', items: ['Nieuwe instelling: tanden per beurt. Eén, vrij kiezen (1 tot 3), of doorschuiven: de volgende moet minstens zoveel tanden drukken als jij.', 'Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
   { v: '0.4.0', d: '17 dec 2026', items: ['Nieuw uiterlijk: glas op de golven, net als in de andere spellen.'] },
   { v: '0.3.2', d: '16 dec 2026', items: ['Het terug-pijltje is net zo groot als in de andere spellen.'] },
   { v: '0.3.1', d: '16 dec 2026', items: ['Bèta.'] },
@@ -65,8 +66,9 @@ const CHANGELOG = [
 ];
 const KEY = 'boei-bijter-v1';
 const WM = 'KROKODILL<i>er</i>';
-const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13 });
-const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, log: [], hist: [], seq: 0, seen: '' });
+const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13, beurt: 'een' });
+const MAXB = 3; // hoogstens zoveel tanden per beurt
+const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, beurt: 0, need: 1, log: [], hist: [], seq: 0, seen: '' });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, busy: false };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
@@ -92,7 +94,11 @@ const mkPlayer = (name, i) => ({ id: 'p' + (++state.seq), name, color: B.COLORS[
 const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.bites]));
 function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
 function nextFrom(i) { const n = state.players.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (!state.players[j].out) return j; } return i; }
-function newRound() { state.N = R().tanden; state.bad = Math.floor(Math.random() * state.N); state.pressed = []; state.closed = false; if (croc) croc.setTeeth(state.N); }
+function newRound() { state.N = R().tanden; state.bad = Math.floor(Math.random() * state.N); state.pressed = []; state.closed = false; state.beurt = 0; state.need = 1; if (croc) croc.setTeeth(state.N); }
+// Tanden per beurt: 'een' (zoals altijd), 'vrij' (1 tot 3) of 'door' (minstens zoveel als de vorige, tot 3).
+const meer = () => R().beurt !== 'een';
+const tandW = n => n === 1 ? 'tand' : 'tanden';
+function volgende() { state.need = R().beurt === 'door' ? Math.min(MAXB, Math.max(1, state.beurt)) : 1; state.beurt = 0; state.turn = nextFrom(state.turn); }
 function startGame(names) {
   names = names || state.names.map(n => n.trim()).filter(Boolean);
   if (names.length < 2) { say('Minstens twee spelers.'); return; }
@@ -151,7 +157,8 @@ function tap(i) {
     else { chomp(); flash(); buzz([70, 40, 180]); setTimeout(done, 400); }
   } else {
     click(); buzz(12);
-    state.turn = nextFrom(state.turn);
+    state.beurt++;
+    if (!meer() || state.beurt >= MAXB) volgende();
     render(); if (croc) croc.press(i, false);
   }
 }
@@ -168,17 +175,26 @@ function viewSetup() {
     <section class="block"><h2>Spel</h2>
       <div class="set"><span>Straf</span>${stafTog()}</div>
       ${R().straf === 'slok' ? B.step('rstep', 'slok', 'Slokken', R().slok, 1, 10) : ''}
+      ${beurtSeg()}
     </section>
     <button class="big" data-act="start">Spelen</button>
   </main>`;
 }
+function opdracht() {
+  if (!meer()) return 'druk een tand';
+  const b = state.beurt, n = state.need;
+  if (b < n) return b ? `nog ${n - b} ${tandW(n - b)}` : n >= MAXB ? `druk ${MAXB} tanden` : `druk ${n} tot ${MAXB} tanden`;
+  return 'nog een, of klaar';
+}
+const beurtUitleg = () => R().beurt === 'vrij' ? 'Druk 1 tot 3 tanden en tik dan op Klaar.' : 'Druk minstens zoveel tanden als je voorganger, hoogstens 3, en tik dan op Klaar.';
+const beurtSeg = () => `<div class="set col"><span>Tanden per beurt</span>${B.seg('rule', R().beurt, [['een', 'Eén'], ['vrij', '1 tot 3'], ['door', 'Doorschuiven']], 'beurt')}</div>${meer() ? `<p class="secnote">${beurtUitleg()}</p>` : ''}`;
 function viewGame() {
   const p = cur(), l = left();
   const tg = crocFail ? `<div class="tgrid" role="group" aria-label="Tanden">${Array.from({ length: state.N }, (_, i) => `<button data-act="tooth" data-i="${i}" ${state.pressed.includes(i) || state.closed ? 'disabled' : ''} aria-label="Tand ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
   return `${B.top(WM, undo.length)}${B.alpha()}
   <section style="position:relative">${slot()}${crocFail ? '' : '<span class="drag">Sleep om te draaien</span>'}</section>
   ${tg}
-  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : 'druk een tand'}</small></div></div>
+  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div>${meer() && !state.closed ? `<button class="ghost" data-act="klaar" style="flex:none;padding-inline:20px" ${state.beurt >= state.need ? '' : 'disabled'}>Klaar</button>` : ''}</div>
   <dl class="strip">
     <div><dt class="lab">Ronde</dt><dd>${String(state.round).padStart(2, '0')}</dd></div>
     <div><dt class="lab">Tanden</dt><dd>${l}</dd></div>
@@ -238,7 +254,7 @@ function viewSheet() {
   }
   if (s.t === 'rules') {
     body = `<h3>Regels</h3><div class="rules">
-      <p>Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.</p>
+      <p>${rules.beurt === 'een' ? 'Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.' : rules.beurt === 'vrij' ? 'Om de beurt druk je <b>1 tot 3 tanden</b> van de krokodil omlaag. Tik erop, en tik op Klaar als je stopt.' : 'Om de beurt druk je tanden van de krokodil omlaag, hoogstens 3. Je moet er <b>minstens zoveel</b> drukken als je voorganger. Tik op Klaar als je stopt.'}</p>
       <p>Eén tand is fout. Raak je die, dan klapt de kaak dicht: je bent gebeten en drinkt <b>${strafTxt()}</b>.</p>
       <p>Daarna gaan alle tanden weer omhoog en kiest de krokodil stiekem een nieuwe foute tand. ${rules.begint === 'gebeten' ? 'Wie gebeten is, begint.' : 'De volgende begint.'}</p>
       <p>Sleep over de krokodil om hem te draaien.</p></div>`;
@@ -247,6 +263,7 @@ function viewSheet() {
     body = `<h3>Instellingen</h3>
       <div class="set"><span>Straf</span>${stafTog()}</div>
       ${rules.straf === 'slok' ? B.step('rstep', 'slok', 'Slokken', rules.slok, 1, 10) : ''}
+      ${beurtSeg()}
       <div class="set col"><span>Na een beet begint</span>${B.seg('rule', rules.begint, [['gebeten', 'Gebetene'], ['volgende', 'De volgende']], 'begint')}</div>
       ${B.step('rstep', 'tanden', 'Tanden', rules.tanden, 6, 16)}
       ${state.screen === 'game' && rules.tanden !== state.N ? '<p class="secnote">Nieuw aantal tanden geldt vanaf de volgende ronde.</p>' : ''}
@@ -295,6 +312,7 @@ const acts = {
   close() { ui.sheet = null; },
   none() { return false; },
   tooth(el) { tap(+el.dataset.i); return false; },
+  klaar() { if (state.screen !== 'game' || ui.busy || state.closed || state.beurt < state.need) return false; pushUndo(); volgende(); },
   'over-ok'() {
     const bitten = ui.over && byId(ui.over.id); ui.over = null;
     state.hist.push(snap()); state.round++;
@@ -309,7 +327,7 @@ const acts = {
   'tog-out'(el) {
     const p = byId(el.dataset.id); if (!p.out && alive().length <= 2) { say('Minstens twee spelers.'); return; }
     pushUndo(); p.out = !p.out; ui.sheet = null;
-    if (p.out && cur() === p) state.turn = nextFrom(state.turn);
+    if (p.out && cur() === p) { state.beurt = 0; state.turn = nextFrom(state.turn); }
     say(p.out ? p.name + ' stopt.' : p.name + ' doet weer mee.');
   },
   rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
