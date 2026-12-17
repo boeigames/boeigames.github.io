@@ -16,7 +16,7 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 ## Offline
 - Niets laden van een CDN of externe site (behalve de Tally-meldlink). Nieuwe libraries en lettertypes horen in `vendor/` of `fonts/`.
 - Na elke wijziging `python3 tools/gen_sw.py` draaien, anders krijgen geïnstalleerde apps de update niet. Op Windows heet het `py` in plaats van `python3`.
-- Alle paden relatief houden: de site draait op `/boei/` bij GitHub Pages.
+- Alle paden relatief houden: de site draait op https://boeigames.github.io/ (repo `boeigames/boeigames.github.io`). Het oude adres tjomme123.github.io/boei/ stuurt door via de repo `tjomme123/boei`.
 
 ## Meldingen
 - Bugs en ideeën komen binnen via Tally (formulier `xVQM8v`, https://tally.so/r/xVQM8v) met verborgen velden type, spel, versie, context, tekst, naam.
@@ -24,10 +24,10 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 - Een ronde gaat via de skill /updateboei (`.claude/skills/updateboei/`): ophalen, samen keuren, bouwen, afvinken, pushen.
 
 ## Publiceren
-- `main` is live: elke push staat binnen ongeveer een minuut op https://tjomme123.github.io/boei/.
+- `main` is live: elke push staat binnen ongeveer een minuut op https://boeigames.github.io/.
 - Push alleen na akkoord van Tjomme. Vraag het in één losse alinea.
 
 ## Testen
-- Lokaal: `python3 -m http.server` in de map erboven en open `/boei/`.
+- Lokaal: `python3 -m http.server` in de repomap en open `http://localhost:8000/`.
 - Headless Chromium met `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` voor de 3D.
 - Controleer ook offline: service worker klaar, dan de context offline zetten en elk spel openen.

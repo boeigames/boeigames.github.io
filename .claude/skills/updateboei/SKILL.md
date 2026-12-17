@@ -1,6 +1,6 @@
 ---
 name: updateboei
-description: Bug- en ideeënronde voor BOEI Games (TOEPer, Mexxer, 30er, Krokodiller): meldingen uit Tally ophalen, samen keuren, bouwen in de GitHub-repo tjomme123/boei, pushen naar GitHub Pages, afvinken en een update report met namen.
+description: Bug- en ideeënronde voor BOEI Games (TOEPer, Mexxer, 30er, Krokodiller): meldingen uit Tally ophalen, samen keuren, bouwen in de GitHub-repo boeigames/boeigames.github.io, pushen naar GitHub Pages, afvinken en een update report met namen.
 ---
 
 # /updateboei
@@ -9,10 +9,10 @@ Een ronde langs alle meldingen van vrienden over BOEI Games. Tjomme beslist wat 
 
 ## Waar alles staat
 
-- **Code**: GitHub-repo `tjomme123/boei`, branch `main`.
-  - Live op https://tjomme123.github.io/boei/ via GitHub Pages. Elke push naar `main` staat binnen ongeveer een minuut live.
+- **Code**: GitHub-repo `boeigames/boeigames.github.io`, branch `main`.
+  - Live op https://boeigames.github.io/ via GitHub Pages. Elke push naar `main` staat binnen ongeveer een minuut live.
   - Werkafspraken staan in `CLAUDE.md` in de repo: huisstijl, toon, versies, offline, testen. Volg die.
-  - In Claude Code zit je al in de repo. In een gewone Claude-chat: `add_repo` op `tjomme123/boei` met push-toegang, klonen, `register_repo_root`.
+  - In Claude Code zit je al in de repo. In een gewone Claude-chat: `add_repo` op `boeigames/boeigames.github.io` met push-toegang, klonen, `register_repo_root`.
 - **Meldingen**: Tally-formulier "BOEI Games · Melden".
   - formId `xVQM8v`, link https://tally.so/r/xVQM8v.
   - Vragen: "Bug of idee?", "Welk spel?" (TOEPer, Mexxer, 30er, Krokodiller, Startscherm), "Wat is er?", "Je naam" (mag leeg).
@@ -69,7 +69,7 @@ Architectuur:
 - De meldknop gebruikt `B.fbInit(spel, VERSION, ctx)`, zodat de Tally-link al in de knop staat.
 - 3D (stenen, krokodil) via three.js uit `vendor/three/`, met een import map. Nooit een CDN.
 
-Testen met playwright op 390×844, met de site geserveerd onder `/boei/` (`python3 -m http.server` in de map boven de repo):
+Testen met playwright op 390×844, met de site geserveerd vanaf de root (`python3 -m http.server` in de repomap):
 - In Chromium geen pageerrors, en de flows van de gekozen meldingen werken echt.
 - Bij layout of scrollen ook in WebKit testen.
 - Kijk zelf naar screenshots van de geraakte schermen. Een full_page-screenshot verbergt scrollproblemen.
@@ -88,13 +88,13 @@ Testen met playwright op 390×844, met de site geserveerd onder `/boei/` (`pytho
 1. Laat per spel zien wat er veranderd is, met screenshots waar het om layout gaat.
 2. Vraag daarna in één losse alinea of je mag pushen naar `main`. Dat zet het meteen live voor iedereen.
 3. Na ja: één commit met een korte Nederlandse titel (bijvoorbeeld "Mexxer 0.8.0, 30er 0.6.1: ronde 16 dec"), daarna `git push`.
-4. Controleer na een minuut dat het live staat: de `VERSION` in https://tjomme123.github.io/boei/sw.js hoort gelijk te zijn aan die in je lokale `sw.js`.
+4. Controleer na een minuut dat het live staat: de `VERSION` in https://boeigames.github.io/sw.js hoort gelijk te zijn aan die in je lokale `sw.js`.
 
 ### 7. Update report
 Schrijf een kort bericht voor de vriendengroep, klaar om te plakken in WhatsApp:
 - Per spel de nieuwe versie en 2 tot 5 punten, met wie het meldde. Bijvoorbeeld: "Mexxer 0.8.0: 100 man telt nu goed, dank Daniël".
 - Afgewezen ideeën noem je niet.
-- Sluit af met de link https://tjomme123.github.io/boei/ en dat melden via de knop in de app gaat. Een geïnstalleerde app pakt de update vanzelf bij de volgende keer openen met internet.
+- Sluit af met de link https://boeigames.github.io/ en dat melden via de knop in de app gaat. Een geïnstalleerde app pakt de update vanzelf bij de volgende keer openen met internet.
 
 ## Nieuw spel toegevoegd?
 1. Zet het als optie bij "Welk spel?" in Tally, en daarna `publish_form`.
