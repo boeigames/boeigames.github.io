@@ -1,5 +1,9 @@
 # Changelog
 
+## Startscherm 0.13.3, TOEPer 2.8.2, Mexxer 0.8.2, 30er 0.7.2, Krokodiller 0.5.1 (17 december 2026)
+- Fix: spookrand onder knoppen en tegels bij scrollen. Vooral bij doorscrollen tot het eind: de pagina veerde dan na (touchpad, iPhone) zonder dat de glaslaag het merkte. Dat naveren staat nu uit (`overscroll-behavior: none`), wat ook per ongeluk verversen midden in een spel voorkomt.
+- Elk glazen element dat door scrollen beweegt, is even matglas; stil komt de breking terug. De gouden knop blijft goud.
+
 ## Startscherm 0.13.2, TOEPer 2.8.1, Mexxer 0.8.1, 30er 0.7.1, Krokodiller 0.5.0 (17 december 2026)
 - Nieuw adres: https://boeigames.github.io/ (repo `boeigames/boeigames.github.io`). Het oude adres stuurt door.
 - Fix: in de iPhone-app op het beginscherm vielen de knoppen bovenin een spel onder de statusbalk, waardoor je er niet op kon tikken en niet terug kon (gemeld door Krokodil kanjer, en anoniem).

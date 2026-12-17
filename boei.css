@@ -34,6 +34,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
+/* Geen terugvering aan het eind van het scrollen: die schuift de pagina zonder dat de glaslaag het merkt (spookrand), en geen per ongeluk verversen midden in een spel. */
+html,body,.setup,.list,.over,.sheet{overscroll-behavior:none}
 body{
   background:var(--navy);
   color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4;
@@ -802,7 +804,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .big:active{transform:scale(1.03);filter:none;background-color:rgb(255 240 200 / .14)}
 .glas a.big{display:flex;align-items:center;justify-content:center}
 .glas .big.hot{background:var(--rood-diep);color:#fff;--rand:rgb(255 200 190 / .35)}
-.glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
+.glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot),.glas .big.glas-snel:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
 .glas .sheet .big:active{background-color:#e0bb72}
 
 /* gewone knoppen */

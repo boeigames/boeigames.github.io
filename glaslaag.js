@@ -75,9 +75,9 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
     return v;
   };
 
-  // Snel scrollen: iOS schuift de pagina sneller dan wij de lenzen bijhouden, dan loopt de breking achter.
-  // Een element dat tijdens het scrollen snel beweegt, wordt even matglas (class glas-snel); daarna komt de breking terug.
-  const SNEL = 1, TERUG = 220; // drempel in px per ms; terugkomen in ms
+  // Scrollen: de browser schuift de pagina zelf, wij tekenen de lenzen een paar beeldjes later. Dan loopt de breking achter.
+  // Een element dat door scrollen beweegt, wordt dus even matglas (class glas-snel); in rust komt de breking terug.
+  const SNEL = 0.1, TERUG = 220; // drempel in px per ms (bijna stil); terugkomen in ms
   let gescrold = -1e9;
   document.addEventListener('scroll', () => { gescrold = performance.now(); }, { capture: true, passive: true });
   const spoor = new WeakMap(); // element -> vorige plek, en tot wanneer het te snel ging
