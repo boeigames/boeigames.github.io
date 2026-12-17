@@ -6,7 +6,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload': altijd vers van de server, nooit uit de http-cache van de browser. Anders kan een oud
+  // bestand (GitHub Pages laat ze 10 minuten cachen) in de cache van een nieuwe versie belanden.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

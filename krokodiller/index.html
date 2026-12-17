@@ -34,8 +34,8 @@
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;padding:12px 14px}
 .tgrid button{height:48px;border-radius:4px;border:1px solid var(--rule);background:var(--cream);color:var(--ink);font-family:var(--mono);font-weight:700}
 .tgrid button:disabled{opacity:.25}
-#flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(120% 80% at 50% 45%,rgba(200,32,43,0) 30%,rgba(200,32,43,.55))}
-#flash.on{animation:bflash .75s ease-out}
+#flash{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;display:none;background:radial-gradient(120% 80% at 50% 45%,rgba(200,32,43,0) 30%,rgba(200,32,43,.55))}
+#flash.on{display:block;animation:bflash .75s ease-out}
 @keyframes bflash{0%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#flash.on{animation:none}}
 </style>
@@ -51,8 +51,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 const CHANGELOG = [
+  { v: '0.5.2', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '0.5.1', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
   { v: '0.5.0', d: '17 dec 2026', items: ['Nieuwe instelling: tanden per beurt. Eén, vrij kiezen (1 tot 3), of doorschuiven: de volgende moet minstens zoveel tanden drukken als jij.', 'Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
   { v: '0.4.0', d: '17 dec 2026', items: ['Nieuw uiterlijk: glas op de golven, net als in de andere spellen.'] },
@@ -125,7 +126,7 @@ function chomp() {
   n.buffer = buf; const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400; const g2 = a.createGain(); g2.gain.value = 0.5;
   n.connect(f).connect(g2).connect(a.destination); n.start(T);
 }
-function flash() { const f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function flash() { const f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => f.classList.remove('on'), 800); }
 
 /* ---------- de krokodil ---------- */
 let croc = null, crocFail = false;

@@ -12,6 +12,10 @@
 
    Soorten: kaart, knop, rond, goud, balk, blad. Elk beeldje lezen we waar de elementen staan (ook tijdens
    indrukken en scrollen), en minstens 30 keer per seconde nemen we de golven opnieuw over.
+   Hoe: één verborgen WebGL-canvas rekent de breking uit. Elk glazen element krijgt een eigen canvasje (class
+   glasvlak) onderin, waarin we zijn stuk kopiëren, met de vulling en de rand van het element erover. Omdat het
+   canvasje in het element zelf zit, beweegt het altijd precies mee: bij scrollen, naveren, slepen, het
+   toetsenbord en de Safari-balk. De browser schuift het mee, ook als wij een beeldje later tekenen.
    Zonder WebGL krijgt <html> de class geen-webgl en geeft glas.css matglas.
    Let op: alleen de golven worden gebroken, niet andere inhoud. Zet dus geen glas op glas (regel 3).
    Vervagen: de opacity van het glazen element zelf telt mee, die van een ouder niet. Laat dus het element zelf vervagen. */
@@ -30,22 +34,12 @@ export const SOORTEN = {
 
 export function startGlas({ bron = document.getElementById('sea'), kaart = {}, buiten = '', actief = () => true } = {}) {
   const html = document.documentElement;
-  let canvas = document.querySelector('canvas.glaslaag');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    canvas.className = 'glaslaag';
-    // Plek en maat staan hier zelf, niet alleen in boei.css: met een oude stylesheet uit de cache zou het canvas
-    // anders in de pagina komen te staan en bij elk beeldje groeien.
-    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';
-    canvas.setAttribute('aria-hidden', 'true');
-    bron.after(canvas);
-  }
+  const reken = document.createElement('canvas'); // niet in de pagina: alleen om te rekenen
   let zee;
   try {
-    zee = createZeeglas(canvas, bron);
+    zee = createZeeglas(reken, bron);
   } catch (err) {
     html.classList.add('geen-webgl');
-    canvas.remove();
     console.warn('Geen WebGL, matglas:', err);
     return null;
   }
@@ -62,74 +56,96 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
     return r && r[1];
   };
 
-  // Het dichtstbijzijnde scrollvak van een element (eenmalig opgezocht): daarbuiten tekenen we de lens niet.
-  const vakken = new WeakMap();
-  const vakVan = el => {
-    if (vakken.has(el)) return vakken.get(el);
-    let v = null;
-    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
-      const o = getComputedStyle(n).overflowY;
-      if (o === 'auto' || o === 'scroll' || o === 'hidden') { v = n; break; }
+  // Het canvasje in een glazen element. Onderin het element (z-index -1, met isolation), dus boven zijn eigen
+  // achtergrond en onder zijn tekst. Plek en maat staan hier zelf, zodat een oude stylesheet niets kan breken.
+  const vlakken = new Map(); // element -> canvasje
+  function vlakVan(el) {
+    let c = vlakken.get(el);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.className = 'glasvlak';
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit';
+      vlakken.set(el, c);
     }
-    vakken.set(el, v);
-    return v;
-  };
-
-  // Scrollen: de browser schuift de pagina zelf, wij tekenen de lenzen een paar beeldjes later. Dan loopt de breking achter.
-  // Een element dat door scrollen beweegt, wordt dus even matglas (class glas-snel); in rust komt de breking terug.
-  const SNEL = 0.1, TERUG = 220; // drempel in px per ms (bijna stil); terugkomen in ms
-  let gescrold = -1e9;
-  document.addEventListener('scroll', () => { gescrold = performance.now(); }, { capture: true, passive: true });
-  const spoor = new WeakMap(); // element -> vorige plek, en tot wanneer het te snel ging
+    if (c.parentNode !== el) {
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.style.isolation = 'isolate';
+      el.appendChild(c);
+    }
+    return c;
+  }
+  function opruimen(nu) {
+    for (const [el, c] of vlakken) {
+      if (!el.isConnected) { vlakken.delete(el); continue; }
+      if (!nu.has(el)) { c.remove(); vlakken.delete(el); }
+    }
+  }
 
   const maat = new WeakMap(); // element -> rustmaat en hoekstraal, opnieuw gelezen als maat of class verandert
-  function lees(t) {
-    const lenzen = [];
+  function lees() {
+    const lenzen = [], alle = new Set();
+    const z = bron.getBoundingClientRect(); // de golven scrollen mee met de pagina: lenzen in hun coördinaten
     for (const el of document.querySelectorAll(zoek)) {
       const optiek = SOORTEN[soortVan(el)];
       if (!optiek) continue;
+      alle.add(el);
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      let s = spoor.get(el);
-      if (!s) spoor.set(el, s = { x: r.left, y: r.top, t, tot: -1e9, mat: false });
-      const dt = t - s.t;
-      if (dt > 0 && t - gescrold < 100 && Math.hypot(r.left - s.x, r.top - s.y) / dt > SNEL) s.tot = t;
-      s.x = r.left; s.y = r.top; s.t = t;
-      const terug = Math.min(1, (t - s.tot) / TERUG);
-      if ((terug < 1) !== s.mat) { s.mat = terug < 1; el.classList.toggle('glas-snel', s.mat); }
-      const alpha = +getComputedStyle(el).opacity * terug;
-      if (!alpha) continue;
+      const cs = getComputedStyle(el);
       const mw = el.offsetWidth, mh = el.offsetHeight;
       let m = maat.get(el);
       if (!m || m.mw !== mw || m.mh !== mh || m.cls !== el.className) {
-        const straal = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+        const straal = parseFloat(cs.borderTopLeftRadius) || 0;
         m = { mw, mh, cls: el.className, radius: Math.min(straal, mw / 2, mh / 2) };
         maat.set(el, m);
       }
-      const vak = vakVan(el);
-      let clip = null;
-      if (vak) {
-        const v = vak.getBoundingClientRect();
-        if (r.bottom <= v.top || r.top >= v.bottom) continue;
-        if (r.top < v.top || r.bottom > v.bottom) clip = { x: v.left, y: v.top, width: v.width, height: v.height };
-      }
-      lenzen.push({ ...optiek, x: r.left, y: r.top, width: r.width, height: r.height, mw, mh, radius: m.radius, alpha, clip });
+      // Rustmaat rond het midden: indrukken (scale) doet de browser zelf met het canvasje erbij.
+      const x = r.left - z.left + r.width / 2 - mw / 2, y = r.top - z.top + r.height / 2 - mh / 2;
+      lenzen.push({ ...optiek, el, x, y, width: mw, height: mh, mw, mh, radius: m.radius,
+        vul: cs.backgroundColor, rand: cs.getPropertyValue('--rand').trim() });
     }
-    return lenzen;
+    return { lenzen, alle };
+  }
+
+  // Het stuk van één lens uit het rekencanvas in zijn canvasje, met vulling en rand van het element erover.
+  function kopieer(l, k) {
+    const c = vlakVan(l.el), g = c.getContext('2d');
+    const bw = Math.round(l.mw * k), bh = Math.round(l.mh * k);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, bw, bh);
+    // Alleen het deel dat binnen het rekencanvas valt (aan de rand van het scherm is de rest leeg).
+    const sx = Math.max(0, l.x * k), sy = Math.max(0, l.y * k);
+    const ex = Math.min(reken.width, (l.x + l.mw) * k), ey = Math.min(reken.height, (l.y + l.mh) * k);
+    if (ex - sx >= 1 && ey - sy >= 1) g.drawImage(reken, sx, sy, ex - sx, ey - sy, sx - l.x * k, sy - l.y * k, ex - sx, ey - sy);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.beginPath(); g.roundRect(0, 0, l.mw, l.mh, l.radius);
+    g.fillStyle = l.vul; g.fill();
+    if (l.rand) {
+      g.beginPath(); g.roundRect(0.25, 0.25, l.mw - 0.5, l.mh - 0.5, Math.max(0, l.radius - 0.25));
+      g.lineWidth = 0.5; g.strokeStyle = l.rand; g.stroke();
+    }
   }
 
   let aan = true, zichtbaar = true, sleutel = '', laatst = 0;
   (function teken(t) {
     requestAnimationFrame(teken);
     const nu = aan && actief();
-    if (nu !== zichtbaar) { zichtbaar = nu; canvas.style.display = nu ? '' : 'none'; sleutel = ''; }
+    if (nu !== zichtbaar) {
+      zichtbaar = nu; sleutel = '';
+      for (const c of vlakken.values()) c.style.display = nu ? '' : 'none';
+    }
     if (!nu) return;
-    const lenzen = lees(t);
-    const k = lenzen.map(l => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.width.toFixed(1)},${l.height.toFixed(1)},${l.alpha.toFixed(2)}`).join('|');
+    const { lenzen, alle } = lees();
+    opruimen(alle);
+    const k = lenzen.map(l => `${l.x.toFixed(1)},${l.y.toFixed(1)},${l.mw},${l.mh},${l.vul},${l.rand}`).join('|');
     if (k === sleutel && t - laatst < 33) return; // golven: minstens 30 keer per seconde bijwerken
     sleutel = k; laatst = t;
-    zee.render(lenzen);
+    zee.render(lenzen, { zee: false });
+    const schaal = reken.width / (bron.clientWidth || innerWidth);
+    for (const l of lenzen) kopieer(l, schaal);
   })(performance.now());
 
   return {

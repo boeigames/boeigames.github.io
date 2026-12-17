@@ -193,10 +193,30 @@ const SeaBg = (() => {
   const sea = document.getElementById('sea'), sx = sea.getContext('2d');
   const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false;
+  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false, top = 0;
+  /* De golven horen bij de pagina, niet vast op het scherm: Safari (iOS 26) tekent onder zijn balken alleen wat
+     meescrolt, en maakt een balk effen zodra er een vast element tegen de rand van het scherm ligt. Het canvas is
+     een halve schermhoogte groter aan beide kanten en schuift bij het scrollen in stappen mee; het patroon ligt vast
+     in paginacoördinaten, dus zo'n stap is onzichtbaar. In Safari (niet in de app) lopen de golven aan het eind van
+     de pagina nog een stuk door, zodat er onder de werkbalk ook golven liggen. */
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ONDER = ios && !app ? 110 : 0;
+  const marge = () => Math.round(innerHeight / 2);
+  const inhoud = () => Math.max(innerHeight, Math.ceil(document.body.getBoundingClientRect().height)) + ONDER;
+  function plaats(teken = true) {
+    const doc = inhoud(), m = marge(), nieuweMaat = Math.min(innerHeight + 2 * m, doc) !== SH;
+    if (nieuweMaat) size();
+    const ideaal = Math.max(0, Math.min(Math.round(scrollY - m), doc - SH));
+    // pas verschuiven als de rand in zicht komt, of als de pagina korter werd
+    if (!nieuweMaat && sea.style.top && Math.abs(ideaal - top) < m / 2 && top <= doc - SH) return;
+    top = ideaal; sea.style.top = top + 'px';
+    if (teken) draw(performance.now());
+  }
   function size() {
     SD = Math.min(2, window.devicePixelRatio || 1);
-    SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
+    SW = sea.clientWidth; SH = Math.min(innerHeight + 2 * marge(), inhoud());
+    sea.style.height = SH + 'px'; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
     seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
     const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
     sprites = [];
@@ -214,15 +234,15 @@ const SeaBg = (() => {
     const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
     const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
     sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
-    const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
-    for (let r = -3; r < rows; r++) {
-      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
+    const r0 = Math.floor(top / ys) - 3, r1 = Math.ceil((top + SH) / ys) + 3, cols = Math.ceil(SW / xs) + 3;
+    for (let r = r0; r < r1; r++) {
+      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;   // y0 in paginacoördinaten
       for (let c = -2; c < cols; c++) {
         const x0 = c * xs + off;
         const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
         const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
         const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
-        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
+        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 - top + dy - h, sz, sz);
       }
     }
   }
@@ -231,9 +251,12 @@ const SeaBg = (() => {
     if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
     requestAnimationFrame(loop);
   }
-  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
+  function start() { sea.style.display = ''; size(); plaats(false); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
   function stop() { on = false; sea.style.display = 'none'; }
-  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
+  const zichtbaar = () => sea.style.display !== 'none';
+  window.addEventListener('resize', () => { if (zichtbaar()) { size(); plaats(false); draw(performance.now()); } });
+  window.addEventListener('scroll', () => { if (zichtbaar()) plaats(); }, { passive: true });
+  new ResizeObserver(() => { if (zichtbaar()) plaats(); }).observe(document.body);
   return { start, stop, pauseWhen: f => { paused = f; } };
 })();
 B.sea = SeaBg;

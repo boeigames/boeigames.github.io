@@ -34,8 +34,6 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-/* Geen terugvering aan het eind van het scrollen: die schuift de pagina zonder dat de glaslaag het merkt (spookrand), en geen per ongeluk verversen midden in een spel. */
-html,body,.setup,.list,.over,.sheet{overscroll-behavior:none}
 body{
   background:var(--navy);
   color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4;
@@ -45,8 +43,10 @@ button,input{font:inherit;color:inherit}
 *,::before,::after{font-feature-settings:"lnum" 1 !important}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#sea{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none}
+#bg.aan{display:block} /* alleen tijdens de confetti: een vaste laag tegen de rand maakt de balken van Safari effen */
+/* golven: deel van de pagina, geen vaste laag (zie SeaBg in kit.js); top en hoogte zet kit.js */
+#sea{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:0;pointer-events:none}
 #app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
 body.shake #app{animation:shake .42s}
 @keyframes shake{10%{transform:translate(-6px,3px) rotate(-.5deg)}30%{transform:translate(5px,-3px) rotate(.4deg)}50%{transform:translate(-3px,2px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
@@ -685,8 +685,6 @@ html:has(#app.dg),body:has(#app.dg),body.dgb{height:auto;min-height:100%;overflo
   --gloed:rgb(214 52 60 / .6);
 }
 
-/* de laag waarin glaslaag.js de breking tekent, net boven de golven */
-canvas.glaslaag{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 
 /* ---------- glas: de basis voor alles met data-glas ----------
    Zonder :where, zodat het wint van de oude stijl in boei.css (zoals .p). Laat het glazen element zelf vervagen,
@@ -749,8 +747,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
   50%{box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),inset 0 0 0 .5px rgb(255 255 255 / .2),0 4px 14px rgb(110 0 12 / .5),0 0 22px 3px var(--gloed)}}
 
 /* ---------- zonder WebGL of met het glas uit: matglas ---------- */
-:is(.geen-webgl,.zonder-glas) [data-glas],[data-glas].glas-snel{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
-:is(.geen-webgl,.zonder-glas) [data-glas="goud"],[data-glas="goud"].glas-snel{background-color:rgb(214 172 92 / .85)}
+:is(.geen-webgl,.zonder-glas) [data-glas]{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+:is(.geen-webgl,.zonder-glas) [data-glas="goud"]{background-color:rgb(214 172 92 / .85)}
 
 /* ---------- toegankelijkheid ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -804,7 +802,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .big:active{transform:scale(1.03);filter:none;background-color:rgb(255 240 200 / .14)}
 .glas a.big{display:flex;align-items:center;justify-content:center}
 .glas .big.hot{background:var(--rood-diep);color:#fff;--rand:rgb(255 200 190 / .35)}
-.glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot),.glas .big.glas-snel:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
+.glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
 .glas .sheet .big:active{background-color:#e0bb72}
 
 /* gewone knoppen */
@@ -815,6 +813,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .addrow button span{border:0;background:rgb(255 255 255 / .1)}
 .glas .addrow button:active{transform:scale(1.03)}
 .glas .bottom{background:none}
+/* niet precies tegen de onderrand plakken: daar maakt Safari de werkbalk effen */
+.glas .dg .bottom{bottom:8px;padding-bottom:8px}
 
 /* spel instellen */
 .glas :is(.names input,.field input){border:0;border-radius:14px;background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12)}
@@ -873,7 +873,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas #toast.loud{border-radius:28px;font-family:var(--display);font-weight:600;color:var(--cream)}
 
 /* zonder WebGL of met het glas uit: matglas */
-:is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame),.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame).glas-snel{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
+:is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
 
 @media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .p.pover .klop{animation:none}}
 @media (prefers-contrast:more){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.big){--rand:rgb(255 255 255 / .85)}.glas .p{background:rgb(23 40 68 / .94)}}

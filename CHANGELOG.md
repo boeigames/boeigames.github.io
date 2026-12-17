@@ -1,5 +1,15 @@
 # Changelog
 
+## Startscherm 0.13.4, TOEPer 2.8.3, Mexxer 0.8.3, 30er 0.7.3, Krokodiller 0.5.2 (17 december 2026)
+- Glas zonder matglas-noodgreep: elk glazen element krijgt een eigen canvasje in zich (`canvas.glasvlak`), waarin `glaslaag.js` zijn stuk breking kopieert, met de vulling en de rand erover. De browser schuift het mee met het element, dus het glas blijft doorzichtig en vast aan zijn knop bij scrollen, naveren, het toetsenbord en de Safari-balk. De losse glaslaag over de pagina is weg.
+- Het naveren aan het eind van het scrollen is terug.
+- Golven onder de balken in Safari (iOS 26): Safari maakt een balk effen zodra er een vast element tegen de rand van het scherm ligt, en tekent daaronder alleen wat meescrolt. Daarom:
+  - `#sea` is geen vaste laag meer maar hoort bij de pagina: een halve schermhoogte groter aan beide kanten, schuift in stappen mee, patroon in paginacoördinaten (`SeaBg` in `kit.js`). De golven scrollen dus mee.
+  - In Safari (niet in de app) lopen de golven 110px door na het eind van de pagina, zodat er onder de werkbalk ook golven liggen.
+  - De confetti van TOEPer (`#bg`) en de rode flits van Krokodiller (`#flash`) staan er alleen tijdens het afspelen.
+  - De plakkende onderbalk van de dobbelspellen houdt 8px van de onderrand.
+- Fix: de service worker haalt bij een update alles vers van de server (`cache: 'reload'`). Een bestand dat de browser nog uit zijn eigen cache had (GitHub Pages laat ze 10 minuten cachen), kon in de cache van de nieuwe versie belanden, met oude en nieuwe code door elkaar.
+
 ## Startscherm 0.13.3, TOEPer 2.8.2, Mexxer 0.8.2, 30er 0.7.2, Krokodiller 0.5.1 (17 december 2026)
 - Fix: spookrand onder knoppen en tegels bij scrollen. Vooral bij doorscrollen tot het eind: de pagina veerde dan na (touchpad, iPhone) zonder dat de glaslaag het merkte. Dat naveren staat nu uit (`overscroll-behavior: none`), wat ook per ongeluk verversen midden in een spel voorkomt.
 - Elk glazen element dat door scrollen beweegt, is even matglas; stil komt de breking terug. De gouden knop blijft goud.

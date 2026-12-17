@@ -30,8 +30,9 @@
 const COLORS = ['#c8a25a','#c8524a','#3f9a94','#5b8fd0','#e08a5f','#8fa04e','#9a85cf','#d67aa5'];
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
-const VERSION = '2.8.2';
+const VERSION = '2.8.3';
 const CHANGELOG = [
+  { v: '2.8.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '2.8.2', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
   { v: '2.8.1', d: '17 dec 2026', items: ['Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
   { v: '2.8.0', d: '17 dec 2026', items: ['Nieuw uiterlijk: glas op de golven. Knoppen, spelerskaarten en menu\'s zijn helder glas, TOEP is diep rood zoals de boei. Het neutrale thema blijft zoals het was.'] },
@@ -1779,7 +1780,7 @@ function getBuoySprite() {
 }
 function confetti(boei) {
   if (reduced) return;
-  size();
+  cv.classList.add('aan'); size();
   const C = TH();
   const n = boei ? 70 : 110;
   for (let i = 0; i < n; i++) bits.push(boei ? {
@@ -1804,7 +1805,7 @@ function frame() {
     } else { cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); }
     cx.restore();
   });
-  if (bits.length) requestAnimationFrame(frame); else running = false;
+  if (bits.length) requestAnimationFrame(frame); else { running = false; cv.classList.remove('aan'); }
 }
 window.addEventListener('resize', size);
 

@@ -8,7 +8,8 @@
                            // x/y/width/height: waar hij nu staat (CSS px), mw/mh: rustmaat voor de vorm
                            // tint: [r, g, b, sterkte] (0..1), licht het glas op in die kleur (screen)
                            // alpha: 0..1, laat het glas mee vervagen (standaard 1)
-                           // clip: { x, y, width, height }, teken alleen binnen dit vak (een scrollende lijst) */
+                           // clip: { x, y, width, height }, teken alleen binnen dit vak (een scrollende lijst)
+     zee.render(lenzen, { zee: false });  // alleen de lenzen, op een doorzichtige achtergrond */
 import { DEFAULTS, renderLensMap } from './vendor/liquidglass/liquid-glass.js';
 
 const VERT = `
@@ -91,8 +92,8 @@ export function createZeeglas(canvas, source) {
   }
 
   return {
-    render(lenzen) {
-      // Maat van de golven (vast, schermvullend), nooit van dit canvas zelf: dat kan niet gaan meegroeien.
+    render(lenzen, { zee = true } = {}) {
+      // Maat van de golven (het zee-canvas), nooit van dit canvas zelf: dat kan niet gaan meegroeien.
       const r = ratio(), W = source.clientWidth || innerWidth, H = source.clientHeight || innerHeight;
       const bw = Math.round(W * r), bh = Math.round(H * r);
       if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
@@ -102,9 +103,14 @@ export function createZeeglas(canvas, source) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, bron);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      gl.disable(gl.BLEND);
-      gl.uniform4f(loc.uLens, 0, 0, 0, 0);
-      rect(0, 0, W, H);
+      if (zee) {
+        gl.disable(gl.BLEND);
+        gl.uniform4f(loc.uLens, 0, 0, 0, 0);
+        rect(0, 0, W, H);
+      } else {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.activeTexture(gl.TEXTURE1);
