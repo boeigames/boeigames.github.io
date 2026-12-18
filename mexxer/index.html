@@ -24,6 +24,8 @@
 [data-skin="mexico"] #sea{display:none}
 [data-skin="mexico"] .wm i{font-style:normal;color:var(--red)}
 [data-skin="mexico"] .wm,[data-skin="mexico"] .sheet h3,[data-skin="mexico"] .turnhead b,[data-skin="mexico"] .fields dd{font-weight:400}
+[data-skin="mexico"] .top{gap:6px}[data-skin="mexico"] .top .ic.ic{width:40px;height:40px}[data-skin="mexico"] .top .wm{font-size:clamp(14px,4.4vw,18px)}
+@media (max-width:349px){[data-skin="mexico"] .top{gap:4px}[data-skin="mexico"] .top .ic.ic{width:36px;height:36px}[data-skin="mexico"] .top .wm{font-size:14px}}
 [data-skin="mexico"] .schuif{background:var(--picado) repeat-x 0 calc(var(--e) + env(safe-area-inset-top) - 4px) local}
 [data-skin="mexico"] .dg>.spel{padding-top:calc(46px + var(--e))}
 [data-skin="mexico"] .dg>:is(.setup,.over){padding-top:calc(72px + var(--e) + env(safe-area-inset-top))}
@@ -44,8 +46,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.9.1';
+const VERSION = '0.10.0';
 const CHANGELOG = [
+  { v: '0.10.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Schud je telefoon om te gooien. Uit te zetten bij Instellingen.', 'Meldingen, zoals bij 100, zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
   { v: '0.9.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw, en de boei zelf is weer plat.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.', 'Melden is weer rood.'] },
   { v: '0.9.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.'] },
   { v: '0.8.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
@@ -70,7 +73,7 @@ const SETS = { '015': 'Delft', '050': 'Groningen' };
 const WM = '<span class="druk">MEXX</span><i>er</i>';
 // Regels per groep. 015: 1, 2 en 3 blijven liggen en de worp daarna telt niet. 050: alleen 1 en 2, en die worp telt wel.
 const DEF = set => ({ inzet: 1, mexPlus: 1, opzStop: false, naMex: 'normaal', r31: 'geef', vast: true, gelijk: 'over', mexDubbelOver: true, begint: 'verliezer', liggen: set === '050' ? '12' : '123vrij', honderd: true, honderdZelf: set === '050' ? 'deel' : 'drink', tafel: set === '050', soccie: false, dgl: false, eenheid: 'slok' });
-const blank = () => ({ screen: 'setup', names: ['', ''], players: [], set: '015', sets: { '015': DEF('015'), '050': DEF('050') }, skin: 'boei', mode: 'app', sound: true, buzz: true, round: 1, starter: null, honderd: null, trip: { c: 0, n: 0 }, r: null, log: [], hist: [], seq: 0, seen: '', rv: 0 });
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], set: '015', sets: { '015': DEF('015'), '050': DEF('050') }, skin: 'boei', mode: 'app', sound: true, buzz: true, schud: true, round: 1, starter: null, honderd: null, trip: { c: 0, n: 0 }, r: null, log: [], hist: [], seq: 0, seen: '', rv: 0 });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, n: 3, roll: null, fresh: false };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
@@ -269,7 +272,7 @@ function viewDice() {
   const mexed = c && isMex(c), no31 = c === 31 && R().r31 === 'geef', more = canRoll(d), max = maxNow();
   let read;
   if (rolling) read = `<div class="wait" aria-label="Gooit"><i></i><i></i><i></i></div>`;
-  else if (!c) read = `<small>${max} ${max === 1 ? 'worp' : 'worpen'}</small>`;
+  else if (!c) read = `<small>${max} ${max === 1 ? 'worp' : 'worpen'}${schudden() ? ' · schud of tik' : ''}</small>`;
   else read = `<b class="${mexed ? 'mex' : isDbl(c) ? 'gold' : no31 ? 'no' : ''} ${ui.fresh ? 'pop' : ''}">${mexed ? 'Mex' : label(c)}</b><small>${no31 ? `Geef een ${unit(1)} weg` : `Worp ${d.n}/${max}`}${d.free && !mexed && !no31 ? ' · <span class="chip2">gratis worp</span>' : ''}${R().tafel && state.trip && state.trip.n === 2 && state.trip.c === c ? ' · <span class="chip2">2× op rij</span>' : ''}</small>`;
   return `<div class="dtable"><div class="dstage" ${rolling ? 'data-act="skip"' : more || !c ? 'data-act="roll"' : ''}>${[0, 1].map(i => B.cube(i, d.k === i && !rolling ? 'kept' : !c && !rolling ? 'idle' : '')).join('')}</div><div class="read">${read}</div></div>`;
 }
@@ -285,7 +288,7 @@ function diceActs() {
 }
 function viewGrid() {
   const rules = R();
-  return `${setsMax() ? `<div class="set" style="padding:2px 14px 4px 18px"><span>${rules.opzStop ? 'Worpen' : 'Mex in worp'}</span><div style="width:180px">${B.seg('n', ui.n, [[1, '1'], [2, '2'], [3, '3']])}</div></div>` : ''}
+  return `${setsMax() ? `<div class="set" style="padding:0 16px"><span>${rules.opzStop ? 'Worpen' : 'Mex in worp'}</span><div style="width:180px">${B.seg('n', ui.n, [[1, '1'], [2, '2'], [3, '3']])}</div></div>` : ''}
     <div class="ogrid" role="group" aria-label="Kies de worp">${OUT.map(c => {
       const m = isMex(c), dd = isDbl(c), no = c === 31 && rules.r31 === 'geef';
       const sub = m && c !== 21 ? 'mex' : no ? 'weg' : c === 32 && rules.vast ? 'vast' : '';
@@ -408,6 +411,7 @@ function viewSheet() {
       <h2>App</h2>
       ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
       ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
+      ${B.kanSchudden ? B.sw('gsw', 'schud', 'Schudden om te gooien', state.schud) : ''}
       ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
       <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
       <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
@@ -434,15 +438,23 @@ function viewOver() {
 function render() {
   document.documentElement.dataset.skin = state.skin;
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen);
-  $layer.innerHTML = viewSheet() + viewOver();
+  B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (ui.over ? ui.over.t || 'over' : ''));
   ui.fresh = false;
   save();
   if (ui.roll) { const R0 = ui.roll; ui.roll = null; requestAnimationFrame(() => B.roll(R0.slots, R0.vals, R0.durs, reveal)); }
   if (ui.burst) { ui.burst = false; requestAnimationFrame(() => B.burst(document.querySelector('.dtable'))); }
 }
 
+/* ---------- schudden: tikt op de gooiknop ---------- */
+const schudden = () => state.schud && state.mode === 'app' && B.kanSchudden;
+function gooi() {
+  if (!schudden() || state.screen !== 'game' || ui.sheet || ui.over || B.rolling) return;
+  const k = $app.querySelector('.bottom [data-act=roll]'); if (k && !k.disabled) { buzz(30); k.click(); }
+}
+const geenSchud = () => { state.schud = false; say('Schudden staat uit: de telefoon geeft geen toestemming.', 4000); render(); };
+
 /* ---------- acties ---------- */
-const keepSet = () => ({ names: state.players.map(p => p.name), set: state.set, sets: state.sets, skin: state.skin, mode: state.mode, sound: state.sound, buzz: state.buzz, seen: state.seen });
+const keepSet = () => ({ names: state.players.map(p => p.name), set: state.set, sets: state.sets, skin: state.skin, mode: state.mode, sound: state.sound, buzz: state.buzz, schud: state.schud, seen: state.seen });
 const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, regels ${state.set}, ${state.mode}` : state.screen;
 B.fbInit('Mexxer', VERSION, fbCtx);
 const acts = {
@@ -493,8 +505,9 @@ const acts = {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const f = acts[el.dataset.act]; if (!f) return;
-  if (f(el, e) === false) return;
-  render();
+  const klaar = f(el, e) === false;
+  if (state.screen === 'game' && schudden()) B.schudAan(gooi, geenSchud);
+  if (!klaar) render();
 });
 document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'add-player') { acts['add-player'](); render(); } });

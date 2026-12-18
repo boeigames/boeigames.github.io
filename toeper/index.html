@@ -30,8 +30,9 @@
 const COLORS = window.BOEI.COLORS;
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
-const VERSION = '2.9.1';
+const VERSION = '2.10.0';
 const CHANGELOG = [
+  { v: '2.10.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Bij 11 strafpunten knallen de boeitjes uit de knop zelf.', 'De kaarten op het beginscherm liggen wat dieper in de boei.', 'Meldingen zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
   { v: '2.9.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw, en de boei zelf is weer plat.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.'] },
   { v: '2.9.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Fix: een speler ver naar onderen slepen zet hem nu op de goede plek. En TOEPer werkt ook met de telefoon op zijn kant.'] },
   { v: '2.8.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
@@ -282,7 +283,7 @@ const WM = '<span class="druk">TOEP</span><i>er</i>', kit = window.BOEI;
 // Op het voorblad: twee kaarten in de boei, een rug en de harten tien.
 const HART = 'M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z';
 const hoek = `<text x="-27" y="-40" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="20" letter-spacing="-1">10</text><path transform="translate(-27 -27) scale(.62)" d="${HART}"/>`;
-const VRACHT = '<g transform="translate(99 74) scale(1.04) translate(-99 -76)"><g transform="translate(84 70) rotate(-15)"><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#1d3358" stroke="#e3be6e" stroke-width="1.2"/><rect x="-33" y="-53" width="66" height="106" rx="6" fill="none" stroke="#e3be6e" stroke-width="1.6"/><circle r="15" fill="none" stroke="#e3be6e" stroke-width="5"/></g>'
+const VRACHT = '<g transform="translate(99 85) scale(1.04) translate(-99 -76)"><g transform="translate(84 70) rotate(-15)"><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#1d3358" stroke="#e3be6e" stroke-width="1.2"/><rect x="-33" y="-53" width="66" height="106" rx="6" fill="none" stroke="#e3be6e" stroke-width="1.6"/><circle r="15" fill="none" stroke="#e3be6e" stroke-width="5"/></g>'
   + `<g transform="translate(110 72) rotate(10)"><rect x="-41" y="-57" width="78" height="118" rx="10" fill="#0a1424" opacity=".3"/><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#f7f2e6"/><g fill="#b3222c">${hoek}<g transform="rotate(180)">${hoek}</g><path transform="translate(0 2) scale(2.3)" d="${HART}"/></g></g></g>`;
 // Binnen BOEI Games staat TOEPer in de map toeper/: dan is er overal een weg terug naar het startscherm.
 const HUB = /\/toeper\//.test(location.pathname);
@@ -1164,19 +1165,12 @@ function viewBak() {
 }
 
 function render() {
-  const ae = document.activeElement, focusId = ae && ae.id && /^(fb-|name-|rename|add-player|add-name)/.test(ae.id) ? ae.id : '', sel = focusId && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
-  const keep = $app.querySelector('.list, .setup, .over');
-  const scroll = keep ? keep.scrollTop : 0, kind = keep ? keep.className : '';
-  const sheetEl = $layer.querySelector('.sheet'), sheetScroll = sheetEl ? sheetEl.scrollTop : 0;
-  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'over' ? viewOver() : viewGame();
-  $layer.innerHTML = viewSheet() + viewBak();
-  const now = $app.querySelector('.list, .setup, .over');
-  if (now && now.className === kind) now.scrollTop = scroll;
-  const ns = $layer.querySelector('.sheet'); if (ns && !ui.fresh) ns.scrollTop = sheetScroll;
+  kit.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'over' ? viewOver() : viewGame(), state.screen);
+  if (ui.fresh) delete $layer.dataset.scherm;
+  kit.zet($layer, viewSheet() + viewBak(), (ui.sheet ? ui.sheet.type : '') + (ui.bakQ.length ? 'bak' : ''));
   if (state.screen === 'game') state.players.forEach(p => ui.shown[p.id] = p.pts);
   if (ui.fx === 'over') confetti();
   ui.fx = null; ui.fresh = false; ui.moved = null;
-  if (focusId) { const f = document.getElementById(focusId); if (f) { f.focus({ preventScroll: true }); if (sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
   save();
 }
 /* ---------- feedback: stored in the app's shared database, read and answered by Claude ---------- */
@@ -1540,7 +1534,7 @@ const acts = {
     pushUndo(); state.dealer = p.id; log(`<b>${esc(p.name)}</b> deelt nu.`); sfx.tick();
   },
   'shuffle-names'() { const a = state.names; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } sfx.tick(); },
-  'limit'(el) { const was = state.limit; setLimit(+el.dataset.v); if (state.limit === 11 && was !== 11) { sfx.win(); buzz([30, 40, 30]); confetti(true); } },
+  'limit'(el) { const was = state.limit; setLimit(+el.dataset.v); if (state.limit === 11 && was !== 11) { sfx.win(); buzz([30, 40, 30]); confetti(el); } },
   'limit-step'(el) { setLimit(state.limit + (+el.dataset.d)); if (state.screen === 'game') checkOver(); },
   'mode'(el) { state.endMode = el.dataset.v; if (state.screen === 'game') checkOver(); },
   'start'() { startGame(); sfx.knock(); buzz(40); ui.fx = 'round'; },
@@ -1750,15 +1744,20 @@ function getBuoySprite() {
   g.beginPath(); g.arc(m, m, R, 0, 6.2832); g.stroke(); g.beginPath(); g.arc(m, m, ri, 0, 6.2832); g.stroke();
   return (buoySprite = c);
 }
-function confetti(boei) {
+// knop: het element waar de boeitjes uit knallen (het potje tot 11). Zonder knop: snippers van boven, bij de uitslag.
+function confetti(knop) {
   if (reduced) return;
   cv.classList.add('aan'); size();
   const C = TH();
-  const n = boei ? 70 : 110;
-  for (let i = 0; i < n; i++) bits.push(boei ? {
-    boei: true, x: W / 2 + (Math.random() - .5) * 120, y: H * .32, vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
-    r: Math.random() * 6.28, vr: (Math.random() - .5) * .25, w: 14 + Math.random() * 18, ph: Math.random() * 6.28, life: 1
-  } : {
+  if (knop) {
+    // Ze beginnen klein op de knop zelf en vliegen van het midden af alle kanten op.
+    const k = knop.getBoundingClientRect(), c = cv.getBoundingClientRect(), mx = k.left - c.left + k.width / 2, my = k.top - c.top + k.height / 2;
+    for (let i = 0; i < 80; i++) {
+      const a = i / 80 * 6.283 + Math.random() * .3, v = 7 + Math.random() * 17, x = Math.cos(a), y = Math.sin(a);
+      bits.push({ boei: true, x: mx + x * k.width * .42 * Math.random(), y: my + y * k.height * .3, vx: x * v, vy: y * v * 1.15 - 3, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 14 + Math.random() * 20, ph: Math.random() * 6.28, life: 1, uit: 0 });
+    }
+    knop.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.07)', offset: .3 }, { transform: 'scale(.985)', offset: .6 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+  } else for (let i = 0; i < 110; i++) bits.push({
     x: W / 2 + (Math.random() - .5) * 80, y: H * .3, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 3,
     r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 8, c: [C.gold, C.cream, C.red, '#e0c48a'][i % 4], life: 1
   });
@@ -1768,12 +1767,12 @@ function frame() {
   cx.clearRect(0, 0, W, H);
   bits = bits.filter(b => b.y < H + 30 && b.life > 0);
   bits.forEach(b => {
-    b.vy += b.boei ? .24 : .32; b.x += b.vx; b.y += b.vy; b.vx *= .99; b.r += b.vr; b.life -= .004;
+    b.vy += b.boei ? .24 : .32; b.x += b.vx; b.y += b.vy; b.vx *= b.boei ? .965 : .99; b.r += b.vr; b.life -= .004;
     cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r);
     if (b.boei) {
       // a lifebuoy tumbling through the air: it flips by squashing on one axis
-      b.ph += .09; if (b.vy > 2.5) b.vy = 2.5 + (b.vy - 2.5) * .9;
-      cx.scale(1, .35 + .65 * Math.abs(Math.cos(b.ph))); cx.drawImage(getBuoySprite(), -b.w / 2, -b.w / 2, b.w, b.w);
+      b.ph += .09; b.uit = Math.min(1, b.uit + .09); if (b.vy > 2.5) b.vy = 2.5 + (b.vy - 2.5) * .9; else if (b.vy < 0) b.vy *= .965;
+      cx.scale(b.uit, b.uit); cx.scale(1, .35 + .65 * Math.abs(Math.cos(b.ph))); cx.drawImage(getBuoySprite(), -b.w / 2, -b.w / 2, b.w, b.w);
     } else { cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); }
     cx.restore();
   });

@@ -43,8 +43,35 @@ const I = B.ICON = {
   spelers: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.6c2 .8 3.2 2.7 3.5 5.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };
-// Zet een scherm neer en houd de scrollstand vast zolang het hetzelfde scherm blijft.
-B.zet = (el, html, scherm) => { const y = el.dataset.scherm === scherm ? el.querySelector('.schuif').scrollTop : 0; el.innerHTML = html; el.dataset.scherm = scherm; if (y) el.querySelector('.schuif').scrollTop = y; };
+/* Zet html neer in el. Is het nog hetzelfde scherm, dan passen we alleen aan wat anders is: de rest blijft gewoon staan,
+   met zijn glas, scrollstand, cursor en lopende animaties. Dat scheelt veel rekenwerk per tik.
+   Wat bij een tik opnieuw moet bewegen (OPNIEUW, of een schakelaar die verspringt) komt er wel vers in. Wat scripts er zelf
+   bij zetten (canvassen, snippers) laten we staan. */
+const OPNIEUW = '.punch,.hit,.moved,.pop,.ripple,.new', EIGEN = 'canvas,.bits,.flash';
+const soort = e => [e.nodeName, e.id, ...['act', 'v', 'k', 'i', 'id', 'pid'].map(k => e.dataset[k]), e.dataset.act ? '' : (e.getAttribute('class') || '').trim().split(/\s+/)[0]].join();
+const zelfde = (o, n) => o.nodeType === n.nodeType && (n.nodeType !== 1 || (soort(o) === soort(n) && !n.matches(OPNIEUW) && !(n.matches('.seg,.tog2') && o.getAttribute('style') !== n.getAttribute('style'))));
+function pasAan(o, n) {
+  if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+  for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && a.name !== 'data-lens') o.removeAttribute(a.name);
+  for (const a of n.attributes) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+  kinderen(o, n);
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.nodeName) && o.value !== n.value) o.value = n.value;
+}
+function kinderen(o, n) {
+  const volgende = c => { while (c && c.nodeType === 1 && c.matches(EIGEN)) c = c.nextSibling; return c; };
+  let c = volgende(o.firstChild);
+  for (const k of [...n.childNodes]) {
+    if (!c) { o.appendChild(k); continue; }
+    const na = volgende(c.nextSibling);
+    if (zelfde(c, k)) pasAan(c, k); else c.replaceWith(k);
+    c = na;
+  }
+  while (c) { const na = volgende(c.nextSibling); c.remove(); c = na; }
+}
+B.zet = (el, html, scherm) => {
+  if (el.dataset.scherm !== scherm) { el.innerHTML = html; el.dataset.scherm = scherm; return; }
+  const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content);
+};
 B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
 B.hubPill = () => `<a class="hubpill" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}<span>BOEI Games</span></a>`;
 B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm}</span>
@@ -52,7 +79,7 @@ B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm
   <button class="ic" data-act="sheet" data-v="stand" aria-label="Stand en verloop">${I.stats}</button>
   <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
   <button class="ic" data-act="sheet" data-v="settings" aria-label="Instellingen">${I.set}</button></header>`;
-// Na elke tik wordt alles opnieuw getekend. Daarom onthouden we per schakelaar waar de duim stond: zo schuift hij van de oude plek (--v) naar de nieuwe (--i).
+// We onthouden per schakelaar waar de duim stond: zo schuift hij van de oude plek (--v) naar de nieuwe (--i).
 const stond = {};
 const duim = (k, n, i) => { const v = k in stond ? stond[k] : i; stond[k] = i; return `--n:${n};--i:${i};--v:${v}`; };
 B.seg = (act, cur, opts, k) => `<div class="seg" style="${duim(act + (k || ''), opts.length, opts.findIndex(o => String(o[0]) === String(cur)))}">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
@@ -69,13 +96,10 @@ B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
 /* De boei draagt het spel: wat erin zit (vracht, getekend in hetzelfde vlak van 200 bij 200) steekt door de ring heen.
    Daarom ligt de ring er twee keer: helemaal achter de vracht, en de onderste helft ervoor. */
 B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span class="ring">${ring || buoySvg()}</span>${vracht ? `<span class="vracht"><svg viewBox="0 0 200 200">${vracht}</svg></span><span class="ring voor">${ring || buoySvg()}</span>` : ''}</span>`;
-// De tijd sinds het openen gaat mee als --t: zo loopt het deinen door als een tik het scherm opnieuw tekent.
-const klok = () => `--t:-${(performance.now() / 1000).toFixed(2)}s`;
-const nieuw = s => document.querySelector(s) ? '' : ' binnen'; // alleen de eerste keer binnenkomen
-B.cover = (wm, wmLabel, art, sub) => `<header class="cover${nieuw('.cover')}" style="${klok()}"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
+B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
-B.held = o => `<header class="hero${nieuw('.hero')}" style="${klok()}"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`;
+B.held = o => `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`;
 B.stand = rijen => `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`;
 B.awards = aw => aw.length ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="--w:${chunk(a[1])}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 // Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal.
@@ -128,6 +152,26 @@ B.sfx = {
   lose() { [392, 330, 262].forEach((f, i) => toneAt(i * .16, f, .3, .12)); }
 };
 
+/* ---------- schudden om te gooien ----------
+   B.schudAan(gooi, nee) moet vanuit een tik komen: de iPhone vraagt dan eerst toestemming (nee: die is geweigerd).
+   Schudden is drie keer heen en weer, met minstens 80 ms ertussen: een telefoon die op tafel wordt gelegd telt dus niet. */
+let schudF = null, piek = null, pieken = 0, piekT = 0, rustT = 0;
+function beweging(e) {
+  const v = e.acceleration && e.acceleration.x != null ? e.acceleration : null; if (!v) return;
+  const t = performance.now(), kracht = Math.hypot(v.x, v.y, v.z);
+  if (t - piekT > 500) { pieken = 0; piek = null; }
+  if (kracht < 11 || t < rustT || t - piekT < 80 || (piek && piek.x * v.x + piek.y * v.y + piek.z * v.z > 0)) return;
+  piek = { x: v.x, y: v.y, z: v.z }; piekT = t;
+  if (++pieken >= 3) { pieken = 0; piek = null; rustT = t + 1200; schudF(); }
+}
+B.kanSchudden = 'DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches;
+B.schudAan = (gooi, nee) => {
+  if (!B.kanSchudden || schudF) return;
+  const D = DeviceMotionEvent;
+  const aan = () => { if (!schudF) addEventListener('devicemotion', beweging); schudF = gooi; };
+  if (!D.requestPermission) aan(); else D.requestPermission().then(a => a === 'granted' ? aan() : nee(), () => {});
+};
+
 /* ---------- 2D-steen (klein) ---------- */
 const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[27, 27], [50, 50], [73, 73]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 25], [71, 25], [29, 50], [71, 50], [29, 75], [71, 75]] };
 B.die2 = (v, cls) => `<svg class="d2 ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="20"/>${(PIPS[v] || []).map(([x, y]) => `<circle class="${v === 1 ? 'p1' : ''}" cx="${x}" cy="${y}" r="${v === 1 ? 12 : 9}"/>`).join('')}</svg>`;
@@ -173,7 +217,7 @@ B.roll = (slots, vals, durs, done) => {
     B.ori[i] = to;
   });
   const total = reduce ? 220 : Math.max(0, ...durs);
-  landed = () => { if (!B.rolling) return; B.rolling = false; anims.forEach(a => { try { a.finish(); } catch (e) {} }); timers.forEach(clearTimeout); done(); };
+  landed = () => { if (!B.rolling) return; B.rolling = false; const klaar = anims; klaar.forEach(a => { try { a.finish(); } catch (e) {} }); timers.forEach(clearTimeout); done(); klaar.forEach(a => a.cancel()); };
   timers.push(setTimeout(() => landed && landed(), total + 60));
 };
 B.skip = () => { if (B.rolling && landed) landed(); };
@@ -242,53 +286,78 @@ if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIn
 }
 
 /* ---------- BOEI-golven ----------
-   Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm. */
+   Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm.
+   De videokaart tekent ze: elke schub is een vierkantje, de deining en de cirkels rekent de shader uit. golven(gl) maakt
+   de tekenaar voor een WebGL-context; het scherm en het glas (zeeglas.js) hebben er elk een. Zonder WebGL blijft het navy. */
 const SeaBg = (() => {
-  const sea = document.getElementById('sea'), sx = sea.getContext('2d');
-  const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
+  const sea = document.getElementById('sea');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false;
-  function size() {
-    SD = Math.min(2, window.devicePixelRatio || 1);
-    SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
-    seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
-    const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
-    sprites = [];
-    for (let i = 0; i < 6; i++) {
-      const f = i / 5, col = SEA.line.map((v, k) => Math.round(v + (SEA.crest[k] - v) * f));
-      const c = document.createElement('canvas'); c.width = c.height = px;
-      const g = c.getContext('2d'); g.scale(SD, SD);
-      const m = px / SD / 2;
-      [R, R * .6, R * .2].forEach(rr => { g.beginPath(); g.arc(m, m, rr, 0, 6.2832); g.fillStyle = SEA.fill; g.fill(); g.lineWidth = lw; g.strokeStyle = `rgb(${col})`; g.stroke(); });
-      sprites.push(c);
-    }
-  }
-  function draw(t) {
-    if (!sprites.length) return;
-    const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
-    const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
-    sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
-    const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
-    for (let r = -3; r < rows; r++) {
-      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
-      for (let c = -2; c < cols; c++) {
-        const x0 = c * xs + off;
-        const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
-        const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
-        const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
-        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
+  const VERT = `precision highp float;
+attribute vec2 aPlek, aHoek; uniform vec2 uMaat, uFase; uniform float uR, uKant; varying vec2 vP; varying float vTop;
+void main() {
+  float th = 6.2832 * (aPlek.x / 60.0 + aPlek.y / 14.0) / uR - uFase.x, th2 = 6.2832 * 0.07 * (aPlek.x + aPlek.y) / uR - uFase.y;
+  vec2 d = uR * vec2(0.1045 * cos(th) + 0.08 * cos(th2), -0.19 * sin(th) - 0.08 * sin(th2));
+  vTop = max(0.0, 0.7 * sin(th) + 0.3 * sin(th2));
+  vP = aHoek * 1.2;
+  vec2 c = (aPlek + d + vP * uR) / uMaat * 2.0 - 1.0;
+  gl_Position = vec4(c.x, c.y * uKant, 0.0, 1.0);
+}`;
+  const FRAG = `precision mediump float;
+varying vec2 vP; varying float vTop; uniform float uZacht;
+void main() {
+  float d = length(vP), ring = min(abs(d - 1.0), min(abs(d - 0.6), abs(d - 0.2)));
+  float lijn = 1.0 - smoothstep(0.07055 - uZacht, 0.07055 + uZacht, ring), a = 1.0 - smoothstep(1.07055 - uZacht, 1.07055 + uZacht, d);
+  gl_FragColor = vec4(mix(vec3(0.0902, 0.1569, 0.2667), mix(vec3(0.1137, 0.1882, 0.3137), vec3(0.1294, 0.2118, 0.3490), vTop), lijn), 1.0) * a;
+}`;
+  function golven(gl) {
+    const prog = gl.createProgram();
+    for (const [soort, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const sh = gl.createShader(soort); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(prog, sh); }
+    gl.linkProgram(prog);
+    const u = n => gl.getUniformLocation(prog, n), U = { maat: u('uMaat'), fase: u('uFase'), r: u('uR'), kant: u('uKant'), zacht: u('uZacht') };
+    const plek = gl.getAttribLocation(prog, 'aPlek'), hoek = gl.getAttribLocation(prog, 'aHoek'), buf = gl.createBuffer();
+    let W = 0, H = 0, R = 20, n = 0;
+    // t in ms, w en h in CSS-pixels, dpr: pixels per CSS-pixel. kant -1: op zijn kop, voor een textuur.
+    return (t, w, h, dpr, kant = 1) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      if (w !== W || h !== H) {
+        W = w; H = h; R = Math.max(21, Math.min(40, W / (7 * 2.1411)));
+        const xs = 2.1411 * R, ys = .5411 * R, v = [];
+        for (let r = -3; r < Math.ceil(H / ys) + 6; r++) for (let c = -2; c < Math.ceil(W / xs) + 3; c++)
+          for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]]) v.push(c * xs + (r & 1 ? xs / 2 : 0), r * ys, i, j);
+        n = v.length / 4; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
       }
-    }
+      gl.useProgram(prog);
+      gl.enableVertexAttribArray(plek); gl.vertexAttribPointer(plek, 2, gl.FLOAT, false, 16, 0);
+      gl.enableVertexAttribArray(hoek); gl.vertexAttribPointer(hoek, 2, gl.FLOAT, false, 16, 8);
+      gl.uniform2f(U.maat, W, H); gl.uniform2f(U.fase, t / 8500 % 1 * 6.2832, t / 5200 % 1 * 6.2832);
+      gl.uniform1f(U.r, R); gl.uniform1f(U.kant, -kant); gl.uniform1f(U.zacht, .7 / (R * dpr));
+      gl.viewport(0, 0, Math.round(W * dpr), Math.round(H * dpr));
+      gl.clearColor(.0902, .1569, .2667, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, n);
+    };
   }
+  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, pauseWhen: f => { paused = f; } };
+  let on = false, paused = () => false;
+  const gl = sea.getContext('webgl', { alpha: false, antialias: false, depth: false });
+  let teken = gl && golven(gl);
+  sea.addEventListener('webglcontextlost', e => e.preventDefault()); // de telefoon ruimt soms op als de app weg is
+  sea.addEventListener('webglcontextrestored', () => { teken = golven(gl); draw(S.t); });
+  function size() {
+    S.dpr = Math.min(2, window.devicePixelRatio || 1); S.W = sea.clientWidth; S.H = sea.clientHeight;
+    const w = Math.round(S.W * S.dpr), h = Math.round(S.H * S.dpr);
+    if (sea.width !== w || sea.height !== h) { sea.width = w; sea.height = h; }
+  }
+  function draw(t) { S.t = t; if (teken && S.W) teken(t, S.W, S.H, S.dpr); }
   function loop(t) {
     if (!on) return;
-    if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
+    if (!paused() && t - S.t > 40) draw(t);
     requestAnimationFrame(loop);
   }
   function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
   function stop() { on = false; sea.style.display = 'none'; }
   window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
-  return { start, stop, pauseWhen: f => { paused = f; } };
+  return S;
 })();
 B.sea = SeaBg;
 

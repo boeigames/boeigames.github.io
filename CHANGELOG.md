@@ -1,5 +1,20 @@
 # Changelog
 
+## Startscherm 0.15.0, TOEPer 2.10.0, Mexxer 0.10.0, 30er 0.9.0, Krokodiller 0.7.0 (18 december 2026)
+- Haperingen weg. Gemeten met een zes keer vertraagde processor: van 3 à 14 naar 24 à 54 beeldjes per seconde in rust, en een tik in TOEPer van ongeveer 900 naar 235 ms.
+  - De videokaart tekent de golven (`B.sea.golven` in `kit.js`). Voorheen 25 keer per seconde ruim duizend plaatjes op een canvas, dat daarna in zijn geheel naar het glas werd gekopieerd.
+  - Het glas rekent alleen nog als de golven een stap doen of als er iets beweegt, en alleen op het stuk van de glazen onderdelen.
+  - `B.zet` past bij een tik alleen aan wat anders is, in plaats van het hele scherm opnieuw op te bouwen.
+  - Krokodil: de staart beweegt op de videokaart, losse vormen zijn samengevoegd, en drijvend tekent hij om het andere beeldje. De dobbelstenen rekenen alleen als er iets beweegt.
+  - Golven, glas, stenen en krokodil komen terug als de telefoon ze heeft opgeruimd terwijl de app weg was.
+- Mexxer en 30er: schudden om te gooien (`B.schudAan`), met een schakelaar bij Instellingen. De iPhone vraagt één keer toestemming.
+- 30er: met eigen stenen tik je aan wat er ligt, in plaats van de eindscore in te vullen. Ook bij het sparen.
+- 30er: beginscherm met dezelfde opbouw als TOEPer en Mexxer: stenen in de boei, naam eronder.
+- Krokodiller: tanden per beurt is één, zelf kiezen (zoveel als je wilt, op één na) of doorschuiven (minstens zoveel als de vorige, zonder maximum van 3). Doorgeven gaat met de gouden knop.
+- TOEPer: bij 11 strafpunten knallen de boeitjes uit de knop. De kaarten liggen dieper in de boei.
+- Meldingen zijn crème met een rode bies in plaats van donkerblauw glas.
+- Maatvoering: één raster voor alle schermen (zie `boei.css`, maatvoering). 16 tot de rand en tussen onderdelen, 8 tussen kaarten en knoppen, 28 tussen blokken in een menu.
+
 ## Startscherm 0.14.1, TOEPer 2.9.1, Mexxer 0.9.1, 30er 0.8.1, Krokodiller 0.6.1 (18 december 2026)
 - BOEI-logo: rood met een gouden buitenrand als schaduw achter de letters, in plaats van een baan in de letters. De namen op de beginschermen van de spellen krijgen dezelfde schaduw (`.druk` in `boei.css`).
 - 30er: zelfde maat en opbouw als het logo, met een 3 uit Cormorant. Die van Bodoni had te dikke bollen.

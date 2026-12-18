@@ -12,10 +12,8 @@
 <style>
 #sea{position:fixed} /* deze pagina scrolt zelf */
 /* Proef: het TOEPer-spelscherm, met spelerskaarten, TOEP-knoppen en de grote knop als glas.
-   De lichtbreking tekent WebGL in #glas, op de echte golven uit #sea. Deze CSS legt alleen de tint,
+   De lichtbreking tekent glaslaag.js, op de echte golven uit #sea. Deze CSS legt alleen de tint,
    de glans en de schaduw erover. Alles hieronder geldt alleen als body.glas aan staat. */
-#glas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-body:not(.glas) #glas{display:none}
 
 /* Helder glas: bijna geen tint, één dunne lichtrand, een zachte schaduw. Kleur zit alleen in een vlakke
    waas (goud of rood), nooit in een verloop. Knoppen zijn capsules, tekst in Inter zonder spatiëring. */
@@ -57,7 +55,6 @@ body:not(.glas) #glas{display:none}
 </head>
 <body class="glas">
 <canvas id="sea" aria-hidden="true"></canvas>
-<canvas id="glas" aria-hidden="true"></canvas>
 <div id="app"></div>
 
 <script src="../kit.js"></script>
@@ -136,46 +133,9 @@ document.addEventListener('click', e => {
 render();
 B.sea.start();
 
-// ---------- glas: breking in WebGL ----------
-// Elk glazen element krijgt een lens op dezelfde plek. Elk beeldje lezen we de posities (ook tijdens
-// het indrukken), en minstens 30 keer per seconde nemen we de golven opnieuw over.
-// Subtiel: de breking zit in een smalle rand, het midden blijft rustig, nauwelijks kleurschifting.
-const LICHT = { curvature: 4, chroma: 0.03, specularWidth: 1, lightAngle: -135 };
-const OPTIEK = {
-  p:     { ...LICHT, refraction: 12, bezel: 0.3, specular: 0.4 },
-  klop:  { ...LICHT, refraction: 9, bezel: 0.5, specular: 0.5 },
-  big:   { ...LICHT, refraction: 14, bezel: 0.5, specular: 0.5, tint: [0.86, 0.68, 0.34, 0.9] },
-  knop:  { ...LICHT, refraction: 7, bezel: 0.55, specular: 0.45 },
-};
-const soortVan = el => el.classList.contains('p') ? 'p' : el.classList.contains('klop') ? 'klop' : el.classList.contains('big') ? 'big' : 'knop';
-let glas = null;
-try {
-  const { createZeeglas } = await import('../zeeglas.js');
-  glas = createZeeglas(document.getElementById('glas'), document.getElementById('sea'));
-} catch (err) {
-  document.body.classList.add('geen-webgl');
-  console.warn('Geen WebGL, matglas:', err);
-}
-
-if (glas) {
-  let sleutel = '', laatst = 0;
-  // Vorm op rustmaat (offsetWidth/Height), plek en grootte zoals nu op het scherm (met indrukken erbij).
-  const lees = () => [...app.querySelectorAll((document.body.classList.contains('vlak') ? '' : '.p, ') + '.klop, .big, .top .ic, .wasbtn, .endbtn')].map(el => {
-    const r = el.getBoundingClientRect();
-    const soort = soortVan(el);
-    const mw = el.offsetWidth, mh = el.offsetHeight;
-    const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, mw / 2, mh / 2);
-    return { ...OPTIEK[soort], x: r.left, y: r.top, width: r.width, height: r.height, mw, mh, radius };
-  });
-  (function teken(t) {
-    requestAnimationFrame(teken);
-    if (!document.body.classList.contains('glas')) return;
-    const lenzen = lees(), k = JSON.stringify(lenzen);
-    if (k === sleutel && t - laatst < 33) return; // golven: minstens 30 keer per seconde bijwerken
-    sleutel = k; laatst = t;
-    glas.render(lenzen);
-  })(performance.now());
-}
+// ---------- glas: breking in WebGL, zie glaslaag.js ----------
+const { startGlas } = await import('../glaslaag.js');
+startGlas({ kaart: { 'body:not(.vlak) .p': 'kaart', '.big': 'goud', '.klop, .top .ic, .wasbtn, .endbtn': 'knop' }, actief: () => document.body.classList.contains('glas') });
 
 // Beeldjes per seconde.
 let frames = 0, t0 = performance.now();

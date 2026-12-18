@@ -16,8 +16,8 @@ export function start() {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const licht = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; };
+  licht();
   scene.environmentIntensity = 0.55;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3550, 0.8));
   const key = new THREE.DirectionalLight(0xfff6ea, 2.2); key.position.set(-0.5, 0.8, 1); scene.add(key);
@@ -73,12 +73,21 @@ export function start() {
   const dice = [];
   const getDie = i => { while (dice.length <= i) { const g = makeDie(); scene.add(g); dice.push(g); } return dice[i]; };
 
-  /* ---------- elk frame: de CSS-steen volgen ---------- */
+  /* ---------- de CSS-steen volgen ----------
+     Zolang er iets beweegt elk beeldje, anders doen we niets. */
+  let wakker = 0;
+  const wek = () => { wakker = performance.now() + 600; };
+  for (const e of ['pointerdown', 'pointerup', 'transitionrun', 'animationstart', 'resize']) addEventListener(e, wek, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', wek);
+  new MutationObserver(wek).observe(document.getElementById('app'), { childList: true, subtree: true, attributes: true });
+  wek();
   const M = 130, Mx = 14;   // ruimte boven en onder voor de worp, opzij tot de schermrand
   let last = '', raf = 0;
+  canvas.addEventListener('webglcontextrestored', () => { licht(); last = ''; wek(); }); // de telefoon ruimt soms op als de app weg is
   const mtx = el => new DOMMatrix(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform);
   function frame() {
     raf = requestAnimationFrame(frame);
+    if (!window.BOEI.rolling && performance.now() > wakker) return;
     const table = document.querySelector('.dtable'), stage = table && table.querySelector('.dstage');
     if (!stage || document.hidden) { if (canvas.parentNode) canvas.remove(); last = ''; return; }
     if (canvas.parentNode !== table) { table.appendChild(canvas); last = ''; }
@@ -87,8 +96,8 @@ export function start() {
     const W = Math.round(tr.width + 2 * Mx), H = Math.round(tr.height + 2 * M);
     const zs = [...stage.querySelectorAll('.dz')];
     // Alleen tekenen als er iets veranderd is.
-    let sig = W + 'x' + H + '|' + Math.round(sr.left) + ',' + Math.round(sr.top);
-    const st = zs.map(z => { const toss = z.querySelector('.toss'), cube = z.querySelector('.cube'); const a = getComputedStyle(toss).transform, b = getComputedStyle(cube).transform, r = z.getBoundingClientRect(); const s = z.className + a + b + Math.round(r.left) + ',' + Math.round(r.top); sig += s; return { z, toss, cube, r, a, b }; });
+    let sig = W + 'x' + H;
+    const st = zs.map(z => { const toss = z.querySelector('.toss'), cube = z.querySelector('.cube'); const a = getComputedStyle(toss).transform, b = getComputedStyle(cube).transform, r = z.getBoundingClientRect(); const s = z.className + a + b + Math.round(r.left - tr.left) + ',' + Math.round(r.top - tr.top); sig += s; return { z, toss, cube, r, a, b }; });
     if (sig === last) return; last = sig;
     if (canvas.width !== W * renderer.getPixelRatio() || canvas.height !== H * renderer.getPixelRatio()) renderer.setSize(W, H, false);
     canvas.style.cssText = `position:absolute;left:${-Mx}px;top:${-M}px;width:${W}px;height:${H}px;pointer-events:none;z-index:2`;

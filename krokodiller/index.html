@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="../boei.css">
 <style>
 .top .wm{font-size:clamp(15px,4.6vw,19px);letter-spacing:.08em}
+@media (max-width:419px){.glas .top{gap:6px}.glas .top .ic.ic,.glas .top .ic.hubback{width:40px;height:40px}}
+@media (max-width:389px){.glas .top .ic.ic,.glas .top .ic.hubback{width:36px;height:36px}.top .wm{font-size:14px;letter-spacing:.02em}}
+@media (max-width:349px){.glas .top{gap:4px}:root .top .wm{font-size:12px;letter-spacing:0}}
 .glas .cover .wm{margin-top:0;font-size:clamp(36px,12vw,52px);letter-spacing:.015em}
 .crocslot{position:relative;width:100%;height:clamp(300px,50vh,460px);margin:2px 0 0}
 .cover .crocslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
@@ -51,8 +54,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.6.1';
+const VERSION = '0.7.0';
 const CHANGELOG = [
+  { v: '0.7.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Tanden per beurt: één, of zelf kiezen. Dan druk je er zoveel als je wilt, op één na, en geef je de beurt door.', 'Doorschuiven kent geen maximum van 3 meer: minstens zoveel als je voorganger.', 'Meldingen zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
   { v: '0.6.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.', 'Melden is weer rood.'] },
   { v: '0.6.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.', 'Fix: herladen net na een beet liet het spel vastlopen.'] },
   { v: '0.5.2', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
@@ -71,7 +75,6 @@ const CHANGELOG = [
 const KEY = 'boei-bijter-v1';
 const WM = '<span class="druk">KROKODILL</span><i>er</i>';
 const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13, beurt: 'een' });
-const MAXB = 3; // hoogstens zoveel tanden per beurt
 const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, beurt: 0, need: 1, log: [], hist: [], seq: 0, seen: '' });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, busy: false };
@@ -99,10 +102,10 @@ const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.bites]));
 function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
 function nextFrom(i) { const n = state.players.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (!state.players[j].out) return j; } return i; }
 function newRound() { state.N = R().tanden; state.bad = Math.floor(Math.random() * state.N); state.pressed = []; state.closed = false; state.beurt = 0; state.need = 1; if (croc) croc.setTeeth(state.N); }
-// Tanden per beurt: 'een' (zoals altijd), 'vrij' (1 tot 3) of 'door' (minstens zoveel als de vorige, tot 3).
+// Tanden per beurt: 'een', 'vrij' (zoveel als je wilt) of 'door' (minstens zoveel als de vorige). Altijd op één na: de laatste is voor de volgende.
 const meer = () => R().beurt !== 'een';
 const tandW = n => n === 1 ? 'tand' : 'tanden';
-function volgende() { state.need = R().beurt === 'door' ? Math.min(MAXB, Math.max(1, state.beurt)) : 1; state.beurt = 0; state.turn = nextFrom(state.turn); }
+function volgende() { state.need = R().beurt === 'door' ? Math.max(1, Math.min(left() - 1, state.beurt)) : 1; state.beurt = 0; state.turn = nextFrom(state.turn); }
 function startGame(names) {
   names = names || state.names.map((n, i) => n.trim() || 'Speler ' + (i + 1));
   pushUndo();
@@ -161,7 +164,7 @@ function tap(i) {
   } else {
     click(); buzz(12);
     state.beurt++;
-    if (!meer() || state.beurt >= MAXB) volgende();
+    if (!meer() || left() === 1) volgende();
     render(); if (croc) croc.press(i, false);
   }
 }
@@ -188,18 +191,18 @@ function viewSetup() {
 function opdracht() {
   if (!meer()) return 'druk een tand';
   const b = state.beurt, n = state.need;
-  if (b < n) return b ? `nog ${n - b} ${tandW(n - b)}` : n >= MAXB ? `druk ${MAXB} tanden` : `druk ${n} tot ${MAXB} tanden`;
-  return 'nog een, of klaar';
+  if (b < n) return b ? `nog ${n - b} ${tandW(n - b)}` : left() === 1 ? 'nog één tand' : n > 1 ? `druk minstens ${n} tanden` : 'druk zoveel tanden als je wilt';
+  return 'nog een, of geef de beurt door';
 }
-const beurtUitleg = () => R().beurt === 'vrij' ? 'Druk 1 tot 3 tanden en tik dan op Klaar.' : 'Druk minstens zoveel tanden als je voorganger, hoogstens 3, en tik dan op Klaar.';
-const beurtSeg = () => `<div class="set col"><span>Tanden per beurt</span>${B.seg('rule', R().beurt, [['een', 'Eén'], ['vrij', '1 tot 3'], ['door', 'Doorschuiven']], 'beurt')}</div>${meer() ? `<p class="secnote">${beurtUitleg()}</p>` : ''}`;
+const beurtUitleg = () => R().beurt === 'vrij' ? 'Druk zoveel tanden als je wilt, op één na. Geef dan de beurt door.' : 'Druk minstens zoveel tanden als je voorganger. Geef dan de beurt door.';
+const beurtSeg = () => `<div class="set col"><span>Tanden per beurt</span>${B.seg('rule', R().beurt, [['een', 'Eén'], ['vrij', 'Zelf kiezen'], ['door', 'Doorschuiven']], 'beurt')}${meer() ? `<small>${beurtUitleg()}</small>` : ''}</div>`;
 function viewGame() {
   const p = cur(), l = left();
   const tg = crocFail ? `<div class="tgrid" role="group" aria-label="Tanden">${Array.from({ length: state.N }, (_, i) => `<button data-act="tooth" data-i="${i}" ${state.pressed.includes(i) || state.closed ? 'disabled' : ''} aria-label="Tand ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
   return `<main class="spel schuif">${B.top(WM, undo.length)}
   <section style="position:relative">${slot()}${crocFail ? '' : '<span class="drag">Sleep om te draaien</span>'}</section>
   ${tg}
-  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div>${meer() && !state.closed ? `<button class="ghost" data-act="klaar" style="flex:none;padding-inline:20px" ${state.beurt >= state.need ? '' : 'disabled'}>Klaar</button>` : ''}</div>
+  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div></div>
   <dl class="strip">
     <div><dt class="lab">Ronde</dt><dd>${state.round}</dd></div>
     <div><dt class="lab">Tanden</dt><dd>${l}</dd></div>
@@ -210,7 +213,8 @@ function viewGame() {
     const sub = `${q.teeth} ${q.teeth === 1 ? 'tand' : 'tanden'} · ${R().straf === 'bak' ? `${q.bakken} ${q.bakken === 1 ? 'bak' : 'bakken'}` : `${q.sl} ${q.sl === 1 ? 'slok' : 'slokken'}`}`;
     return B.prow(q, { now: i === state.turn && !state.closed, tags, sub, num: q.bites, unit: 'gebeten' }); }).join('')}</ul>
   </main>
-  <footer class="bottom"><div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
+  <footer class="bottom">${meer() && !state.closed ? `<button class="big" data-act="klaar" ${state.beurt >= state.need ? '' : 'disabled'}>Geef de beurt door</button>` : ''}
+    <div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
 }
 function awards() {
   const ps = state.players, out = [];
@@ -259,7 +263,7 @@ function viewSheet() {
   }
   if (s.t === 'rules') {
     body = `<h3>Regels</h3><div class="rules">
-      <p>${rules.beurt === 'een' ? 'Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.' : rules.beurt === 'vrij' ? 'Om de beurt druk je <b>1 tot 3 tanden</b> van de krokodil omlaag. Tik erop, en tik op Klaar als je stopt.' : 'Om de beurt druk je tanden van de krokodil omlaag, hoogstens 3. Je moet er <b>minstens zoveel</b> drukken als je voorganger. Tik op Klaar als je stopt.'}</p>
+      <p>${rules.beurt === 'een' ? 'Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.' : rules.beurt === 'vrij' ? 'Om de beurt druk je <b>zoveel tanden als je wilt</b> van de krokodil omlaag, op één na. Tik erop, en geef dan de beurt door.' : 'Om de beurt druk je tanden van de krokodil omlaag, <b>minstens zoveel</b> als je voorganger. Geef dan de beurt door.'}</p>
       <p>Eén tand is fout. Raak je die, dan klapt de kaak dicht: je bent gebeten en drinkt <b>${strafTxt()}</b>.</p>
       <p>Daarna gaan alle tanden weer omhoog en kiest de krokodil stiekem een nieuwe foute tand. ${rules.begint === 'gebeten' ? 'Wie gebeten is, begint.' : 'De volgende begint.'}</p>
       <p>Sleep over de krokodil om hem te draaien.</p></div>`;
@@ -295,7 +299,7 @@ function viewOver() {
 function render() {
   document.documentElement.dataset.skin = 'boei';
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen);
-  $layer.innerHTML = viewSheet() + viewOver();
+  B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (ui.over ? ui.over.t || 'over' : ''));
   mountCroc();
   save();
 }

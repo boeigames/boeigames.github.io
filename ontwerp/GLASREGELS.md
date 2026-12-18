@@ -36,7 +36,7 @@ Apple zegt het zelf: "the content layer is the best opportunity to express your 
 
 ## Techniek (web, iPhone)
 
-- Echte breking alleen via WebGL op het golven-canvas (`zeeglas.js`). Safari tekent `backdrop-filter: url(#svg)` niet en geeft geen fout, dus die route valt af.
+- Echte breking alleen via WebGL (`zeeglas.js`): die tekent de golven zelf nog een keer, zodat er nooit een plaatje van het scherm gekopieerd wordt. Safari tekent `backdrop-filter: url(#svg)` niet en geeft geen fout, dus die route valt af.
 - Waar glas over gewone pagina-inhoud ligt: `backdrop-filter: blur() saturate()`. Dat werkt overal en is snel.
 - Een onderblad of dialoog ligt over de inhoud en is dus matglas (`.gblad` zonder `data-glas`), met `.gdim` erachter.
 - Glas laten vervagen mag via een ouder (masker op het scrollvak): het canvas van de breking zit in het element zelf. Glas met `backdrop-filter` ziet dan de golven niet.

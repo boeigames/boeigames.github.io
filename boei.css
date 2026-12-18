@@ -70,6 +70,9 @@ button{cursor:pointer;border:0;background:none}
 body.shake #app{animation:shake .42s}
 @keyframes shake{10%{transform:translate(-6px,3px) rotate(-.5deg)}30%{transform:translate(5px,-3px) rotate(.4deg)}50%{transform:translate(-3px,2px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
 
+[data-lens]{isolation:isolate} /* glazen element met zijn canvasje erin, zie glaslaag.js */
+[data-lens="los"]{position:relative}
+
 /* ---------- basisonderdelen: labels, avatars, knoppen, lijnen, woordmerk ---------- */
 .lab,h2{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--lab)}
 /* Speler als munt: gekleurd emaille met een dunne binnenring en een dikke rand, zoals de munt op het startscherm.
@@ -98,11 +101,11 @@ body.shake #app{animation:shake .42s}
 .cover svg{width:92px;height:92px;margin:8px 0 2px;rotate:-13deg;animation:swing 3s ease-in-out infinite alternate,bob 1.5s ease-in-out infinite alternate}
 @keyframes swing{from{rotate:-13deg}to{rotate:13deg}}
 @keyframes bob{from{translate:0 0}to{translate:0 -4px}}
-/* De boei met iets erin (B.embleem): ring, vracht, en de onderste helft van de ring er weer voor. --t houdt het deinen gelijk als het scherm opnieuw getekend wordt. */
+/* De boei met iets erin (B.embleem): ring, vracht, en de onderste helft van de ring er weer voor. */
 .embleem{position:relative;display:block;width:var(--maat,120px);height:var(--maat,120px)}
 .embleem>span{position:absolute;inset:0}
 .embleem .voor{clip-path:inset(50% 0 0)}
-.embleem svg,.nul svg{display:block;width:100%;height:100%;margin:0;overflow:visible;rotate:none;animation:deinen 6s ease-in-out infinite;animation-delay:var(--t,0s)}
+.embleem svg{display:block;width:100%;height:100%;margin:0;overflow:visible;rotate:none;animation:deinen 6s ease-in-out infinite}
 .embleem .vracht svg{animation-name:vracht}
 @keyframes deinen{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes vracht{0%,100%{transform:translateY(1.5%) rotate(2.5deg)}50%{transform:translateY(-2%) rotate(-2.5deg)}}
@@ -675,6 +678,16 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .tray .d2{width:28px;height:28px}
 .tray span{font-size:12px;color:var(--mut)}
 .tray b{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:22px}
+/* eigen stenen: zes vlakken om aan te tikken, met hoeveel er liggen */
+.tel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 14px}
+.tel button{position:relative;display:grid;place-items:center;height:84px;border-radius:20px;background:rgb(255 255 255 / .06);transition:transform .15s}
+.tel button:only-child{grid-column:2}
+.tel button:active{transform:scale(.95)}
+.tel button:disabled{opacity:.45}
+.tel .d2{width:52px;height:52px}
+.tel em{position:absolute;right:12px;top:10px;font-style:normal;font-weight:700;font-size:16px;line-height:1;color:var(--gold)}
+
+.tray button{display:block}
 .d2 rect{fill:#fbf8f1}.d2 circle{fill:#172844}.d2 .p1{fill:#8f2a2b}
 .ogrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:8px 14px 4px}
 .o{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:8px 4px;border-radius:4px;background:var(--card);border:1px solid var(--rule);color:var(--fg)}
@@ -685,9 +698,6 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .o.dbl{border-color:var(--gold)}
 .o.no b{color:var(--danger)}
 @supports (text-box: trim-both cap alphabetic){.o b,.o small{text-box:trim-both cap alphabetic}}
-.pad{display:flex;align-items:center;justify-content:center;gap:18px;padding:22px 0}
-.pad button{width:58px;height:58px;border-radius:50%;border:1px solid var(--rule);background:var(--panel);font-family:var(--mono);font-weight:700;font-size:26px}
-.pad output{min-width:110px;text-align:center;font-family:var(--mono);font-weight:700;font-size:64px;line-height:1}
 .deal{list-style:none;display:flex;flex-direction:column}
 .deal li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
 .deal .n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
@@ -891,7 +901,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .kop button{min-height:44px;margin:-14px -12px;padding:0 12px;font-family:var(--ui);color:var(--gold)}
 
 /* hero: boei, wordmark, en van het paspoort alleen nog het gouden lijntje met de rode ruit */
-.glas .cover{--maat:clamp(128px,20vh,176px);gap:0;margin:-20px 0 0;padding:0;border:0;outline:0}
+.glas .cover{--maat:clamp(128px,20vh,176px);gap:0;margin:-12px 0 0;padding:0;border:0;outline:0}
 .glas .cover .club{display:none}
 .glas .cover .wm{margin-top:18px;font-family:'Bodoni Moda',var(--display);font-weight:500;font-size:clamp(44px,14vw,60px);letter-spacing:.03em;color:var(--cream)}
 .glas .cover .wm{text-box:trim-both cap alphabetic}
@@ -900,13 +910,6 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .cover .short::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;background:#c4202b;transform:rotate(45deg)}
 .glas .cover p{order:2;margin-top:14px;font-size:15px;color:var(--zacht)}
 .glas .embleem{filter:drop-shadow(0 6px 14px rgb(0 0 0 / .3))}
-/* 30er: de boei is de nul */
-.glas .cover .wm:has(.nul){display:flex;align-items:center;gap:.05em;margin:64px 0 14px;font-size:clamp(88px,29vw,128px);letter-spacing:0}
-.glas .cover .wm:has(.nul)>:not(.nul){text-box:trim-both cap alphabetic}
-.wm .nul{position:relative;display:inline-block;width:.74em;height:.74em;width:1.06cap;height:1.06cap}
-.glas .nul{filter:drop-shadow(0 6px 14px rgb(0 0 0 / .3))}
-/* de 3 van Bodoni heeft te dikke bollen; die van Cormorant past bij de letters van BOEI */
-.wm .drie{font-family:var(--display);font-weight:700;font-size:1.12em;font-variant-numeric:lining-nums}
 /* binnenkomen: eerst de boei, dan de lijsten */
 .glas .binnen,.glas .binnen~:is(.block,.alpha,.groep,.verlies,.hall){animation:gz-zicht .45s ease-out backwards,gz-op .9s var(--speels) backwards}
 .glas .binnen~*{animation-delay:.12s!important}
@@ -948,7 +951,6 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .alpha b{font-size:15px;color:var(--gold)}
 .glas .melden{--vul:rgb(140 34 39 / .42)}
 .glas :is(.alpha,.melden) .tag{background:var(--rood-diep);color:#fff}
-
 
 /* limiet (TOEPer): de elf blijft de grote knop */
 .glas .groep.limiet{gap:10px;padding:10px}
@@ -1094,8 +1096,6 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .o.dbl{box-shadow:inset 0 0 0 1px rgb(232 200 140 / .5)}
 .glas .o.mex{background:var(--gold);color:var(--ink)}
 .glas .o.mex b{font-size:28px;font-weight:700;letter-spacing:.02em;text-indent:0;text-transform:none}
-.glas .pad button{border:0;background:rgb(255 255 255 / .08);font-weight:500}
-.glas .pad output{font-family:var(--display);font-size:72px}
 
 /* drie getallen naast elkaar */
 .glas .strip{border:0;margin-top:10px;margin-bottom:8px}
@@ -1119,7 +1119,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 /* in een onderblad: kopjes, getallen en rijen als rustige vlakken */
 .glas .sheet h3 em{font-style:italic;color:var(--gold)}
 .glas .sheet :is(h2,.lab){font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
-.glas .sheet h2{margin:6px 0 -6px}
+.glas .sheet h2{margin:12px 0 -4px}
+.glas .sheet .ghost{min-height:44px}
 .glas .sheet h2::first-letter{text-transform:uppercase}
 .glas .sheet :is(small,.secnote,.ver,.ver button){font-size:13px}
 .glas .sheet .sub{font-size:15px}
@@ -1206,9 +1207,35 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .bak .ghost{background:rgb(255 255 255 / .08);box-shadow:none}
 
 /* melding */
-.glas #toast{border-radius:999px;padding:11px 18px;background:rgb(28 46 80 / .82);color:var(--cream);font-family:var(--ui);font-weight:600;
-  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .22),0 8px 24px rgb(2 8 20 / .35)}
-.glas #toast.loud{border-radius:28px;font-family:var(--display);font-weight:600;color:var(--cream)}
+/* Crème op de golven, met een rode bies: een melding moet je van de andere kant van de tafel zien. */
+.glas #toast{border-radius:999px;padding:12px 20px;background:#f4efe2;color:#14233f;font-family:var(--ui);font-weight:600;font-size:15px;box-shadow:inset 0 0 0 2px #f4efe2,inset 0 0 0 3.5px #8c2227,0 10px 30px rgb(2 8 20 / .5)}
+.glas #toast.loud{padding:20px 28px;border-radius:28px;font-family:var(--display);font-style:normal;font-weight:700;font-size:26px}
+
+/* ---------- maatvoering ----------
+   Alles op een raster van 4. 16 tot de schermrand en tussen de delen van een scherm, 8 tussen kaarten en knoppen die bij
+   elkaar horen, 28 tussen de blokken van een menu, 20 inspring voor kopjes. Een onderdeel heeft zelf geen marge van boven
+   of onder: de afstand komt van het scherm (gap). Geldt voor alle thema's. */
+:root .top{gap:8px;padding-inline:16px;padding-bottom:0}
+:root .top .wm{margin-left:4px}
+:root .top .ic{flex:none}
+@media (max-width:389px){:root .top{gap:6px}:root .top .ic.ic{width:40px;height:40px}}
+@media (max-width:349px){:root .top{gap:4px}:root .top .ic.ic{width:36px;height:36px}:root .top .wm{margin-left:2px;padding-right:0;font-size:18px}}
+:root .stage{gap:20px;padding:16px}
+:root .shame{margin:0 16px 2px}
+:root .list{gap:8px;padding-inline:16px}
+:root .bottom{gap:8px;padding:8px 16px max(16px,env(safe-area-inset-bottom))}
+:root .foot2{gap:8px}
+:root .foot2 button{min-height:44px;padding-inline:14px}
+:root .spel{gap:16px}
+:root .spel .stage,:root .turnhead{padding-block:0}
+:root .turnhead{padding-inline:16px}
+:root :is(.dtable,.strip,.tel){margin:0 16px}
+:root .dstage{padding:32px 0 24px}
+:root .read{min-height:84px;padding:0} /* zo hoog als de uitslag, dan verspringt er niets als de stenen landen */
+:root .tray{margin:0 16px;padding-right:20px}
+:root .tel+.read{min-height:0}
+:root .ogrid{gap:8px;padding:0 16px}
+:root .spel .list{padding-block:0 8px}
 
 /* zonder WebGL of met het glas uit: matglas */
 :is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
