@@ -39,7 +39,8 @@ Apple zegt het zelf: "the content layer is the best opportunity to express your 
 - Echte breking alleen via WebGL op het golven-canvas (`zeeglas.js`). Safari tekent `backdrop-filter: url(#svg)` niet en geeft geen fout, dus die route valt af.
 - Waar glas over gewone pagina-inhoud ligt: `backdrop-filter: blur() saturate()`. Dat werkt overal en is snel.
 - Een onderblad of dialoog ligt over de inhoud en is dus matglas (`.gblad` zonder `data-glas`), met `.gdim` erachter.
-- Glas laten vervagen: vervaag het glazen element zelf, niet een ouder. Alleen dan vervaagt de breking mee.
+- Glas laten vervagen mag via een ouder (masker op het scrollvak): het canvas van de breking zit in het element zelf. Glas met `backdrop-filter` ziet dan de golven niet.
+- De balken van Safari worden effen zodra een `fixed` of `sticky` laag over de breedte tegen de rand ligt. Achter de balken staat alleen echte pagina-inhoud. Daarom steekt de pagina op de iPhone 200px buiten het scherm en scrolt alleen de inhoud (podium in `kit.js`).
 - Reken op 60 beelden per seconde, en op 30 in de energiebesparingsmodus.
 - `theme-color` doet in iOS 26 Safari niets meer: de kleur van de werkbalk komt van de achtergrond van `html` en `body`.
 - Trillen kan op de iPhone niet via de browser. Nooit op trillen leunen.

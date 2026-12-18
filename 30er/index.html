@@ -27,8 +27,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.7.3';
+const VERSION = '0.8.0';
 const CHANGELOG = [
+  { v: '0.8.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'De boei is nu de nul van 30er, op een nieuw beginscherm. Het eindscherm past daarbij.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.', 'Fix: herladen terwijl de uitslag van een beurt open stond, liet het spel vastlopen.'] },
   { v: '0.7.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '0.7.2', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
   { v: '0.7.1', d: '17 dec 2026', items: ['Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
@@ -46,17 +47,18 @@ const CHANGELOG = [
 ];
 const KEY = 'boei-31er-v1';
 const WM = '30<i>er</i>';
+const WM_BOEI = `3<span class="nul">${B.buoySvg()}</span><i>er</i>`; // op het voorblad is de boei de nul
 // Regels die nog open liggen staan als instelling: precies 10, hoe zwaar een mislukte duik telt, een maximum, de startwaarde bij sparen.
 const DEF = () => ({ doel: 31, duik: 10, tienTelt: true, factor: 2, max: 10, verplicht: true, start: 'waarde', basis: 30, dertigBak: true, eenGetal: true });
-const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), mode: 'app', sound: true, buzz: true, cur: 0, round: 1, t: null, log: [], hist: [], seq: 0, seen: '' });
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), mode: 'app', sound: true, buzz: true, cur: 0, round: 1, t: null, log: [], hist: [], seq: 0, seen: '' });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, roll: null, fresh: false };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
 /* ---------- opslag ---------- */
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-40) })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, over: ui.over, undo: undo.slice(-40) })); } catch (e) {} }
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
+  try { const d = JSON.parse(B.kleuren(localStorage.getItem(KEY)) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); if (!state.names.some(Boolean)) state.names = ['', '']; undo = Array.isArray(d.undo) ? d.undo : []; ui.over = d.over || null; } } catch (e) {}
   state.rules = Object.assign(DEF(), state.rules || {});
   if (state.hist && state.hist[0] && state.hist[0].sl) state.hist = state.hist.map(h => h.sl); // oud formaat
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
@@ -88,8 +90,7 @@ const mkPlayer = (name, i) => ({ id: 'p' + (++state.seq), name, color: B.COLORS[
 const newTurn = () => ({ phase: 'throw', kept: [], dice: [], sel: [], n: 0, lock: [], sp: null });
 const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.dr]));
 function startGame(names) {
-  names = names || state.names.map(n => n.trim()).filter(Boolean);
-  if (names.length < 2) { say('Minstens twee spelers.'); return; }
+  names = names || state.names.map((n, i) => n.trim() || 'Speler ' + (i + 1));
   pushUndo();
   state.seq = 0; state.players = names.map(mkPlayer);
   state.round = 1; state.cur = 0; state.log = []; state.screen = 'game';
@@ -164,12 +165,13 @@ function reveal() {
 const modeTog = () => B.tog2('mode', state.mode, 'app', 'eigen', 'App', 'Eigen', 'Stenen: ' + (state.mode === 'app' ? 'in de app' : 'eigen stenen'));
 
 function viewSetup() {
-  return `<main class="setup">${B.hubPill()}${B.alpha()}
-    ${B.cover(WM, '30er')}
+  return `<main class="setup schuif">${B.hubPill()}
+    ${B.cover(WM_BOEI, '30er', '')}
     ${B.names(state.names)}
-    <section class="block"><h2>Spel</h2><div class="set"><span>Stenen</span>${modeTog()}</div></section>
-    <button class="big" data-act="start">Spelen</button>
-  </main>`;
+    <section class="block"><h2>Spel</h2><div class="groep"><div class="set"><span>Stenen</span>${modeTog()}</div></div></section>
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="start">Spelen</button></footer>`;
 }
 
 function viewThrow() {
@@ -223,21 +225,22 @@ function eigenActs() { return state.t.phase === 'spare' ? `<button class="big" d
 function viewGame() {
   const t = state.t, p = cur(), spare = t.phase === 'spare', punch = ui.punch; ui.punch = false;
   const num = spare ? t.sp.total : sum(t.kept);
-  return `${B.top(WM, undo.length)}${B.alpha()}
+  return `<main class="spel schuif">${B.top(WM, undo.length)}
   <section class="stage">
     <div class="buoy ${punch ? 'punch' : ''}" style="--glow:${spare ? 14 : 0};--num:${spare ? 'var(--gold)' : 'var(--cream)'}" role="img" aria-label="${spare ? 'Gespaard' : 'Score'} ${num}">
       ${B.buoySvg()}<span class="hole"><span class="lbl">${spare ? 'Slokken' : 'Score'}</span><strong class="num">${num}</strong></span></div>
     <dl class="fields">
-      <div><dt class="lab">Ronde</dt><dd class="mono">${String(state.round).padStart(2, '0')}</dd></div>
+      <div><dt class="lab">Ronde</dt><dd class="mono">${state.round}</dd></div>
       <div><dt class="lab">${spare ? 'Sparen' : 'Doel'}</dt><dd class="mono">${spare ? t.sp.v + '-en' : R().doel + ' / ' + R().duik}</dd></div>
       <div><dt class="lab">Worp</dt><dd class="mono">${spare ? t.sp.n : t.n}</dd></div>
     </dl>
   </section>
-  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${spare ? 'spaart ' + t.sp.v + '-en' : 'aan de beurt'}</small></div>${modeTog()}</div>
+  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${spare ? 'spaart ' + t.sp.v + '-en' : 'aan de beurt'}</small></div>${modeTog()}</div>
   ${state.mode === 'eigen' ? viewEigen() : spare ? viewSpare() : viewThrow()}
   <ul class="list">${state.players.map(q => B.prow(q, { now: q.id === p.id, tags: (q.id === p.id ? '<em class="tag">beurt</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : ''), sub: `${q.ge} uitgedeeld${q.best ? ' · beste <b>' + q.best + '</b>' : ''}`, num: q.dr, unit: slok(q.dr) })).join('')}</ul>
+  </main>
   <footer class="bottom">${state.mode === 'eigen' ? eigenActs() : spare ? spareActs() : throwActs()}
-    <div class="foot2"><span style="flex:1"></span><button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div>
+    <div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div>
   </footer>`;
 }
 
@@ -253,19 +256,19 @@ function awards() {
   return out;
 }
 function viewEnd() {
-  const ps = state.players.slice().sort((a, b) => a.dr - b.dr), min = ps[0].dr, win = ps.filter(p => p.dr === min), aw = awards(), wn = andList(win.map(p => p.name));
-  return `<main class="over">${B.hubPill()}${B.alpha()}
-    <header class="hero"><span class="lab">Na ${state.round} ${state.round === 1 ? 'ronde' : 'rondes'}</span><h1><em>Spel</em> klaar</h1></header>
-    <section class="champ"><span class="cr">${B.ICON.crown}</span><span class="ct"><span class="lab">Minst gedronken</span><b style="font-size:${B.fs(wn, 34, 9)}px">${esc(wn)}</b><small>${min} ${slok(min)}</small></span></section>
-    <ol class="rank">${ps.map((p, i) => `<li class="${p.dr === min ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${p.dr === min ? '<em class="tag win">minst</em>' : ''}</span><span class="s">${p.dr}</span></li>`).join('')}</ol>
-    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${B.fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
-    <button class="big" data-act="rematch">Revanche</button>
-    <div class="grid2">
-      <button class="ghost" data-act="sheet" data-v="stand">Verloop</button>
-      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
-      <button class="ghost wide" data-act="new">Andere spelers</button>
+  const ps = state.players.slice().sort((a, b) => a.dr - b.dr), min = ps[0].dr;
+  return `<main class="over schuif">${B.hubPill()}
+    ${B.held({ num: min, lab: 'Minst gedronken', naam: andList(ps.filter(p => p.dr === min).map(p => p.name)), lead: `${min} ${slok(min)} na ${state.round} ${state.round === 1 ? 'ronde' : 'rondes'}` })}
+    ${B.stand(ps.map(p => [p, p.dr, p.dr === min]))}
+    ${B.awards(awards())}
+    <div class="groep">
+      ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
+      ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
-  </main>`;
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="rematch">Revanche</button></footer>`;
 }
 
 function viewSheet() {
@@ -344,9 +347,8 @@ function viewOver() {
 }
 
 function render() {
-  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame();
+  B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen);
   $layer.innerHTML = viewSheet() + viewOver();
-  if (ui.lastScreen !== state.screen) { ui.lastScreen = state.screen; window.scrollTo(0, 0); }
   ui.fresh = false;
   save();
   if (ui.roll) { const R0 = ui.roll; ui.roll = null; requestAnimationFrame(() => B.roll(R0.slots, R0.vals, R0.durs, reveal)); }
@@ -360,7 +362,7 @@ B.fbInit('30er', VERSION, fbCtx);
 const acts = {
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, '30er', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
-  'add-name'() { state.names.push(''); setTimeout(() => { const el = document.getElementById('name-' + (state.names.length - 1)); el && el.focus(); }); },
+  'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },
   'rm-name'(el) { state.names.splice(+el.dataset.i, 1); },
   mode(el) { state.mode = el.dataset.v; ui.own = null; ui.ownSp = null; },
   start() { B.audio(); startGame(); },

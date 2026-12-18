@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="../boei.css">
 <style>
 .top .wm{font-size:clamp(15px,4.6vw,19px);letter-spacing:.08em}
-.cover .wm{font-size:clamp(30px,10.5vw,44px);letter-spacing:.08em}
+.glas .cover .wm{margin-top:0;font-size:clamp(36px,12vw,52px);letter-spacing:.015em}
 .crocslot{position:relative;width:100%;height:clamp(300px,50vh,460px);margin:2px 0 0}
-.cover .crocslot{height:clamp(190px,30vh,250px);margin:6px 0 0}
+.cover .crocslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
 #croc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
 .crocwait{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut)}
 .crocslot.ready .crocwait{display:none}
@@ -51,8 +51,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.5.2';
+const VERSION = '0.6.0';
 const CHANGELOG = [
+  { v: '0.6.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.', 'Fix: herladen net na een beet liet het spel vastlopen.'] },
   { v: '0.5.2', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '0.5.1', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
   { v: '0.5.0', d: '17 dec 2026', items: ['Nieuwe instelling: tanden per beurt. Eén, vrij kiezen (1 tot 3), of doorschuiven: de volgende moet minstens zoveel tanden drukken als jij.', 'Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
@@ -70,15 +71,15 @@ const KEY = 'boei-bijter-v1';
 const WM = 'KROKODILL<i>er</i>';
 const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13, beurt: 'een' });
 const MAXB = 3; // hoogstens zoveel tanden per beurt
-const blank = () => ({ screen: 'setup', names: ['', '', '', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, beurt: 0, need: 1, log: [], hist: [], seq: 0, seen: '' });
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, beurt: 0, need: 1, log: [], hist: [], seq: 0, seen: '' });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, busy: false };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
 /* ---------- opslag ---------- */
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-40) })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, over: ui.over, undo: undo.slice(-40) })); } catch (e) {} }
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
+  try { const d = JSON.parse(B.kleuren(localStorage.getItem(KEY)) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); if (!state.names.some(Boolean)) state.names = ['', '']; undo = Array.isArray(d.undo) ? d.undo : []; ui.over = d.over || null; } } catch (e) {}
   state.rules = Object.assign(DEF(), state.rules || {});
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
 }
@@ -102,8 +103,7 @@ const meer = () => R().beurt !== 'een';
 const tandW = n => n === 1 ? 'tand' : 'tanden';
 function volgende() { state.need = R().beurt === 'door' ? Math.min(MAXB, Math.max(1, state.beurt)) : 1; state.beurt = 0; state.turn = nextFrom(state.turn); }
 function startGame(names) {
-  names = names || state.names.map(n => n.trim()).filter(Boolean);
-  if (names.length < 2) { say('Minstens twee spelers.'); return; }
+  names = names || state.names.map((n, i) => n.trim() || 'Speler ' + (i + 1));
   pushUndo();
   state.seq = 0; state.players = names.map(mkPlayer);
   state.round = 1; state.turn = 0; state.log = []; state.screen = 'game';
@@ -154,7 +154,7 @@ function tap(i) {
     if (R().straf === 'bak') p.bakken++; else p.sl += R().slok;
     log(`${p.name} wordt gebeten bij tand ${state.pressed.length}.`);
     ui.busy = true; click(); render();
-    const done = () => { ui.busy = false; ui.over = { id: p.id, name: p.name, n: state.pressed.length, q: ROAST[(state.round * 5 + p.name.length) % ROAST.length] }; render(); };
+    const done = () => { ui.busy = false; gebeten(); render(); };
     if (croc) croc.press(i, true, () => { chomp(); flash(); buzz([70, 40, 180]); }).then(done);
     else { chomp(); flash(); buzz([70, 40, 180]); setTimeout(done, 400); }
   } else {
@@ -164,6 +164,7 @@ function tap(i) {
     render(); if (croc) croc.press(i, false);
   }
 }
+const gebeten = () => { const p = cur(); ui.over = { id: p.id, name: p.name, n: state.pressed.length, q: ROAST[(state.round * 5 + p.name.length) % ROAST.length] }; };
 const ROAST = ['Verkeerde tand.', 'Hap.', 'Die zag je niet aankomen.', 'Hij had honger.', 'Tandarts is niks voor jou.', 'Volgende keer een andere tand.'];
 
 /* ---------- weergave ---------- */
@@ -171,16 +172,17 @@ const stafTog = () => B.tog2('straf', R().straf, 'bak', 'slok', 'Bak', 'Slok', '
 const slot = () => `<div class="crocslot${crocFail ? ' fail' : ''}" id="slot"><span class="crocwait">${crocFail ? 'De krokodil laadt niet. Gebruik de knoppen.' : 'Krokodil wakker maken…'}</span></div>`;
 
 function viewSetup() {
-  return `<main class="setup">${B.hubPill()}${B.alpha()}
+  return `<main class="setup schuif">${B.hubPill()}
     ${B.cover(WM, 'Krokodiller', slot())}
     ${B.names(state.names)}
-    <section class="block"><h2>Spel</h2>
+    <section class="block"><h2>Spel</h2><div class="groep">
       <div class="set"><span>Straf</span>${stafTog()}</div>
       ${R().straf === 'slok' ? B.step('rstep', 'slok', 'Slokken', R().slok, 1, 10) : ''}
       ${beurtSeg()}
-    </section>
-    <button class="big" data-act="start">Spelen</button>
-  </main>`;
+    </div></section>
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="start">Spelen</button></footer>`;
 }
 function opdracht() {
   if (!meer()) return 'druk een tand';
@@ -193,12 +195,12 @@ const beurtSeg = () => `<div class="set col"><span>Tanden per beurt</span>${B.se
 function viewGame() {
   const p = cur(), l = left();
   const tg = crocFail ? `<div class="tgrid" role="group" aria-label="Tanden">${Array.from({ length: state.N }, (_, i) => `<button data-act="tooth" data-i="${i}" ${state.pressed.includes(i) || state.closed ? 'disabled' : ''} aria-label="Tand ${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
-  return `${B.top(WM, undo.length)}${B.alpha()}
+  return `<main class="spel schuif">${B.top(WM, undo.length)}
   <section style="position:relative">${slot()}${crocFail ? '' : '<span class="drag">Sleep om te draaien</span>'}</section>
   ${tg}
-  <div class="turnhead"><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div>${meer() && !state.closed ? `<button class="ghost" data-act="klaar" style="flex:none;padding-inline:20px" ${state.beurt >= state.need ? '' : 'disabled'}>Klaar</button>` : ''}</div>
+  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div>${meer() && !state.closed ? `<button class="ghost" data-act="klaar" style="flex:none;padding-inline:20px" ${state.beurt >= state.need ? '' : 'disabled'}>Klaar</button>` : ''}</div>
   <dl class="strip">
-    <div><dt class="lab">Ronde</dt><dd>${String(state.round).padStart(2, '0')}</dd></div>
+    <div><dt class="lab">Ronde</dt><dd>${state.round}</dd></div>
     <div><dt class="lab">Tanden</dt><dd>${l}</dd></div>
     <div><dt class="lab">Kans</dt><dd class="chance">1 op ${l}</dd></div>
   </dl>
@@ -206,7 +208,8 @@ function viewGame() {
     const tags = (q.out ? '<em class="tag dim">gestopt</em>' : '');
     const sub = `${q.teeth} ${q.teeth === 1 ? 'tand' : 'tanden'} · ${R().straf === 'bak' ? `${q.bakken} ${q.bakken === 1 ? 'bak' : 'bakken'}` : `${q.sl} ${q.sl === 1 ? 'slok' : 'slokken'}`}`;
     return B.prow(q, { now: i === state.turn && !state.closed, tags, sub, num: q.bites, unit: 'gebeten' }); }).join('')}</ul>
-  <footer class="bottom"><div class="foot2"><span style="flex:1"></span><button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
+  </main>
+  <footer class="bottom"><div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
 }
 function awards() {
   const ps = state.players, out = [];
@@ -218,20 +221,19 @@ function awards() {
   return out;
 }
 function viewEnd() {
-  const ps = state.players.slice().sort((a, b) => a.bites - b.bites), min = ps[0].bites, win = ps.filter(p => p.bites === min), aw = awards(), wn = andList(win.map(p => p.name));
-  const rounds = state.round - 1;
-  return `<main class="over">${B.hubPill()}${B.alpha()}
-    <header class="hero"><span class="lab">Na ${rounds} ${rounds === 1 ? 'ronde' : 'rondes'}</span><h1><em>Spel</em> klaar</h1></header>
-    <section class="champ"><span class="cr">${B.ICON.crown}</span><span class="ct"><span class="lab">Minst gebeten</span><b style="font-size:${B.fs(wn, 34, 9)}px">${esc(wn)}</b><small>${min}× gebeten</small></span></section>
-    <ol class="rank">${ps.map((p, i) => `<li class="${p.bites === min ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${p.bites === min ? '<em class="tag win">minst</em>' : ''}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
-    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${B.fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
-    <button class="big" data-act="rematch">Revanche</button>
-    <div class="grid2">
-      <button class="ghost" data-act="sheet" data-v="stand">Verloop</button>
-      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
-      <button class="ghost wide" data-act="new">Andere spelers</button>
+  const ps = state.players.slice().sort((a, b) => a.bites - b.bites), min = ps[0].bites, rd = state.round - 1;
+  return `<main class="over schuif">${B.hubPill()}
+    ${B.held({ num: min, lab: 'Minst gebeten', naam: andList(ps.filter(p => p.bites === min).map(p => p.name)), lead: `${min}× gebeten na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })}
+    ${B.stand(ps.map(p => [p, p.bites, p.bites === min]))}
+    ${B.awards(awards())}
+    <div class="groep">
+      ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
+      ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
-  </main>`;
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="rematch">Revanche</button></footer>`;
 }
 function viewSheet() {
   const s = ui.sheet; if (!s) return '';
@@ -291,9 +293,8 @@ function viewOver() {
 
 function render() {
   document.documentElement.dataset.skin = 'boei';
-  $app.innerHTML = state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame();
+  B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen);
   $layer.innerHTML = viewSheet() + viewOver();
-  if (ui.lastScreen !== state.screen) { ui.lastScreen = state.screen; window.scrollTo(0, 0); }
   mountCroc();
   save();
 }
@@ -305,7 +306,7 @@ B.fbInit('Krokodiller', VERSION, fbCtx);
 const acts = {
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, 'Krokodiller', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
-  'add-name'() { state.names.push(''); setTimeout(() => { const el = document.getElementById('name-' + (state.names.length - 1)); el && el.focus(); }); },
+  'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },
   'rm-name'(el) { state.names.splice(+el.dataset.i, 1); },
   straf(el) { R().straf = el.dataset.v; },
   start() { B.audio(); startGame(); },
@@ -356,6 +357,7 @@ document.addEventListener('input', e => { const i = e.target.dataset && e.target
 
 B.sea.pauseWhen(() => !!ui.sheet || !!ui.over);
 load(); B.sea.start();
+if (state.screen === 'game' && state.closed && !ui.over) gebeten(); // herladen terwijl hij nog aan het happen was
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
 state.seen = VERSION;

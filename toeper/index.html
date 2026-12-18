@@ -27,11 +27,12 @@
 <script>
 (() => {
 'use strict';
-const COLORS = ['#c8a25a','#c8524a','#3f9a94','#5b8fd0','#e08a5f','#8fa04e','#9a85cf','#d67aa5'];
+const COLORS = window.BOEI.COLORS;
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
-const VERSION = '2.8.3';
+const VERSION = '2.9.0';
 const CHANGELOG = [
+  { v: '2.9.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Fix: een speler ver naar onderen slepen zet hem nu op de goede plek. En TOEPer werkt ook met de telefoon op zijn kant.'] },
   { v: '2.8.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '2.8.2', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
   { v: '2.8.1', d: '17 dec 2026', items: ['Op de iPhone-app vallen de knoppen bovenin niet meer onder de statusbalk (gemeld door Krokodil kanjer).', 'Het glas hapert niet meer als je snel scrolt: wat snel beweegt is even matglas.'] },
@@ -139,7 +140,7 @@ let state, undo = [];
 const ui = { sheet: null, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, shot: null, dl: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
 
 function blank() {
-  return { screen:'setup', names:['','','',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
+  return { screen:'setup', names:['',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
     sound:true, buzz:true, round:1, stake:1, dealer:null, lastToeper:null, roundToeps:0, log:[], history:[], over:null, seq:1 };
 }
 // Penalty per event: t is 'geen', 'bak' or 'spies', n how many.
@@ -159,7 +160,7 @@ const byId = id => state.players.find(p => p.id === id);
 const alive = () => state.players.filter(p => !p.out);
 const active = () => state.players.filter(p => !p.out && !p.folded);
 const isPover = p => !p.out && p.pts === state.limit - 1;
-const ini = n => (n.trim()[0] || '?').toUpperCase();
+const ini = window.BOEI.ini;
 const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1] : (a[0] || '');
 // Doing a toep yourself counts as going along: it adds to both your 'mee' and your total.
 const meeN = p => (p.mee || 0) + (p.toeps || 0);
@@ -276,7 +277,12 @@ function buoySvg(skin) {
   const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
 }
-const WM = 'TOEP<i>er</i>';
+const WM = 'TOEP<i>er</i>', kit = window.BOEI;
+// Op het voorblad: twee kaarten in de boei, een rug en de harten tien.
+const HART = 'M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z';
+const hoek = `<text x="-27" y="-40" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="20" letter-spacing="-1">10</text><path transform="translate(-27 -27) scale(.62)" d="${HART}"/>`;
+const VRACHT = '<g transform="translate(99 74) scale(1.04) translate(-99 -76)"><g transform="translate(84 70) rotate(-15)"><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#1d3358" stroke="#e3be6e" stroke-width="1.2"/><rect x="-33" y="-53" width="66" height="106" rx="6" fill="none" stroke="#e3be6e" stroke-width="1.6"/><circle r="15" fill="none" stroke="#e3be6e" stroke-width="5"/></g>'
+  + `<g transform="translate(110 72) rotate(10)"><rect x="-41" y="-57" width="78" height="118" rx="10" fill="#0a1424" opacity=".3"/><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#f7f2e6"/><g fill="#b3222c">${hoek}<g transform="rotate(180)">${hoek}</g><path transform="translate(0 2) scale(2.3)" d="${HART}"/></g></g></g>`;
 // Binnen BOEI Games staat TOEPer in de map toeper/: dan is er overal een weg terug naar het startscherm.
 const HUB = /\/toeper\//.test(location.pathname);
 const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
@@ -294,7 +300,8 @@ function toast(msg, ms, big) {
   $toast.textContent = msg; $toast.className = 'show' + (big ? ' loud' : '');
   clearTimeout(toast.t); toast.t = setTimeout(() => { $toast.className = ''; }, ms || 3000);
 }
-$toast.addEventListener('click', () => { clearTimeout(toast.t); $toast.className = ''; });
+// Tikken gaat door een melding heen, zodat hij nooit een knop blokkeert; hij verdwijnt er wel van.
+document.addEventListener('pointerdown', e => { const r = $toast.getBoundingClientRect(); if ($toast.className && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { clearTimeout(toast.t); $toast.className = ''; } });
 
 /* ---------- sound and buzz ---------- */
 let ac = null;
@@ -673,55 +680,38 @@ function tally(p) {
 
 function viewSetup() {
   const n = state.names.length;
-  return `<main class="setup">${hubPill()}
-    <header class="cover">
-      <span class="club">BOEI</span><span class="short"></span>
-      ${buoySvg()}
-      <h1 class="wm" aria-label="TOEPer">${WM}</h1>
-      <p>Scorebord voor toepen.</p>
-    </header>
+  return `<main class="setup schuif">${hubPill()}
+    ${kit.cover(WM, 'TOEPer', kit.embleem(VRACHT), 'Scorebord voor toepen.')}
     <section class="block">
-      <h2>Wie zit er aan tafel?</h2>
+      <div class="kop"><h2>Wie zit er aan tafel?</h2><button data-act="shuffle-names" aria-label="Stoelen husselen">Husselen</button></div>
       <ol class="names">${state.names.map((nm, i) => `
         <li><span class="av" style="--c:${COLORS[i % COLORS.length]}">${i + 1}</span>
         <input id="name-${i}" data-name="${i}" value="${esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}">
-        <button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${n <= 2 ? 'disabled style="opacity:.25"' : ''}>&times;</button></li>`).join('')}
+        <button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${n <= 2 ? 'disabled' : ''}>${kit.ICON.x}</button></li>`).join('')}
+        <li class="erbij"><button data-act="add-name" ${n >= MAXP ? 'disabled' : ''}>${kit.ICON.plus}<span>Speler erbij</span></button></li>
       </ol>
-      <div class="row">
-        <button class="ghost" data-act="add-name" ${n >= MAXP ? 'disabled' : ''}>+ Speler</button>
-        <button class="ghost" data-act="shuffle-names">Stoelen husselen</button>
-      </div>
     </section>
     <section class="block">
       <h2>Tot hoeveel strafpunten?</h2>
-      <button class="eleven ${state.limit === 11 ? 'on' : ''}" data-act="limit" data-v="11" aria-pressed="${state.limit === 11}"><b>11</b><span>strafpunten</span></button>
-      <div class="chips">
-        ${[10, 15, 20].map(v => `<button class="chip ${state.limit === v ? 'on' : ''}" data-act="limit" data-v="${v}">${v}</button>`).join('')}
-        <div class="step"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div>
+      <div class="groep limiet">
+        <button class="eleven ${state.limit === 11 ? 'on' : ''}" data-act="limit" data-v="11" aria-pressed="${state.limit === 11}"><b>11</b><span>strafpunten</span></button>
+        <div class="chips">
+          ${[10, 15, 20].map(v => `<button class="chip ${state.limit === v ? 'on' : ''}" data-act="limit" data-v="${v}" aria-pressed="${state.limit === v}">${v}</button>`).join('')}
+          <div class="step"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div>
+        </div>
       </div>
     </section>
     <section class="block">
-      <h2>Wanneer is het klaar?</h2>
-      <div class="seg">
-        <button class="${state.endMode === 'first' ? 'on' : ''}" data-act="mode" data-v="first">Eerste af verliest</button>
-        <button class="${state.endMode === 'last' ? 'on' : ''}" data-act="mode" data-v="last">Tot één over</button>
+      <h2>Spel</h2>
+      <div class="groep">
+        <div class="set col"><span>Wanneer is het klaar?</span>${kit.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}</div>
+        ${kit.rij('data-act="sheet" data-v="straf"', '', 'Straffen', `Af: ${strafTxt('af')} · Derde keer: ${strafTxt('derde')}`)}
+        <div class="set"><span>Thema</span>${kit.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema')}</div>
       </div>
     </section>
-    <section class="block">
-      <h2>Straffen</h2>
-      <button class="ghost" data-act="sheet" data-v="straf">Af: ${strafTxt('af')} · Derde keer: ${strafTxt('derde')}</button>
-    </section>
-    <section class="block">
-      <h2>Thema</h2>
-      <div class="seg">
-        <button class="${prefs.skin !== 'neutral' ? 'on' : ''}" data-act="skin" data-v="boei">BOEI</button>
-        <button class="${prefs.skin === 'neutral' ? 'on' : ''}" data-act="skin" data-v="neutral">Neutraal</button>
-      </div>
-    </section>
-    <button class="big" data-act="start">Delen maar</button>
     <p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Wat is er nieuw</button> · <button data-act="sheet" data-v="feedback">Bug of idee melden</button></p>
-    <div class="wave"></div>
-  </main>`;
+  </main>
+  <footer class="gaan"><button class="big" data-act="start">Delen maar</button></footer>`;
 }
 
 function viewGame() {
@@ -742,7 +732,7 @@ function viewGame() {
       <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong></span>
     </button>
     <dl class="fields">
-      <div><dt class="lab">Ronde</dt><dd class="mono">${String(state.round).padStart(2, '0')}</dd></div>
+      <div><dt class="lab">Ronde</dt><dd class="mono">${state.round}</dd></div>
       <div><dt class="lab">Deelt</dt><dd style="font-size:${fs(dealer ? dealer.name : '', 23)}px">${dealer ? esc(dealer.name) : ''}</dd></div>
       ${lastT ? `<div><dt class="lab">Toepte net</dt><dd class="sm" style="font-size:${fs(lastT.name, 17, 13)}px">${esc(lastT.name)}</dd></div>` : ''}
     </dl>
@@ -795,27 +785,21 @@ function winners() {
   return al.filter(p => p.pts === min);
 }
 function viewOver() {
-  const h = headline(), r = ranking(), aw = awards(), ks = kleineSpeler(), rj = rijm(), wn = winners(), wIds = wn.map(p => p.id);
-  const crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>';
-  const champ = wn.length && state.over.mode !== 'last' ? `<section class="champ"><span class="cr">${crown}</span><span class="ct"><span class="lab">${wn.length > 1 ? 'Winnaars' : 'Winnaar'}</span><b style="font-size:${fs(andList(wn.map(p => p.name)), 34, 9)}px">${esc(andList(wn.map(p => p.name)))}</b><small>Minste strafpunten: ${wn[0].pts}</small></span></section>` : '';
-  return `<main class="over">${hubPill()}
-    <header class="hero"><span class="lab">${esc(h.kick)}</span>
-      <h1 style="font-size:calc(clamp(40px,12.5vw,66px) * ${Math.min(1, 9.5 / chunk(h.em))})"><em>${esc(h.em)}</em> ${h.rest}</h1>
-      ${h.lead ? `<p class="lead">${h.lead}</p>` : ''}</header>
-    ${champ}
-    ${rj ? `<blockquote class="rijm"><span class="lab">Rijmpje voor de verliezer</span>${rj.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>` : ''}
+  const h = headline(), ks = kleineSpeler(), rj = rijm(), wn = winners(), wIds = wn.map(p => p.id), rd = state.round, eerste = state.over.mode !== 'last';
+  return `<main class="over schuif">${hubPill()}
+    ${wn.length ? kit.held({ num: wn[0].pts, lab: wn.length > 1 ? 'Winnaars' : 'Winnaar', naam: andList(wn.map(p => p.name)), lead: `${pt(wn[0].pts)} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` }) : ''}
+    ${rj || eerste || !wn.length ? `<section class="verlies"><span class="lab">${esc(eerste || !wn.length ? h.kick : h.lead ? 'Straf' : 'De rest')}</span>${eerste || !wn.length ? `<b>${esc(h.em)} ${h.rest}</b>` : ''}${h.lead ? `<p>${h.lead}</p>` : ''}${rj ? `<blockquote class="rijm">${rj.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>` : ''}</section>` : ''}
+    ${kit.stand(ranking().map(p => [p, p.pts, wIds.includes(p.id), p.out ? '<em class="tag warn">af</em>' : '', p.out ? 'dead' : '']))}
     ${ks ? `<section class="hall paper"><span class="stamp">Kleine<br>speler</span><span class="lab">Kleine speler van de avond</span><b style="font-size:${fs(ks.name, 40, 8)}px">${esc(ks.name)}</b><span class="txt">${meeTxt(ks)} (${meePct(ks)}%).${strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''}</span><q>${esc(roastFor(ks))}</q></section>` : ''}
-    <ol class="rank">${r.map((p, i) => `<li class="${p.out ? 'dead' : ''} ${wIds.includes(p.id) ? 'won' : ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(ini(p.name))}</span><span class="n">${esc(p.name)}${wIds.includes(p.id) ? '<em class="tag win">winnaar</em>' : ''}${p.out ? '<em class="tag warn">af</em>' : ''}</span><span class="s">${p.pts}</span></li>`).join('')}</ol>
-    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="font-size:${fs(a[1], 21, 7.5)}px">${esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div>` : ''}
-    <button class="big" data-act="export">Deel als afbeelding</button>
-    <div class="grid2">
-      <button class="ghost" data-act="rematch">Revanche</button>
-      <button class="ghost" data-act="sheet" data-v="stats">Verloop</button>
-      <button class="ghost" data-act="undo" ${undo.length ? '' : 'disabled'}>Ongedaan maken</button>
-      <button class="ghost" data-act="new-game">Andere spelers</button>
+    ${kit.awards(awards())}
+    <div class="groep">
+      ${kit.rij('data-act="rematch"', kit.ICON.flag, 'Revanche')}
+      ${kit.rij('data-act="sheet" data-v="stats"', kit.ICON.stats, 'Verloop')}
+      ${kit.rij('data-act="new-game"', kit.ICON.spelers, 'Andere spelers')}
+      ${kit.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, kit.ICON.undo, 'Ongedaan maken')}
     </div>
-    <div class="wave"></div>
-  </main>`;
+  </main>
+  <footer class="gaan"><button class="big" data-act="export">Deel als afbeelding</button></footer>`;
 }
 
 function barChart() {
@@ -851,25 +835,25 @@ function pieChart() {
       if (f >= .07) {
         const lr = f >= .9999 ? 0 : f > .3 ? 44 : 50, lx = cx + lr * Math.cos(mid), ly = cy + lr * Math.sin(mid);
         const room = f >= .9999 ? 120 : Math.min(70, 2 * lr * Math.sin(Math.min(Math.PI / 2, f * Math.PI)) + 8), fz = Math.max(7, Math.min(11, room / Math.max(1, p.name.length * .6)));
-        labels += `<g class="plb" style="paint-order:stroke;stroke:#fbf8f0;stroke-width:2.6px;stroke-linejoin:round"><text x="${lx.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="middle" fill="#14233f" font-size="${fz.toFixed(1)}" font-weight="700" font-family="Inter, system-ui, sans-serif">${esc(p.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="#14233f" font-size="9" font-weight="700" font-family="'Courier Prime', monospace">${p.pts} · ${Math.round(100 * f)}%</text></g>`;
+        labels += `<g class="plb" style="paint-order:stroke;stroke:rgb(8 18 36 / .4);stroke-width:2px;stroke-linejoin:round"><text x="${lx.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="middle" fill="#fbf6ea" font-size="${fz.toFixed(1)}" font-weight="700">${esc(p.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" class="num" text-anchor="middle" fill="#fbf6ea" font-size="9" font-weight="600">${p.pts} · ${Math.round(100 * f)}%</text></g>`;
       }
       a = a2;
     });
   }
   const legend = tot ? `<ul class="pieleg">${ps.slice().sort((x, y) => y.pts - x.pts).map(p => `<li style="--c:${p.color}"><span class="dot"></span><span class="pn">${esc(p.name)}</span><span class="pv">${p.pts} <small>${Math.round(100 * p.pts / tot)}%</small></span></li>`).join('')}</ul>` : '';
-  return `<figure class="pie"><svg viewBox="0 0 240 240" role="img" aria-label="Verdeling van alle strafpunten over de spelers">${ring}<g class="slices">${slices}</g>${labels}${tot ? '' : `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#9eabc2" font-size="13" font-family="Inter, system-ui, sans-serif">Nog geen punten</text>`}</svg>
+  return `<figure class="pie"><svg viewBox="0 0 240 240" role="img" aria-label="Verdeling van alle strafpunten over de spelers">${ring}<g class="slices">${slices}</g>${labels}${tot ? '' : `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#9eabc2" font-size="13">Nog geen punten</text>`}</svg>
     <figcaption class="sub" style="margin:0">${tot} strafpunten in totaal.</figcaption></figure>${legend}`;
 }
 function chart() {
   const h = state.history; if (h.length < 2) return '<p class="sub" style="margin:0">Nog geen ronde gespeeld.</p>';
-  const C = TH(), lim = state.limit, W = 340, H = 214, L = 24, R = 104, T = 12, B = 24, n = h.length;
+  const C = { navy: 'var(--fg)', cream: 'var(--cream)', red: 'var(--danger)', mut: 'var(--mut)', grid: 'var(--rule)' }, lim = state.limit, W = 340, H = 214, L = 24, R = 104, T = 12, B = 24, n = h.length;
   const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (1 - Math.min(v, lim) / lim) * (H - T - B);
   const last = h[n - 1];
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop van de strafpunten per ronde, met de naam van elke speler aan het eind van zijn lijn"><defs>`;
-  state.players.forEach((p, i) => { s += `<linearGradient id="ga${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.color}" stop-opacity=".15"/><stop offset="1" stop-color="${p.color}" stop-opacity="0"/></linearGradient>`; });
+  state.players.forEach((p, i) => { s += `<linearGradient id="ga${i}" style="--c:${p.color}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2)" stop-opacity=".15"/><stop offset="1" stop-color="var(--c2)" stop-opacity="0"/></linearGradient>`; });
   s += '</defs>';
   // armoede zone just under the limit
-  if (state.armoede) s += `<rect x="${L}" y="${y(lim)}" width="${W - L - R}" height="${y(lim - 1) - y(lim)}" fill="${C.red}" opacity=".1"/><text x="${L + 4}" y="${y(lim - 1) - 2.5}" fill="${C.red}" font-size="7.5" letter-spacing=".12em" opacity=".8">ARMOEDE</text>`;
+  if (state.armoede) s += `<rect x="${L}" y="${y(lim)}" width="${W - L - R}" height="${y(lim - 1) - y(lim)}" fill="${C.red}" opacity=".1"/><text x="${L + 4}" y="${y(lim - 1) - 2.5}" fill="${C.red}" font-size="9" opacity=".9">Armoede</text>`;
   for (let t = 0; t < lim; t += 5) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grid}" stroke-dasharray="${t ? '2 3' : ''}"/><text class="num" x="${L - 6}" y="${y(t) + 3}" text-anchor="end" fill="${C.mut}" font-size="9">${t}</text>`;
   s += `<line x1="${L}" x2="${W - R}" y1="${y(lim)}" y2="${y(lim)}" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="5 4"/><text class="num" x="${L - 6}" y="${y(lim) + 3}" text-anchor="end" fill="${C.red}" font-size="9">${lim}</text>`;
   const step = Math.ceil(n / 9);
@@ -880,8 +864,8 @@ function chart() {
     const d = pts.map((q, j) => (j ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
     const dl = (k * .12).toFixed(2) + 's';
     s += `<path class="ar" style="--d:${dl}" d="${d} L${pts[n - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)}Z" fill="url(#ga${i})"/>`;
-    s += `<path class="ln" style="--d:${dl}" pathLength="1" stroke-dasharray="1" d="${d}" fill="none" stroke="${p.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (n <= 16) pts.slice(1, -1).forEach(q => { s += `<circle class="lb" style="--d:${dl}" cx="${q[0]}" cy="${q[1]}" r="1.9" fill="${p.color}"/>`; });
+    s += `<path class="ln" style="--d:${dl};--c:${p.color}" pathLength="1" stroke-dasharray="1" d="${d}" fill="none" stroke="var(--c2)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n <= 16) pts.slice(1, -1).forEach(q => { s += `<circle class="lb" style="--d:${dl};--c:${p.color}" cx="${q[0]}" cy="${q[1]}" r="1.9" fill="var(--c2)"/>`; });
   });
   // names at the end of each line, pushed apart so they never overlap
   const ends = order.map(o => ({ p: o.p, v: o.v, y0: y(o.v), y: y(o.v) })).sort((a, b) => a.y0 - b.y0);
@@ -890,9 +874,9 @@ function chart() {
   const xe = x(n - 1), tx = xe + 14, maxW = W - tx - 18;
   ends.forEach((e, k) => {
     const fz = Math.min(10, maxW / Math.max(1, e.p.name.length * .58));
-    s += `<g class="lb" style="--d:${(.8 + k * .05).toFixed(2)}s">`;
-    if (Math.abs(e.y - e.y0) > 1) s += `<path d="M${xe + 5} ${e.y0} L${xe + 10} ${e.y}" stroke="${e.p.color}" stroke-width="1.2" fill="none"/>`;
-    s += `<circle cx="${xe}" cy="${e.y0}" r="4.6" fill="${e.p.color}" stroke="${C.cream}" stroke-width="2"/>`;
+    s += `<g class="lb" style="--d:${(.8 + k * .05).toFixed(2)}s;--c:${e.p.color}">`;
+    if (Math.abs(e.y - e.y0) > 1) s += `<path d="M${xe + 5} ${e.y0} L${xe + 10} ${e.y}" stroke="var(--c2)" stroke-width="1.2" fill="none"/>`;
+    s += `<circle cx="${xe}" cy="${e.y0}" r="4.6" fill="var(--c2)" stroke="${C.cream}" stroke-width="2"/>`;
     s += `<text x="${tx}" y="${e.y + 3.5}" fill="${C.navy}" font-size="${fz.toFixed(1)}">${esc(e.p.name)}</text><text class="num" x="${W - 2}" y="${e.y + 3.5}" text-anchor="end" fill="${e.p.out ? C.red : C.navy}" font-size="10">${e.v}</text></g>`;
   });
   return s + '</svg>';
@@ -1076,26 +1060,15 @@ function viewSheet() {
   if (s.type === 'settings') {
     const sw = (k, label, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!state[k]}" data-act="switch" data-k="${k}" aria-label="${label}"></button></div>`;
     body = `<h3>Instellingen</h3>
-      <div class="set"><span>Thema</span></div>
-      <div class="seg">
-        <button class="${prefs.skin !== 'neutral' ? 'on' : ''}" data-act="skin" data-v="boei">BOEI</button>
-        <button class="${prefs.skin === 'neutral' ? 'on' : ''}" data-act="skin" data-v="neutral">Neutraal</button>
-      </div>
+      <div class="set"><span>Thema</span>${kit.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema')}</div>
       <div class="grid2"><button class="ghost" data-act="sheet" data-v="order">Volgorde</button><button class="ghost" data-act="sheet" data-v="straf">Straffen</button></div>
       <div class="set"><span>Limiet<small>Bij dit aantal strafpunten ben je af</small></span>
         <div class="step" style="margin:0"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div></div>
-      <div class="seg">
-        <button class="${state.endMode === 'first' ? 'on' : ''}" data-act="mode" data-v="first">Eerste af verliest</button>
-        <button class="${state.endMode === 'last' ? 'on' : ''}" data-act="mode" data-v="last">Tot één over</button>
-      </div>
+      ${kit.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}
       ${sw('armoede', 'Armoede', 'Op 1 punt onder de limiet: een ronde om 2, die speler mag niet toepen, iedereen mag passen of voor 1 punt nieuwe kaarten nemen')}
       ${state.armoede ? sw('armNieuw', 'Nieuwe kaarten bij armoede', 'Huisregel: wie meegaat mag voor 1 punt nieuwe kaarten nemen') : ''}
       ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
-      <div class="set"><span>Wie deelt</span></div>
-      <div class="seg">
-        <button class="${state.deelt !== 'klok' ? 'on' : ''}" data-act="deelt" data-v="winnaar">Winnaar</button>
-        <button class="${state.deelt === 'klok' ? 'on' : ''}" data-act="deelt" data-v="klok">Met de klok</button>
-      </div>
+      <div class="set col"><span>Wie deelt</span>${kit.seg('deelt', state.deelt === 'klok' ? 'klok' : 'winnaar', [['winnaar', 'Winnaar'], ['klok', 'Met de klok']])}</div>
       ${sw('boerDubbel', 'Boer op het laatst is dubbel', 'Laatste slag met een boer: de rest krijgt dubbele strafpunten')}
       ${sw('wasKnop', 'Vuile was-knop', 'Op het hoofdscherm')}
       ${sw('sound', 'Geluid', 'Klop op tafel bij elke toep')}
@@ -1168,7 +1141,7 @@ function viewSheet() {
           <textarea id="fb-text" maxlength="1500" placeholder="${f.type === 'bug' ? 'Bijvoorbeeld: bij armoede kreeg Joris een punt te veel.' : 'Bijvoorbeeld: een eretitel voor wie de meeste bakken trekt.'}">${esc(f.text)}</textarea></label>
         <label><span class="lab">Je naam</span><input id="fb-name" maxlength="30" autocomplete="off" placeholder="Mag leeg blijven" value="${esc(f.name)}"></label>
         ${done}
-        ${ui.db ? `<button class="big" data-act="fb-send" ${ready ? '' : 'disabled'}>Versturen</button>` : `<a class="big" id="fb-wa" data-act="fb-wa" href="${waLink()}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none" aria-disabled="${!ready}">${/tally\.so/.test(FEEDBACK_URL) ? 'Versturen' : 'Stuur via WhatsApp'}</a>`}
+        ${ui.db ? `<button class="big" data-act="fb-send" ${ready ? '' : 'disabled'}>Versturen</button>` : `<a class="big" id="fb-wa" data-act="fb-wa" href="${waLink()}" target="_blank" rel="noopener" aria-disabled="${!ready}">${/tally\.so/.test(FEEDBACK_URL) ? 'Versturen' : 'Stuur via WhatsApp'}</a>`}
         <button class="ghost" data-act="fb-copy" id="fb-copybtn" ${ready ? '' : 'disabled'}>Kopieer tekst</button>
         <p class="hint" id="fb-hint" ${ready ? 'hidden' : ''}>Eerst iets invullen.</p>
       </div>
@@ -1549,7 +1522,7 @@ function resultText() {
 
 /* ---------- events ---------- */
 const acts = {
-  'add-name'() { if (state.names.length < MAXP) state.names.push(''); },
+  'add-name'() { if (state.names.length < MAXP) { state.names.push(''); setTimeout(() => window.BOEI.naar(document.getElementById('name-' + (state.names.length - 1)))); } },
   'rm-name'(el) { if (state.names.length > 2) state.names.splice(+el.dataset.i, 1); },
   'move'(el) {
     const ps = state.players, i = ps.findIndex(p => p.id === el.dataset.id), j = i + (+el.dataset.d);
@@ -1678,13 +1651,14 @@ function dragStart() {
   const idx = rows.indexOf(el); if (idx < 0) { press = null; return; }
   const pitch = rows.length > 1 ? rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top : el.offsetHeight + 7;
   drag = { el, rows, idx, to: idx, pitch, y0: press.y, list: $app.querySelector('.list') };
+  drag.s0 = drag.list.scrollTop;
   el.classList.remove('holding'); el.classList.add('dragging');
   rows.forEach(r => { if (r !== el) r.classList.add('shift'); });
   document.body.classList.add('reorder');
   buzz(25); sfx.tick();
 }
 function dragMove(y) {
-  const d = drag, dy = y - d.y0;
+  const d = drag, dy = Math.max(-(d.idx + .3) * d.pitch, Math.min((d.rows.length - .7 - d.idx) * d.pitch, y - d.y0 + d.list.scrollTop - d.s0));
   d.el.style.transform = `translateY(${dy}px) scale(1.03)`;
   const to = Math.max(0, Math.min(d.rows.length - 1, d.idx + Math.round(dy / d.pitch)));
   if (to !== d.to) { d.to = to; buzz(8); }
@@ -1753,9 +1727,6 @@ document.addEventListener('keydown', e => {
   if (e.target.id === 'add-player') { acts['add-player'](); render(); }
   if (e.target.id === 'add-name') { if (acts['add-go']() !== false) render(); }
   if (e.target.id === 'rename') { const b = $layer.querySelector('[data-act="rename"]'); if (b) b.click(); }
-  if (e.target.dataset && e.target.dataset.name != null) {
-    const next = document.getElementById('name-' + (+e.target.dataset.name + 1)); if (next) next.focus();
-  }
 });
 
 /* ---------- confetti ---------- */
@@ -1823,8 +1794,8 @@ function applySkin() {
 setTimeout(liningFont, 2500);
 function start(data) {
   let saved = data && data.state ? data : null;
-  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; } }
-  state = Object.assign(blank(), saved && saved.state ? saved.state : {});
+  if (!saved) { try { saved = JSON.parse(window.BOEI.kleuren(localStorage.getItem(KEY)) || 'null'); } catch (e) { saved = null; } }
+  state = Object.assign(blank(), saved && saved.state ? saved.state : {}); if (!state.names.some(Boolean)) state.names = ['', ''];
   undo = saved && Array.isArray(saved.undo) ? saved.undo : [];
   if (!state.straf) { state.straf = defaultStraf(); if (state.bakRegel === false) state.straf.derde.t = 'geen'; if (state.elfBak === false) state.straf.elf.t = 'geen'; }
   if (saved && saved.prefs && saved.prefs.skin) prefs.skin = saved.prefs.skin;

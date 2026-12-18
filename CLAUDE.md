@@ -6,6 +6,7 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 - BOEI-huisstijl: navy, cream, goud, rood; seigaiha-golven; reddingsboei. Gebaseerd op het BOEI-reispaspoort.
 - Eén stijl voor alles: `boei.css` en `kit.js` (`window.BOEI`) zijn de bron, alle spellen laden ze. Eerst daar kijken. In de `<style>` van een spel alleen wat echt bij dat spel hoort (zoals het Mexico-thema).
 - De BOEI-stijl is Liquid Glass: glas op de golven, alleen in het BOEI-thema (`html.glas`). Regels in `ontwerp/GLASREGELS.md`. Welke onderdelen echte breking krijgen staat in `kit.js` (`GLAS_KAART`); de breking zelf in `glaslaag.js` en `zeeglas.js`. Nooit glas op glas; menu's (sheets) zijn matglas.
+- De pagina zelf scrolt nooit: alleen de inhoud (`.schuif`, `.list`) scrolt, over stilstaande golven. Nergens een effen vlak over de golven: inhoud vervaagt met een masker. Geen `fixed` of `sticky` laag over de volle breedte tegen de schermrand: daar maakt Safari op de iPhone de balken effen van. Zie het podium in `kit.js`.
 - Regels in `boei.css` die maar voor één soort spel gelden, afschermen (bijvoorbeeld `:where(.dg)` voor de dobbelspellen), zodat ze de andere spellen niet raken.
 - Tekst in het Nederlands: nuchter, kort, niet cringe. Geen em-dashes. Altijd "een bak", "een spies".
 

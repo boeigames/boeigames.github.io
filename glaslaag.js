@@ -21,6 +21,8 @@
    Vervagen: de opacity van het glazen element zelf telt mee, die van een ouder niet. Laat dus het element zelf vervagen. */
 import { createZeeglas } from './zeeglas.js';
 
+const BALK = 120; // zo ver buiten het venster kan iets nog te zien zijn, achter de balken van Safari
+
 // Subtiel: breking in een smalle rand, het midden rustig, nauwelijks kleurschifting. Groter glas breekt meer.
 const LICHT = { curvature: 4, chroma: 0.03, specularWidth: 1, lightAngle: -135 };
 export const SOORTEN = {
@@ -85,13 +87,13 @@ export function startGlas({ bron = document.getElementById('sea'), kaart = {}, b
   const maat = new WeakMap(); // element -> rustmaat en hoekstraal, opnieuw gelezen als maat of class verandert
   function lees() {
     const lenzen = [], alle = new Set();
-    const z = bron.getBoundingClientRect(); // de golven scrollen mee met de pagina: lenzen in hun coördinaten
+    const z = bron.getBoundingClientRect(); // op de iPhone steken de golven buiten het scherm: lenzen in hun coördinaten
     for (const el of document.querySelectorAll(zoek)) {
       const optiek = SOORTEN[soortVan(el)];
       if (!optiek) continue;
       alle.add(el);
       const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      if (r.width < 1 || r.bottom < -BALK || r.top > innerHeight + BALK || r.right < 0 || r.left > innerWidth) continue;
       if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const cs = getComputedStyle(el);
       const mw = el.offsetWidth, mh = el.offsetHeight;

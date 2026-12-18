@@ -1,5 +1,21 @@
 # Changelog
 
+## Startscherm 0.14.0, TOEPer 2.9.0, Mexxer 0.9.0, 30er 0.8.0, Krokodiller 0.6.0 (18 december 2026)
+- Golven als stilstaande achtergrond. De pagina zelf scrolt nergens meer, alleen de inhoud (`.schuif`, `.list`) glijdt over de golven.
+  - Op de iPhone steekt de pagina aan beide kanten 200px buiten het scherm en staat ze vast in het midden (podium in `kit.js`). Zo liggen de golven ook achter de balken van Safari, hoe je ook scrolt.
+  - De vaste knoppen onderin liggen buiten het scrollvak. De inhoud vervaagt met een masker, dus nergens een effen vlak over de golven.
+- Fix: in de app op het beginscherm was "BOEI Games" op het begin- en eindscherm niet te bereiken onder de klok.
+- Nieuwe begin- en eindschermen in één stijl voor alle spellen: groot wordmark, gegroepeerde instellingen en stand, één gouden knop. Bij 30er is de boei de nul.
+- Elk spel begint met twee spelers. Lege namen worden Speler 1, Speler 2, en zo verder.
+- Nieuwe spelersmunten: tien heldere kleuren, gelijk in alle spellen, geen goud of rood. Opgeslagen spellen gaan mee (`B.kleuren`).
+- In het spel: rustigere tekst rond het glas. De bèta-knop "Melden" staat onderin in plaats van tegen de bovenbalk.
+- Startscherm: letters van BOEI met een dunne rode kern en gouden randen, net als de boei.
+- Fix: in de grafiek viel bij tien spelers de bovenste naam weg, en in TOEPer waren de namen in de grafiek donker op donker.
+- Fix: 30er en Krokodiller liepen vast als je herlaadde terwijl een uitslag open stond. Die staat nu in de opslag.
+- Fix: meldingen onderin blokkeerden knoppen. Je tikt er nu doorheen, en ze staan boven de knoppen.
+- Fix: in TOEPer kwam een speler op de verkeerde plek bij slepen met meescrollen, en paste het spel niet op een telefoon op zijn kant.
+- Enter gaat in elk spel naar de volgende naam. Lange namen breken af in menu's en tabellen.
+
 ## Startscherm 0.13.4, TOEPer 2.8.3, Mexxer 0.8.3, 30er 0.7.3, Krokodiller 0.5.2 (17 december 2026)
 - Glas zonder matglas-noodgreep: elk glazen element krijgt een eigen canvasje in zich (`canvas.glasvlak`), waarin `glaslaag.js` zijn stuk breking kopieert, met de vulling en de rand erover. De browser schuift het mee met het element, dus het glas blijft doorzichtig en vast aan zijn knop bij scrollen, naveren, het toetsenbord en de Safari-balk. De losse glaslaag over de pagina is weg.
 - Het naveren aan het eind van het scrollen is terug.

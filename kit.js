@@ -4,15 +4,23 @@ const B = window.BOEI = {};
 B.prefs = { sound: true, buzz: true };
 B.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
-B.ini = n => (String(n).trim()[0] || '?').toUpperCase();
+B.ini = n => (/^Speler (\d+)$/.exec(String(n).trim()) || [])[1] || (String(n).trim()[0] || '?').toUpperCase(); // Speler 2 krijgt een 2
 const chunk = name => Math.max(1, ...String(name).split(/[\s-]+/).map(w => w.length));
 B.fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(name)));
-B.COLORS = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '#6aa84f', '#d46a9a', '#8d99a6', '#e0b84a'];
+/* Spelerskleuren, voor alle spellen: emaille in kobalt, oranje, zeegroen, aubergine, framboos, hemelsblauw, blad,
+   mahonie, amethist en flessengroen. Geen goud (wie aan de beurt is) en geen rood (drinken). Donker genoeg voor een
+   crème letter en voor lijnen op papier; op donker tilt --c2 in boei.css ze op. De lichtheid verschilt, zodat ze ook
+   zonder kleurenzicht uit elkaar te houden zijn. */
+B.COLORS = ['#1e4fc6', '#d95a10', '#0a7d6c', '#5d2389', '#c9246f', '#2b93c4', '#4b9423', '#7c4416', '#9a52c4', '#0b4a38'];
+// Opgeslagen spellen van vóór deze kleuren: vervangt de oude in de opgeslagen tekst, ook in de stappen terug.
+const OUD = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '#6aa84f', '#d46a9a', '#8d99a6', '#e0b84a',
+  '', '#c8524a', '#3f9a94', '#5b8fd0', '#e08a5f', '#8fa04e', '#9a85cf', '#d67aa5']; // tweede regel: TOEPer
+B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.COLORS[OUD.indexOf(c) % 10] : c);
 B.rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- de boei ---------- */
 function buoySvg(skin) {
-  if (skin === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
+  if ((skin || document.documentElement.dataset.skin) === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
   const R = 94, r = 54, G = '#fcc023';
   const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
   const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
@@ -30,25 +38,46 @@ const I = B.ICON = {
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  door: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  spelers: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.6c2 .8 3.2 2.7 3.5 5.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };
+// Zet een scherm neer en houd de scrollstand vast zolang het hetzelfde scherm blijft.
+B.zet = (el, html, scherm) => { const y = el.dataset.scherm === scherm ? el.querySelector('.schuif').scrollTop : 0; el.innerHTML = html; el.dataset.scherm = scherm; if (y) el.querySelector('.schuif').scrollTop = y; };
 B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
-B.hubPill = () => `<a class="hubpill" href="../index.html">${I.back}<span>BOEI Games</span></a>`;
+B.hubPill = () => `<a class="hubpill" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}<span>BOEI Games</span></a>`;
 B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm}</span>
   <button class="ic" data-act="undo" aria-label="Laatste actie terugdraaien" ${canUndo ? '' : 'disabled'}>${I.undo}</button>
   <button class="ic" data-act="sheet" data-v="stand" aria-label="Stand en verloop">${I.stats}</button>
   <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
   <button class="ic" data-act="sheet" data-v="settings" aria-label="Instellingen">${I.set}</button></header>`;
-B.seg = (act, cur, opts, k) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
-B.tog2 = (act, cur, a, b, la, lb, aria) => `<button class="tog2 ${cur === b ? 'r' : ''}" data-act="${act}" data-v="${cur === a ? b : a}" role="switch" aria-checked="${cur === b}" aria-label="${aria}"><span class="${cur === a ? 'on' : ''}">${la}</span><span class="${cur === b ? 'on' : ''}">${lb}</span></button>`;
+// Na elke tik wordt alles opnieuw getekend. Daarom onthouden we per schakelaar waar de duim stond: zo schuift hij van de oude plek (--v) naar de nieuwe (--i).
+const stond = {};
+const duim = (k, n, i) => { const v = k in stond ? stond[k] : i; stond[k] = i; return `--n:${n};--i:${i};--v:${v}`; };
+B.seg = (act, cur, opts, k) => `<div class="seg" style="${duim(act + (k || ''), opts.length, opts.findIndex(o => String(o[0]) === String(cur)))}">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
+B.tog2 = (act, cur, a, b, la, lb, aria) => `<button class="tog2 ${cur === b ? 'r' : ''}" style="${duim(act, 2, +(cur === b))}" data-act="${act}" data-v="${cur === a ? b : a}" role="switch" aria-checked="${cur === b}" aria-label="${aria}"><span class="${cur === a ? 'on' : ''}">${la}</span><span class="${cur === b ? 'on' : ''}">${lb}</span></button>`;
 B.sw = (act, k, label, on, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${k}" aria-label="${label}"></button></div>`;
 // Stepper: min, getal, plus.
-B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step" style="margin:0"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
+B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
+// Rij in een lijst waar je op tikt: icoon, tekst (met eventueel een regel eronder), pijltje.
+B.rij = (attrs, icoon, label, sub) => `<button class="rij" ${attrs}>${icoon}<span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${I.door}</button>`;
 B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
 B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
-  <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled style="opacity:.25"' : ''}>&times;</button></li>`).join('')}</ol>
-  <div class="row"><button class="ghost" data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>+ Speler</button></div></section>`;
-B.cover = (wm, wmLabel, art) => `<header class="cover"><span class="club">BOEI</span><span class="short"></span>${art || buoySvg()}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1></header>`;
+  <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled' : ''}>${I.x}</button></li>`).join('')}
+    <li class="erbij"><button data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>${I.plus}<span>Speler erbij</span></button></li></ol></section>`;
+/* De boei draagt het spel: wat erin zit (vracht, getekend in hetzelfde vlak van 200 bij 200) steekt door de ring heen.
+   Daarom ligt de ring er twee keer: helemaal achter de vracht, en de onderste helft ervoor. */
+B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span class="ring">${ring || buoySvg()}</span>${vracht ? `<span class="vracht"><svg viewBox="0 0 200 200">${vracht}</svg></span><span class="ring voor">${ring || buoySvg()}</span>` : ''}</span>`;
+// De tijd sinds het openen gaat mee als --t: zo loopt het deinen door als een tik het scherm opnieuw tekent.
+const klok = () => `--t:-${(performance.now() / 1000).toFixed(2)}s`;
+const nieuw = s => document.querySelector(s) ? '' : ' binnen'; // alleen de eerste keer binnenkomen
+B.cover = (wm, wmLabel, art, sub) => `<header class="cover${nieuw('.cover')}" style="${klok()}"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
+/* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
+   stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
+B.held = o => `<header class="hero${nieuw('.hero')}" style="${klok()}"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`;
+B.stand = rijen => `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`;
+B.awards = aw => aw.length ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="--w:${chunk(a[1])}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 // Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal.
 B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
   <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
@@ -57,18 +86,22 @@ B.pstats = tiles => `<div class="pstats">${tiles.map(([l, v, w]) => `<div class=
 B.pstep = (act, id, val, label) => `<div class="pstep"><button class="dn" data-act="${act}" data-id="${id}" data-d="-1" ${val ? '' : 'disabled'} aria-label="1 eraf">&minus;1</button><output>${val}<small>${label}</small></output><button class="up" data-act="${act}" data-id="${id}" data-d="1" aria-label="1 erbij">+1</button></div>`;
 B.chart = (hist, players) => {
   if (hist.length < 2) return '';
-  const W = 320, H = 150, L = 24, R = 74, T = 8, Bt = 18, mx = Math.max(1, ...hist.map(h => Math.max(0, ...Object.values(h))));
+  const W = 320, H = 150, L = 24, R = 84, T = 8, Bt = 18, mx = Math.max(1, ...hist.map(h => Math.max(0, ...Object.values(h))));
   const x = i => L + (W - L - R) * i / (hist.length - 1), y = v => T + (H - T - Bt) * (1 - v / mx);
-  const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6" font-family="Courier Prime,monospace">${v}</text>`).join('');
-  const lines = players.map(p => `<polyline fill="none" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${hist.map((h, i) => x(i) + ',' + y(h[p.id] || 0)).join(' ')}"/>`).join('');
+  const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4}" class="num" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`).join('');
+  const lines = players.map(p => `<polyline style="--c:${p.color}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${hist.map((h, i) => x(i) + ',' + y(h[p.id] || 0)).join(' ')}"/>`).join('');
   // Namen aan het eind van de lijnen; ze schuiven uit elkaar als ze botsen.
   const last = hist[hist.length - 1], ends = players.map(p => ({ p, v: last[p.id] || 0 })).map(o => Object.assign(o, { ly: y(o.v) })).sort((a, b) => a.ly - b.ly);
-  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 11) ends[i].ly = ends[i - 1].ly + 11;
-  const over = ends.length ? ends[ends.length - 1].ly - (H - 4) : 0; if (over > 0) ends.forEach(e => e.ly -= over);
+  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 12) ends[i].ly = ends[i - 1].ly + 12;
+  for (let i = ends.length - 1, max = H - 4; i >= 0; i--, max -= 12) { if (ends[i].ly <= max) break; ends[i].ly = max; }
   const nm = n => n.length > 9 ? n.slice(0, 8) + '…' : n;
-  const labels = ends.map(e => `<circle cx="${x(hist.length - 1)}" cy="${y(e.v)}" r="3" fill="${e.p.color}"/><text x="${W - R + 8}" y="${e.ly + 3.5}" font-size="10" font-weight="600" fill="currentColor" font-family="Inter,system-ui,sans-serif">${B.esc(nm(e.p.name))} <tspan opacity=".55" font-family="Courier Prime,monospace">${e.v}</tspan></text>`).join('');
+  const labels = ends.map(e => `<circle cx="${x(hist.length - 1)}" cy="${y(e.v)}" r="3.5" style="--c:${e.p.color}" fill="var(--c2)"/><text x="${W - R + 8}" y="${e.ly + 3.5}" font-size="11" font-weight="600" fill="currentColor">${B.esc(nm(e.p.name))} <tspan class="num" opacity=".6">${e.v}</tspan></text>`).join('');
   return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop">${grid}${lines}${labels}</svg></div>`;
 };
+
+// Naar een invoerveld: eerst het scrollvak, zodat het veld niet onder de knop of de klok zit, dan pas de cursor.
+B.naar = el => { if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); } };
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.names')) B.naar(document.getElementById('name-' + (+e.target.id.slice(5) + 1))); });
 
 /* ---------- toast, geluid, trillen ---------- */
 B.say = (t, ms, loud) => { const el = document.getElementById('toast'); el.textContent = t; el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600); };
@@ -157,7 +190,8 @@ B.burst = host => {
    zolang er nog geen formulierlink is, gaat het via WhatsApp. */
 B.FEEDBACK_URL = 'https://tally.so/r/xVQM8v';
 B.fb = { type: 'Bug', text: '' };
-B.alpha = (lab = 'Bèta') => `<button class="alpha" data-act="sheet" data-v="melden" aria-label="${lab}. Iets kapot of een idee? Melden."><em class="tag warn">${lab}</em><span>Iets kapot of een idee?</span><b>Melden</b></button>`;
+// Een rustige rij onder aan het begin- en eindscherm; in het spel (kort) een klein knopje onderin.
+B.alpha = kort => `<button class="${kort ? 'endbtn melden' : 'alpha'}" data-act="sheet" data-v="melden" aria-label="Bèta. Iets kapot of een idee? Melden."><em class="tag">Bèta</em>${kort ? 'Melden' : '<span>Iets kapot of een idee?</span><b>Melden</b>'}</button>`;
 // De app meldt zich aan met naam, versie en context. Zo staat de echte link al in de knop vóór de tik:
 // sommige telefoon-webviews lezen de link voordat de klik-code draait.
 B.fbApp = { app: '', version: '', ctx: () => '' };
@@ -187,36 +221,36 @@ B.fbSend = (el, app, version, ctx) => {
 };
 document.addEventListener('input', e => { if (e.target.id === 'fb-text') { B.fb.text = e.target.value; const a = document.getElementById('fb-go'); if (a) a.href = B.fbUrl(); } });
 
+/* ---------- podium op de iPhone ----------
+   De pagina scrolt nergens: alleen de inhoud (.schuif, .list) scrolt, over stilstaande golven.
+   Safari (iOS 26) toont onder de klok en de werkbalk alleen echte pagina-inhoud, en maakt een balk effen zodra er een
+   vast element (fixed, sticky) tegen de schermrand ligt. Daarom is de pagina op de iPhone aan beide kanten --r hoger dan
+   het scherm en staan we in het midden: zo liggen de golven ook achter de balken. Zie .ios in boei.css. */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  const h = document.documentElement; h.classList.add('ios'); if (navigator.standalone) h.classList.add('app');
+  const r = parseInt(getComputedStyle(h).getPropertyValue('--r'), 10);
+  const typt = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName); // dan schuift iOS zelf, voor het toetsenbord
+  const midden = () => { if (!typt() && Math.abs(scrollY - r) > 1) scrollTo(0, r); };
+  history.scrollRestoration = 'manual'; scrollTo(0, r);
+  if (Math.abs(scrollY - r) > 1) h.classList.remove('ios'); // lukt het niet, dan gewoon schermvullend
+  else {
+    for (const e of ['scroll', 'resize', 'pageshow']) addEventListener(e, midden, { passive: true });
+    addEventListener('focusout', () => setTimeout(midden, 60));
+    // veld gekozen maar geen toetsenbord op het scherm: dan toch terug naar het midden
+    addEventListener('focusin', () => setTimeout(() => { if (visualViewport.height > innerHeight - 100 && Math.abs(scrollY - r) > 1) scrollTo(0, r); }, 700));
+  }
+}
+
 /* ---------- BOEI-golven ----------
    Seigaiha uit de BOEI-das: drie cirkels per schub, rij om rij half verschoven. Een lange deining rolt over het scherm. */
 const SeaBg = (() => {
   const sea = document.getElementById('sea'), sx = sea.getContext('2d');
   const SEA = { fill: '#172844', line: [29, 48, 80], crest: [33, 54, 89] };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false, top = 0;
-  /* De golven horen bij de pagina, niet vast op het scherm: Safari (iOS 26) tekent onder zijn balken alleen wat
-     meescrolt, en maakt een balk effen zodra er een vast element tegen de rand van het scherm ligt. Het canvas is
-     een halve schermhoogte groter aan beide kanten en schuift bij het scrollen in stappen mee; het patroon ligt vast
-     in paginacoördinaten, dus zo'n stap is onzichtbaar. In Safari (niet in de app) lopen de golven aan het eind van
-     de pagina nog een stuk door, zodat er onder de werkbalk ook golven liggen. */
-  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ONDER = ios && !app ? 110 : 0;
-  const marge = () => Math.round(innerHeight / 2);
-  const inhoud = () => Math.max(innerHeight, Math.ceil(document.body.getBoundingClientRect().height)) + ONDER;
-  function plaats(teken = true) {
-    const doc = inhoud(), m = marge(), nieuweMaat = Math.min(innerHeight + 2 * m, doc) !== SH;
-    if (nieuweMaat) size();
-    const ideaal = Math.max(0, Math.min(Math.round(scrollY - m), doc - SH));
-    // pas verschuiven als de rand in zicht komt, of als de pagina korter werd
-    if (!nieuweMaat && sea.style.top && Math.abs(ideaal - top) < m / 2 && top <= doc - SH) return;
-    top = ideaal; sea.style.top = top + 'px';
-    if (teken) draw(performance.now());
-  }
+  let SW = 0, SH = 0, SD = 1, seaR = 20, sprites = [], on = false, last = 0, paused = () => false;
   function size() {
     SD = Math.min(2, window.devicePixelRatio || 1);
-    SW = sea.clientWidth; SH = Math.min(innerHeight + 2 * marge(), inhoud());
-    sea.style.height = SH + 'px'; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
+    SW = sea.clientWidth; SH = sea.clientHeight; sea.width = Math.round(SW * SD); sea.height = Math.round(SH * SD); sx.setTransform(SD, 0, 0, SD, 0, 0);
     seaR = Math.max(21, Math.min(40, SW / (7 * 2.1411)));
     const R = seaR, lw = R * .1411, half = R + lw, px = Math.ceil(half * 2 * SD) + 2;
     sprites = [];
@@ -234,15 +268,15 @@ const SeaBg = (() => {
     const R = seaR, xs = 2.1411 * R, ys = .5411 * R, TAU = 6.2832, sz = sprites[0].width / SD, h = sz / 2;
     const kx = TAU / (60 * R), ky = TAU / (14 * R), w = TAU / 8500, a = R * .19, a2 = R * .08, k2 = TAU / (10 * R), w2 = TAU / 5200;
     sx.fillStyle = SEA.fill; sx.fillRect(0, 0, SW, SH);
-    const r0 = Math.floor(top / ys) - 3, r1 = Math.ceil((top + SH) / ys) + 3, cols = Math.ceil(SW / xs) + 3;
-    for (let r = r0; r < r1; r++) {
-      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;   // y0 in paginacoördinaten
+    const rows = Math.ceil(SH / ys) + 6, cols = Math.ceil(SW / xs) + 3;
+    for (let r = -3; r < rows; r++) {
+      const y0 = r * ys, off = (r & 1) ? xs / 2 : 0;
       for (let c = -2; c < cols; c++) {
         const x0 = c * xs + off;
         const th = kx * x0 + ky * y0 - w * t, th2 = k2 * (x0 * .7 + y0 * .7) - w2 * t;
         const dx = a * .55 * Math.cos(th) + a2 * Math.cos(th2), dy = -a * Math.sin(th) - a2 * Math.sin(th2);
         const crest = Math.max(0, .7 * Math.sin(th) + .3 * Math.sin(th2));
-        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 - top + dy - h, sz, sz);
+        sx.drawImage(sprites[Math.min(5, Math.round(crest * 5))], x0 + dx - h, y0 + dy - h, sz, sz);
       }
     }
   }
@@ -251,12 +285,9 @@ const SeaBg = (() => {
     if (!document.hidden && !paused() && t - last > 40) { last = t; draw(t); }
     requestAnimationFrame(loop);
   }
-  function start() { sea.style.display = ''; size(); plaats(false); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
+  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
   function stop() { on = false; sea.style.display = 'none'; }
-  const zichtbaar = () => sea.style.display !== 'none';
-  window.addEventListener('resize', () => { if (zichtbaar()) { size(); plaats(false); draw(performance.now()); } });
-  window.addEventListener('scroll', () => { if (zichtbaar()) plaats(); }, { passive: true });
-  new ResizeObserver(() => { if (zichtbaar()) plaats(); }).observe(document.body);
+  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
   return { start, stop, pauseWhen: f => { paused = f; } };
 })();
 B.sea = SeaBg;
@@ -283,7 +314,7 @@ function startGlas() {
   glasGestart = true;
   import(new URL('glaslaag.js', kitSrc).href).then(m => {
     const sea = document.getElementById('sea');
-    B.glas = m.startGlas({ kaart: GLAS_KAART, buiten: '.sheet, .backdrop, #toast', actief: () => glasThema() && sea.style.display !== 'none' });
+    B.glas = m.startGlas({ kaart: GLAS_KAART, buiten: '.sheet, .backdrop, .bakwrap, #toast', actief: () => glasThema() && sea.style.display !== 'none' });
   }).catch(e => { html.classList.add('geen-webgl'); console.warn('Glas niet geladen, matglas:', e); });
 }
 })();
