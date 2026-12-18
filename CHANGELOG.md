@@ -1,5 +1,11 @@
 # Changelog
 
+## Startscherm 0.14.1, TOEPer 2.9.1, Mexxer 0.9.1, 30er 0.8.1, Krokodiller 0.6.1 (18 december 2026)
+- BOEI-logo: rood met een gouden buitenrand als schaduw achter de letters, in plaats van een baan in de letters. De namen op de beginschermen van de spellen krijgen dezelfde schaduw (`.druk` in `boei.css`).
+- 30er: zelfde maat en opbouw als het logo, met een 3 uit Cormorant. Die van Bodoni had te dikke bollen.
+- De boei op de begin- en eindschermen is weer plat, zonder licht en schaduw op de ring.
+- Goud en rood terug: gekozen opties, tikbare tekst en labels in het spel zijn goud. Bèta en Melden zijn rood.
+
 ## Startscherm 0.14.0, TOEPer 2.9.0, Mexxer 0.9.0, 30er 0.8.0, Krokodiller 0.6.0 (18 december 2026)
 - Golven als stilstaande achtergrond. De pagina zelf scrolt nergens meer, alleen de inhoud (`.schuif`, `.list`) glijdt over de golven.
   - Op de iPhone steekt de pagina aan beide kanten 200px buiten het scherm en staat ze vast in het midden (podium in `kit.js`). Zo liggen de golven ook achter de balken van Safari, hoe je ook scrolt.

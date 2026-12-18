@@ -51,8 +51,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const CHANGELOG = [
+  { v: '0.6.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.', 'Melden is weer rood.'] },
   { v: '0.6.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.', 'Fix: herladen net na een beet liet het spel vastlopen.'] },
   { v: '0.5.2', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '0.5.1', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
@@ -68,7 +69,7 @@ const CHANGELOG = [
   { v: '0.1.0', d: '16 dec 2026', items: ['Eerste versie. Druk de tanden, ontloop de beet.'] }
 ];
 const KEY = 'boei-bijter-v1';
-const WM = 'KROKODILL<i>er</i>';
+const WM = '<span class="druk">KROKODILL</span><i>er</i>';
 const DEF = () => ({ straf: 'bak', slok: 3, begint: 'gebeten', tanden: 13, beurt: 'een' });
 const MAXB = 3; // hoogstens zoveel tanden per beurt
 const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, round: 1, turn: 0, N: 13, bad: -1, pressed: [], closed: false, beurt: 0, need: 1, log: [], hist: [], seq: 0, seen: '' });

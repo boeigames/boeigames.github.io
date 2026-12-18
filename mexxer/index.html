@@ -44,8 +44,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const CHANGELOG = [
+  { v: '0.9.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw, en de boei zelf is weer plat.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.', 'Melden is weer rood.'] },
   { v: '0.9.0', d: '18 dec 2026', items: ['De golven staan stil en lopen overal door, ook achter de balken van Safari. Knoppen en kaarten glijden eroverheen, en vervagen bij de knop onderin in plaats van achter een blauw vlak te verdwijnen.', 'In de app op het beginscherm kom je altijd weer bij BOEI Games: de knop ligt onder de klok en scrolt niet meer weg.', 'Het begin- en eindscherm zijn opnieuw ontworpen, rustiger en met dezelfde onderdelen als in het spel.', 'Je begint met twee spelers. Geen namen ingevuld? Dan heten ze Speler 1 en Speler 2.', 'Nieuwe spelersmunten in tien heldere kleuren. Een lopend spel krijgt ze ook.', 'Melden staat in het spel onderin, los van de knoppen.'] },
   { v: '0.8.3', d: '17 dec 2026', items: ['Het glas blijft altijd doorzichtig, ook tijdens het scrollen. Het zit nu vast aan zijn knop, dus geen spookrand meer, ook niet bij naveren, met het toetsenbord open of als de Safari-balk inklapt.', 'De pagina veert weer na aan het eind van het scrollen.', 'De golven scrollen mee met de pagina. Zo lopen ze in Safari ook onder de balken boven en onder door.'] },
   { v: '0.8.2', d: '17 dec 2026', items: ['Geen spookrand meer onder het glas bij scrollen: de pagina veert niet meer na aan het eind, en wat beweegt is even matglas.'] },
@@ -66,7 +67,7 @@ const CHANGELOG = [
 ];
 const KEY = 'boei-mexxen-v1';
 const SETS = { '015': 'Delft', '050': 'Groningen' };
-const WM = 'MEXX<i>er</i>';
+const WM = '<span class="druk">MEXX</span><i>er</i>';
 // Regels per groep. 015: 1, 2 en 3 blijven liggen en de worp daarna telt niet. 050: alleen 1 en 2, en die worp telt wel.
 const DEF = set => ({ inzet: 1, mexPlus: 1, opzStop: false, naMex: 'normaal', r31: 'geef', vast: true, gelijk: 'over', mexDubbelOver: true, begint: 'verliezer', liggen: set === '050' ? '12' : '123vrij', honderd: true, honderdZelf: set === '050' ? 'deel' : 'drink', tafel: set === '050', soccie: false, dgl: false, eenheid: 'slok' });
 const blank = () => ({ screen: 'setup', names: ['', ''], players: [], set: '015', sets: { '015': DEF('015'), '050': DEF('050') }, skin: 'boei', mode: 'app', sound: true, buzz: true, round: 1, starter: null, honderd: null, trip: { c: 0, n: 0 }, r: null, log: [], hist: [], seq: 0, seen: '', rv: 0 });

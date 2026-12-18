@@ -21,13 +21,11 @@
    de tegels zijn stil, helder glas (data-glas="kaart"). Regels: ontwerp/GLASREGELS.md. */
 .wrap{position:absolute;inset:calc(-1*var(--e)) 0;margin:0;--weg:0px;z-index:1;padding:calc(28px + var(--e) + env(safe-area-inset-top)) max(16px,(100% - 488px)/2) calc(22px + var(--e) + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px}
 
-/* ---------- logo ----------
-   B, E en I zijn de vormen uit Bodoni Moda 500 (1 em = 2000 eenheden, kapitaalhoogte .75em),
-   met in elke dikke stam een rode baan tussen gouden haarlijnen: dezelfde opbouw als de boei */
+/* ---------- logo ---------- */
 .head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 10px}
-.logo{display:flex;align-items:center;justify-content:center;gap:.05em;font-size:clamp(76px,24vw,108px);line-height:1;color:var(--cream)}
-.letters{flex:none;display:block;height:.75em}
-.buoy{flex:none;display:block;width:.825em;height:.825em;animation:swing 6s ease-in-out infinite;transform-origin:50% 50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.logo{display:flex;align-items:center;justify-content:center;gap:.05em;font-family:'Bodoni Moda',var(--display);font-weight:500;font-size:clamp(76px,24vw,108px);line-height:1;letter-spacing:.03em;color:var(--cream)}
+.logo .druk{text-box:trim-both cap alphabetic}
+.buoy{flex:none;display:block;width:.825em;height:.825em;width:1.1cap;height:1.1cap;animation:swing 6s ease-in-out infinite;transform-origin:50% 50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 .buoy svg{display:block;width:100%;height:100%}
 @keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .sub{font-family:'Bodoni Moda',var(--display);font-style:italic;font-weight:400;font-size:clamp(28px,8.5vw,38px);line-height:1;color:var(--gold);margin-top:22px}
@@ -59,7 +57,8 @@ main{flex:2 0 auto}
 .breed .naam{font-size:31px}
 .uitleg{font-family:var(--ui);font-size:13px;font-weight:500;line-height:1.2;color:rgb(244 239 226 / .62)}
 @supports (text-box:trim-both cap alphabetic){.naam,.uitleg{text-box:trim-both cap alphabetic}.tx{gap:10px}}
-.chip{position:absolute;top:14px;right:14px;min-width:0;padding:5px 9px;border:0;font-family:var(--ui);font-size:11.5px;font-weight:600;line-height:1;color:rgb(244 239 226 / .82)}
+.chip{position:absolute;top:14px;right:14px;min-width:0;padding:5px 9px;border:0;border-radius:999px;font-family:var(--ui);font-size:11.5px;font-weight:600;line-height:1;color:var(--cream)}
+.chip.beta{background:rgb(140 34 39 / .62)}
 .pijl{flex:none;margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
 .pijl svg{width:16px;height:16px;fill:none;stroke:var(--cream);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 
@@ -109,7 +108,7 @@ main{flex:2 0 auto}
 
 <div class="wrap schuif">
 <header class="head">
-  <h1 class="logo" aria-label="BOEI"><svg class="letters" style="width:0.701em" viewBox="0 0 1402 1500" aria-hidden="true"><g transform="matrix(1 0 0 -1 0 1500)"><path d="M57 0V39H674Q759 39 829 84.5Q899 130 941 215.5Q983 301 983 420Q983 539 941 612Q899 685 829 718Q759 751 674 751H440V776H706Q852 776 972 741Q1092 706 1164.5 626.5Q1237 547 1237 414Q1237 191 1096 95.5Q955 0 706 0ZM238 16V1484H462V16ZM440 764V790H654Q729 790 795 820Q861 850 902.5 920Q944 990 944 1109Q944 1228 902.5 1306Q861 1384 795 1422.5Q729 1461 654 1461H57V1500H666Q899 1500 1038 1412.5Q1177 1325 1177 1130Q1177 938 1045.5 851Q914 764 666 764Z" fill="currentColor"/><path d="M350 39V1461" stroke="#fcc023" stroke-width="88"/><path d="M350 39V1461" stroke="#8c2227" stroke-width="60"/></g></svg><span class="buoy"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="74" fill="none" stroke="#f3f2f3" stroke-width="40"/><path d="M186.84 135.97 A94 94 0 0 1 135.97 186.84 L120.66 149.89 A54 54 0 0 0 149.89 120.66Z" fill="#8c2227"/><path d="M64.03 186.84 A94 94 0 0 1 13.16 135.97 L50.11 120.66 A54 54 0 0 0 79.34 149.89Z" fill="#8c2227"/><path d="M13.16 64.03 A94 94 0 0 1 64.03 13.16 L79.34 50.11 A54 54 0 0 0 50.11 79.34Z" fill="#8c2227"/><path d="M135.97 13.16 A94 94 0 0 1 186.84 64.03 L149.89 79.34 A54 54 0 0 0 120.66 50.11Z" fill="#8c2227"/><path d="M149.89 120.66 L186.84 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 149.89 L135.97 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 149.89 L64.03 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 120.66 L13.16 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 79.34 L13.16 64.03" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 50.11 L64.03 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 50.11 L135.97 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M149.89 79.34 L186.84 64.03" stroke="#fcc023" stroke-width="2.2"/><circle cx="100" cy="100" r="94" fill="none" stroke="#fcc023" stroke-width="2.4"/><circle cx="100" cy="100" r="54" fill="none" stroke="#fcc023" stroke-width="2.4"/></svg></span><svg class="letters" style="width:1.0545em" viewBox="0 0 2109 1500" aria-hidden="true"><g transform="matrix(1 0 0 -1 0 1500)"><path d="M57 0V39H238V1461H57V1500H1147V1090H1108Q1104 1197 1068.5 1281Q1033 1365 959.5 1413Q886 1461 769 1461H462V39H748Q885 39 967 89Q1049 139 1086.5 231Q1124 323 1128 450H1167V0ZM777 548Q772 615 743.5 661.5Q715 708 668.5 732Q622 756 565 756H413V795H565Q622 795 668.5 817Q715 839 743.5 883Q772 927 777 994H816V548Z" fill="currentColor"/><path transform="translate(1311)" d="M57 0V39H278V1461H57V1500H741V1461H501V39H741V0Z" fill="currentColor"/><path d="M350 39V1461M1700.5 39V1461" stroke="#fcc023" stroke-width="88"/><path d="M350 39V1461M1700.5 39V1461" stroke="#8c2227" stroke-width="60"/></g></svg></h1>
+  <h1 class="logo" aria-label="BOEI"><span class="druk" aria-hidden="true">B</span><span class="buoy"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="74" fill="none" stroke="#f3f2f3" stroke-width="40"/><path d="M186.84 135.97 A94 94 0 0 1 135.97 186.84 L120.66 149.89 A54 54 0 0 0 149.89 120.66Z" fill="#8c2227"/><path d="M64.03 186.84 A94 94 0 0 1 13.16 135.97 L50.11 120.66 A54 54 0 0 0 79.34 149.89Z" fill="#8c2227"/><path d="M13.16 64.03 A94 94 0 0 1 64.03 13.16 L79.34 50.11 A54 54 0 0 0 50.11 79.34Z" fill="#8c2227"/><path d="M135.97 13.16 A94 94 0 0 1 186.84 64.03 L149.89 79.34 A54 54 0 0 0 120.66 50.11Z" fill="#8c2227"/><path d="M149.89 120.66 L186.84 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 149.89 L135.97 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 149.89 L64.03 186.84" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 120.66 L13.16 135.97" stroke="#fcc023" stroke-width="2.2"/><path d="M50.11 79.34 L13.16 64.03" stroke="#fcc023" stroke-width="2.2"/><path d="M79.34 50.11 L64.03 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M120.66 50.11 L135.97 13.16" stroke="#fcc023" stroke-width="2.2"/><path d="M149.89 79.34 L186.84 64.03" stroke="#fcc023" stroke-width="2.2"/><circle cx="100" cy="100" r="94" fill="none" stroke="#fcc023" stroke-width="2.4"/><circle cx="100" cy="100" r="54" fill="none" stroke="#fcc023" stroke-width="2.4"/></svg></span><span class="druk" aria-hidden="true">EI</span></h1>
   <p class="sub">Games</p>
   <div class="sier" aria-hidden="true"><i></i><b></b><i></i></div>
 </header>
@@ -131,7 +130,7 @@ main{flex:2 0 auto}
         <g class="beweeg steen2"><g transform="rotate(13 43 39)"><rect x="31" y="29" width="24" height="24" rx="6" fill="#6e0d18"/><rect x="31" y="26.5" width="24" height="24" rx="6" fill="#c4202b"/><circle cx="43" cy="38.5" r="3.3" fill="#f4efe2"/></g></g>
       </svg>
       <span class="tx"><b class="naam">MEXX<i>er</i></b><span class="uitleg">Dobbelspel</span></span>
-      <span class="chip vul">Bèta</span>
+      <span class="chip beta">Bèta</span>
     </a></li>
 
     <li style="--i:2"><a class="tegel" data-glas="kaart" href="30er/index.html">
@@ -140,7 +139,7 @@ main{flex:2 0 auto}
         <g class="beweeg munt"><circle cx="43" cy="43" r="14" fill="#8a6a2e"/><circle cx="43" cy="40.5" r="14" fill="#d3ab5e"/><circle cx="43" cy="40.5" r="10.6" fill="none" stroke="#f1d79c" stroke-width="1"/><text x="43" y="45.6" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="15" fill="#172844">30</text></g>
       </svg>
       <span class="tx"><b class="naam">30<i>er</i></b><span class="uitleg">Dobbelspel</span></span>
-      <span class="chip vul">Bèta</span>
+      <span class="chip beta">Bèta</span>
     </a></li>
 
     <li style="--i:3"><a class="tegel" data-glas="kaart" href="krokodiller/index.html">
@@ -151,7 +150,7 @@ main{flex:2 0 auto}
         </g>
       </svg>
       <span class="tx"><b class="naam">KROKODILL<i>er</i></b><span class="uitleg">Krokodil</span></span>
-      <span class="chip vul">Bèta</span>
+      <span class="chip beta">Bèta</span>
     </a></li>
 
     <li style="--i:4"><div class="tegel wip" data-glas="kaart" role="link" aria-disabled="true" tabindex="0" aria-label="Kinger, nog in de maak">
@@ -165,7 +164,7 @@ main{flex:2 0 auto}
 </main>
 
 <footer class="voet">
-  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.14.0" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.14.0</p>
+  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.14.1" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.14.1</p>
   </footer>
 </div>
 
