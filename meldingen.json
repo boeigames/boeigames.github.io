@@ -1,6 +1,6 @@
 {
   "uitleg": "Status per Tally-inzending, bijgehouden door /updateboei. Alleen ids, geen teksten of namen.",
-  "laatsteRonde": "2026-12-17",
+  "laatsteRonde": "2026-12-20",
   "meldingen": {
     "M191vql": {
       "status": "klaar",
@@ -51,6 +51,16 @@
       "status": "klaar",
       "versie": "Krokodiller 0.5.0",
       "notitie": "Samen met RW75yal"
+    },
+    "7X81VVP": {
+      "status": "klaar",
+      "versie": "TOEPer 2.10.1, Mexxer 0.11.0, 30er 0.10.0, Krokodiller 0.7.1, Startscherm 0.15.1",
+      "notitie": "Dubbeltik- en knijpzoom uit"
+    },
+    "Qo6XkbA": {
+      "status": "klaar",
+      "versie": "30er 0.10.0, Mexxer 0.11.0",
+      "notitie": "Kant met een oog is een boei, niet in Mexico-skin"
     }
   }
 }

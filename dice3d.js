@@ -39,6 +39,22 @@ export function start() {
   };
   const pipMat = { n: new THREE.MeshStandardMaterial({ map: pipTex('#172844'), transparent: true, roughness: 0.55 }), r: new THREE.MeshStandardMaterial({ map: pipTex('#8f2a2b'), transparent: true, roughness: 0.5 }) };
   const pipG = new THREE.CircleGeometry(0.5, 40);
+  // De kant met één oog is een boei (behalve in de Mexico-skin). Zelfde tekening als overal (B.buoySvg), ingelegd met een lichte schaduwrand.
+  const boeiTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const img = new Image();
+    img.onload = () => {
+      x.drawImage(img, 0, 0, 512, 512);
+      const h = x.createLinearGradient(0, 30, 0, 482); h.addColorStop(0, 'rgba(0,0,0,0.22)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(255,255,255,0.12)');
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = h; x.fillRect(0, 0, 512, 512);
+      t.needsUpdate = true; last = ''; wek();
+    };
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(window.BOEI.buoySvg('boei').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" '));
+    return t;
+  })();
+  const boeiMat = new THREE.MeshStandardMaterial({ map: boeiTex, transparent: true, roughness: 0.4 });
+  const boeiG = new THREE.PlaneGeometry(1, 1);
 
   // Vlakken precies zoals de CSS-steen ze heeft (zodat de gegooide waarde boven ligt).
   const S = new THREE.Matrix4().makeScale(1, -1, 1);
@@ -65,6 +81,11 @@ export function start() {
         m.position.copy(n).multiplyScalar(0.5015).addScaledVector(u, (col - 1) * d).addScaledVector(w, (row - 1) * d);
         m.quaternion.copy(q);
         g.add(m);
+        if (v === 1) {   // de boei ligt op dezelfde plek; per beeldje kiezen we oog of boei
+          const b = new THREE.Mesh(boeiG, boeiMat);
+          b.scale.setScalar(d * 1.75); b.position.copy(m.position); b.quaternion.copy(q);
+          g.add(b); g.userData.een = [m, b];
+        }
       }
     }
     g.userData.mats = mats;
@@ -96,7 +117,8 @@ export function start() {
     const W = Math.round(tr.width + 2 * Mx), H = Math.round(tr.height + 2 * M);
     const zs = [...stage.querySelectorAll('.dz')];
     // Alleen tekenen als er iets veranderd is.
-    let sig = W + 'x' + H;
+    const boei = window.BOEI.boeiOog();
+    let sig = W + 'x' + H + boei;
     const st = zs.map(z => { const toss = z.querySelector('.toss'), cube = z.querySelector('.cube'); const a = getComputedStyle(toss).transform, b = getComputedStyle(cube).transform, r = z.getBoundingClientRect(); const s = z.className + a + b + Math.round(r.left - tr.left) + ',' + Math.round(r.top - tr.top); sig += s; return { z, toss, cube, r, a, b }; });
     if (sig === last) return; last = sig;
     if (canvas.width !== W * renderer.getPixelRatio() || canvas.height !== H * renderer.getPixelRatio()) renderer.setSize(W, H, false);
@@ -112,6 +134,7 @@ export function start() {
     st.forEach((o, i) => {
       const z = o.z; if (z.classList.contains('empty') || getComputedStyle(z).visibility === 'hidden') return;
       const g = getDie(i); g.visible = true;
+      g.userData.een[0].visible = !boei; g.userData.een[1].visible = boei;
       const size = o.r.width;
       const m = css2three(mtx(o.toss).multiply(mtx(o.cube)));
       const pos = new THREE.Matrix4().makeTranslation(o.r.left + o.r.width / 2 - (sr.left + sr.width / 2), -(o.r.top + o.r.height / 2 - (sr.top + sr.height / 2)), 0);

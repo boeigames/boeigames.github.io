@@ -1,5 +1,9 @@
 # Changelog
 
+## Startscherm 0.15.1, TOEPer 2.10.1, Mexxer 0.11.0, 30er 0.10.0, Krokodiller 0.7.1 (20 december 2026)
+- 30er en Mexxer: de kant met één oog is een boei (gemeld door Julius). Eén tekening (`B.buoySvg`) voor de 3D-steen (`dice3d.js`), de CSS-steen (`--oog1`) en het kleine steentje (`B.die2`). In de Mexico-skin blijft het een rood oog (`B.boeiOog`).
+- Fix: snel achter elkaar tikken zoomde in op de iPhone, waarna de app half van het scherm stond (gemeld in TOEPer). Overal `touch-action: manipulation` in `boei.css`, en knijpen om te zoomen staat uit in `kit.js`.
+
 ## Startscherm 0.15.0, TOEPer 2.10.0, Mexxer 0.10.0, 30er 0.9.0, Krokodiller 0.7.0 (18 december 2026)
 - Haperingen weg. Gemeten met een zes keer vertraagde processor: van 3 à 14 naar 24 à 54 beeldjes per seconde in rust, en een tik in TOEPer van ongeveer 900 naar 235 ms.
   - De videokaart tekent de golven (`B.sea.golven` in `kit.js`). Voorheen 25 keer per seconde ruim duizend plaatjes op een canvas, dat daarna in zijn geheel naar het glas werd gekopieerd.

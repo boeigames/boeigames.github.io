@@ -2,6 +2,8 @@
 (() => {
 const B = window.BOEI = {};
 B.prefs = { sound: true, buzz: true };
+// Knijpen zoomt niet in: op de iPhone schuift de app dan half van het scherm. Dubbeltikken staat al uit in boei.css (touch-action).
+for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, ev => ev.preventDefault(), { passive: false });
 B.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
 B.ini = n => (/^Speler (\d+)$/.exec(String(n).trim()) || [])[1] || (String(n).trim()[0] || '?').toUpperCase(); // Speler 2 krijgt een 2
@@ -28,6 +30,11 @@ function buoySvg(skin) {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
 }
 B.buoySvg = buoySvg;
+/* De kant met één oog is een boei (idee van Julius), behalve in de Mexico-skin: daar blijft het een rood oog.
+   oog1 is de binnenkant van de boei (200 bij 200), om in een andere svg te zetten. De CSS-steen krijgt hem als --oog1. */
+B.boeiOog = () => document.documentElement.dataset.skin !== 'mexico';
+const oog1 = buoySvg('boei').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+document.documentElement.style.setProperty('--oog1', `url("data:image/svg+xml,${encodeURIComponent(buoySvg('boei').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
 
 /* ---------- iconen en bouwstenen ---------- */
 const I = B.ICON = {
@@ -174,7 +181,7 @@ B.schudAan = (gooi, nee) => {
 
 /* ---------- 2D-steen (klein) ---------- */
 const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[27, 27], [50, 50], [73, 73]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 25], [71, 25], [29, 50], [71, 50], [29, 75], [71, 75]] };
-B.die2 = (v, cls) => `<svg class="d2 ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="20"/>${(PIPS[v] || []).map(([x, y]) => `<circle class="${v === 1 ? 'p1' : ''}" cx="${x}" cy="${y}" r="${v === 1 ? 12 : 9}"/>`).join('')}</svg>`;
+B.die2 = (v, cls) => `<svg class="d2 ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="20"/>${v === 1 && B.boeiOog() ? `<svg x="26" y="26" width="48" height="48" viewBox="0 0 200 200">${oog1}</svg>` : (PIPS[v] || []).map(([x, y]) => `<circle class="${v === 1 ? 'p1' : ''}" cx="${x}" cy="${y}" r="${v === 1 ? 12 : 9}"/>`).join('')}</svg>`;
 
 /* ---------- 3D-stenen ----------
    Massieve kubus (zes vlakken plus een binnenkern). Een worp tolt, stuitert en landt plat:
