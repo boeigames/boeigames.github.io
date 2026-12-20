@@ -1,7 +1,7 @@
 # Changelog
 
 ## Mexxer 0.11.1, 30er 0.10.1 (20 december 2026)
-- De boei op de 1 is strakker. Op de steen zijn de gouden ringen dikker en iets dieper goud (`B.steenBoeiSvg`, `buoySvg(skin, steen)` in `kit.js`), en de 3D-textuur is scherper, zonder schaduwverloop. Eerst viel de rand weg tegen de crème steen en oogde hij niet rond.
+- De boei op de 1 heeft een zachte schaduw eronder (`B.steenBoeiSvg` in `kit.js`), zodat hij loskomt van de crème steen. Dezelfde tekening als op de voorpagina, iets kleiner in zijn vlak (`B.STEEN`) om ruimte te maken voor de schaduw. De 3D-textuur is scherper, zonder schaduwverloop over de ring.
 
 ## Startscherm 0.15.1, TOEPer 2.10.1, Mexxer 0.11.0, 30er 0.10.0, Krokodiller 0.7.1 (20 december 2026)
 - 30er en Mexxer: de kant met één oog is een boei (gemeld door Julius). Eén tekening (`B.buoySvg`) voor de 3D-steen (`dice3d.js`), de CSS-steen (`--oog1`) en het kleine steentje (`B.die2`). In de Mexico-skin blijft het een rood oog (`B.boeiOog`).

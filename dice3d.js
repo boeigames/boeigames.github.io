@@ -39,7 +39,7 @@ export function start() {
   };
   const pipMat = { n: new THREE.MeshStandardMaterial({ map: pipTex('#172844'), transparent: true, roughness: 0.55 }), r: new THREE.MeshStandardMaterial({ map: pipTex('#8f2a2b'), transparent: true, roughness: 0.5 }) };
   const pipG = new THREE.CircleGeometry(0.5, 40);
-  // De kant met één oog is een boei (behalve in de Mexico-skin). Zelfde tekening als overal (B.buoySvg), in de steenversie: dikkere gouden ringen.
+  // De kant met één oog is een boei (behalve in de Mexico-skin). Zelfde tekening als overal (B.buoySvg), met een zachte schaduw eronder (B.steenBoeiSvg).
   const boeiTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -78,7 +78,7 @@ export function start() {
         g.add(m);
         if (v === 1) {   // de boei ligt op dezelfde plek; per beeldje kiezen we oog of boei
           const b = new THREE.Mesh(boeiG, boeiMat);
-          b.scale.setScalar(d * 1.75); b.position.copy(m.position); b.quaternion.copy(q);
+          b.scale.setScalar(d * 1.75 / window.BOEI.STEEN); b.position.copy(m.position); b.quaternion.copy(q);
           g.add(b); g.userData.een = [m, b];
         }
       }
