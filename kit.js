@@ -21,20 +21,20 @@ B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.
 B.rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- de boei ---------- */
-function buoySvg(skin) {
+function buoySvg(skin, steen) {
   if ((skin || document.documentElement.dataset.skin) === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
-  const R = 94, r = 54, G = '#fcc023';
+  // Op een steen (crème) zijn de gouden ringen dikker en iets dieper van kleur, anders vallen ze weg.
+  const R = 94, r = 54, G = steen ? '#e3a60f' : '#fcc023', wR = steen ? 5 : 2.4, wD = steen ? 3 : 2.2;
   const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
   const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
-  const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
+  const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="${wD}"/>`).join('');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="${wR}"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="${wR}"/></svg>`;
 }
 B.buoySvg = buoySvg;
 /* De kant met één oog is een boei (idee van Julius), behalve in de Mexico-skin: daar blijft het een rood oog.
    oog1 is de binnenkant van de boei (200 bij 200), om in een andere svg te zetten. De CSS-steen krijgt hem als --oog1. */
 B.boeiOog = () => document.documentElement.dataset.skin !== 'mexico';
-// Op de crème steen valt het wit van de boei weg: een dun donkerblauw randje (de kleur van de ogen) houdt hem rond.
-B.steenBoeiSvg = () => buoySvg('boei').replace(/<\/svg>$/, '<circle cx="100" cy="100" r="97" fill="none" stroke="#172844" stroke-width="4"/><circle cx="100" cy="100" r="51" fill="none" stroke="#172844" stroke-width="4"/></svg>');
+B.steenBoeiSvg = () => buoySvg('boei', true);
 const oog1 = B.steenBoeiSvg().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 document.documentElement.style.setProperty('--oog1', `url("data:image/svg+xml,${encodeURIComponent(B.steenBoeiSvg().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
 

@@ -39,18 +39,13 @@ export function start() {
   };
   const pipMat = { n: new THREE.MeshStandardMaterial({ map: pipTex('#172844'), transparent: true, roughness: 0.55 }), r: new THREE.MeshStandardMaterial({ map: pipTex('#8f2a2b'), transparent: true, roughness: 0.5 }) };
   const pipG = new THREE.CircleGeometry(0.5, 40);
-  // De kant met één oog is een boei (behalve in de Mexico-skin). Zelfde tekening als overal (B.buoySvg), met het donkerblauwe randje van B.steenBoeiSvg, ingelegd met een lichte schaduwrand.
+  // De kant met één oog is een boei (behalve in de Mexico-skin). Zelfde tekening als overal (B.buoySvg), in de steenversie: dikkere gouden ringen.
   const boeiTex = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const img = new Image();
-    img.onload = () => {
-      x.drawImage(img, 0, 0, 512, 512);
-      const h = x.createLinearGradient(0, 30, 0, 482); h.addColorStop(0, 'rgba(0,0,0,0.22)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(255,255,255,0.12)');
-      x.globalCompositeOperation = 'source-atop'; x.fillStyle = h; x.fillRect(0, 0, 512, 512);
-      t.needsUpdate = true; last = ''; wek();
-    };
-    img.src = 'data:image/svg+xml,' + encodeURIComponent(window.BOEI.steenBoeiSvg().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" '));
+    img.onload = () => { x.drawImage(img, 0, 0, 1024, 1024); t.needsUpdate = true; last = ''; wek(); };
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(window.BOEI.steenBoeiSvg().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" '));
     return t;
   })();
   const boeiMat = new THREE.MeshStandardMaterial({ map: boeiTex, transparent: true, roughness: 0.4 });
