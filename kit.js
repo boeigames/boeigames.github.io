@@ -33,8 +33,10 @@ B.buoySvg = buoySvg;
 /* De kant met één oog is een boei (idee van Julius), behalve in de Mexico-skin: daar blijft het een rood oog.
    oog1 is de binnenkant van de boei (200 bij 200), om in een andere svg te zetten. De CSS-steen krijgt hem als --oog1. */
 B.boeiOog = () => document.documentElement.dataset.skin !== 'mexico';
-const oog1 = buoySvg('boei').replace(/^<svg[^>]*>|<\/svg>$/g, '');
-document.documentElement.style.setProperty('--oog1', `url("data:image/svg+xml,${encodeURIComponent(buoySvg('boei').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
+// Op de crème steen valt het wit van de boei weg: een dun donkerblauw randje (de kleur van de ogen) houdt hem rond.
+B.steenBoeiSvg = () => buoySvg('boei').replace(/<\/svg>$/, '<circle cx="100" cy="100" r="97" fill="none" stroke="#172844" stroke-width="4"/><circle cx="100" cy="100" r="51" fill="none" stroke="#172844" stroke-width="4"/></svg>');
+const oog1 = B.steenBoeiSvg().replace(/^<svg[^>]*>|<\/svg>$/g, '');
+document.documentElement.style.setProperty('--oog1', `url("data:image/svg+xml,${encodeURIComponent(B.steenBoeiSvg().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}")`);
 
 /* ---------- iconen en bouwstenen ---------- */
 const I = B.ICON = {
