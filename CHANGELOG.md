@@ -1,5 +1,15 @@
 # Changelog
 
+## Startscherm 0.16.0, BOXer 0.1.0 (24 december 2026)
+- Nieuw spel: BOXer, Shut the Box met een houten doos in 3D.
+  - Veeg de stenen zelf de doos in: richting en kracht van je veeg bepalen de worp (`boxer/fysica.js`). Schudden of de knop kan ook.
+  - Klap zelf de klepjes om die samen de worp zijn. De app telt mee en zegt niet hoe het moet.
+  - De hoogste van de ronde drinkt het verschil met de laagste, of een bak. Doos dicht: de rest trekt een bak.
+  - Met een of twee stenen als 7, 8 en 9 om zijn, instelbaar.
+  - Een worp staat vast: ongedaan maken gaat niet verder terug dan de laatste worp.
+- Startscherm: tegel voor BOXer, Kinger staat er breed onder.
+- `B.sfx.tik(kracht, hoogte)` in `kit.js`: het geluid van één botsing.
+
 ## Mexxer 0.11.1, 30er 0.10.1 (20 december 2026)
 - De boei op de 1 heeft een zachte schaduw eronder (`B.steenBoeiSvg` in `kit.js`), zodat hij loskomt van de crème steen. Dezelfde tekening als op de voorpagina, iets kleiner in zijn vlak (`B.STEEN`) om ruimte te maken voor de schaduw. De 3D-textuur is scherper, zonder schaduwverloop over de ring.
 

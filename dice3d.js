@@ -6,25 +6,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export function start() {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'dice3d';
-  canvas.setAttribute('aria-hidden', 'true');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));   // volle schermresolutie, ook op iPhones (3x)
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  const scene = new THREE.Scene();
-  const licht = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; };
-  licht();
-  scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3550, 0.8));
-  const key = new THREE.DirectionalLight(0xfff6ea, 2.2); key.position.set(-0.5, 0.8, 1); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbcd2ff, 0.6); rim.position.set(0.8, -0.3, 0.6); scene.add(rim);
-  const camera = new THREE.PerspectiveCamera(40, 1, 1, 6000);
-
-  /* ---------- de steen (eenheid 1) ---------- */
+/* ---------- de steen (eenheid 1) ---------- */
+// Vlakken precies zoals de CSS-steen ze heeft (zodat de gegooide waarde boven ligt).
+const S = new THREE.Matrix4().makeScale(1, -1, 1);
+const css2three = m => new THREE.Matrix4().fromArray(m.toFloat32Array()).premultiply(S).multiply(S);
+const FACE = { 1: 'rotateY(0deg)', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+// Geeft een functie die een steen maakt; ook boxer/doos.js gebruikt hem. klaar(): het plaatje van de boei is geladen.
+export function steenmaker(renderer, klaar, vlakken = FACE) {
   const body = new RoundedBoxGeometry(1, 1, 1, 7, 0.14);
   const outlineG = new RoundedBoxGeometry(1.075, 1.075, 1.075, 5, 0.17);
   // Een oog als kuiltje: donker, met een schaduwrand bovenaan en een lichte rand onderaan.
@@ -44,20 +32,16 @@ export function start() {
     const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const img = new Image();
-    img.onload = () => { x.drawImage(img, 0, 0, 1024, 1024); t.needsUpdate = true; last = ''; wek(); };
+    img.onload = () => { x.drawImage(img, 0, 0, 1024, 1024); t.needsUpdate = true; klaar(); };
     img.src = 'data:image/svg+xml,' + encodeURIComponent(window.BOEI.steenBoeiSvg().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" '));
     return t;
   })();
   const boeiMat = new THREE.MeshStandardMaterial({ map: boeiTex, transparent: true, roughness: 0.4 });
   const boeiG = new THREE.PlaneGeometry(1, 1);
 
-  // Vlakken precies zoals de CSS-steen ze heeft (zodat de gegooide waarde boven ligt).
-  const S = new THREE.Matrix4().makeScale(1, -1, 1);
-  const css2three = m => new THREE.Matrix4().fromArray(m.toFloat32Array()).premultiply(S).multiply(S);
-  const FACE = { 1: 'rotateY(0deg)', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
   const PG = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const d = (1 - 0.3) / 3;   // celmaat: 15% rand, drie cellen
-  function makeDie() {
+  return function makeDie() {
     const g = new THREE.Group();
     const mat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.2, sheenColor: new THREE.Color(0xffffff) });
     g.add(new THREE.Mesh(body, mat));
@@ -65,7 +49,7 @@ export function start() {
     outline.visible = false; g.add(outline);
     const mats = [mat, outline.material];
     for (const v of [1, 2, 3, 4, 5, 6]) {
-      const R = css2three(new DOMMatrix(FACE[v]));
+      const R = css2three(new DOMMatrix(vlakken[v]));
       const n = new THREE.Vector3(0, 0, 1).applyMatrix4(R), u = new THREE.Vector3(1, 0, 0).applyMatrix4(R), w = new THREE.Vector3(0, -1, 0).applyMatrix4(R);
       const q = new THREE.Quaternion().setFromRotationMatrix(R);
       for (const c of PG[v]) {
@@ -85,7 +69,28 @@ export function start() {
     }
     g.userData.mats = mats;
     return g;
-  }
+  };
+}
+
+export function start() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'dice3d';
+  canvas.setAttribute('aria-hidden', 'true');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));   // volle schermresolutie, ook op iPhones (3x)
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  const licht = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; };
+  licht();
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3550, 0.8));
+  const key = new THREE.DirectionalLight(0xfff6ea, 2.2); key.position.set(-0.5, 0.8, 1); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbcd2ff, 0.6); rim.position.set(0.8, -0.3, 0.6); scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 6000);
+
+  const makeDie = steenmaker(renderer, () => { last = ''; wek(); });
   const dice = [];
   const getDie = i => { while (dice.length <= i) { const g = makeDie(); scene.add(g); dice.push(g); } return dice[i]; };
 

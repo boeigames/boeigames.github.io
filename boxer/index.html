@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOXer</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#172844">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOEI">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script src="../pwa.js" defer></script>
+<meta name="claude:search" content="BOXer, Shut the Box als drankspel met een 3D houten doosje met negen klepjes. Je veegt twee dobbelstenen zelf de doos in, met echte natuurkunde, en klapt klepjes om die samen de worp zijn. Kan het niet, dan tellen je open klepjes als punten; de hoogste van de ronde drinkt. De app houdt de beurt, de punten en de slokken bij. Donkerblauw water met golven.">
+<link rel="stylesheet" href="../boei.css">
+<style>
+.top .wm{letter-spacing:.06em}
+.glas .cover .wm{margin-top:0}
+/* de doos: zo groot als kan, met de worp en de knop samen op het scherm */
+.doosslot{position:relative;width:100%;height:clamp(236px,calc(100dvh - 388px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 16px)),min(95vw,494px))}
+.cover .doosslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
+#doos{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-tap-highlight-color:transparent}
+.dooswacht{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mut)}
+.klaar .dooswacht{display:none}
+.doosslot.kapot{display:flex;flex-direction:column;justify-content:center;gap:16px;height:auto;padding:0 16px}
+.doosslot.kapot .dooswacht{position:static}
+.cover .doosslot.kapot{margin-bottom:20px}
+/* worp, wat je nog moet, en wat er open staat: te lezen vanaf de overkant */
+.lees{touch-action:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:64px;margin:0 16px}
+.lees>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.lees>div+div{border-left:1px solid var(--lijn)}
+.lees dt.lab{font-size:14px;font-weight:500;line-height:1.2;letter-spacing:0;text-transform:none;color:var(--gold)}
+.lees dd{font-family:var(--display);font-weight:700;font-size:52px;line-height:44px;font-variant-numeric:lining-nums tabular-nums}
+.lees .doe{color:var(--gold)}
+.lees .mis{color:var(--danger)}
+.lees .leeg{opacity:.35}
+.lees .keus{grid-column:span 2;align-items:stretch;padding-right:16px;text-align:center}
+.lees .keus dd{font:inherit;line-height:normal}
+/* eerste keer: hoe je gooit, op de plek waar straks de worp staat */
+.lees .veeg{grid-column:span 2;flex-direction:row;justify-content:center;gap:12px;padding-right:16px;font-size:17px;font-weight:600;line-height:1.3}
+.veeg svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:veeg 1.6s var(--veer) infinite}
+@keyframes veeg{0%{transform:translateY(9px);opacity:0}25%{opacity:1}80%,100%{transform:translateY(-9px);opacity:0}}
+/* de klepjes op een rij: in de uitslag, en als knoppen wanneer de 3D niet werkt */
+.klepjes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.klepjes>*{display:grid;place-items:center;height:44px;border-radius:6px;background:#ecd5a4;color:#14233f;font-family:var(--display);font-weight:700;font-size:24px;line-height:1;box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),0 2px 0 #a98850}
+.klepjes>.om{background:#4d2e1d;color:rgb(244 239 226 / .35);box-shadow:none}
+.kapot .klepjes{gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.kapot .klepjes>*{height:52px}
+.kapot .klepjes>.net{background:rgb(214 172 92 / .3);color:var(--cream)}
+.liggen{display:flex;justify-content:center;gap:16px;min-height:56px}
+.liggen .d2{width:56px;height:56px}
+@media (prefers-reduced-motion:reduce){.veeg svg{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body class="dgb">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="app" class="dg"></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../kit.js"></script>
+<script>
+{
+const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
+const VERSION = '0.1.0';
+const CHANGELOG = [
+  { v: '0.1.0', d: '24 dec 2026', items: ['Eerste versie. Veeg de stenen in de doos en klap de klepjes om.'] }
+];
+const KEY = 'boei-boxer-v1';
+const WM = '<span class="druk">BOX</span><i>er</i>';
+const DEF = () => ({ steen: 'dicht', straf: 'verschil', max: 10 });
+// over: de dialoog die open staat. Zit in het spel zelf, dan komt hij na herladen en ongedaan maken vanzelf goed terug.
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, schud: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '' });
+let state = blank(), undo = [];
+const ui = { sheet: null, rolt: false, knop: false, force: null };
+const $app = document.getElementById('app'), $layer = document.getElementById('layer');
+
+/* ---------- opslag ---------- */
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-40) })); } catch (e) {} }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
+  state.rules = Object.assign(DEF(), state.rules || {});
+  B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
+}
+const pushUndo = () => { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); };
+function doUndo() { const s = undo.pop(); if (!s) return; state = JSON.parse(s); say('Teruggedraaid.'); }
+
+/* ---------- regels ---------- */
+const ALLE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const som = a => a.reduce((x, y) => x + y, 0);
+// Kun je met deze klepjes precies n maken?
+const kan = (open, n) => n === 0 || open.some((k, i) => k <= n && kan(open.slice(i + 1), n - k));
+// Mag je met één steen? Regel: 'dicht' (7, 8 en 9 dicht), 'zes' (rest is 6 of minder) of 'nooit'.
+const magEen = (open, regel) => regel === 'zes' ? som(open) <= 6 : regel === 'dicht' && !open.some(k => k > 6);
+// Wie drinkt er aan het eind van de ronde? pt: { speler: punten }. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.
+function drinken(pt, regel) {
+  const v = Object.values(pt), hoog = Math.max(...v), laag = Math.min(...v), met = n => Object.keys(pt).filter(id => pt[id] === n);
+  if (hoog === laag) return { wie: [], n: 0, hoog, laag, best: met(laag) };
+  return { wie: met(hoog), n: regel.straf === 'bak' ? 0 : regel.max ? Math.min(regel.max, hoog - laag) : hoog - laag, hoog, laag, best: met(laag) };
+}
+
+/* ---------- spelverloop ----------
+   t: de beurt. open: wat nog staat; worp: de ogen die liggen; om: wat je voor deze worp hebt omgeklapt (mag nog terug);
+   n: met hoeveel stenen; nw: hoeveelste worp. pt: de punten van deze ronde. */
+const R = () => state.rules;
+const byId = id => state.players.find(p => p.id === id);
+const alive = () => state.players.filter(p => !p.out);
+const cur = () => state.players[state.turn];
+const slok = n => n === 1 ? 'slok' : 'slokken';
+const bak = n => n === 1 ? 'bak' : 'bakken';
+const punt = n => n === 1 ? 'punt' : 'punten';
+const mkPlayer = (name, i) => ({ id: 'p' + (++state.seq), name, color: B.COLORS[i % B.COLORS.length], tot: 0, sl: 0, bakken: 0, beurten: 0, dicht: 0, best: null, slechtst: 0, out: false });
+const newTurn = () => ({ open: ALLE.slice(), worp: null, om: [], n: 2, nw: 0 });
+const snap = () => Object.fromEntries(state.players.map(p => [p.id, p.tot]));
+const rondes = () => state.hist.length - 1; // afgemaakt
+function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
+function nextFrom(i, mag) { const n = state.players.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (mag(state.players[j])) return j; } return -1; }
+
+const nog = () => state.t.worp ? som(state.t.worp) - som(state.t.om) : 0;
+const dicht = () => !state.t.open.length && !nog();
+const vast = () => !!state.t.worp && !state.t.om.length && !kan(state.t.open, nog()); // geen combinatie voor deze worp
+const klem = () => !!state.t.om.length && !kan(state.t.open, nog()); // zo niet, maar terugzetten kan nog
+const magGooien = () => state.screen === 'game' && !state.over && !ui.rolt && !nog() && !dicht();
+const stenen = () => magEen(state.t.open, R().steen) ? state.t.n : 2;
+
+function startGame(names) {
+  names = names || state.names.map((n, i) => n.trim() || 'Speler ' + (i + 1));
+  pushUndo();
+  state.seq = 0; state.players = names.map(mkPlayer);
+  state.round = 1; state.start = state.turn = 0; state.t = newTurn(); state.pt = {}; state.over = null;
+  state.log = []; state.hist = [snap()]; state.screen = 'game';
+}
+// De volgende die deze ronde nog niet is geweest; is iedereen geweest, dan de uitslag.
+function verder() {
+  const j = nextFrom(state.turn, p => !p.out && !(p.id in state.pt));
+  if (j < 0) return ronde();
+  state.turn = j; state.t = newTurn(); state.over = null;
+}
+function einde() {
+  const p = cur(), n = som(state.t.open), is = !state.t.open.length;
+  state.pt[p.id] = n; p.beurten++; p.best = p.best == null ? n : Math.min(p.best, n); p.slechtst = Math.max(p.slechtst, n);
+  if (is) { p.dicht++; alive().forEach(q => { if (q !== p) q.bakken++; }); log(`${p.name} sluit de doos. De rest trekt een bak.`); }
+  else { log(`${p.name} blijft steken op ${n}.`); sfx.womp(); buzz([80, 60, 80]); }
+  state.over = { t: is ? 'dicht' : 'beurt', id: p.id, n, worp: som(state.t.worp), open: state.t.open.slice() };
+}
+function ronde() {
+  const pt = Object.fromEntries(alive().filter(p => p.id in state.pt).map(p => [p.id, state.pt[p.id]])), u = drinken(pt, R());
+  u.bak = R().straf === 'bak';
+  u.wie.forEach(id => { if (u.bak) byId(id).bakken++; else byId(id).sl += u.n; });
+  Object.keys(state.pt).forEach(id => byId(id).tot += state.pt[id]);
+  state.hist.push(snap());
+  const wie = andList(u.wie.map(id => byId(id).name));
+  log(u.wie.length ? `${wie}: ${u.bak ? 'een bak' : u.n + ' ' + slok(u.n)} (${u.hoog} tegen ${u.laag}).` : 'Iedereen gelijk, niemand drinkt.');
+  state.over = Object.assign({ t: 'ronde' }, u);
+  if (u.wie.length) { sfx.lose(); buzz([120, 80, 120]); }
+}
+function nieuweRonde() {
+  state.round++; state.pt = {}; state.over = null;
+  state.start = state.turn = nextFrom(state.start, p => !p.out); state.t = newTurn();
+}
+// Wie later instapt, begint op het gemiddelde: anders wint hij met minder rondes.
+const gemiddeld = q => { const ps = alive().filter(p => p !== q); return Math.round(som(ps.map(p => p.tot)) / ps.length); };
+
+/* Een klepje om, of een net omgeklapt klepje terug. De app klapt nooit zelf en zegt niet hoe het moet, maar telt wel mee. */
+function tik(n) {
+  if (state.screen !== 'game' || ui.rolt || ui.sheet || state.over || vast() || dicht()) return;
+  const t = state.t, r = nog();
+  B.audio();
+  if (t.om.includes(n)) { pushUndo(); t.om = t.om.filter(k => k !== n); t.open = t.open.concat(n).sort((a, b) => a - b); }
+  else if (!t.open.includes(n)) return;
+  else if (!t.worp) return say('Eerst gooien.');
+  else if (!r) return say('Deze worp is op. Gooi opnieuw.');
+  else if (n > r) return say(`De ${n} is te veel: nog ${r}.`);
+  else { pushUndo(); t.om.push(n); t.open = t.open.filter(k => k !== n); }
+  buzz(12);
+  if (dicht()) { sfx.mex(); buzz([40, 60, 40, 60, 120]); if (doos) doos.feest(); }
+  render();
+}
+/* De stenen liggen. Een worp staat vast: verder terug dan de laatste worp kan niet, anders gooi je net zo lang tot het past. */
+function geland(ogen) {
+  ui.rolt = false;
+  if (state.screen !== 'game') return;
+  const t = state.t; t.worp = ogen; t.om = []; t.nw++;
+  undo = [];
+  if (vast()) buzz([30, 50, 30]); else { sfx.tick(); buzz(20); }
+  render();
+}
+function gooi() {
+  if (!magGooien() || ui.sheet) return;
+  if (doos) { ui.knop = true; if (doos.gooi() !== false) { ui.rolt = true; render(); } return; } // eerst een zwaai, dan pas onGooi
+  const d6 = () => 1 + Math.floor(Math.random() * 6), ogen = ui.force || Array.from({ length: stenen() }, d6);
+  ui.force = null; ui.rolt = true; sfx.rattle(); render(); setTimeout(() => geland(ogen), 600);
+}
+
+/* ---------- de doos ---------- */
+let doos = null, doosKapot = false, ligt = null, klaar = 0;
+const cv = document.createElement('canvas'); cv.id = 'doos'; cv.setAttribute('aria-label', 'De doos met klepjes. Veeg om te gooien, tik een klepje om.');
+const HOOGTE = { vloer: 700, wand: 1500, steen: 3400, klep: 2300 }; // vilt, hout, steen op steen, klepje
+import('./doos.js').then(m => {
+  doos = m.createDoos(cv, {
+    onTegel: tik,
+    onGooi() { ui.rolt = true; if (!ui.knop) state.geveegd = true; ui.knop = false; B.audio(); buzz(15); render(); },
+    onLand(ogen) { ligt = JSON.stringify(ogen); klaar = 0; geland(ogen); },
+    onTik(kracht, wat) { sfx.tik(kracht, HOOGTE[wat]); }
+  });
+  zetDoos(true); mountDoos();
+}).catch(e => { console.error('De doos laadt niet', e); doosKapot = true; render(); });
+// Zet klepjes en stenen zoals het spel staat. Het plaatje op het beginscherm maakt de doos zelf (frame 'cover').
+function zetDoos(meteen) {
+  if (!doos || ui.rolt || state.screen !== 'game') return;
+  const n = magGooien() ? stenen() : 0, key = n ? null : JSON.stringify(state.t.worp || []);
+  doos.setTegels(state.t.open, !!meteen);
+  if (n !== klaar) doos.setWerpen(n);
+  if (!n && key !== ligt) doos.setStenen(state.t.worp || []);
+  klaar = n; ligt = key;
+}
+function mountDoos() {
+  const slot = document.getElementById('slot');
+  if (!doos || !slot) { doos && doos.stop(); return; }
+  if (cv.parentNode !== slot) slot.appendChild(cv);
+  slot.classList.add('klaar');
+  doos.frame(state.screen === 'setup' ? 'cover' : 'game');
+  if (ui.sheet) doos.stop(); else doos.start();
+}
+// Beurt voorbij of doos dicht: eerst even kijken wat er ligt, dan pas de dialoog. Volgt uit de stand, dus ook na herladen.
+let wacht = 0;
+function kijk() {
+  const moet = state.screen === 'game' && !state.over && !ui.sheet && !ui.rolt && (vast() || dicht());
+  if (!moet) { clearTimeout(wacht); wacht = 0; }
+  else if (!wacht) wacht = setTimeout(() => { wacht = 0; einde(); render(); }, dicht() ? 2200 : 900);
+}
+
+/* ---------- weergave ---------- */
+const PIJL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
+const strafSeg = () => `<div class="set col"><span>De hoogste drinkt</span>${B.seg('rule', R().straf, [['verschil', 'Het verschil'], ['bak', 'Een bak']], 'straf')}</div>`;
+const maxStep = () => R().straf === 'verschil' ? B.step('rstep', 'max', 'Max slokken', R().max, 0, 20, R().max || '∞') : '';
+const klepjes = (open, om) => `<div class="klepjes" ${om ? 'role="group" aria-label="Klepjes"' : 'aria-hidden="true"'}>${ALLE.map(n => { const o = open.includes(n);
+  return om ? `<button class="${o ? '' : om.includes(n) ? 'net' : 'om'}" data-act="klep" data-v="${n}" aria-label="Klepje ${n}, ${o ? 'open' : 'om'}">${n}</button>` : `<span class="${o ? '' : 'om'}">${n}</span>`; }).join('')}</div>`;
+function slot() {
+  const spel = state.screen === 'game';
+  if (doosKapot) return `<div class="doosslot kapot" id="slot"><span class="dooswacht">${spel ? '' : 'De doos laadt niet. Je speelt met knoppen.'}</span>${spel ? `<div class="liggen">${(state.t.worp || []).map(v => B.die2(v)).join('')}</div>${klepjes(state.t.open, state.t.om)}` : ''}</div>`;
+  return `<div class="doosslot" id="slot"><span class="dooswacht">Doos pakken…</span></div>`;
+}
+
+function viewSetup() {
+  return `<main class="setup schuif">${B.hubPill()}
+    ${B.cover(WM, 'BOXer', slot())}
+    ${B.names(state.names)}
+    <section class="block"><h2>Spel</h2><div class="groep">${strafSeg()}${maxStep()}</div></section>
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="start">Spelen</button></footer>`;
+}
+const uitleg = () => !state.geveegd && !doosKapot && magGooien() && !magEen(state.t.open, R().steen);
+function opdracht() {
+  if (ui.rolt) return 'de stenen rollen';
+  if (uitleg()) return 'aan de beurt';
+  if (dicht()) return 'de doos is dicht';
+  if (vast()) return `${nog()} kan niet meer`;
+  if (klem()) return `nog ${nog()} kan zo niet, zet iets terug`;
+  if (nog()) return state.t.om.length ? `klap nog ${nog()} om` : `klap samen ${nog()} om`;
+  return state.t.nw ? 'gooi opnieuw' : doosKapot ? 'gooi de stenen' : 'veeg de stenen in de doos';
+}
+const LOS = '&zwnj;'; // Safari tekent een los cijfer anders in het oude, lagere type
+function aflezen() {
+  const t = state.t, r = nog(), leeg = !t.worp || ui.rolt;
+  const open = `<div><dt class="lab">Open</dt><dd>${som(t.open)}${LOS}</dd></div>`;
+  if (magGooien() && magEen(t.open, R().steen)) return `<dl class="lees"><div class="keus"><dt class="lab">Gooi met</dt><dd>${B.seg('steen', t.n, [[1, 'Eén steen'], [2, 'Twee stenen']])}</dd></div>${open}</dl>`;
+  if (uitleg()) return `<dl class="lees"><div class="veeg">${PIJL}<span>Veeg de stenen<br>in de doos</span></div>${open}</dl>`;
+  return `<dl class="lees">
+    <div><dt class="lab">Worp</dt><dd class="${leeg ? 'leeg' : ''}">${leeg ? '–' : som(t.worp) + LOS}</dd></div>
+    <div><dt class="lab">Nog</dt><dd class="${leeg || !r ? 'leeg' : vast() || klem() ? 'mis' : 'doe'}">${leeg ? '–' : r + LOS}</dd></div>
+    ${open}</dl>`;
+}
+function viewGame() {
+  const p = cur(), r = nog(), pts = alive().filter(q => q.id in state.pt).map(q => state.pt[q.id]), hoog = Math.max(...pts), gelijk = pts.length < 2 || Math.min(...pts) === hoog;
+  const knop = magGooien() ? 'Gooi' : ui.rolt ? 'Gooi' : dicht() ? 'Doos dicht' : vast() ? 'Kan niet' : 'Nog ' + r;
+  return `<main class="spel schuif">${B.top(WM, undo.length && !ui.rolt)}
+  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 12) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${opdracht()}</small></div></div>
+  ${slot()}
+  ${aflezen()}
+  <ul class="list">${state.players.map((q, i) => {
+    const is = q.id in state.pt, nu = i === state.turn;
+    const tags = (nu ? '<em class="tag">beurt</em>' : '') + (is && !q.out && !gelijk && state.pt[q.id] === hoog ? '<em class="tag warn">hoogste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '');
+    const sub = [`totaal ${q.tot}`, q.sl && `${q.sl} ${slok(q.sl)}`, q.bakken && (q.bakken === 1 ? 'een bak' : `${q.bakken} bakken`)].filter(Boolean).join(' · ');
+    return B.prow(q, { now: nu, tags, sub, num: is ? state.pt[q.id] : '–', unit: is ? punt(state.pt[q.id]) : 'ronde ' + state.round }); }).join('')}</ul>
+  </main>
+  <footer class="bottom"><button class="big" data-act="gooi" ${magGooien() ? '' : 'disabled'}>${knop}</button>
+    <div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
+}
+
+function awards() {
+  const ps = state.players, out = [];
+  const top = (k, laagste) => { const v = ps.filter(p => p.beurten || p[k]).map(p => p[k]); if (!v.length) return null; const m = laagste ? Math.min(...v) : Math.max(...v); return (laagste || m > 0) && { names: andList(ps.filter(p => (p.beurten || p[k]) && p[k] === m).map(p => p.name)), v: m }; };
+  const d = top('dicht'), b = top('best', true), o = top('slechtst'), s = top('sl'), k = top('bakken');
+  if (d) out.push(['Slotenmaker', d.names, `${d.v}× doos dicht`]);
+  if (b && b.v) out.push(['Beste beurt', b.names, `${b.v} ${punt(b.v)}`]);
+  if (o) out.push(['Open deur', o.names, `${o.v} ${punt(o.v)} in één beurt`]);
+  if (s) out.push(['Dorstig', s.names, `${s.v} ${slok(s.v)}`]);
+  if (k) out.push(['Bakkentrekker', k.names, k.v === 1 ? 'een bak' : k.v + ' bakken']);
+  return out;
+}
+// Winnaar: minste punten over de afgemaakte rondes. Wie gestopt is, doet niet mee om de winst.
+function viewEnd() {
+  const ps = state.players.slice().sort((a, b) => a.out - b.out || a.tot - b.tot), min = ps[0].tot, rd = rondes(), wint = p => rd > 0 && !p.out && p.tot === min;
+  return `<main class="over schuif">${B.hubPill()}
+    ${rd ? B.held({ num: min, lab: 'Minste punten', naam: andList(ps.filter(wint).map(p => p.name)), lead: `${min} ${punt(min)} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })
+      : B.held({ num: 0, lab: 'Niet uitgespeeld', naam: 'Niemand', lead: 'Geen ronde afgemaakt' })}
+    ${B.stand(ps.map(p => [p, p.tot, wint(p), p.out ? '<em class="tag dim">gestopt</em>' : '']))}
+    ${B.awards(awards())}
+    <div class="groep">
+      ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
+      ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
+    </div>
+    ${B.alpha()}
+  </main>
+  <footer class="gaan"><button class="big" data-act="rematch">Revanche</button></footer>`;
+}
+
+const EEN = { dicht: 'Zijn 7, 8 en 9 om, dan mag je kiezen: met een of met twee stenen.', zes: 'Staat er samen nog 6 of minder open, dan mag je kiezen: met een of met twee stenen.', nooit: 'Je gooit altijd met twee stenen.' };
+function viewSheet() {
+  const s = ui.sheet; if (!s) return '';
+  const rules = R(); let body = '';
+  if (s.t === 'stand') {
+    const ps = state.players.slice().sort((a, b) => a.tot - b.tot), ch = B.chart(state.hist, state.players);
+    body = `<h3>Stand</h3>
+      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.tot}</span></li>`).join('')}</ol>
+      <p class="secnote">Punten over de afgemaakte rondes. Laag is goed.</p>
+      ${ch ? `<h2>Verloop</h2>${ch}` : ''}
+      <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
+  }
+  if (s.t === 'player') {
+    const p = byId(s.id); if (!p) { ui.sheet = null; return ''; }
+    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(B.ini(p.name))}</span><span style="font-size:${B.fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+      ${B.pstats([['Beste', p.best == null ? '–' : p.best], ['Doos dicht', p.dicht], ['Slokken', p.sl], ['Bakken', p.bakken]])}
+      <h2>Punten corrigeren</h2>${B.pstep('adj', p.id, p.tot, punt(p.tot))}
+      <p class="secnote">Alleen voor correcties.</p>
+      <div class="adm"><h2>Speler</h2>
+        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
+        ${state.screen === 'game' ? `<button class="ghost ${p.out ? '' : 'bad'}" data-act="tog-out" data-id="${p.id}">${p.out ? 'Doet weer mee' : 'Stopt ermee'}</button>` : ''}</div>`;
+  }
+  if (s.t === 'rules') {
+    body = `<h3>Regels <em>Shut the Box</em></h3><div class="rules">
+      <p>De doos heeft negen klepjes, 1 tot en met 9. ${doosKapot ? 'Gooi' : 'Veeg'} de stenen in de doos en klap klepjes om die <b>samen precies je worp</b> zijn. Bij 9 mag dat de 9 zijn, maar ook 4 en 5, of 1, 2 en 6.</p>
+      <p>Wat om is, blijft om. Gooi opnieuw zolang het lukt. Vergist? Tik het klepje terug, zolang je niet opnieuw hebt gegooid.</p>
+      <p>${EEN[rules.steen]}</p>
+      <p>Kun je de worp niet maken, dan is je beurt voorbij. Wat nog open staat, zijn je <b>punten</b>. Laag is goed.</p>
+      <p>Is iedereen geweest, dan drinkt de hoogste <b>${rules.straf === 'bak' ? 'een bak' : 'het verschil met de laagste'}</b>${rules.straf === 'bak' ? '' : rules.max ? `, hooguit ${rules.max} ${slok(rules.max)}` : ' in slokken'}. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.</p>
+      <p>Alles om? <b>Doos dicht</b>: 0 punten, en de rest trekt meteen een bak.</p>
+      <p>Elke ronde begint de volgende. Aan het eind wint wie de minste punten heeft.</p></div>`;
+  }
+  if (s.t === 'settings') {
+    body = `<h3>Instellingen</h3>
+      ${strafSeg()}
+      ${maxStep()}
+      <div class="set col"><span>Kiezen voor één steen</span>${B.seg('rule', rules.steen, [['dicht', '7-8-9 om'], ['zes', 'Rest ≤ 6'], ['nooit', 'Nooit']], 'steen')}</div>
+      <h2>App</h2>
+      ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
+      ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
+      ${B.kanSchudden ? B.sw('gsw', 'schud', 'Schudden om te gooien', state.schud) : ''}
+      ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
+      <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
+      <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
+      <p class="secnote" style="text-align:center;margin-top:0">BOXer ${VERSION}</p>`;
+  }
+  if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
+  if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
+      <button class="big" data-act="end-finish">Afmaken</button>
+      <button class="ghost bad" data-act="end-del">${ui.confirmDel ? 'Zeker? Tik nog een keer' : 'Verwijderen'}</button>`;
+  return B.sheet(body);
+}
+function viewOver() {
+  const o = state.over; if (!o) return '';
+  const dlg = (goud, stempel, lab, kop, rest, knop) => `<div class="bakwrap"><section class="bak paper ${goud ? 'arm' : ''}" role="alertdialog"><span class="stamp">${stempel}</span><span class="lab">${lab}</span><b style="font-size:${B.fs(kop, 34, 10)}px">${esc(kop)}</b>${rest}<button class="big" data-act="over-ok">${knop}</button></section></div>`;
+  const namen = ids => andList(ids.map(id => byId(id).name));
+  if (o.t === 'ronde') {
+    const n = o.wie.length, wie = namen(o.wie);
+    if (!n) return dlg(1, 'Gelijk', `Ronde ${state.round}`, 'Niemand drinkt', `<p>Iedereen heeft ${o.hoog} ${punt(o.hoog)}.</p>`, 'Volgende ronde');
+    return dlg(0, o.bak ? 'Bak<br>trekken' : 'Drinken', `Ronde ${state.round}`, o.bak ? `${wie} ${n > 1 ? 'trekken' : 'trekt'} een bak` : `${wie} ${n > 1 ? 'drinken elk' : 'drinkt'} ${o.n} ${slok(o.n)}`,
+      `<p>${o.hoog} ${punt(o.hoog)} tegen ${o.laag} van ${esc(namen(o.best))}.</p>`, 'Volgende ronde');
+  }
+  const p = byId(o.id), j = nextFrom(state.turn, q => !q.out && !(q.id in state.pt)), na = j < 0 ? 'Uitslag' : 'Volgende', wie = j < 0 ? '' : ` ${esc(state.players[j].name)} is aan de beurt.`;
+  if (o.t === 'dicht') return dlg(1, 'Doos<br>dicht', 'Alle klepjes om', `${p.name} sluit de doos`, `<p>De rest trekt een bak.${wie}</p>`, na);
+  return dlg(0, 'Kan<br>niet', `Geen combinatie voor ${o.worp}`, `${p.name}: ${o.n} ${punt(o.n)}`, `${klepjes(o.open)}${wie ? `<p>${wie.trim()}</p>` : ''}`, na);
+}
+
+function render() {
+  B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen);
+  B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (state.over ? state.over.t : ''));
+  zetDoos(); mountDoos(); kijk();
+  save();
+}
+
+/* ---------- schudden: gooien zonder vegen ---------- */
+const schudden = () => state.schud && B.kanSchudden;
+function schud() {
+  if (!schudden() || state.screen !== 'game' || ui.sheet || state.over || ui.rolt) return;
+  if (magGooien()) { buzz(30); gooi(); } else if (nog() && !vast()) say(`Klap eerst nog ${nog()} om.`);
+}
+const geenSchud = () => { state.schud = false; say('Schudden staat uit: de telefoon geeft geen toestemming.', 4000); render(); };
+
+/* ---------- acties ---------- */
+const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, sound: state.sound, buzz: state.buzz, schud: state.schud, geveegd: state.geveegd, seen: state.seen });
+const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, open ${state.t.open.join('') || 'niets'}, worp ${state.t.worp ? state.t.worp.join('+') : 'geen'}` : state.screen;
+B.fbInit('BOXer', VERSION, fbCtx);
+const acts = {
+  'fb-type'(el) { B.fb.type = el.dataset.v; },
+  'fb-send'(el, e) { if (!B.fbSend(el, 'BOXer', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
+  'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },
+  'rm-name'(el) { state.names.splice(+el.dataset.i, 1); },
+  start() { B.audio(); startGame(); },
+  undo() { doUndo(); },
+  sheet(el) { ui.sheet = { t: el.dataset.v }; ui.confirmDel = false; },
+  close() { ui.sheet = null; },
+  none() { return false; },
+  gooi() { B.audio(); gooi(); return false; },
+  klep(el) { tik(+el.dataset.v); return false; },
+  steen(el) { state.t.n = +el.dataset.v; },
+  'over-ok'() { pushUndo(); if (state.over.t === 'ronde') nieuweRonde(); else verder(); },
+  player(el) { ui.sheet = { t: 'player', id: el.dataset.id }; },
+  adj(el) { pushUndo(); const p = byId(el.dataset.id); p.tot = Math.max(0, p.tot + +el.dataset.d); state.hist[state.hist.length - 1] = snap(); },
+  rename(el) { const v = (document.getElementById('rename').value || '').trim(); if (!v) return; pushUndo(); byId(el.dataset.id).name = v; ui.sheet = null; },
+  'tog-out'(el) {
+    const p = byId(el.dataset.id); if (!p.out && alive().length <= 2) { say('Minstens twee spelers.'); return; }
+    pushUndo(); p.out = !p.out; ui.sheet = null;
+    if (p.out) { delete state.pt[p.id]; if (cur() === p) verder(); }
+    else p.tot = Math.max(p.tot, gemiddeld(p));
+    say(p.out ? p.name + ' stopt.' : p.name + ' doet weer mee.');
+  },
+  rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
+  rstep(el) { pushUndo(); R().max = Math.max(0, Math.min(20, R().max + +el.dataset.d)); },
+  gsw(el) { state[el.dataset.k] = !state[el.dataset.k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (el.dataset.k === 'sound' && state.sound) sfx.tick(); if (el.dataset.k === 'buzz') buzz(40); },
+  'add-player'() {
+    const inp = document.getElementById('add-player'), name = inp && inp.value.trim(); if (!name) return;
+    pushUndo(); const p = mkPlayer(name, state.players.length); p.tot = gemiddeld(p); state.players.push(p); state.hist.forEach(h => h[p.id] = p.tot);
+    say(`${name} doet mee${p.tot ? `, op het gemiddelde: ${p.tot}` : ''}.`);
+  },
+  'end-finish'() { pushUndo(); ui.sheet = null; state.screen = 'end'; sfx.mex(); },
+  'end-del'() { if (!ui.confirmDel) { ui.confirmDel = true; return; } state = Object.assign(blank(), keepSet()); undo = []; ui.sheet = null; },
+  rematch() { startGame(state.players.map(p => p.name)); },
+  new() { state = Object.assign(blank(), keepSet()); undo = []; }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled || ui.rolt) return; // de stenen rollen: even wachten
+  const f = acts[el.dataset.act]; if (!f) return;
+  const niets = f(el, e) === false;
+  if (state.screen === 'game' && schudden()) B.schudAan(schud, geenSchud);
+  if (!niets) render();
+});
+// Een veeg mag ook onder de doos beginnen, op de rij met de worp: de doos neemt de vinger dan over.
+document.addEventListener('pointerdown', e => { if (doos && magGooien() && e.target.closest('.lees') && !e.target.closest('button')) cv.dispatchEvent(new PointerEvent('pointerdown', e)); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'add-player') { acts['add-player'](); render(); } });
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
+
+B.sea.pauseWhen(() => !!ui.sheet || !!state.over || !!(doos && doos.bezig));
+load(); B.sea.start();
+const mm = v => String(v || '').split('.').slice(0, 2).join('.');
+if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
+state.seen = VERSION;
+render();
+window.__box = { get state() { return state; }, ui, get doos() { return doos; }, tik, force(ogen) { if (doos) doos.forceer(ogen); else ui.force = ogen; } };
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "name": "BOEI Games",
   "short_name": "BOEI",
-  "description": "Drankspellen van BOEI: TOEPer, Mexxer, 30er en Krokodiller.",
+  "description": "Drankspellen van BOEI: TOEPer, Mexxer, 30er, Krokodiller en BOXer.",
   "lang": "nl",
   "id": "./",
   "start_url": "./",
@@ -19,6 +19,7 @@
     { "name": "TOEPer", "url": "toeper/" },
     { "name": "Mexxer", "url": "mexxer/" },
     { "name": "30er", "url": "30er/" },
-    { "name": "Krokodiller", "url": "krokodiller/" }
+    { "name": "Krokodiller", "url": "krokodiller/" },
+    { "name": "BOXer", "url": "boxer/" }
   ]
 }

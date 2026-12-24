@@ -1,10 +1,13 @@
 // Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
-const VERSION = 'b66b768059';
+const VERSION = '811111ffc6';
 const CACHE = 'boei-' + VERSION;
 const ASSETS = [
   './',
   '30er/index.html',
   'boei.css',
+  'boxer/doos.js',
+  'boxer/fysica.js',
+  'boxer/index.html',
   'dice3d.js',
   'fonts/alfa-slab-one-latin-400-normal.woff2',
   'fonts/bodoni-moda-latin-400-italic.woff2',
@@ -52,6 +55,7 @@ const ASSETS = [
   'vendor/three/three.module.min.js',
   'zeeglas.js',
   '30er/',
+  'boxer/',
   'krokodiller/',
   'mexxer/',
   'ontwerp/',

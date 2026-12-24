@@ -157,6 +157,7 @@ function toneAt(t, f, d, vol, type) { const a = B.audio(); if (!a) return; const
 B.sfx = {
   rattle() { for (let i = 0; i < 9; i++) clackAt(i * .035 + Math.random() * .02, .12 + Math.random() * .1, 2200 + Math.random() * 1800); },
   land(big) { clackAt(0, big ? .55 : .3, 1900); },
+  tik(kracht, hoogte) { clackAt(0, .03 + .42 * kracht, hoogte); }, // één botsing: kracht 0..1, hoogte in Hz (vilt laag, hout midden, steen hoog)
   tick() { toneAt(0, 660, .12, .12, 'sine'); },
   dbl() { toneAt(0, 784, .25, .14); toneAt(.1, 1175, .35, .14); },
   mex() { [523, 659, 784, 1047].forEach((f, i) => toneAt(i * .11, f, .45, .16)); toneAt(.44, 1568, .7, .1, 'sine'); },

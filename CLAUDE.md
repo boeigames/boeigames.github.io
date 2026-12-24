@@ -14,7 +14,7 @@ Web app (PWA) met drankspellen voor club BOEI. Gebruikers spelen op hun telefoon
 
 ## Versies
 - Elk spel en het startscherm hebben een eigen versienummer en changelog. Verhoog het bij elke release en zet het in `CHANGELOG.md`.
-- Krokodiller, Mexxer en 30er zijn bèta (`BOEI.alpha()`); TOEPer is stabiel.
+- Krokodiller, Mexxer, 30er en BOXer zijn bèta (`BOEI.alpha()`); TOEPer is stabiel.
 
 ## Offline
 - Niets laden van een CDN of externe site (behalve de Tally-meldlink). Nieuwe libraries en lettertypes horen in `vendor/` of `fonts/`.
