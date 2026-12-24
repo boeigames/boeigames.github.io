@@ -30,8 +30,9 @@
 const COLORS = window.BOEI.COLORS;
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
-const VERSION = '2.10.1';
+const VERSION = '2.11.0';
 const CHANGELOG = [
+  { v: '2.11.0', d: '24 dec 2026', items: ['De stand staat duidelijk bij de namen als je kiest wie toept, past, meegaat of wint. Wie past, ziet waar hij op uitkomt. Idee van Julius.', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).', '"De was klopte" is nu "De was is vuil". Idee van Julius.'] },
   { v: '2.10.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
   { v: '2.10.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Bij 11 strafpunten knallen de boeitjes uit de knop zelf.', 'De kaarten op het beginscherm liggen wat dieper in de boei.', 'Meldingen zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
   { v: '2.9.1', d: '18 dec 2026', items: ['De naam op het beginscherm heeft de kleuren van de boei als schaduw, en de boei zelf is weer plat.', 'Goud en rood zijn terug waar ze iets zeggen: wat gekozen is, is goud.'] },
@@ -588,8 +589,8 @@ function was(id, outcome) {
     toast(p.name + ' betrapt op bluf: +' + checkers.length, 5000); sfx.fold(); buzz(120);
   } else if (outcome === 'echt') {
     checkers.forEach(c => addPts(c, 1));
-    log(`De was van <b>${esc(p.name)}</b> klopte. ${names} ${checkers.length > 1 ? 'krijgen elk' : 'krijgt'} +1.`);
-    toast('De was klopte: ' + andList(checkers.map(c => c.name)) + ' +1', 5000); sfx.fold(); buzz(120);
+    log(`De was van <b>${esc(p.name)}</b> is vuil. ${names} ${checkers.length > 1 ? 'krijgen elk' : 'krijgt'} +1.`);
+    toast('De was is vuil: ' + andList(checkers.map(c => c.name)) + ' +1', 5000); sfx.fold(); buzz(120);
   }
   if (checkOver()) return;
   const act = active(); if (act.length === 1) finishRound(act[0].id, true);
@@ -887,7 +888,9 @@ function chart() {
 function viewSheet() {
   const s = ui.sheet; if (!s) return '';
   let body = '';
-  const row = (p, cls, status, act, extra) => `<button class="tog ${cls}" data-act="${act}" data-id="${p.id}" ${extra || ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}</span><span class="ts">${status}</span></button>`;
+  // De stand onder de naam; plus = wat erbij komt als deze speler past.
+  const stand = (p, plus) => `<small class="tpt"><b>${p.pts}${plus ? ' → ' + (p.pts + plus) : ''}</b> van ${state.limit}</small>`;
+  const row = (p, cls, status, act, extra) => `<button class="tog ${cls}" data-act="${act}" data-id="${p.id}" ${extra || ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${stand(p)}</span><span class="ts">${status}</span></button>`;
 
   if (s.type === 'pass') {
     const t = s.toeper && byId(s.toeper);
@@ -897,7 +900,7 @@ function viewSheet() {
       <p class="sub">Wie past? Passen kost ${pt(s.cost)}.${s.counts ? '' : ' Telt niet voor de kleine speler.'}</p>
       ${must.length ? `<p class="must"><b>${esc(andList(must.map(p => p.name)))}</b> ${must.length > 1 ? 'moeten' : 'moet'} mee${strafOn('derde') ? ', anders ' + strafTxt('derde') : ''}.</p>` : ''}
       <div class="opts">${others.map(p => { const on = s.sel.includes(p.id), m = must.includes(p);
-        return `<button class="tog ${on ? 'pas' : ''}" data-act="tog-pass" data-id="${p.id}" data-must="${m ? 1 : ''}" aria-pressed="${on}" ${m && !strafOn('derde') ? 'disabled' : ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${m ? '<em class="tag warn">moet mee</em>' : ''}</span><span class="ts">${on ? 'past +' + s.cost + (m ? ' en straf' : '') : 'gaat mee'}</span></button>`; }).join('')}</div>
+        return `<button class="tog ${on ? 'pas' : ''}" data-act="tog-pass" data-id="${p.id}" aria-pressed="${on}" ${m && !strafOn('derde') ? 'disabled' : ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${m ? '<em class="tag warn">moet mee</em>' : ''}${stand(p, on && s.cost)}</span><span class="ts">${on ? (p.pts + s.cost >= state.limit ? 'past, af' : 'past +' + s.cost) + (m ? ' en straf' : '') : 'gaat mee'}</span></button>`; }).join('')}</div>
       <button class="big" data-act="confirm-pass">Spelen</button>
       ${t ? '<button class="ghost" data-act="toep-cancel">Toep intrekken</button>' : ''}`;
   }
@@ -907,7 +910,7 @@ function viewSheet() {
       <p class="sub">Inzet 2, ${ap.length > 1 ? 'zij mogen' : 'mag'} niet toepen. ${state.armNieuw !== false ? 'Passen of nieuwe kaarten kost 1 punt.' : 'Passen kost 1 punt.'}</p>
       <button class="ghost" data-act="arm-was">Iemand meldt vuile was</button>
       <div class="opts">${active().map(p => { const on = s.sel.includes(p.id), took = state.arm.nieuw.includes(p.id), cant = p.pts + 1 >= state.limit;
-        return `<div class="armrow"><button class="tog ${on ? 'pas' : ''}" data-act="tog-arm" data-id="${p.id}" aria-pressed="${on}" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${state.arm.ids.includes(p.id) ? `<em class="tag warn">op ${state.limit - 1}</em>` : ''}<small class="tpt">${p.pts}${on ? ' → ' + (p.pts + 1) : ''} van ${state.limit}</small></span><span class="ts">${on ? (p.pts + 1 >= state.limit ? 'past, af' : 'past +1') : 'gaat mee'}</span></button>
+        return `<div class="armrow"><button class="tog ${on ? 'pas' : ''}" data-act="tog-arm" data-id="${p.id}" aria-pressed="${on}" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${state.arm.ids.includes(p.id) ? `<em class="tag warn">op ${state.limit - 1}</em>` : ''}${stand(p, on && 1)}</span><span class="ts">${on ? (p.pts + 1 >= state.limit ? 'past, af' : 'past +1') : 'gaat mee'}</span></button>
           ${state.armNieuw !== false ? `<button class="newc ${took ? 'done' : ''}" data-act="arm-new" data-id="${p.id}" ${took || cant || on ? 'disabled' : ''}>${took ? 'Nieuwe kaarten genomen' : cant ? 'Geen nieuwe kaarten' : 'Nieuwe kaarten +1'}</button>` : ''}</div>`; }).join('')}</div>
       <button class="big" data-act="arm-confirm">Spelen</button>`;
   }
@@ -940,7 +943,7 @@ function viewSheet() {
     };
     const toepWhy = ct === 'ok' ? `Inzet van ${state.stake} naar ${state.stake + 1}` : ct === 'armoede' ? 'Mag niet bij armoede' : ct === 'net getoept' ? 'Toepte net, eerst een ander' : p.out ? 'Is af' : p.folded ? 'Heeft gepast' : 'Kan nu niet';
     const winWhy = p.out ? 'Is af' : p.folded ? 'Heeft gepast' : `Rest krijgt ${pt(state.stake)}`;
-    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span style="font-size:${fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+    body = `${kit.naamKop(p, s.naam)}
       <div class="pstats" style="--c:${p.color}">
         <div class="${isPover(p) || p.out ? 'warn' : ''}"><span>Punten</span><b>${p.pts}<small>/${state.limit}</small></b><span class="bar" style="--w:${Math.min(100, 100 * p.pts / state.limit)}%"><i></i></span></div>
         <div><span>Getoept</span><b>${p.toeps}</b></div>
@@ -963,7 +966,6 @@ function viewSheet() {
       <p class="secnote">Alleen voor correcties.</p>
       <div class="adm">
         <h2>Speler</h2>
-        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
         <div class="row2">
           <button class="ghost ic2" data-act="sheet" data-v="order">${I.order}Volgorde</button>
           <button class="ghost ic2 bad" data-act="remove" data-id="${p.id}">${I.stop}Stopt ermee</button>
@@ -980,7 +982,7 @@ function viewSheet() {
       ${n ? `<h2>Uitkomst</h2>
         <div class="opts">
           <button class="big" data-act="was" data-id="${p.id}" data-v="bluf">Bluf: ${esc(p.name)} +${n}</button>
-          <button class="ghost" data-act="was" data-id="${p.id}" data-v="echt">De was klopte: ${who} ${n > 1 ? 'elk ' : ''}+1</button>
+          <button class="ghost" data-act="was" data-id="${p.id}" data-v="echt">De was is vuil: ${who} ${n > 1 ? 'elk ' : ''}+1</button>
         </div>`
       : `<button class="big" data-act="was" data-id="${p.id}" data-v="none">Niemand controleert</button>`}`;
   }
@@ -999,7 +1001,7 @@ function viewSheet() {
         <p><b>Boer op het laatst.</b> Pak je de laatste slag met een boer, dan krijgt de rest dubbele strafpunten.</p>
         <p><b>Armoede.</b> Sta je op ${state.limit - 1}, 1 punt onder de limiet, dan wordt de volgende ronde een armoederonde: de inzet start op 2 en jij mag niet toepen. Iedereen bekijkt eerst z'n kaarten en mag dan nog vuile was melden. Daarna kiest iedereen: meegaan, passen voor 1 punt of voor 1 punt nieuwe kaarten. Overleef je je armoederonde, dan krijg je geen tweede, tenzij iemand anders op ${state.limit - 1} komt.</p>
         ${elfOn() ? `<p><b>Precies 11.</b> Kom je op precies 11 punten uit: ${strafTxt('elf')}.</p>` : ''}
-        <p><b>Vuile was.</b> Vier plaatjes (A, H, V, B), of drie plaatjes en een zeven: je mag je hand inruilen. Iedereen die het niet gelooft mag controleren. Was het bluf, dan krijgt de bluffer 1 strafpunt per controleur. Klopte de was, dan krijgen alle controleurs 1 strafpunt.</p>
+        <p><b>Vuile was.</b> Vier plaatjes (A, H, V, B), of drie plaatjes en een zeven: je mag je hand inruilen. Iedereen die het niet gelooft mag controleren. Was het bluf, dan krijgt de bluffer 1 strafpunt per controleur. Is de was echt vuil, dan krijgen alle controleurs 1 strafpunt.</p>
         <p><b>Fluiten.</b> Drie tienen in je hand: fluiten. Vier tienen: opstaan.</p>
         <p class="sub" style="margin:0">Elke tafel speelt het net anders. Zet jullie huisregels bij Instellingen.</p>
         <button class="ghost" data-act="sheet" data-v="feedback">Klopt er iets niet? Meld het</button>
@@ -1548,11 +1550,7 @@ const acts = {
   'tog-pass'(el) {
     const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id);
     if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id);
-    const on = i < 0;
-    el.classList.toggle('pas', on); el.setAttribute('aria-pressed', on);
-    el.querySelector('.ts').textContent = on ? 'past +' + s.cost + (el.dataset.must ? ' en straf' : '') : 'gaat mee';
     sfx.tick();
-    return false;
   },
   'confirm-pass'() { confirmPass(); },
   'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); toast('Toep ingetrokken', 2000); },
@@ -1599,8 +1597,10 @@ const acts = {
   'was-open'(el) { openSheet({ type:'was', id: el.dataset.id, sel: [] }); },
   'tog-was'(el) { const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id); if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id); sfx.tick(); },
   'was'(el) { const back = ui.sheet && ui.sheet.back; was(el.dataset.id, el.dataset.v); if (back === 'arm' && armOpen() && !ui.sheet) openSheet({ type:'arm', sel: ui.armSel || [] }); },
+  'naam'() { ui.sheet.naam = true; render(); kit.naamVeld(); return false; },
   'rename'(el) {
     const v = document.getElementById('rename').value.trim(), p = byId(el.dataset.id);
+    ui.sheet.naam = false;
     if (v && p && v !== p.name) { pushUndo(); p.name = v; toast('Naam aangepast'); }
   },
   'remove'(el) { removePlayer(el.dataset.id); },
@@ -1722,7 +1722,6 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'add-player') { acts['add-player'](); render(); }
   if (e.target.id === 'add-name') { if (acts['add-go']() !== false) render(); }
-  if (e.target.id === 'rename') { const b = $layer.querySelector('[data-act="rename"]'); if (b) b.click(); }
 });
 
 /* ---------- confetti ---------- */

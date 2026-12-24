@@ -1,5 +1,11 @@
 # Changelog
 
+## TOEPer 2.11.0, Mexxer 0.12.0, 30er 0.10.2, Krokodiller 0.7.2 (24 december 2026)
+- TOEPer, Mexxer, 30er en Krokodiller: naam wijzigen gaat bovenaan het spelersmenu, door op de naam te tikken (gemeld door Julius). Eén gedeelde kop (`B.naamKop` in `kit.js`), het veld onderaan is weg.
+- TOEPer: de stand staat duidelijk bij de namen op de tussenschermen: wie toept, wie past, armoede, laatste slag en vuile was. Wie past, ziet waar hij op uitkomt (idee van Julius).
+- TOEPer: "De was klopte" is nu "De was is vuil" (idee van Julius).
+- Mexxer: na dubbel 1 gooi je beide stenen opnieuw, in plaats van dat er een 1 blijft liggen (gemeld door Julius). Standaard bij 015, bij Instellingen om te zetten (`dubbel1`). Of de worp erna gratis is, volgt "Laten liggen".
+
 ## BOXer 0.2.0 (24 december 2026)
 - Na je beurt drink je wat er bij jou nog open staat (som van de klepjes, maximum instelbaar), in plaats van het verschil met de laagste. Andere keuze: de hoogste van de ronde trekt een bak.
 - Nieuwe regel "Klepjes per worp": zoveel als je wilt, of hooguit twee. Te kiezen op het beginscherm en bij Instellingen.

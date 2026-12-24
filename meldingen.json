@@ -1,6 +1,6 @@
 {
   "uitleg": "Status per Tally-inzending, bijgehouden door /updateboei. Alleen ids, geen teksten of namen.",
-  "laatsteRonde": "2026-12-20",
+  "laatsteRonde": "2026-12-24",
   "meldingen": {
     "M191vql": {
       "status": "klaar",
@@ -61,6 +61,26 @@
       "status": "klaar",
       "versie": "30er 0.10.1, Mexxer 0.11.1",
       "notitie": "Kant met een oog is een boei, niet in Mexico-skin"
+    },
+    "OQp4N6g": {
+      "status": "klaar",
+      "versie": "TOEPer 2.11.0, Mexxer 0.12.0, 30er 0.10.2, Krokodiller 0.7.2",
+      "notitie": "Naam wijzigen bovenaan het spelersmenu"
+    },
+    "Eqjd8Zq": {
+      "status": "klaar",
+      "versie": "Mexxer 0.12.0",
+      "notitie": "Dubbel 1: beide stenen opnieuw, standaard bij 015"
+    },
+    "NqKlABB": {
+      "status": "klaar",
+      "versie": "TOEPer 2.11.0",
+      "notitie": "Stand bij de namen op tussenschermen"
+    },
+    "QogeVpA": {
+      "status": "klaar",
+      "versie": "TOEPer 2.11.0",
+      "notitie": "Tekst: de was is vuil"
     }
   }
 }

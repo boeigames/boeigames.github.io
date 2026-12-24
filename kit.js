@@ -52,6 +52,7 @@ const I = B.ICON = {
   stop: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
   door: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.5 7 3.5 3.5"/></svg>',
   spelers: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.6c2 .8 3.2 2.7 3.5 5.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };
@@ -138,6 +139,14 @@ B.chart = (hist, players) => {
 // Naar een invoerveld: eerst het scrollvak, zodat het veld niet onder de knop of de klok zit, dan pas de cursor.
 B.naar = el => { if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); } };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.names')) B.naar(document.getElementById('name-' + (+e.target.id.slice(5) + 1))); });
+
+// Kop van het spelersmenu: tik op de naam om hem te wijzigen. bezig = het invoerveld staat open.
+B.naamKop = (p, bezig) => `<h3 class="naamkop" style="--c:${p.color}"><span class="av">${B.esc(B.ini(p.name))}</span>${bezig
+  ? `<span class="field"><input id="rename" value="${B.esc(p.name)}" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Klaar</button></span>`
+  : `<button class="naam" data-act="naam" aria-label="${B.esc(p.name)}, naam wijzigen"><span style="font-size:${B.fs(p.name, 27, 10)}px">${B.esc(p.name)}</span>${I.pen}</button>`}</h3>`;
+// Na het tekenen aanroepen: cursor in het veld, met de oude naam geselecteerd.
+B.naamVeld = () => { const el = document.getElementById('rename'); if (el) { el.focus(); el.select(); } };
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'rename') e.target.nextElementSibling.click(); });
 
 /* ---------- toast, geluid, trillen ---------- */
 B.say = (t, ms, loud) => { const el = document.getElementById('toast'); el.textContent = t; el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600); };

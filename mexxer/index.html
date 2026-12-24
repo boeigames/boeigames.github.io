@@ -46,8 +46,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.11.1';
+const VERSION = '0.12.0';
 const CHANGELOG = [
+  { v: '0.12.0', d: '24 dec 2026', items: ['Dubbel 1: je gooit beide stenen opnieuw, in plaats van dat er een 1 blijft liggen. Standaard bij 015, bij Instellingen om te zetten (gemeld door Julius).', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.11.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
   { v: '0.11.0', d: '20 dec 2026', items: ['De kant met één oog is een boei, net als in 30er. In het Mexico-thema blijft het een rood oog.', 'Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
   { v: '0.10.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Schud je telefoon om te gooien. Uit te zetten bij Instellingen.', 'Meldingen, zoals bij 100, zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
@@ -73,8 +74,8 @@ const CHANGELOG = [
 const KEY = 'boei-mexxen-v1';
 const SETS = { '015': 'Delft', '050': 'Groningen' };
 const WM = '<span class="druk">MEXX</span><i>er</i>';
-// Regels per groep. 015: 1, 2 en 3 blijven liggen en de worp daarna telt niet. 050: alleen 1 en 2, en die worp telt wel.
-const DEF = set => ({ inzet: 1, mexPlus: 1, opzStop: false, naMex: 'normaal', r31: 'geef', vast: true, gelijk: 'over', mexDubbelOver: true, begint: 'verliezer', liggen: set === '050' ? '12' : '123vrij', honderd: true, honderdZelf: set === '050' ? 'deel' : 'drink', tafel: set === '050', soccie: false, dgl: false, eenheid: 'slok' });
+// Regels per groep. 015: 1, 2 en 3 blijven liggen en de worp daarna telt niet, en na dubbel 1 gaan beide stenen opnieuw. 050: alleen 1 en 2, en die worp telt wel.
+const DEF = set => ({ inzet: 1, mexPlus: 1, opzStop: false, naMex: 'normaal', r31: 'geef', vast: true, gelijk: 'over', mexDubbelOver: true, begint: 'verliezer', liggen: set === '050' ? '12' : '123vrij', dubbel1: set === '015', honderd: true, honderdZelf: set === '050' ? 'deel' : 'drink', tafel: set === '050', soccie: false, dgl: false, eenheid: 'slok' });
 const blank = () => ({ screen: 'setup', names: ['', ''], players: [], set: '015', sets: { '015': DEF('015'), '050': DEF('050') }, skin: 'boei', mode: 'app', sound: true, buzz: true, schud: true, round: 1, starter: null, honderd: null, trip: { c: 0, n: 0 }, r: null, log: [], hist: [], seq: 0, seen: '', rv: 0 });
 let state = blank(), undo = [];
 const ui = { sheet: null, over: null, n: 3, roll: null, fresh: false };
@@ -226,6 +227,7 @@ function roll() {
     // Alleen een nieuw gegooide 1, 2 (of 3) blijft liggen, en maar voor één worp. Anders gaan beide stenen weer mee.
     const kv = keepVals(), fresh = [0, 1].filter(i => i !== keep && kv.includes(d.v[i]));
     if (isMex(c)) { d.k = -1; d.free = false; }
+    else if (c === 11 && R().dubbel1) { d.k = -1; d.free = R().liggen === '123vrij'; } // dubbel 1: niets blijft liggen
     else if (fresh.length) { d.k = fresh.length === 2 ? (d.v[0] <= d.v[1] ? 0 : 1) : fresh[0]; d.free = R().liggen === '123vrij'; }
     else { d.k = -1; d.free = false; }
     ui.hmsg = honderd(p, c);
@@ -364,22 +366,21 @@ function viewSheet() {
   }
   if (s.t === 'player') {
     const p = byId(s.id); if (!p) { ui.sheet = null; return ''; }
-    body = `<h3 style="display:flex;gap:12px;align-items:center;--c:${p.color}"><span class="av">${esc(B.ini(p.name))}</span><span style="font-size:${B.fs(p.name, 27, 10)}px">${esc(p.name)}</span></h3>
+    body = `${B.naamKop(p, s.naam)}
       ${B.pstats([[unit(2), p.sl], ['Mex', p.mex], ['Laagste', p.lost, p.lost > 2], ['31', p.geven]])}
       <h2>${unit(2)} corrigeren</h2>${B.pstep('adj', p.id, p.sl, unit(p.sl))}
       <p class="secnote">Alleen voor correcties.</p>
-      <div class="adm"><h2>Speler</h2>
-        <div class="field"><input id="rename" value="${esc(p.name)}" maxlength="16" autocomplete="off" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Hernoem</button></div>
-        ${state.screen === 'game' ? `<button class="ghost ${p.out ? '' : 'bad'}" data-act="tog-out" data-id="${p.id}">${p.out ? 'Doet weer mee' : 'Stopt ermee'}</button>` : ''}</div>`;
+      ${state.screen === 'game' ? `<div class="adm"><h2>Speler</h2>
+        <button class="ghost ${p.out ? '' : 'bad'}" data-act="tog-out" data-id="${p.id}">${p.out ? 'Doet weer mee' : 'Stopt ermee'}</button></div>` : ''}`;
   }
   if (s.t === 'rules') {
     const mx = [rules.soccie ? '41, 43' : '', rules.dgl ? '65' : ''].filter(Boolean).join(', ');
-    const lig = rules.liggen === '123vrij' ? 'Een 1, 2 of 3 blijft liggen. De worp daarna is gratis.' : rules.liggen === '12' ? 'Een 1 of 2 blijft liggen. De worp daarna telt mee.' : '';
+    const lig = rules.liggen === '123vrij' ? 'Een 1, 2 of 3 blijft liggen. De worp daarna is gratis.' : rules.liggen === '12' ? 'Een 1 of 2 blijft liggen. De worp daarna telt mee.' : '', d1 = lig && rules.dubbel1 ? ' Bij dubbel 1 gooi je beide stenen opnieuw.' : '';
     body = `<h3>Regels <em>${state.set}</em></h3><div class="rules">
       <p>Hoogste steen telt als tiental: 6 en 2 is <b>62</b>. Dubbel is honderdtal: 5 en 5 is <b>500</b>.</p>
       <p><b>21 is Mex</b>, de hoogste${mx ? ' (ook ' + mx + ')' : ''}. Inzet +${rules.mexPlus}${rules.naMex === 'een' ? ', de rest gooit nog 1 keer' : ''}.</p>
       <p>Iedereen gooit 3 keer, stoppen mag niet. Gooit de opzetter Mex in 1 of 2, dan gooit de rest ook 1 of 2 keer.${rules.opzStop ? ' Huisregel: de opzetter mag stoppen en bepaalt zo het aantal.' : ''}</p>
-      ${lig ? `<p>${lig}</p>` : ''}
+      ${lig ? `<p>${lig}${d1}</p>` : ''}
       <p>${rules.r31 === 'geef' ? `<b>31</b>: geef een ${unit(1)} weg en gooi opnieuw.` : '<b>31</b> is de laagste.'}</p>
       ${rules.vast ? '<p><b>32</b>: roept iemand vast, dan stop je.</p>' : ''}
       ${rules.tafel ? '<p><b>3× dezelfde worp</b> op rij, ook over beurten heen: wie de derde gooit, drinkt de tafel leeg.</p>' : ''}
@@ -394,6 +395,7 @@ function viewSheet() {
       <div class="set"><span>Regels</span>${regTog()}</div>
       <h2>Regels ${state.set}</h2>
       ${o('liggen', 'Laten liggen', [['123vrij', '1·2·3 gratis'], ['12', '1·2 telt'], ['uit', 'Nooit']])}
+      ${rules.liggen !== 'uit' ? B.sw('rsw', 'dubbel1', 'Dubbel 1: beide opnieuw', rules.dubbel1) : ''}
       ${B.step('rstep', 'inzet', 'Inzet', rules.inzet, 1, 10)}
       ${B.step('rstep', 'mexPlus', 'Mex erbij', rules.mexPlus, 0, 5)}
       ${o('naMex', 'Na Mex', [['een', 'Rest 1 worp'], ['normaal', 'Gewoon']])}
@@ -482,7 +484,8 @@ const acts = {
   'tafel-ok'() { ui.tafel = null; },
   player(el) { ui.sheet = { t: 'player', id: el.dataset.id }; },
   adj(el) { pushUndo(); const p = byId(el.dataset.id); p.sl = Math.max(0, p.sl + +el.dataset.d); },
-  rename(el) { const v = (document.getElementById('rename').value || '').trim(); if (!v) return; pushUndo(); byId(el.dataset.id).name = v; ui.sheet = null; },
+  naam() { ui.sheet.naam = true; render(); B.naamVeld(); return false; },
+  rename(el) { const v = document.getElementById('rename').value.trim(), p = byId(el.dataset.id); ui.sheet.naam = false; if (v && v !== p.name) { pushUndo(); p.name = v; } },
   'tog-out'(el) {
     const p = byId(el.dataset.id); if (!p.out && alive().length <= 2) { say('Minstens twee spelers.'); return; }
     pushUndo(); p.out = !p.out; ui.sheet = null;
