@@ -65,13 +65,14 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CHANGELOG = [
+  { v: '0.2.0', d: '24 dec 2026', items: ['Na je beurt drink je wat er bij jou nog open staat, in plaats van het verschil met de laagste. Of kies: de hoogste van de ronde trekt een bak.', 'Nieuwe regel, uit te kiezen op het beginscherm: hooguit twee klepjes per worp.', 'De doos is van rustiger hout.'] },
   { v: '0.1.0', d: '24 dec 2026', items: ['Eerste versie. Veeg de stenen in de doos en klap de klepjes om.'] }
 ];
 const KEY = 'boei-boxer-v1';
 const WM = '<span class="druk">BOX</span><i>er</i>';
-const DEF = () => ({ steen: 'dicht', straf: 'verschil', max: 10 });
+const DEF = () => ({ steen: 'dicht', klep: 'vrij', straf: 'over', max: 0 });
 // over: de dialoog die open staat. Zit in het spel zelf, dan komt hij na herladen en ongedaan maken vanzelf goed terug.
 const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, schud: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '' });
 let state = blank(), undo = [];
@@ -83,6 +84,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, undo: 
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.state) { state = Object.assign(blank(), d.state); undo = Array.isArray(d.undo) ? d.undo : []; } } catch (e) {}
   state.rules = Object.assign(DEF(), state.rules || {});
+  if (state.rules.straf === 'verschil') { state.rules.straf = 'over'; state.rules.max = 0; undo = []; if (state.over && state.over.t === 'ronde') nieuweRonde(); } // 0.1.0: het verschil met de laagste
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
 }
 const pushUndo = () => { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); };
@@ -91,15 +93,16 @@ function doUndo() { const s = undo.pop(); if (!s) return; state = JSON.parse(s);
 /* ---------- regels ---------- */
 const ALLE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const som = a => a.reduce((x, y) => x + y, 0);
-// Kun je met deze klepjes precies n maken?
-const kan = (open, n) => n === 0 || open.some((k, i) => k <= n && kan(open.slice(i + 1), n - k));
+// Kun je met hooguit max van deze klepjes precies n maken?
+const kan = (open, n, max = 9) => n === 0 || (max > 0 && open.some((k, i) => k <= n && kan(open.slice(i + 1), n - k, max - 1)));
 // Mag je met één steen? Regel: 'dicht' (7, 8 en 9 dicht), 'zes' (rest is 6 of minder) of 'nooit'.
 const magEen = (open, regel) => regel === 'zes' ? som(open) <= 6 : regel === 'dicht' && !open.some(k => k > 6);
-// Wie drinkt er aan het eind van de ronde? pt: { speler: punten }. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.
-function drinken(pt, regel) {
+// Straf 'over': na je beurt drink je wat er nog open staat, met een maximum (0: geen).
+const slokken = (n, regel) => regel.straf === 'bak' ? 0 : regel.max ? Math.min(regel.max, n) : n;
+// Straf 'bak': wie is de hoogste van de ronde? pt: { speler: punten }. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.
+function hoogste(pt) {
   const v = Object.values(pt), hoog = Math.max(...v), laag = Math.min(...v), met = n => Object.keys(pt).filter(id => pt[id] === n);
-  if (hoog === laag) return { wie: [], n: 0, hoog, laag, best: met(laag) };
-  return { wie: met(hoog), n: regel.straf === 'bak' ? 0 : regel.max ? Math.min(regel.max, hoog - laag) : hoog - laag, hoog, laag, best: met(laag) };
+  return { wie: hoog === laag ? [] : met(hoog), hoog, laag, best: met(laag) };
 }
 
 /* ---------- spelverloop ----------
@@ -121,8 +124,9 @@ function nextFrom(i, mag) { const n = state.players.length; for (let k = 1; k <=
 
 const nog = () => state.t.worp ? som(state.t.worp) - som(state.t.om) : 0;
 const dicht = () => !state.t.open.length && !nog();
-const vast = () => !!state.t.worp && !state.t.om.length && !kan(state.t.open, nog()); // geen combinatie voor deze worp
-const klem = () => !!state.t.om.length && !kan(state.t.open, nog()); // zo niet, maar terugzetten kan nog
+const mogen = () => (R().klep === 'twee' ? 2 : 9) - state.t.om.length; // zoveel klepjes mogen er deze worp nog om
+const vast = () => !!state.t.worp && !state.t.om.length && !kan(state.t.open, nog(), mogen()); // geen combinatie voor deze worp
+const klem = () => !!state.t.om.length && !kan(state.t.open, nog(), mogen()); // zo niet, maar terugzetten kan nog
 const magGooien = () => state.screen === 'game' && !state.over && !ui.rolt && !nog() && !dicht();
 const stenen = () => magEen(state.t.open, R().steen) ? state.t.n : 2;
 
@@ -140,20 +144,19 @@ function verder() {
   state.turn = j; state.t = newTurn(); state.over = null;
 }
 function einde() {
-  const p = cur(), n = som(state.t.open), is = !state.t.open.length;
-  state.pt[p.id] = n; p.beurten++; p.best = p.best == null ? n : Math.min(p.best, n); p.slechtst = Math.max(p.slechtst, n);
+  const p = cur(), n = som(state.t.open), is = !state.t.open.length, sl = slokken(n, R());
+  state.pt[p.id] = n; p.beurten++; p.sl += sl; p.best = p.best == null ? n : Math.min(p.best, n); p.slechtst = Math.max(p.slechtst, n);
   if (is) { p.dicht++; alive().forEach(q => { if (q !== p) q.bakken++; }); log(`${p.name} sluit de doos. De rest trekt een bak.`); }
-  else { log(`${p.name} blijft steken op ${n}.`); sfx.womp(); buzz([80, 60, 80]); }
-  state.over = { t: is ? 'dicht' : 'beurt', id: p.id, n, worp: som(state.t.worp), open: state.t.open.slice() };
+  else { log(`${p.name} blijft steken op ${n}${sl ? ` en drinkt ${sl}` : ''}.`); sfx.womp(); buzz([80, 60, 80]); }
+  state.over = { t: is ? 'dicht' : 'beurt', id: p.id, n, sl, worp: som(state.t.worp), open: state.t.open.slice() };
 }
 function ronde() {
-  const pt = Object.fromEntries(alive().filter(p => p.id in state.pt).map(p => [p.id, state.pt[p.id]])), u = drinken(pt, R());
-  u.bak = R().straf === 'bak';
-  u.wie.forEach(id => { if (u.bak) byId(id).bakken++; else byId(id).sl += u.n; });
+  const pt = Object.fromEntries(alive().filter(p => p.id in state.pt).map(p => [p.id, state.pt[p.id]])), u = hoogste(pt);
   Object.keys(state.pt).forEach(id => byId(id).tot += state.pt[id]);
   state.hist.push(snap());
-  const wie = andList(u.wie.map(id => byId(id).name));
-  log(u.wie.length ? `${wie}: ${u.bak ? 'een bak' : u.n + ' ' + slok(u.n)} (${u.hoog} tegen ${u.laag}).` : 'Iedereen gelijk, niemand drinkt.');
+  if (R().straf !== 'bak') return nieuweRonde(); // iedereen heeft al gedronken
+  u.wie.forEach(id => byId(id).bakken++);
+  log(u.wie.length ? `${andList(u.wie.map(id => byId(id).name))}: een bak (${u.hoog} tegen ${u.laag}).` : 'Iedereen gelijk, niemand drinkt.');
   state.over = Object.assign({ t: 'ronde' }, u);
   if (u.wie.length) { sfx.lose(); buzz([120, 80, 120]); }
 }
@@ -174,6 +177,7 @@ function tik(n) {
   else if (!t.worp) return say('Eerst gooien.');
   else if (!r) return say('Deze worp is op. Gooi opnieuw.');
   else if (n > r) return say(`De ${n} is te veel: nog ${r}.`);
+  else if (mogen() < 1) return say('Hooguit twee klepjes per worp. Zet er een terug.');
   else { pushUndo(); t.om.push(n); t.open = t.open.filter(k => k !== n); }
   buzz(12);
   if (dicht()) { sfx.mex(); buzz([40, 60, 40, 60, 120]); if (doos) doos.feest(); }
@@ -235,8 +239,9 @@ function kijk() {
 
 /* ---------- weergave ---------- */
 const PIJL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
-const strafSeg = () => `<div class="set col"><span>De hoogste drinkt</span>${B.seg('rule', R().straf, [['verschil', 'Het verschil'], ['bak', 'Een bak']], 'straf')}</div>`;
-const maxStep = () => R().straf === 'verschil' ? B.step('rstep', 'max', 'Max slokken', R().max, 0, 20, R().max || '∞') : '';
+const strafSeg = () => `<div class="set col"><span>Drinken</span>${B.seg('rule', R().straf, [['over', 'Wat over is'], ['bak', 'Hoogste een bak']], 'straf')}</div>`;
+const klepSeg = () => `<div class="set col"><span>Klepjes per worp</span>${B.seg('rule', R().klep, [['vrij', 'Zoveel als je wilt'], ['twee', 'Hooguit twee']], 'klep')}</div>`;
+const maxStep = () => R().straf === 'over' ? B.step('rstep', 'max', 'Max slokken', R().max, 0, 20, R().max || '∞') : '';
 const klepjes = (open, om) => `<div class="klepjes" ${om ? 'role="group" aria-label="Klepjes"' : 'aria-hidden="true"'}>${ALLE.map(n => { const o = open.includes(n);
   return om ? `<button class="${o ? '' : om.includes(n) ? 'net' : 'om'}" data-act="klep" data-v="${n}" aria-label="Klepje ${n}, ${o ? 'open' : 'om'}">${n}</button>` : `<span class="${o ? '' : 'om'}">${n}</span>`; }).join('')}</div>`;
 function slot() {
@@ -249,7 +254,7 @@ function viewSetup() {
   return `<main class="setup schuif">${B.hubPill()}
     ${B.cover(WM, 'BOXer', slot())}
     ${B.names(state.names)}
-    <section class="block"><h2>Spel</h2><div class="groep">${strafSeg()}${maxStep()}</div></section>
+    <section class="block"><h2>Spel</h2><div class="groep">${klepSeg()}${strafSeg()}${maxStep()}</div></section>
     ${B.alpha()}
   </main>
   <footer class="gaan"><button class="big" data-act="start">Spelen</button></footer>`;
@@ -284,8 +289,8 @@ function viewGame() {
   ${aflezen()}
   <ul class="list">${state.players.map((q, i) => {
     const is = q.id in state.pt, nu = i === state.turn;
-    const tags = (nu ? '<em class="tag">beurt</em>' : '') + (is && !q.out && !gelijk && state.pt[q.id] === hoog ? '<em class="tag warn">hoogste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '');
-    const sub = [`totaal ${q.tot}`, q.sl && `${q.sl} ${slok(q.sl)}`, q.bakken && (q.bakken === 1 ? 'een bak' : `${q.bakken} bakken`)].filter(Boolean).join(' · ');
+    const tags = (nu ? '<em class="tag">beurt</em>' : '') + (is && !q.out && R().straf === 'bak' && !gelijk && state.pt[q.id] === hoog ? '<em class="tag warn">hoogste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '');
+    const sub = [q.tot !== q.sl && `totaal ${q.tot}`, q.sl && `${q.sl} ${slok(q.sl)}`, q.bakken && (q.bakken === 1 ? 'een bak' : `${q.bakken} bakken`)].filter(Boolean).join(' · ') || 'nog niets gedronken';
     return B.prow(q, { now: nu, tags, sub, num: is ? state.pt[q.id] : '–', unit: is ? punt(state.pt[q.id]) : 'ronde ' + state.round }); }).join('')}</ul>
   </main>
   <footer class="bottom"><button class="big" data-act="gooi" ${magGooien() ? '' : 'disabled'}>${knop}</button>
@@ -345,16 +350,17 @@ function viewSheet() {
   }
   if (s.t === 'rules') {
     body = `<h3>Regels <em>Shut the Box</em></h3><div class="rules">
-      <p>De doos heeft negen klepjes, 1 tot en met 9. ${doosKapot ? 'Gooi' : 'Veeg'} de stenen in de doos en klap klepjes om die <b>samen precies je worp</b> zijn. Bij 9 mag dat de 9 zijn, maar ook 4 en 5, of 1, 2 en 6.</p>
+      <p>De doos heeft negen klepjes, 1 tot en met 9. ${doosKapot ? 'Gooi' : 'Veeg'} de stenen in de doos en klap klepjes om die <b>samen precies je worp</b> zijn. ${rules.klep === 'twee' ? 'Hooguit <b>twee klepjes per worp</b>: bij 9 mag dat de 9 zijn, of bijvoorbeeld 4 en 5.' : 'Bij 9 mag dat de 9 zijn, maar ook 4 en 5, of 1, 2 en 6.'}</p>
       <p>Wat om is, blijft om. Gooi opnieuw zolang het lukt. Vergist? Tik het klepje terug, zolang je niet opnieuw hebt gegooid.</p>
       <p>${EEN[rules.steen]}</p>
       <p>Kun je de worp niet maken, dan is je beurt voorbij. Wat nog open staat, zijn je <b>punten</b>. Laag is goed.</p>
-      <p>Is iedereen geweest, dan drinkt de hoogste <b>${rules.straf === 'bak' ? 'een bak' : 'het verschil met de laagste'}</b>${rules.straf === 'bak' ? '' : rules.max ? `, hooguit ${rules.max} ${slok(rules.max)}` : ' in slokken'}. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.</p>
+      <p>${rules.straf === 'bak' ? 'Is iedereen geweest, dan trekt de hoogste <b>een bak</b>. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.' : `Wat over is, <b>drink je meteen</b>: staan de 2 en de 5 nog open, dan is dat 7 slokken${rules.max ? `. Hooguit ${rules.max}` : ''}.`}</p>
       <p>Alles om? <b>Doos dicht</b>: 0 punten, en de rest trekt meteen een bak.</p>
       <p>Elke ronde begint de volgende. Aan het eind wint wie de minste punten heeft.</p></div>`;
   }
   if (s.t === 'settings') {
     body = `<h3>Instellingen</h3>
+      ${klepSeg()}
       ${strafSeg()}
       ${maxStep()}
       <div class="set col"><span>Kiezen voor één steen</span>${B.seg('rule', rules.steen, [['dicht', '7-8-9 om'], ['zes', 'Rest ≤ 6'], ['nooit', 'Nooit']], 'steen')}</div>
@@ -381,12 +387,12 @@ function viewOver() {
   if (o.t === 'ronde') {
     const n = o.wie.length, wie = namen(o.wie);
     if (!n) return dlg(1, 'Gelijk', `Ronde ${state.round}`, 'Niemand drinkt', `<p>Iedereen heeft ${o.hoog} ${punt(o.hoog)}.</p>`, 'Volgende ronde');
-    return dlg(0, o.bak ? 'Bak<br>trekken' : 'Drinken', `Ronde ${state.round}`, o.bak ? `${wie} ${n > 1 ? 'trekken' : 'trekt'} een bak` : `${wie} ${n > 1 ? 'drinken elk' : 'drinkt'} ${o.n} ${slok(o.n)}`,
+    return dlg(0, 'Bak<br>trekken', `Ronde ${state.round}`, `${wie} ${n > 1 ? 'trekken' : 'trekt'} een bak`,
       `<p>${o.hoog} ${punt(o.hoog)} tegen ${o.laag} van ${esc(namen(o.best))}.</p>`, 'Volgende ronde');
   }
-  const p = byId(o.id), j = nextFrom(state.turn, q => !q.out && !(q.id in state.pt)), na = j < 0 ? 'Uitslag' : 'Volgende', wie = j < 0 ? '' : ` ${esc(state.players[j].name)} is aan de beurt.`;
+  const p = byId(o.id), j = nextFrom(state.turn, q => !q.out && !(q.id in state.pt)), na = j >= 0 ? 'Volgende' : R().straf === 'bak' ? 'Uitslag' : 'Volgende ronde', wie = j < 0 ? '' : ` ${esc(state.players[j].name)} is aan de beurt.`;
   if (o.t === 'dicht') return dlg(1, 'Doos<br>dicht', 'Alle klepjes om', `${p.name} sluit de doos`, `<p>De rest trekt een bak.${wie}</p>`, na);
-  return dlg(0, 'Kan<br>niet', `Geen combinatie voor ${o.worp}`, `${p.name}: ${o.n} ${punt(o.n)}`, `${klepjes(o.open)}${wie ? `<p>${wie.trim()}</p>` : ''}`, na);
+  return dlg(0, 'Kan<br>niet', R().klep === 'twee' ? `${o.worp} kan niet met twee klepjes` : `Geen combinatie voor ${o.worp}`, o.sl ? `${p.name} drinkt ${o.sl} ${slok(o.sl)}` : `${p.name}: ${o.n} ${punt(o.n)}`, `${klepjes(o.open)}${o.sl && o.sl < o.n ? `<p>Er staat ${o.n} open, het maximum is ${o.sl}.</p>` : ''}${wie ? `<p>${wie.trim()}</p>` : ''}`, na);
 }
 
 function render() {

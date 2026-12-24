@@ -1,5 +1,10 @@
 # Changelog
 
+## BOXer 0.2.0 (24 december 2026)
+- Na je beurt drink je wat er bij jou nog open staat (som van de klepjes, maximum instelbaar), in plaats van het verschil met de laagste. Andere keuze: de hoogste van de ronde trekt een bak.
+- Nieuwe regel "Klepjes per worp": zoveel als je wilt, of hooguit twee. Te kiezen op het beginscherm en bij Instellingen.
+- De doos is van rustiger notenhout, met veel minder nerf (`NOTEN` in `boxer/doos.js`).
+
 ## Startscherm 0.16.0, BOXer 0.1.0 (24 december 2026)
 - Nieuw spel: BOXer, Shut the Box met een houten doos in 3D.
   - Veeg de stenen zelf de doos in: richting en kracht van je veeg bepalen de worp (`boxer/fysica.js`). Schudden of de knop kan ook.

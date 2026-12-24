@@ -30,7 +30,7 @@ float f4(vec3 p){ return .6 * n(p) + .27 * n(p * 2.6 + 7.1) + .13 * n(p * 6.3 + 
 // uKlep 1: twintig losse plankjes voor de klepjes.
 const STROOK = { vlam: 0, half: 1.9, recht: 3.2, kops: 3.8 }, PLANK = [10, 5];
 const HOUT = RUIS + `
-uniform vec3 uDiep, uMidden, uLicht; uniform float uRing, uTeken, uPorie, uKlep;
+uniform vec3 uDiep, uMidden, uLicht; uniform float uRing, uTeken, uPorie, uKlep, uVezel, uWolk;
 void main(){ vec2 v = vUv * uMaat; float kops = (1.0 - uKlep) * step(3.8, v.y); vec3 p;
   if (uKlep > .5) { vec2 k = floor(v / vec2(1.7, .95)); p = vec3(v.x + k.y * 9.0, v.y - k.y * .95 - .1 - .7 * n(vec3(k, 1.0) * 1.37), .3 + .6 * n(vec3(k, 4.0) * 2.31)); }
   else p = v.y < 1.9 ? vec3(v.x, v.y - .95, .42) : v.y < 3.2 ? vec3(v.x + 20.0, v.y - 2.1, .85) : v.y < 3.8 ? vec3(v.x + 40.0, .5, v.y - 1.9) : vec3(3.0, v.y - 4.2, v.x - 5.0);
@@ -38,7 +38,7 @@ void main(){ vec2 v = vUv * uMaat; float kops = (1.0 - uKlep) * step(3.8, v.y); 
   float d = length(r) + .035 * (f4(p * vec3(.8, 3.0, 3.0) + 11.0) - .5), t = d * uRing, f = fract(t);
   float ring = smoothstep(.0, .84, f) * (1.0 - smoothstep(.88, 1.0, f)) * (.35 + .9 * n(vec3(floor(t) * 1.71, 2.5, 5.5)));
   vec3 langs = mix(vec3(2.0, 62.0, 62.0), vec3(60.0), kops);
-  float l = .58 - uTeken * ring + .3 * (n(p * langs) - .5) + .2 * (n(p * langs * 2.1 + 9.0) - .5) + .6 * (f4(p * vec3(.3, .9, .9) + 50.0) - .5);
+  float l = .58 - uTeken * ring + uVezel * (.3 * (n(p * langs) - .5) + .2 * (n(p * langs * 2.1 + 9.0) - .5)) + uWolk * .6 * (f4(p * vec3(.3, .9, .9) + 50.0) - .5);
   vec3 k = l < .5 ? mix(uDiep, uMidden, clamp(l * 2.0, 0.0, 1.0)) : mix(uMidden, uLicht, clamp(l * 2.0 - 1.0, 0.0, 1.0));
   float gat = smoothstep(.72, .88, n(p * mix(vec3(1.5, 46.0, 46.0), vec3(38.0), kops) + 90.0));
   gl_FragColor = vec4(k * (1.0 - uPorie * gat) * (1.0 - .22 * kops), 1.0); }`;
@@ -91,8 +91,8 @@ export function createDoos(canvas, opts = {}) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0); return c;
   }
   const kleur = s => new THREE.Color().setStyle(s, THREE.LinearSRGBColorSpace);     // zo blijven het de getallen uit de kleurcode
-  const NOTEN = { uDiep: kleur('#402413'), uMidden: kleur('#714526'), uLicht: kleur('#a3703f'), uRing: 7.5, uTeken: 0.42, uPorie: 0.34 };
-  const ESDOORN = { uDiep: kleur('#a8713a'), uMidden: kleur('#cf9c5e'), uLicht: kleur('#e8c188'), uRing: 8, uTeken: 0.34, uPorie: 0.14 };
+  const NOTEN = { uDiep: kleur('#4a2c19'), uMidden: kleur('#6b4429'), uLicht: kleur('#875a38'), uRing: 7.5, uTeken: 0.14, uPorie: 0.1, uVezel: 0.35, uWolk: 0.5 };   // rustige nerf: het hout mag niet afleiden
+  const ESDOORN = { uDiep: kleur('#a8713a'), uMidden: kleur('#cf9c5e'), uLicht: kleur('#e8c188'), uRing: 8, uTeken: 0.34, uPorie: 0.1, uVezel: 0.6, uWolk: 0.6 };
   const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const houtVerf = verf(HOUT), viltVerf = verf(VILT);
   const plankC = bak(houtVerf, 2048, 1024, { uMaat: new THREE.Vector2(...PLANK), uKlep: 0, ...NOTEN });
@@ -127,7 +127,7 @@ export function createDoos(canvas, opts = {}) {
       const x0 = i * B, c = x0 + B / 2, sx = esC.width / 8.5, sy = esC.height / 3.8;
       plank(esC, x0, 0, i, (i % 5) * 1.7 * sx, Math.floor(i / 5) * 0.95 * sy + 4, 1.68 * sx, 0.9 * sy);
       plank(plankC, x0, L, i, (0.3 + i * 0.93) * plankC.width / PLANK[0], (PLANK[1] - 0.85 - (i % 3 ? STROOK.half + 0.2 : STROOK.vlam + 0.5)) / PLANK[1] * plankC.height, 1.6 * plankC.width / PLANK[0], 0.85 * plankC.height / PLANK[1]);
-      x.fillStyle = 'rgba(24,10,4,.36)'; x.fillRect(x0, L, B, L);                                // de blinde kant iets donkerder
+      x.fillStyle = 'rgba(12,8,8,.34)'; x.fillRect(x0, L, B, L);                                // de blinde kant iets donkerder
       // voorkant: een dun messing biesje en het ingelegde cijfer
       beide(z => { z.lineWidth = 0.022 * S; z.beginPath(); z.roundRect(x0 + 0.085 * S, 0.09 * S, B - 0.17 * S, L - 0.18 * S, 0.07 * S); z.stroke(); });
       for (const z of [x, g]) { z.font = font; z.textAlign = 'center'; z.textBaseline = 'alphabetic'; }

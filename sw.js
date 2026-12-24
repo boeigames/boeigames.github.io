@@ -1,5 +1,5 @@
 // Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
-const VERSION = '811111ffc6';
+const VERSION = '5dffc689eb';
 const CACHE = 'boei-' + VERSION;
 const ASSETS = [
   './',
