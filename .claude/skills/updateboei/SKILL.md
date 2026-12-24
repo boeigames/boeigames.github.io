@@ -1,6 +1,6 @@
 ---
 name: updateboei
-description: Bug- en ideeënronde voor BOEI Games (TOEPer, Mexxer, 30er, Krokodiller, BOXer): meldingen uit Tally ophalen, samen keuren, bouwen in de GitHub-repo boeigames/boeigames.github.io, pushen naar GitHub Pages, afvinken en een update report met namen.
+description: Bug- en ideeënronde voor BOEI Games (TOEPer, Mexxer, 30er, Krokodiller, BOXer, Kiezer): meldingen uit Tally ophalen, samen keuren, bouwen in de GitHub-repo boeigames/boeigames.github.io, pushen naar GitHub Pages, afvinken en een update report met namen.
 ---
 
 # /updateboei
@@ -15,7 +15,7 @@ Een ronde langs alle meldingen van vrienden over BOEI Games. Tjomme beslist wat 
   - In Claude Code zit je al in de repo. In een gewone Claude-chat: `add_repo` op `boeigames/boeigames.github.io` met push-toegang, klonen, `register_repo_root`.
 - **Meldingen**: Tally-formulier "BOEI Games · Melden".
   - formId `xVQM8v`, link https://tally.so/r/xVQM8v.
-  - Vragen: "Bug of idee?", "Welk spel?" (TOEPer, Mexxer, 30er, Krokodiller, Startscherm), "Wat is er?", "Je naam" (mag leeg).
+  - Vragen: "Bug of idee?", "Welk spel?" (TOEPer, Mexxer, 30er, Krokodiller, BOXer, Kiezer, Startscherm), "Wat is er?", "Je naam" (mag leeg).
   - Verborgen velden: type, spel, versie, context, tekst, naam.
   - Tally is de enige bron. Er is geen Notion meer.
 - **Status per melding**: `meldingen.json` in de root van de repo.
@@ -59,13 +59,13 @@ Huisstijl en toon: zie `CLAUDE.md`. Daarnaast:
 - **TOEPer is de designbasis.** Gedeelde onderdelen zijn overal gelijk: bewegende seigaiha-golven, de boei, kleuren, knoppen, spelerkaarten en sheets. Pas je een gedeeld onderdeel aan, doe het dan in alle spellen.
 - BOEI-stijl: navy, crème, goud, rood. Mexxer heeft daarnaast een Mexico-skin. In de neutrale skin van TOEPer heet een spies een "rietadt".
 - Tekst: nuchter en kort, niet cringe, geen em dashes. Altijd "een bak" en "een spies", nooit "1 bak".
-- Mexxer, 30er, Krokodiller en BOXer staan in bèta: een Bèta-label op het startscherm en de Bèta-balk met Melden in het spel. Alle spellen zijn gewoon klikbaar. Kinger staat als WIP-kaart op het startscherm, niet speelbaar.
-- Het spel heet 30er (30en), niet 31er: 31en is met kaarten. De opslagsleutel `boei-31er-v1` blijft zo, voor bestaande spellen. Krokodiller gebruikt `boei-bijter-v1`, BOXer `boei-boxer-v1`.
+- Mexxer, 30er, Krokodiller, BOXer en Kiezer staan in bèta: een Bèta-label op het startscherm en de Bèta-balk met Melden in het spel. Alle spellen zijn gewoon klikbaar. Kinger staat als WIP-kaart op het startscherm, niet speelbaar.
+- Het spel heet 30er (30en), niet 31er: 31en is met kaarten. De opslagsleutel `boei-31er-v1` blijft zo, voor bestaande spellen. Krokodiller gebruikt `boei-bijter-v1`, BOXer `boei-boxer-v1`, Kiezer `boei-kiezer-v1`.
 
 Architectuur:
 - Per spel één `index.html` met vanilla JS. `render()` bouwt `#app` en `#layer` opnieuw op.
 - Klikken lopen via `data-act` naar een `acts`-map. State staat in localStorage, met een undo-stack.
-- Mexxer, 30er, Krokodiller en BOXer gebruiken `../boei.css` en `../kit.js` (`window.BOEI`), met `body.dgb` en `#app.dg` zodat de pagina scrollt. TOEPer staat nog los.
+- Mexxer, 30er, Krokodiller, BOXer en Kiezer gebruiken `../boei.css` en `../kit.js` (`window.BOEI`), met `body.dgb` en `#app.dg` zodat de pagina scrollt. TOEPer staat nog los.
 - De meldknop gebruikt `B.fbInit(spel, VERSION, ctx)`, zodat de Tally-link al in de knop staat.
 - 3D (stenen, krokodil, doos) via three.js uit `vendor/three/`, met een import map. Nooit een CDN.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Startscherm 0.17.0, Kiezer 0.1.0 (25 december 2026)
+- Nieuw spel: Kiezer (idee van Guus en Julius). Iedereen legt een vinger op het scherm en krijgt een boei in een eigen kleur, daarna kiest de boei.
+  - Zes keuzes: één, een paar, afvallen, volgorde, teams en koppels. De uitslag noemt de kleur.
+  - Afvallen: wie overblijft is de klos, of juist veilig. Teams: de boei kan daarna een team aanwijzen.
+  - Straf: een bak, slokken, uitdelen, kop of munt (pas na de keuze: drinken of uitdelen), verrassing of niets. Bij slokken één keer dubbel of niks, tot en met vijf slokken. Bij verrassing is het soms iedereen, soms niemand.
+  - Spanning: kort, normaal, lang of wisselend. Loten gebeurt pas als alles stilligt; vanaf dan telt loslaten niet meer.
+  - Het scherm blijft aan tijdens het spelen, en muziek op de telefoon speelt door.
+  - Boeien laten liggen: om de beurt een boei neertikken, tot twaalf. Een iPhone voelt hooguit vijf vingers; laat hij bij de zesde alles los, dan springt het spel er vanzelf op over.
+- Startscherm: tegel voor Kiezer, Kinger staat ernaast.
+
 ## BOXer 0.3.0 (25 december 2026)
 - Veeg je te hard, dan vliegt er een steen uit de doos en trek je een bak. De steen in de doos telt als worp, en de rest van die beurt gooi je met één steen. Staat standaard aan, uit te zetten op het beginscherm en bij Instellingen (`uit`). De drempel staat in `uitKans` in `boxer/fysica.js`. De knop en schudden doen dit nooit.
 - Hooguit twee klepjes per worp is de standaard, ook voor opgeslagen spellen. De keuze staat alleen nog bij Instellingen.

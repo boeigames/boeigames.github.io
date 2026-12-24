@@ -1,5 +1,5 @@
 // Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
-const VERSION = '15873fa03b';
+const VERSION = '5a4083cf25';
 const CACHE = 'boei-' + VERSION;
 const ASSETS = [
   './',
@@ -32,6 +32,7 @@ const ASSETS = [
   'icons/icon-maskable.svg',
   'icons/icon.svg',
   'index.html',
+  'kiezer/index.html',
   'kit.js',
   'krokodiller/croc.js',
   'krokodiller/index.html',
@@ -56,6 +57,7 @@ const ASSETS = [
   'zeeglas.js',
   '30er/',
   'boxer/',
+  'kiezer/',
   'krokodiller/',
   'mexxer/',
   'ontwerp/',
