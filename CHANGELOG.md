@@ -1,5 +1,10 @@
 # Changelog
 
+## BOXer 0.3.0 (25 december 2026)
+- Veeg je te hard, dan vliegt er een steen uit de doos en trek je een bak. De steen in de doos telt als worp, en de rest van die beurt gooi je met één steen. Staat standaard aan, uit te zetten op het beginscherm en bij Instellingen (`uit`). De drempel staat in `uitKans` in `boxer/fysica.js`. De knop en schudden doen dit nooit.
+- Hooguit twee klepjes per worp is de standaard, ook voor opgeslagen spellen. De keuze staat alleen nog bij Instellingen.
+- Naam wijzigen gaat bovenaan het spelersmenu, net als in de andere spellen.
+
 ## TOEPer 2.11.0, Mexxer 0.12.0, 30er 0.10.2, Krokodiller 0.7.2 (24 december 2026)
 - TOEPer, Mexxer, 30er en Krokodiller: naam wijzigen gaat bovenaan het spelersmenu, door op de naam te tikken (gemeld door Julius). Eén gedeelde kop (`B.naamKop` in `kit.js`), het veld onderaan is weg.
 - TOEPer: de stand staat duidelijk bij de namen op de tussenschermen: wie toept, wie past, armoede, laatste slag en vuile was. Wie past, ziet waar hij op uitkomt (idee van Julius).

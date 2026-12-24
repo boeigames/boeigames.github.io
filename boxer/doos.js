@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { steenmaker } from '../dice3d.js';
-import { BAK, MIN_VEEG, boven, handStand, maakWorp, standVoor, uitVeeg, wissel } from './fysica.js';
+import { BAK, MIN_VEEG, boven, handStand, maakWorp, standVoor, uitKans, uitVeeg, wissel } from './fysica.js';
 
 /* ---------- maten (eenheid = een steen) ---------- */
 const WAND = 0.34, ONDER = -0.3;                     // dikte van het hout, onderkant van de doos
@@ -333,6 +333,7 @@ export function createDoos(canvas, opts = {}) {
   const as1 = new THREE.Vector3(), q1 = new THREE.Quaternion();
   function toonSteen(s) {
     s.g.visible = s.vlek.visible = s.s > 0.01; if (!s.g.visible) return;
+    if (Math.abs(s.p.x) > BAK.x) s.vlek.visible = false;   // buiten de doos ligt geen vilt
     s.g.position.copy(s.p); s.g.quaternion.copy(s.q); s.g.scale.setScalar(s.s);
     // De vlek draait mee met de steen en wordt wijder en lichter als hij loskomt.
     const los = Math.max(0, s.p.y - 0.5), dik = Math.min(1, los * 0.9);
@@ -508,27 +509,41 @@ export function createDoos(canvas, opts = {}) {
     }
   }
   function laatZakken() { const n = hand.n; hand = null; if (klaar) legKlaar(n); wek(); }
-  function losLaten(v, krul) {
+  function losLaten(v, krul, zelf) {
     const n = hand.n, ss = stenen.slice(0, n), m = [0, 0]; ss.forEach(s => { m[0] += s.p.x / n; m[1] += s.p.z / n; });
     const begin = uitVeeg({ van: m, v, krul, p: ss.map(s => s.p.toArray()), q: ss.map(s => lijst(s.qd)) }, n);
     if (stem) {                                       // alleen voor tests: eerst droog gooien, dan de ogen omnummeren
       const w = maakWorp(begin); for (let i = 0; i < 4000 && !w.klaar; i++) w.stap(1 / 60);
       const c = new THREE.Quaternion(); begin.forEach((b, i) => { if (stem[i]) b.q = lijst(c.copy(quat(b.q)).multiply(quat(wissel(boven(w.stenen[i].q), stem[i])))); }); stem = null;
     }
-    hand = null; klaar = 0; worp = maakWorp(begin); wn = n;
+    if (zelf && n > 1 && opts.magUit && opts.magUit() && Math.random() < uitKans(Math.hypot(...v))) eruit(begin, v);
+    hand = null; klaar = 0; worp = maakWorp(begin); wn = begin.length; worp.uit = wn < n;
     // Wie heel snel loslaat, is de steen voor: het verschil met de echte beginstand vloeit in de eerste 0,15 s weg.
     worp.stenen.forEach((b, i) => { const s = stenen[i]; s.dq = quat(b.q).invert().multiply(s.q); s.dp = s.p.clone().sub(as1.fromArray(b.p)); });
     volg();
     opts.onGooi && opts.onGooi(); wek();
+  }
+  // Te hard geveegd: een steen vliegt over de zijkant, de andere rolt gewoon door. De vlieger staat achteraan in stenen.
+  let vlieg = null;
+  function eruit(begin, v) {
+    const kant = Math.sign(Math.abs(v[0]) > 8 ? v[0] : rnd(1)) || 1;
+    if ((stenen[0].p.x - stenen[1].p.x) * kant > 0) { stenen.reverse(); begin.reverse(); }
+    begin.pop(); const s = stenen[1]; s.naar = null;
+    s.v.set(kant * 13, 15, klem(v[1] / 10, -8, 3)); s.w.set(rnd(14), rnd(8), -kant * 16); vlieg = { s, t: 0 };
+  }
+  function stapVlieg(dt) {
+    const { s } = vlieg, l = s.w.length(); vlieg.t += dt;
+    s.v.y -= 55 * dt; s.p.addScaledVector(s.v, dt); s.q.premultiply(q1.setFromAxisAngle(as1.copy(s.w).multiplyScalar(1 / l), l * dt)).normalize();
+    if (vlieg.t > 1) { vlieg = null; weg(s, true); tik(0.9, 'wand'); }
   }
   const NUL = new THREE.Quaternion();
   const volg = () => worp.stenen.forEach((b, i) => { const s = stenen[i], u = glijd(worp.t, 0, 0.15); s.p.fromArray(b.p); s.q.fromArray(b.q); if (u < 1) { s.p.addScaledVector(s.dp, 1 - u); s.q.multiply(q1.slerpQuaternions(s.dq, NUL, u)); } });
   function stapWorp(dt) {
     worp.stap(dt); volg();
     for (const b of worp.botsingen) tik(b.kracht, b.wat);
-    if (!worp.klaar) return;
-    worp = null; spelLigt = stenen.slice(0, wn).map(ogen);
-    opts.onLand && opts.onLand([...spelLigt]);
+    if (!worp.klaar || vlieg) return;
+    const uit = worp.uit; worp = null; spelLigt = stenen.slice(0, wn).map(ogen);
+    opts.onLand && opts.onLand([...spelLigt], uit);
   }
 
   // Zelf gooien (knop, schudden): een korte zwaai achteruit en dan los, uit een willekeurige hoek.
@@ -597,7 +612,7 @@ export function createDoos(canvas, opts = {}) {
     if (!vinger || e.pointerId !== vinger.id) return;
     drukLos(); const f = vinger, u = vaart(e.timeStamp); vinger = null;
     if (!f.ver) { if (hand) laatZakken(); if (f.klep) { opts.onTegel && opts.onTegel(f.klep.n); } return; }
-    if (hand) { if (Math.hypot(...u.v) > MIN_VEEG) losLaten(u.v, u.krul); else laatZakken(); }
+    if (hand) { if (Math.hypot(...u.v) > MIN_VEEG) losLaten(u.v, u.krul, true); else laatZakken(); }
   });
   const breek = e => { if (!vinger || e.pointerId !== vinger.id) return; drukLos(); vinger = null; if (hand) laatZakken(); };
   // Anders ziet Safari een veeg vanaf de schermrand als 'terug'.
@@ -618,6 +633,7 @@ export function createDoos(canvas, opts = {}) {
     kleppen.forEach(k => stapKlep(k, dt));
     if (zwaai) stapZwaai(dt);
     if (hand) stapHand(dt);
+    if (vlieg) stapVlieg(dt);
     if (worp) stapWorp(dt);
     for (const s of stenen) {
       if (s.naar) {
@@ -659,7 +675,7 @@ export function createDoos(canvas, opts = {}) {
       if (f === zicht.stand) return;
       const eerst = !gewild; zicht.van = eerst || rustig ? null : { yaw: zicht.yaw, pitch: zicht.pitch }; zicht.t = 0; zicht.stand = f;
       canvas.style.touchAction = f === 'cover' ? 'pan-y' : 'none';
-      worp = hand = zwaai = vinger = null;
+      worp = hand = zwaai = vinger = vlieg = null;
       if (f === 'cover') { klepNaar(COVER.open, true); toonLigt(COVER.ogen, COVER.plek, COVER.draai); }
       else { klepNaar(spelOpen, eerst); toonLigt(spelLigt); if (klaar) legKlaar(klaar); }
       wek();
@@ -672,7 +688,7 @@ export function createDoos(canvas, opts = {}) {
     },
     setStenen(l) {
       const spel = zicht.stand === 'game', zelfde = spel && !worp && !hand && l.join() === stenen.filter(s => s.sDoel).map(ogen).join();   // dan blijven ze liggen waar ze liggen
-      worp = hand = zwaai = null; klaar = 0; spelLigt = [...l]; if (spel && !zelfde) toonLigt(l); wek();
+      worp = hand = zwaai = vlieg = null; klaar = 0; spelLigt = [...l]; if (spel && !zelfde) toonLigt(l); wek();
     },
     gooi,
     forceer(l) { stem = l; },

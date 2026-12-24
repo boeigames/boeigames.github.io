@@ -5,6 +5,8 @@
 
 export const BAK = { x: 4.3, z: 2.8, hoog: 1.1 };   // halve breedte, halve diepte, zichtbare wandhoogte
 export const MIN_VEEG = 3;                          // eenheden/s: langzamer loslaten is geen worp
+// Te hard: de kans dat er een steen uit de doos vliegt. Op gevoel gekozen: onder 75 nooit, vanaf 135 altijd (op een telefoon ongeveer 3000 en 5000 pixels per seconde).
+export const uitKans = veeg => Math.max(0, Math.min(1, (veeg - 75) / 60));
 
 const H = 1 / 240, RONDES = 8;
 const G = 55;                                       // op gevoel: echt 16 mm klein zou niet te volgen zijn

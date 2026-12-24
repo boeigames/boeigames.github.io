@@ -1,6 +1,6 @@
 {
   "uitleg": "Status per Tally-inzending, bijgehouden door /updateboei. Alleen ids, geen teksten of namen.",
-  "laatsteRonde": "2026-12-24",
+  "laatsteRonde": "2026-12-25",
   "meldingen": {
     "M191vql": {
       "status": "klaar",
@@ -81,6 +81,11 @@
       "status": "klaar",
       "versie": "TOEPer 2.11.0",
       "notitie": "Tekst: de was is vuil"
+    },
+    "OQpB6XA": {
+      "status": "klaar",
+      "versie": "BOXer 0.3.0",
+      "notitie": "Steen uit de doos bij te hard vegen; hooguit twee klepjes standaard"
     }
   }
 }
