@@ -1,5 +1,12 @@
 # Changelog
 
+## BOXer 0.3.1 (25 december 2026)
+- Vliegt er een steen uit de doos, dan telt alleen die worp met één steen. De volgende worp gooi je weer gewoon (was: de rest van de beurt met één steen).
+
+## Kiezer 0.1.1 (25 december 2026)
+- De knoppen kleuren mee met het water. Het glas tekende zelf blauwe golven in de knop; tijdens het spelen is het nu echt doorzichtig (`B.glas.aan(false)`).
+- Op de telefoon begin je altijd met vingers. Boeien neerzetten werd onthouden, ook als het bij een zesde vinger vanzelf aanging.
+
 ## Startscherm 0.17.0, Kiezer 0.1.0 (25 december 2026)
 - Nieuw spel: Kiezer (idee van Guus en Julius). Iedereen legt een vinger op het scherm en krijgt een boei in een eigen kleur, daarna kiest de boei.
   - Zes keuzes: één, een paar, afvallen, volgorde, teams en koppels. De uitslag noemt de kleur.

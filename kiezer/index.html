@@ -76,6 +76,12 @@
 .kb.telt .nr{transform:none}
 .vast .kb .nr{top:calc(var(--m)*-.61 - 21px)}
 .vast .kb.laag .nr{top:calc(var(--m)*.61 - 21px)}
+/* Het glas van de andere schermen tekent zelf de blauwe golven in de knop. Hier kleurt het water en drijven er boeien
+   onder de knoppen door, dus is het glas echt doorzichtig (B.glas uit, zie render). */
+.speelt.speelt #app :is(.top .ic,.ghost,.endbtn){-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);background:rgb(255 255 255 / .05);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3),inset 0 1px 0 rgb(255 255 255 / .25);text-shadow:0 1px 3px rgb(2 8 20 / .55)}
+.speelt #app :is(.top .ic,.endbtn) svg{filter:drop-shadow(0 1px 2px rgb(2 8 20 / .55))}
+.speelt.speelt #app .endbtn.melden{background:rgb(196 32 43 / .22)}
+.speelt.speelt #app .big{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);background-color:rgb(224 180 96 / .8)}
 /* tekst op het water */
 .veld{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:16px;text-align:center}
 .veld.boven{justify-content:flex-start}
@@ -86,7 +92,7 @@
 .spook{width:132px;height:132px;opacity:.55;animation:adem 2.6s ease-in-out infinite}
 .spook svg{display:block;width:100%;height:100%}
 @keyframes adem{50%{transform:scale(.9);opacity:.3}}
-.uitslag{padding:18px 24px 20px;border-radius:28px;background:rgb(10 21 42 / .72);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .2),0 10px 30px rgb(2 8 20 / .35);animation:uitslag .5s cubic-bezier(.3,1.4,.5,1) backwards}
+.uitslag{padding:18px 24px 20px;border-radius:28px;background:rgb(10 21 42 / .42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .22);animation:uitslag .5s cubic-bezier(.3,1.4,.5,1) backwards}
 .uitslag b{font-size:clamp(30px,9vw,40px)}
 /* teams, koppels, volgorde: de boeien laten het zelf zien, dus de tekst gaat vanzelf aan de kant */
 .uitslag.even{animation:uitslag .5s cubic-bezier(.3,1.4,.5,1) backwards,ebt .6s 4.5s forwards}
@@ -111,8 +117,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const CHANGELOG = [
+  { v: '0.1.1', d: '25 dec 2026', items: ['Kleurt het water, dan kleuren de knoppen mee: het glas is nu echt doorzichtig.', 'Op de telefoon begin je altijd met vingers: vasthouden, en loslaten haalt je boei weg. Boeien neerzetten geldt alleen voor die keer.'] },
   { v: '0.1.0', d: '25 dec 2026', items: ['Eerste versie (idee van Guus en Julius). Vinger erop, en de boei kiest: één, een paar, teams, koppels, een volgorde of afvallen.'] }
 ];
 const KEY = 'boei-kiezer-v1';
@@ -136,7 +143,7 @@ const telw = n => ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules: state.rules, sound: state.sound, buzz: state.buzz, seen: state.seen })); } catch (e) {} }
 function load() {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  state.rules = Object.assign(DEF(), state.rules); state.screen = 'setup';
+  state.rules = Object.assign(DEF(), state.rules, { los: false }); state.screen = 'setup'; // een telefoon begint altijd met vingers
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
 }
 
@@ -457,6 +464,7 @@ function viewSheet() {
 function render() {
   document.documentElement.dataset.skin = 'boei';
   document.body.classList.toggle('speelt', state.screen === 'spel');
+  if (B.glas) B.glas.aan(state.screen !== 'spel');
   B.zet($app, state.screen === 'spel' ? viewSpel() : viewSetup(), state.screen);
   B.zet($layer, viewSheet(), ui.sheet || '');
   save();
