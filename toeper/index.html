@@ -365,22 +365,18 @@ const RIJM = [
   ['geen', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'alleen een turflijst die niet meer verdwijnt.']],
   ['geen', (n, m) => ['Het schip is vergaan, de boei bleef drijven,', `maar ${n} ${m ? 'moeten' : 'moet'} aan tafel blijven.`, 'Niet om te toepen, die tijd is voorbij:', 'de rest kijkt toe, en lacht erbij.']],
   ['geen', (n, m) => ['De kaarten zijn op, de stand is bekend,', `${n} ${m ? 'zijn' : 'is'} vanavond niet echt een talent.`, 'Geen schande, geen drama, geen zielig gedoe:', 'volgende ronde weer, en proost erop toe.']],
-  // achteraan: opgeslagen spellen onthouden hun rijmpje op plek in deze lijst
-  ['slok', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'de slokken zijn geteld, zo gaat het hier echt.']],
-  ['slok', (n, m) => ['Klop klop, wie zit er in de knel?', `${n}, en dat zien we wel.`, 'De turflijst vol, het spel gedaan,', `nu ${m ? 'komen jullie' : 'kom je'} er met slokken aan.`]],
-  ['slok', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus slok voor slok, tot de straf verdwijnt.']],
-  ['slok', (n, m) => ['De spanning steeg, de inzet ook,', `tot ${n} ${m ? 'opgingen' : 'opging'} in rook.`, 'De kaarten op, de punten vol,', 'en slokken horen bij die rol.']]
 ];
 // A rhyme that fits the penalty for being out and did not come up in the last games.
 function pickRijm() {
   const k = straf('af').t === 'spies' && prefs.skin === 'neutral' ? 'riet' : straf('af').t, pool = RIJM.map((r, i) => r[0] === k ? i : -1).filter(i => i >= 0);
+  if (!pool.length) return -1; // bij slokken geen rijmpje
   const fresh = pool.filter(i => !prefs.rijmRecent.includes(i)), from = fresh.length ? fresh : pool;
   const i = from[Math.floor(Math.random() * from.length)];
   prefs.rijmRecent = prefs.rijmRecent.concat(i).slice(-8);
   return i;
 }
 function rijm() {
-  const o = state.over; if (!o) return null;
+  const o = state.over; if (!o || o.rijm < 0) return null;
   const t = o.mode === 'first' ? (o.losers || []).map(byId).filter(Boolean)
     : state.players.filter(p => p.out).sort((a, b) => (a.outAt || 0) - (b.outAt || 0)).slice(0, 1);
   if (!t.length) return null;
@@ -1077,7 +1073,7 @@ function viewSheet() {
         <p><b>Toepen.</b> Klop op tafel en roep toep. Tik op de boei en kies wie toept: de inzet gaat 1 omhoog. De anderen gaan mee of passen. Passen kost de inzet van voor de toep. Twee keer achter elkaar toepen mag niet.</p>
         <p><b>Kleine speler.</b> Wie past bij de eerste toep van een ronde, krijgt een aantekening. Ben je bij de eerste toep meegegaan en pas je bij een latere, dan telt dat niet. Zelf toepen telt als meegaan. Wie het minst vaak meegaat, is de kleine speler${strafOn('ks') ? ': ' + strafTxt('ks') : ''}.</p>
         <p><b>Derde keer mee.</b> Twee rondes op rij gepast bij de eerste toep? Dan moet je de derde keer mee.${strafOn('derde') ? ` Toch passen: ${strafTxt('derde')}.` : ''}</p>
-        <p><b>Af.</b> Wie af is, krijgt een rijmpje${strafOn('af') ? ' en ' + strafTxt('af') : ''}.</p>
+        <p><b>Af.</b> ${strafOn('af') ? `Wie af is, krijgt ${strafTxt('af')}.` : 'Wie af is, verliest.'}</p>
         <p><b>Boer op het laatst.</b> Pak je de laatste slag met een boer, dan krijgt de rest dubbele strafpunten.</p>
         <p><b>Armoede.</b> Sta je op ${state.limit - 1}, 1 punt onder de limiet, dan wordt de volgende ronde een armoederonde: de inzet start op 2 en jij mag niet toepen. Iedereen bekijkt eerst z'n kaarten en mag dan nog vuile was melden. Daarna kiest iedereen: meegaan, passen voor 1 punt of voor 1 punt nieuwe kaarten. Overleef je je armoederonde, dan krijg je geen tweede, tenzij iemand anders op ${state.limit - 1} komt.</p>
         ${elfOn() ? `<p><b>Precies 11.</b> Kom je op precies 11 punten uit: ${strafTxt('elf')}.</p>` : ''}
