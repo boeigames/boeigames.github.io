@@ -22,6 +22,15 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - Landende stenen klinken nooit twee keer precies hetzelfde.
 - Startscherm: een tegel zegt "Verder in ronde 4" als er nog een spel openstaat, de intro speelt één keer per sessie, en onder elk spel staat waar het om gaat. Van en naar een spel vloeit het scherm over.
 - Fix: "1 tanden" op het eindscherm van Krokodiller. Kruisjes in menu's zijn 44 bij 44.
+- Geen straf: in elk spel de laatste kaart bij de straf. Dan telt alleen de stand (`B.ICON.geen`).
+- BOXer en Krokodiller: kleine klepjes en tanden kies je op twee manieren, zonder schakelaar. Een korte tik pakt de dichtstbijzijnde, ook als je er net naast zit. Vasthouden of schuiven toont welke je aanwijst, loslaten kiest hem. De tanden staan verder uit elkaar.
+- De straf op de uitslag staat in letters van 48, en de knop noemt de volgende speler ("Volgende: Sanne").
+- De stand in het menu staat in dezelfde volgorde als op het eindscherm.
+- De boei deint na een aanraking uit en ligt dan stil (`B.dein`). Voorheen bewoog hij eindeloos.
+- Menu's hebben een naam en krijgen de focus, voor wie een schermlezer gebruikt (`metKop`). Melden is een rustige tekstregel op het begin- en eindscherm.
+- 30er: de straf bij precies 30 is een keuze in plaats van twee.
+- TOEPer: de uitslag toont de juiste stand, de grafieken zijn leesbaar op een telefoon, en "wie past" heeft geen kruisje meer.
+- Kiezer: de uitslag staat naast de gekozen boei in plaats van eroverheen, en blijft staan na herladen.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
 - Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).
