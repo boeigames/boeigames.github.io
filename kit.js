@@ -35,7 +35,7 @@ function buoySvg(skin) {
   const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
   const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
   const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></g></svg>`;
 }
 B.buoySvg = buoySvg;
 // Een boei deint even en komt tot rust (uitdeinen in boei.css). Ligt hij stil, dan zet een aanraking of een beurtwissel hem weer aan.

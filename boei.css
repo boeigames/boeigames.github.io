@@ -180,7 +180,10 @@ body.shake #app{animation:shake .42s}
 .buoy .lbl{font-size:7.5px;font-weight:600;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:var(--gold)}
 .buoy .num{font-family:var(--mono);font-weight:700;font-size:50px;line-height:.86}
 .buoy:active{transform:scale(.96)}
-.buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1),uitdeinen 9s .7s ease-in-out forwards}
+/* De draai zit op de groep in de svg: twee animaties op dezelfde transform lopen niet op de videokaart. */
+.buoy svg>g{transform-origin:100px 100px}
+.buoy.punch svg{animation-delay:.7s}
+.buoy.punch svg>g{animation:whirl .7s cubic-bezier(.2,1.2,.4,1)}
 .buoy.punch .num{animation:flip .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes whirl{0%{transform:rotate(-200deg) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:none}}
 @keyframes flip{0%{transform:translateY(-24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
