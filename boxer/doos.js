@@ -112,6 +112,7 @@ export async function createDoos(canvas, opts = {}) {
   M = {
     hout: new THREE.MeshPhysicalMaterial({ map: plankT, bumpMap: plankT, bumpScale: 0.4, roughness: 0.6, specularIntensity: 0.6, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.34 }),
     klep: new THREE.MeshPhysicalMaterial({ map: velT, metalnessMap: glansT, roughnessMap: glansT, metalness: 1, roughness: 1, specularIntensity: 0.3 }),
+    klepAan: new THREE.MeshPhysicalMaterial({ map: velT, metalnessMap: glansT, roughnessMap: glansT, metalness: 1, roughness: 1, specularIntensity: 0.3, color: new THREE.Color(1.5, 1.2, 0.62) }),   // het klepje dat je aanwijst
     messing: new THREE.MeshStandardMaterial({ color: 0xdda94c, metalness: 1, roughness: 0.3 }),
     vilt: new THREE.MeshPhysicalMaterial({ map: viltT, bumpMap: viltT, bumpScale: 1.4, roughness: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x4a6da8), envMapIntensity: 0.4 })
   };
@@ -238,9 +239,9 @@ export async function createDoos(canvas, opts = {}) {
   /* ---------- de doos ---------- */
   const TOP = ACHTER.y, LAS = 0.13;                   // bovenkant achterwand, ronding van de staande hoeken
   {
-    const delen = [];
-    delen.push(nerf(blok(2 * X - 2 * LAS, RAND - ONDER, WAND, 0.05, 0, (RAND + ONDER) / 2, VOOR - WAND / 2), 'x', 'half'));
-    await adem(); delen.push(nerf(blok(2 * X - 2 * LAS, TOP - ONDER, WAND, 0.05, 0, (TOP + ONDER) / 2, EIND + WAND / 2), 'x', 'half'));
+    const delen = [], bij = async (maak, ...hoe) => { await adem(); const g = maak(); await adem(); delen.push(nerf(g, ...hoe)); };
+    await bij(() => blok(2 * X - 2 * LAS, RAND - ONDER, WAND, 0.05, 0, (RAND + ONDER) / 2, VOOR - WAND / 2), 'x', 'half');
+    await bij(() => blok(2 * X - 2 * LAS, TOP - ONDER, WAND, 0.05, 0, (TOP + ONDER) / 2, EIND + WAND / 2), 'x', 'half');
     // Zijkant: laag langs het vilt, met een golf omhoog naar de achterwand.
     const vorm = new THREE.Shape(), r = 0.05, z0 = VOOR - LAS - r, z1 = EIND + LAS + r, zt = -BAK.z + 0.25, zh = AS.z - 0.1;
     vorm.moveTo(z0, ONDER + r); vorm.lineTo(z0, RAND - r); vorm.lineTo(zt, RAND - r);
@@ -262,7 +263,7 @@ export async function createDoos(canvas, opts = {}) {
         delen.push(nerf(v, i % 2 ? 'x' : 'z', 'recht'));
       }
     }
-    await adem(); delen.push(nerf(blok(2 * BAK.x + 0.04, 0.3, -BAK.z - ACHTER.z + 0.04, 0.045, 0, BAK.hoog - 0.15, (-BAK.z + ACHTER.z) / 2), 'x', 'vlam'));   // het dek
+    await bij(() => blok(2 * BAK.x + 0.04, 0.3, -BAK.z - ACHTER.z + 0.04, 0.045, 0, BAK.hoog - 0.15, (-BAK.z + ACHTER.z) / 2), 'x', 'vlam');   // het dek
     delen.push(nerf(new THREE.BoxGeometry(2 * BAK.x + 0.1, BAK.hoog, 0.2).translate(0, BAK.hoog / 2 - 0.1, -BAK.z - 0.12), 'x', 'half'));
     delen.push(nerf(new THREE.BoxGeometry(2 * X - 0.3, 0.2, VOOR - EIND - 0.3).translate(0, -0.12, (VOOR + EIND) / 2), 'x', 'vlam'));
     await adem(); zet(samen(delen), M.hout); await adem();
@@ -280,16 +281,17 @@ export async function createDoos(canvas, opts = {}) {
     }
     delen.push(new THREE.BoxGeometry(2 * X - WAND + 0.05, 0.012, 0.05).translate(0, RAND + 0.002, VOOR - WAND / 2));
     zet(samen(delen), M.messing); await adem();
-    const g = blok(1.76, 0.5, 0.05, 0.022, 0, (RAND + ONDER) / 2, VOOR + 0.012), p = g.attributes.position, uv = g.attributes.uv;
+    await adem(); const g = blok(1.76, 0.5, 0.05, 0.022, 0, (RAND + ONDER) / 2, VOOR + 0.012), p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (1880 + p.getX(i) / 1.76 * 310) / VEL.w, 1 - (2 * VEL.l + 96 - (p.getY(i) - (RAND + ONDER) / 2) / 0.5 * 92) / VEL.h);
     zet(g, M.klep);
   }
 
   /* ---------- klepjes ---------- */
   const kleppen = [];
+  await adem();
   {
     const RK = 0.115, T0 = 0.15, lijf = blok(KB, KD, KL - T0, 0.045, 0, 0, (KL + T0) / 2);
-    const scharnier = samen([-1, 1].map(k => new THREE.CylinderGeometry(RK, RK, 0.2, 20).rotateZ(Math.PI / 2).translate(k * (KB / 2 - 0.13), 0, 0)).concat([-1, 1].map(k => new THREE.BoxGeometry(0.2, 0.07, 0.16).translate(k * (KB / 2 - 0.13), 0, 0.12))));
+    await adem(); const scharnier = samen([-1, 1].map(k => new THREE.CylinderGeometry(RK, RK, 0.2, 20).rotateZ(Math.PI / 2).translate(k * (KB / 2 - 0.13), 0, 0)).concat([-1, 1].map(k => new THREE.BoxGeometry(0.2, 0.07, 0.16).translate(k * (KB / 2 - 0.13), 0, 0.12))));
     const m = new THREE.Vector3(), v = new THREE.Vector3();
     for (let i = 0; i < 9; i++) {
       await adem(); const g = samen([lijf, scharnier]), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, nl = lijf.attributes.position.count;
@@ -321,7 +323,7 @@ export async function createDoos(canvas, opts = {}) {
       const stoot = k.open ? k.th > OPEN : k.th < 0;
       if (!stoot) continue;
       const hard = Math.abs(k.v); k.th = k.open ? OPEN : 0;
-      if (hard > 2) tik(Math.min(1, hard / 16) * (k.open ? 0.6 : 1), 'klep');
+      if (hard > 2) tik(Math.min(1, hard / 16) * (k.open ? 0.6 : 1), 'klep', k.n);
       k.v *= k.open ? -0.2 : -0.27;
       if (Math.abs(k.v) < 1.1) { k.v = 0; k.rust = true; break; }
     }
@@ -338,13 +340,16 @@ export async function createDoos(canvas, opts = {}) {
     return new THREE.CanvasTexture(c);
   })();
   await adem();
-  const stenen = [0, 1].map(() => {
-    const los = maakSteen(); los.updateMatrixWorld(true);
-    const g = new THREE.Group(), per = new Map();
-    los.children.forEach(m => { if (!m.visible || m === los.userData.een[0]) return; const l = per.get(m.material) || []; l.push((m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix)); per.set(m.material, l); });
+  const steenDelen = [];                              // per materiaal een vorm; beide stenen gebruiken dezelfde
+  {
+    const los = maakSteen(), per = new Map(); los.updateMatrixWorld(true);
+    for (const m of los.children) { if (!m.visible || m === los.userData.een[0]) continue; await adem(); const l = per.get(m.material) || []; l.push((m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix)); per.set(m.material, l); }
     los.children[0].material.color.set(0xf6e8cc);     // onder dit licht blijft hij zo even crème als in Mexxer
-    let eerst = true;
-    for (const [mat, gs] of per) { const m = new THREE.Mesh(samen(gs), mat); m.castShadow = eerst; m.receiveShadow = true; eerst = false; g.add(m); }
+    for (const [mat, gs] of per) { await adem(); const g = samen(gs); g.computeBoundingSphere(); steenDelen.push([g, mat]); }
+  }
+  const stenen = [0, 1].map(() => {
+    const g = new THREE.Group();
+    steenDelen.forEach(([vorm, mat], i) => { const m = new THREE.Mesh(vorm, mat); m.castShadow = !i; m.receiveShadow = true; g.add(m); });
     const vlek = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: vlekT, transparent: true, depthWrite: false, toneMapped: false }));
     vlek.position.y = 0.008; vlek.renderOrder = -1; root.add(g, vlek); g.visible = vlek.visible = false;
     return { g, vlek, p: new THREE.Vector3(), q: new THREE.Quaternion(), v: new THREE.Vector3(), w: new THREE.Vector3(), s: 0, sDoel: 0, naar: null };
@@ -431,7 +436,7 @@ export async function createDoos(canvas, opts = {}) {
   let W = 400, H = 400;
   const rechts = new THREE.Vector3(), omhoog = new THREE.Vector3(), kijk = new THREE.Vector3(), doel = new THREE.Vector3(), d1 = new THREE.Vector3();
   function pas(yaw, pitch) {
-    const m = zicht.stand === 'cover' ? [14, 10, 14, 16] : [7, 6, 7, 12], th = Math.tan(camera.fov * Math.PI / 360), bx = th * W / H;   // links, boven, rechts, onder in pixels
+    const m = zicht.stand === 'cover' ? [14, 10, 14, 16] : [3, 4, 3, 10], th = Math.tan(camera.fov * Math.PI / 360), bx = th * W / H;   // links, boven, rechts, onder in pixels
     const x0 = -1 + 2 * m[0] / W, x1 = 1 - 2 * m[2] / W, y0 = -1 + 2 * m[3] / H, y1 = 1 - 2 * m[1] / H;
     kijk.set(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw));
     rechts.set(Math.cos(yaw), 0, -Math.sin(yaw)); omhoog.crossVectors(kijk, rechts);
@@ -470,9 +475,9 @@ export async function createDoos(canvas, opts = {}) {
   let worp = null, wn = 0, stem = null, hand = null;  // stem: afgesproken uitkomst (tests)
   let spelOpen = [1, 2, 3, 4, 5, 6, 7, 8, 9], spelLigt = [], laatsteTik = {};
   const nuMs = () => performance.now();
-  function tik(kracht, wat) {                         // uitgedund: het uitrollen is stil, en zacht vlak na een andere telt niet
+  function tik(kracht, wat, n) {                       // uitgedund: het uitrollen is stil, en zacht vlak na een andere telt niet
     const t = nuMs(), l = laatsteTik[wat]; if (kracht < 0.12 || (l && t - l.t < (kracht < 0.3 ? 110 : 45) && kracht < l.k * 1.6)) return;
-    laatsteTik[wat] = { t, k: kracht }; opts.onTik && opts.onTik(kracht, wat);
+    laatsteTik[wat] = { t, k: kracht }; opts.onTik && opts.onTik(kracht, wat, n);
   }
   const plekKlaar = (i, n) => [n === 1 ? 0 : i ? 0.82 : -0.82, 0.5, BAK.z - 1.3], DRAAI = [0.16, -0.22];
   const RUST = [[-0.95, 0.5, 0.1], [0.95, 0.5, -0.35]];
@@ -541,7 +546,7 @@ export async function createDoos(canvas, opts = {}) {
     // Wie heel snel loslaat, is de steen voor: het verschil met de echte beginstand vloeit in de eerste 0,15 s weg.
     worp.stenen.forEach((b, i) => { const s = stenen[i]; s.dq = quat(b.q).invert().multiply(s.q); s.dp = s.p.clone().sub(as1.fromArray(b.p)); });
     volg();
-    opts.onGooi && opts.onGooi(); wek();
+    opts.onGooi && opts.onGooi({ begin, uit: worp.uit, vaart: Math.min(1, Math.hypot(...v) / 70) }); wek();
   }
   // Te hard geveegd: een steen vliegt over de zijkant, de andere rolt gewoon door. De vlieger staat achteraan in stenen.
   let vlieg = null;
@@ -570,7 +575,7 @@ export async function createDoos(canvas, opts = {}) {
   let zwaai = null;
   function gooi() {
     if (!klaar || worp || zwaai || zicht.stand !== 'game') return false;
-    vinger = null;
+    laatVinger();
     const a = rnd(0.95) + (Math.random() < 0.25 ? Math.PI : 0), d = [Math.sin(a), -Math.cos(a)];
     const start = new THREE.Vector3(-d[0] * (BAK.x - 1.8) + rnd(0.5), HAND, -d[1] * (BAK.z - 1.2));
     if (!hand) pak(start); zwaai = { t: 0, start, d, v: 20 + Math.random() * 26, krul: rnd(6) }; return true;
@@ -584,21 +589,37 @@ export async function createDoos(canvas, opts = {}) {
 
   /* ---------- aanraken ---------- */
   const pix = v => { const r = canvas.getBoundingClientRect(); v.project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
-  // Het dichtstbijzijnde klepje: van de voorrand (dicht) tot de punt (open), met wat ruimte eromheen. Een klepje is smaller
-  // dan een vinger, dus eerst zoeken we het dichtstbijzijnde waar iets mee kan (magTegel).
-  function klepBij(cx, cy) { return klepIn(cx, cy, 26, opts.magTegel) || klepIn(cx, cy, 34); }
-  function klepIn(cx, cy, straal, mag) {
-    let best = null, bd = 1e9;
-    for (const k of kleppen) {
-      if (mag && !mag(k.n)) continue;
+  // Het klepje bij je vinger. Een klepje is smaller dan een vinger: waar iets mee kan (magTegel) krijgt de ruimte van buren waar niets
+  // mee kan, en het buitenste loopt door tot de schermrand. ruim: zoveel pixels mag je boven en onder de klepjes zitten.
+  // nu: het klepje dat je al aanwijst houdt zijn plek een paar pixels langer vast.
+  function klepBij(cx, cy, ruim, nu) {
+    const l = kleppen.map(k => {
       const a = pix(d1.set(k.o.position.x, BAK.hoog, -BAK.z)), b = pix(d1.set(k.o.position.x, AS.y + KL * Math.cos(ACHTEROVER), AS.z - KL * Math.sin(ACHTEROVER)));
-      if (cy > a.y + 12 || cy < b.y - 16) continue;
-      const u = klem((a.y - cy) / (a.y - b.y), 0, 1), d = Math.abs(a.x + (b.x - a.x) * u - cx); if (d < bd) { bd = d; best = k; }
-    }
-    return bd < straal ? best : null;
+      return { k, x: a.x + (b.x - a.x) * klem((a.y - cy) / (a.y - b.y), 0, 1), onder: a.y, boven: b.y };
+    }), steek = l[1].x - l[0].x;
+    if (cy > l[0].onder + ruim || cy < l[0].boven - ruim) return null;
+    const x = klem(cx, l[0].x, l[8].x), bij = l.map(({ k, x: kx }) => ({ k, d: Math.abs(kx - x) - (k === nu ? 4 : 0) })).sort((a, b) => a.d - b.d);
+    const kan = bij.find(q => opts.magTegel && opts.magTegel(q.k.n));
+    // Op een open klepje dat niet kan: dat zelf, dan legt het spel uit waarom. Ernaast, of waar niets meer staat: wat er dichtbij wel kan.
+    const open = bij[0].k.open; return kan && kan.d < (open || klaar ? steek * 0.8 : 40) ? kan.k : open ? bij[0].k : null;
   }
   let vinger = null;
-  const drukLos = () => { if (vinger && vinger.klep) { vinger.klep.drukDoel = 0; wek(); } };
+  // Tikken en schuiven werken naast elkaar. Tikken: het klepje van het neerkomen gaat om bij loslaten, ook als je vinger een beetje
+  // schuift. Na HOUD ms, of na meer dan SPEEL pixels, wijs je aan: het getal staat er groot boven, schuiven wisselt, wegslepen stopt.
+  const HOUD = 200, SPEEL = 10.5;                   // 10 px, met ruimte voor afronding
+  function toon(eerst) {
+    const k = vinger.klep; opts.onWijs && opts.onWijs(k && Object.assign(pix(d1.set(k.o.position.x, AS.y + KL * Math.cos(ACHTEROVER), AS.z - KL * Math.sin(ACHTEROVER))), { n: k.n, eerst }));
+  }
+  function wijsAan() { clearTimeout(vinger.klok); if (!vinger.wijst) { vinger.wijst = true; toon(true); } }
+  function laatVinger() { if (!vinger) return; clearTimeout(vinger.klok); wijs(null); vinger = null; }
+  function wijs(k) {
+    const o = vinger && vinger.klep; if (!vinger || o === k) return;
+    if (o) { o.drukDoel = 0; o.o.material = M.klep; }
+    vinger.klep = k;
+    if (k) { k.drukDoel = 0.2; if (opts.magTegel(k.n)) k.o.material = M.klepAan; }
+    if (vinger && vinger.wijst) toon(!o);
+    wek();
+  }
   function meet(e) {                                  // elke tussenstand telt: samen geven ze richting, vaart en kromming
     const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!es.length) es.push(e);
     for (const c of es) {
@@ -620,24 +641,29 @@ export async function createDoos(canvas, opts = {}) {
   }
   const grijp = e => { const p = opVlak(e.clientX, e.clientY, HAND); p.z -= vinger.til; pak(p); };
   canvas.addEventListener('pointerdown', e => {
+    if (vinger && vinger.kies && !vinger.wijst) { const n = vinger.klep.n; laatVinger(); opts.onTegel(n); }   // twee vingers snel na elkaar: de eerste tik telt ook
     if (vinger || zicht.stand !== 'game' || worp || zwaai || (e.pointerType === 'mouse' && e.button)) return;
     e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* nagemaakte vinger */ }
-    vinger = { id: e.pointerId, x: e.clientX, y: e.clientY, ver: false, ms: [], klep: klepBij(e.clientX, e.clientY), til: e.pointerType === 'mouse' ? 0.25 : 0.85 };   // til: boven je vinger, anders zie je ze niet
-    if (vinger.klep) { vinger.klep.drukDoel = 0.13; wek(); } else if (klaar) grijp(e);
+    vinger = { id: e.pointerId, x: e.clientX, y: e.clientY, ver: false, ms: [], klep: null, til: e.pointerType === 'mouse' ? 0.25 : 0.85 };   // til: boven je vinger, anders zie je ze niet
+    const k = klepBij(e.clientX, e.clientY, klaar ? 12 : 40);
+    vinger.kies = !!k && !klaar;                      // geen stenen om te gooien: schuiven wisselt van klepje, loslaten klapt om, wegslepen stopt
+    if (k) { wijs(k); const v = vinger; v.klok = setTimeout(() => { if (vinger === v) wijsAan(); }, HOUD); } else if (klaar) grijp(e);
     meet(e);
   });
   canvas.addEventListener('pointermove', e => {
     if (!vinger || e.pointerId !== vinger.id) return;
-    if (!vinger.ver && Math.hypot(e.clientX - vinger.x, e.clientY - vinger.y) >= 8) { vinger.ver = true; drukLos(); if (klaar && !hand) grijp(e); }
+    const ver = Math.hypot(e.clientX - vinger.x, e.clientY - vinger.y);
+    if (vinger.kies) { if (ver > SPEEL) wijsAan(); if (vinger.wijst) wijs(klepBij(e.clientX, e.clientY, 64, vinger.klep)); return; }
+    if (!vinger.ver && (vinger.klep ? ver > SPEEL : ver >= 8)) { vinger.ver = true; clearTimeout(vinger.klok); wijs(null); if (klaar && !hand) grijp(e); }
     meet(e); wek();
   });
   canvas.addEventListener('pointerup', e => {
     if (!vinger || e.pointerId !== vinger.id) return;
-    drukLos(); const f = vinger, u = vaart(e.timeStamp); vinger = null;
-    if (!f.ver) { if (hand) laatZakken(); if (f.klep) { opts.onTegel && opts.onTegel(f.klep.n); } return; }
+    const f = vinger, k = f.klep, u = vaart(e.timeStamp); laatVinger();
+    if (!f.ver) { if (hand) laatZakken(); if (k && opts.onTegel) opts.onTegel(k.n); return; }
     if (hand) { if (Math.hypot(...u.v) > MIN_VEEG) losLaten(u.v, u.krul, true); else laatZakken(); }
   });
-  const breek = e => { if (!vinger || e.pointerId !== vinger.id) return; drukLos(); vinger = null; if (hand) laatZakken(); };
+  const breek = e => { if (!vinger || e.pointerId !== vinger.id) return; laatVinger(); if (hand) laatZakken(); };
   // Anders ziet Safari een veeg vanaf de schermrand als 'terug'.
   canvas.addEventListener('touchstart', e => { if (zicht.stand === 'game' && e.cancelable) e.preventDefault(); }, { passive: false });
   canvas.addEventListener('pointercancel', breek);
@@ -685,35 +711,35 @@ export async function createDoos(canvas, opts = {}) {
       const o = open.includes(k.n); if (o === k.open && (k.rust || !meteen)) continue;
       k.open = o;
       if (meteen) { k.th = o ? OPEN : 0; k.v = 0; k.rust = true; zetKlep(k); }
-      else { k.v = o ? 3 : -2.5; k.wacht = rustig ? 0 : golf * i++; k.rust = false; }
+      else { k.v = o ? 3 : -2.5 + rnd(1.5); k.wacht = rustig ? 0 : golf * i++; k.rust = false; }
     }
   }
   const COVER = { open: [1, 2, 4, 6, 7, 8], ogen: [5, 3], plek: [[-1.5, 0.5, 0.1], [0.6, 0.5, 0.75]], draai: [0.5, -0.35] };
   function toonLigt(l, plek = l.length > 1 ? RUST : [[0, 0.5, 0]], draai = [0.35, -0.2]) { for (let i = 0; i < 2; i++) if (i < l.length) direct(stenen[i], plek[i], quat(standVoor(l[i], draai[i]))); else weg(stenen[i], true); }
 
   const doos = {
-    start() { gewild = true; wek(); },
-    stop() { gewild = false; halt(); if (hand && !zwaai) { drukLos(); vinger = null; laatZakken(); } },
+    start() { if (gewild) return; gewild = true; if (vuil || beweegt() || deint()) wek(); },   // niets veranderd: het beeld staat er nog
+    stop() { gewild = false; halt(); laatVinger(); if (hand && !zwaai) laatZakken(); },
     frame(f) {
       if (f === zicht.stand) return;
       const eerst = !gewild; zicht.van = eerst || rustig ? null : { yaw: zicht.yaw, pitch: zicht.pitch }; zicht.t = 0; zicht.stand = f;
       canvas.style.touchAction = f === 'cover' ? 'pan-y' : 'none';
-      worp = hand = zwaai = vinger = vlieg = null;
+      laatVinger(); worp = hand = zwaai = vlieg = null;
       if (f === 'cover') { klepNaar(COVER.open, true); toonLigt(COVER.ogen, COVER.plek, COVER.draai); }
       else { klepNaar(spelOpen, eerst); toonLigt(spelLigt); if (klaar) legKlaar(klaar); }
       wek();
     },
-    setTegels(open, meteen) { spelOpen = [...open]; if (zicht.stand === 'game') klepNaar(open, meteen); wek(); },
+    setTegels(open, meteen) { if (!meteen && open.join() === spelOpen.join()) return; spelOpen = [...open]; if (zicht.stand === 'game') klepNaar(open, meteen); wek(); },
     setWerpen(n) {
       if (n === klaar || worp || zwaai) return;
-      if (hand) { hand = null; vinger = null; }
+      if (hand) { hand = null; laatVinger(); }
       klaar = n; if (n && zicht.stand === 'game') legKlaar(n); wek();
     },
     setStenen(l) {
       const spel = zicht.stand === 'game', zelfde = spel && !worp && !hand && l.join() === stenen.filter(s => s.sDoel).map(ogen).join();   // dan blijven ze liggen waar ze liggen
       worp = hand = zwaai = vlieg = null; klaar = 0; spelLigt = [...l]; if (spel && !zelfde) toonLigt(l); wek();
     },
-    gooi,
+    gooi, wek,
     tel(n) { const k = kleppen[n - 1]; if (rustig || !k.open) return; k.v = -7; k.wacht = 0; k.rust = false; wek(); },   // een klepje dat meetelt, wipt even op
     forceer(l) { stem = l; },
     get bezig() { return !!(worp || zwaai); },

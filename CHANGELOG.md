@@ -30,6 +30,7 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - Menu's hebben een naam en krijgen de focus, voor wie een schermlezer gebruikt (`metKop`). Melden is een rustige tekstregel op het begin- en eindscherm.
 - 30er: de straf bij precies 30 is een keuze in plaats van twee.
 - TOEPer: de uitslag toont de juiste stand, de grafieken zijn leesbaar op een telefoon, en "wie past" heeft geen kruisje meer.
+- BOXer: Gooi is een brede knop onderaan. Herladen tijdens het rollen geeft dezelfde worp. Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.
 - Kiezer: de uitslag staat naast de gekozen boei in plaats van eroverheen, en blijft staan na herladen.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)

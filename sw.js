@@ -1,9 +1,10 @@
 // Gegenereerd door tools/gen_sw.py. Niet met de hand aanpassen.
-const VERSION = '6ff529d25c';
+const VERSION = '63ceaa3ae2';
 const CACHE = 'boei-' + VERSION;
 const ASSETS = [
   './',
   '30er/index.html',
+  'beeld.js',
   'boei.css',
   'bouw3d.js',
   'boxer/doos.js',

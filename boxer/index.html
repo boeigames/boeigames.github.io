@@ -20,17 +20,18 @@
 <style>
 .top .wm{letter-spacing:.06em}
 .glas .cover .wm{margin-top:0}
-/* de doos: zo groot als kan, met de getallen en twee hele spelersrijen op hetzelfde scherm. Daarom zijn de rijen hier iets lager. */
+/* de doos: zo groot als kan, met de getallen, twee hele spelersrijen en de knop Gooi op hetzelfde scherm. Daarom zijn de rijen hier
+   iets lager. Op een laag scherm gaat de doos voor. De maat hangt niet af van de knop: boven de knop verspringt er nooit iets. */
 .spel{--weg:16px}
-.spel .p{padding-block:4px}
+.spel .p{padding-block:2px}
 .glas .spel .p-main{padding-block:2px}
 .glas .spel .p-info{gap:2px}
+.spel .p .sub{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .doosvak{position:relative}
-.doosslot{position:relative;width:100%;height:clamp(206px,calc(100dvh - 441px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 16px)),min(95vw,494px))}
+.doosslot{position:relative;width:100%;--vrij:calc(100dvh - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 16px));height:min(95vw,494px,max(206px,min(300px,var(--vrij) - 441px),var(--vrij) - 503px))}
 .cover .doosslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
 #doos{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-tap-highlight-color:transparent}
 .dooswacht{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t15);color:var(--mut)}
-.klaar .dooswacht{display:none}
 .doosslot.kapot{display:flex;flex-direction:column;justify-content:center;gap:16px;height:auto;padding:0 16px}
 .doosslot.kapot .dooswacht{position:static}
 .cover .doosslot.kapot{margin-bottom:20px}
@@ -38,13 +39,14 @@
 .veeg{position:absolute;left:50%;top:46%;width:56px;height:56px;margin-left:-28px;pointer-events:none;filter:drop-shadow(0 2px 5px rgb(2 8 20 / .6));animation:veeg 1.6s var(--veer) 3}
 .veeg svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @keyframes veeg{0%{transform:translateY(18px);opacity:0}25%{opacity:1}80%,100%{transform:translateY(-18px);opacity:0}}
-/* de getallen: ronde, wat nog moet (of de knop om te gooien), en wat er open staat */
+/* de knop komt erbij als er te gooien is: hij schuift over de onderkant van de lijst, de rest blijft staan */
+.bottom .big{animation:erbij .22s var(--veer)}
+@keyframes erbij{from{transform:translateY(12px);opacity:0}}
+/* het klepje dat je aanwijst, groot boven je vinger */
+#wijs{position:fixed;z-index:9;left:0;top:0;width:64px;height:76px;margin:-80px 0 0 -32px;display:grid;place-items:center;border-radius:12px;background:#ecd5a4;color:#14233f;font-family:var(--display);font-weight:700;font-size:var(--t48);line-height:1;box-shadow:inset 0 0 0 2px #a98850,0 8px 20px rgb(2 8 20 / .5);pointer-events:none;opacity:0;transition:opacity .12s}
+#wijs.aan{opacity:1;transition:none}
+#wijs.niet{background:#4d2e1d;color:var(--cream)}
 .strip{touch-action:none}
-.glas .strip div:has(button){display:grid;padding:0 8px;align-items:center}
-.strip div:has(button)+div:has(button){border:0}
-.strip div:has(button) dt{display:none}
-:root .strip button{display:grid;min-width:0;place-items:center;width:100%;height:52px;padding:0 4px;font-size:var(--t17);line-height:1.1}
-.strip .ghost{border-radius:999px;font-size:var(--t15);text-align:center}
 :root .strip dd.telt{font-size:var(--t48);line-height:36px;color:var(--gold);animation:telt .22s cubic-bezier(.2,1.3,.4,1)}
 @keyframes telt{from{transform:scale(1.35)}}
 /* de klepjes op een rij: in de uitslag en als knoppen. Te zien als de 3D niet werkt of als je met een toetsenbord speelt,
@@ -59,11 +61,11 @@
 .kapot .klepjes{gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .kapot .klepjes>*{height:52px}
 .klepjes.verborgen{position:absolute;left:7%;right:7%;top:4px;pointer-events:none}
-.klepjes.verborgen:not(:has(:focus-visible)){opacity:0}
+.klepjes.verborgen:not(:focus-within){opacity:0}
 .liggen{display:flex;justify-content:center;gap:16px;min-height:56px}
 .liggen .d2{width:56px;height:56px}
 @media (max-width:349px){:root .spel .turnhead small{font-size:var(--t15)}}
-@media (prefers-reduced-motion:reduce){.veeg,.strip dd.telt{animation:none}}
+@media (prefers-reduced-motion:reduce){.veeg,.strip dd.telt,.bottom .big{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
@@ -71,6 +73,7 @@
 <canvas id="sea" aria-hidden="true"></canvas>
 <div id="app" class="dg"></div>
 <div id="layer"></div>
+<div id="wijs" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../kit.js"></script>
 <script>
@@ -78,7 +81,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.4.0';
 const CHANGELOG = [
-  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi staat onder de doos, tussen de ronde en wat er open staat.', 'Tik je naast een klepje, dan pakt de app het dichtstbijzijnde dat om kan.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'Zonder straf spelen kan ook: dan tellen alleen de punten.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi is een brede knop onderaan, net als in Mexxer.', 'Schuif langs de klepjes om te kiezen: het klepje onder je vinger staat er groot boven. Loslaten klapt het om, wegslepen niet.', 'Rechts in de rij staat het totaal. Eronder wat er deze ronde bij kwam.', 'Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.', 'Herladen tijdens het rollen geeft geen nieuwe worp meer.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
@@ -89,10 +92,10 @@ const KEY = 'boei-boxer-v1';
 const WM = '<span class="druk">BOX</span><i>er</i>';
 const DEF = () => ({ steen: 'dicht', klep: 'twee', straf: 'over', max: 0, uit: true });
 // over: de dialoog die open staat. Zit in het spel zelf, dan komt hij na herladen en ongedaan maken vanzelf goed terug.
-const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, schud: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '', rv: 0 });
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, schud: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '', rv: 0, rol: null }); // rol: de worp die nu rolt, voor als de app herlaadt
 let state = blank(), undo = [];
 // stap: 1 spelers, 2 straf. tel: de open klepjes worden opgeteld (i: hoeveel al, som: tot nu toe).
-const ui = { stap: 1, sheet: null, rolt: false, knop: false, force: null, tel: null };
+const ui = { stap: 1, sheet: null, rolt: false, force: null, tel: null };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
 /* ---------- opslag ---------- */
@@ -127,9 +130,11 @@ function hoogste(pt) {
    n: met hoeveel stenen; nw: hoeveelste worp. pt: de punten van deze ronde. */
 const R = () => state.rules;
 const perOver = () => R().straf === 'over';
+const geen = () => R().straf === 'geen'; // alleen de punten: nergens iets over drinken
+const metRonde = () => !perOver() && !geen(); // na elke ronde een straf voor de hoogste
 // Een steen uit de doos en doos dicht volgen de gekozen straf: een spies als daarom gespeeld wordt, anders een bak.
-const soort = () => R().straf === 'spies' ? 'spies' : 'bak';
-const geef = p => { const k = soort() === 'spies' ? 'spiesen' : 'bakken'; p[k] = (p[k] || 0) + 1; }; // oude spellen kennen geen spiesen
+const soort = () => geen() ? 'geen' : R().straf === 'spies' ? 'spies' : 'bak';
+const geef = p => { if (geen()) return; const k = soort() === 'spies' ? 'spiesen' : 'bakken'; p[k] = (p[k] || 0) + 1; }; // oude spellen kennen geen spiesen
 const byId = id => state.players.find(p => p.id === id);
 const alive = () => state.players.filter(p => !p.out);
 const cur = () => state.players[state.turn];
@@ -166,7 +171,7 @@ function verder() {
 function einde() {
   const p = cur(), n = som(state.t.open), is = !state.t.open.length, sl = slokken(n, R());
   state.pt[p.id] = n; p.beurten++; p.sl += sl; p.best = p.best == null ? n : Math.min(p.best, n); p.slechtst = Math.max(p.slechtst, n);
-  if (is) { p.dicht++; alive().forEach(q => { if (q !== p) geef(q); }); log(`${p.name} sluit de doos. De rest ${B.drinkt(soort(), 1)}.`); }
+  if (is) { p.dicht++; alive().forEach(q => { if (q !== p) geef(q); }); log(`${p.name} sluit de doos.${geen() ? '' : ` De rest ${B.drinkt(soort(), 1)}.`}`); }
   else log(`${p.name} houdt ${n} over${sl ? ` en drinkt ${B.drank('slok', sl)}` : ''}.`);
   state.over = { t: is ? 'dicht' : 'beurt', wat: soort(), id: p.id, n, sl, worp: som(state.t.worp), open: state.t.open.slice() };
 }
@@ -174,7 +179,7 @@ function ronde() {
   const pt = Object.fromEntries(alive().filter(p => p.id in state.pt).map(p => [p.id, state.pt[p.id]])), u = hoogste(pt);
   Object.keys(state.pt).forEach(id => byId(id).tot += state.pt[id]);
   state.hist.push(snap());
-  if (perOver()) return nieuweRonde(); // iedereen heeft al gedronken
+  if (!metRonde()) return nieuweRonde(); // iedereen heeft al gedronken, of er is geen straf
   u.wie.forEach(id => geef(byId(id)));
   log(u.wie.length ? `${andList(u.wie.map(id => byId(id).name))} ${B.drinkt(soort(), 1, u.wie.length > 1)}: ${u.hoog} ${punt(u.hoog)}.` : `Iedereen gelijk, niemand ${B.drinkt(soort(), 1)}.`);
   state.over = Object.assign({ t: 'ronde', wat: soort() }, u);
@@ -198,43 +203,68 @@ function tik(n) {
   else if (n > r) return say(`De ${n} is te veel: nog ${r}.`);
   else if (mogen() < 1) return say('Hooguit 2 klepjes per worp. Zet er een terug.');
   else { pushUndo(); t.om.push(n); t.open = t.open.filter(k => k !== n); }
-  buzz(12); if (!doos) sfx.tik(.5, HOOGTE.klep * B.rnd(.9, 1.1));
+  buzz(8 + n); if (!doos) sfx.tik(B.rnd(.4, .7), klepToon(n));
   if (dicht()) { for (let i = 0; i < 9; i++) B.glij(i * .06, 440 * 2 ** (i / 9), 460 * 2 ** (i / 9), .16, .16, 'triangle'); buzz([40, 60, 40, 60, 120]); if (doos) doos.feest(); }
   render();
 }
 /* De stenen liggen. Een worp staat vast: verder terug dan de laatste worp kan niet, anders gooi je net zo lang tot het past. */
 function geland(ogen, uit) {
-  ui.rolt = false;
+  ui.rolt = false; state.rol = null;
   if (state.screen !== 'game') return;
   const t = state.t; t.worp = ogen; t.om = []; t.nw++;
   undo = [];
   if (uit) {
-    const p = cur(); geef(p); log(`${p.name} gooit een steen uit de doos en ${B.drinkt(soort(), 1)}.`);
-    state.over = { t: 'uit', wat: soort(), id: p.id, oog: ogen[0] };
-  } else if (vast()) buzz([30, 50, 30]); else { sfx.tick(); buzz(20); }
+    const p = cur(); geef(p); log(`${p.name} gooit een steen uit de doos${geen() ? '' : ` en ${B.drinkt(soort(), 1)}`}.`);
+    if (geen()) say(`Steen uit de doos. De ${ogen[0]} in de doos telt.`);
+    else state.over = { t: 'uit', wat: soort(), id: p.id, oog: ogen[0] };
+  } else if (vast()) buzz([30, 50, 30]); else { sfx.tick(); buzz(Math.round(8 + 24 * hardst)); }
   render();
   if (ui.toets) { ui.toets = false; const k = document.querySelector('.klepjes button:not(:disabled)'); if (k && !state.over) k.focus(); } // toetsenbord: de knop Gooi is weg, verder bij de klepjes
 }
+// Herladen terwijl de stenen rolden: dezelfde worp. Het begin ligt vast en de natuurkunde ook, dus we rekenen hem opnieuw uit.
+function rolAf() {
+  const { ogen, begin, uit } = state.rol; ui.rolt = true;
+  (ogen ? Promise.resolve(ogen) : import('./fysica.js').then(f => { const w = f.maakWorp(begin); for (let i = 0; i < 400 && !w.klaar; i++) w.stap(.1); return w.stenen.map(s => f.boven(s.q)); }))
+    .then(o => geland(o, uit), () => { state.rol = null; ui.rolt = false; render(); });
+}
 function gooi() {
   if (!magGooien() || ui.sheet) return;
-  if (doos) { ui.knop = true; if (doos.gooi() !== false) { ui.rolt = true; render(); } return; } // eerst een zwaai, dan pas onGooi
+  if (doos) { if (doos.gooi() !== false) { ui.rolt = true; render(); } return; } // eerst een zwaai, dan pas onGooi
   const d6 = () => 1 + Math.floor(Math.random() * 6), ogen = ui.force || Array.from({ length: stenen() }, d6);
-  ui.force = null; ui.rolt = true; sfx.rattle(); render(); setTimeout(() => geland(ogen), 600);
+  ui.force = null; ui.rolt = true; hardst = B.rnd(.3, .9); state.rol = { ogen, uit: false }; sfx.rattle(); render(); setTimeout(() => geland(ogen), 600);
 }
 
 /* ---------- de doos ---------- */
 let doos = null, doosKapot = false, ligt = null, klaar = 0;
 const cv = document.createElement('canvas'); cv.id = 'doos'; cv.setAttribute('aria-hidden', 'true'); // de klepjes staan er ook als knoppen, zie viewGame
-const HOOGTE = { vloer: 700, wand: 1500, steen: 3400, klep: 2300 }; // vilt, hout, steen op steen, klepje
+const HOOGTE = { vloer: 700, wand: 1500, steen: 3400 }; // vilt, hout, steen op steen
+const klepToon = n => 1500 * 2 ** (n / 9) * B.rnd(.98, 1.02); // elk klepje zijn eigen toon, van laag (1) naar hoog (9)
+let hardst = 0, trilde = 0; // de hardste klap van deze worp, en wanneer we voor het laatst trilden
+function klap(kracht, wat, n) {
+  if (wat === 'klep') return sfx.tik(kracht * B.rnd(.65, 1), klepToon(n));
+  sfx.tik(kracht * B.rnd(.85, 1), HOOGTE[wat] * B.rnd(.94, 1.06));
+  if (!ui.rolt) return;
+  hardst = Math.max(hardst, kracht);
+  if (kracht > .25 && performance.now() - trilde > 70) { trilde = performance.now(); buzz(Math.round(3 + 22 * kracht)); }
+}
+// Het klepje onder de vinger, groot erboven. Alleen als loslaten iets doet of uitlegt waarom niet.
+const $wijs = document.getElementById('wijs'), kanOm = n => !!state.t && !state.over && !vast() && (state.t.om.includes(n) || (mogen() > 0 && state.t.open.includes(n) && n <= nog()));
+function wijs(k) {
+  const toon = !!k && !ui.tel && !dicht() && (kanOm(k.n) || !magGooien()); $wijs.className = toon ? kanOm(k.n) ? 'aan' : 'aan niet' : '';
+  if (!toon) return;
+  $wijs.textContent = k.n; $wijs.style.transform = `translate(${Math.min(innerWidth - 40, Math.max(40, k.x))}px,${k.y}px)`;
+  if (!k.eerst) { buzz(5); sfx.tik(.04, klepToon(k.n)); }
+}
 import('./doos.js').then(m => m.createDoos(cv, {
     onTegel: tik,
-    onGooi() { ui.rolt = true; if (!ui.knop) state.geveegd = true; ui.knop = false; B.audio(); buzz(15); render(); },
+    onGooi({ begin, uit, vaart }) { ui.rolt = true; state.rol = { begin, uit }; state.geveegd = true; hardst = 0; B.audio(); buzz(Math.round(6 + 16 * vaart)); render(); },
     onLand(ogen, uit) { ligt = JSON.stringify(ogen); klaar = 0; geland(ogen, uit); },
     magUit: () => R().uit,
-    magTegel: n => !!state.t && (state.t.open.includes(n) || state.t.om.includes(n)),
-    onTik(kracht, wat) { sfx.tik(kracht, HOOGTE[wat]); }
+    magTegel: n => kanOm(n),
+    onWijs: wijs,
+    onTik: klap
   })).then(d => {
-  doos = d; zetDoos(true); mountDoos();
+  doos = d; zetDoos(true); render();
 }).catch(e => { console.error('De doos laadt niet', e); doosKapot = true; render(); });
 // Zet klepjes en stenen zoals het spel staat. Het plaatje op het beginscherm maakt de doos zelf (frame 'cover').
 function zetDoos(meteen) {
@@ -248,8 +278,7 @@ function zetDoos(meteen) {
 function mountDoos() {
   const slot = document.getElementById('slot');
   if (!doos || !slot) { doos && doos.stop(); return; }
-  if (cv.parentNode !== slot) slot.appendChild(cv);
-  slot.classList.add('klaar');
+  if (cv.parentNode !== slot) { slot.appendChild(cv); doos.stop(); doos.wek(); }
   doos.frame(state.screen === 'setup' ? 'cover' : 'game');
   if (ui.sheet) doos.stop(); else doos.start();
 }
@@ -285,23 +314,23 @@ addEventListener('click', e => { if (!overslaan && !ui.tel) return; overslaan = 
 const PIJL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
 const MAX = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 0]; // hooguit zoveel slokken, 0: geen maximum
 const maxStep = () => B.step('rstep', 'max', 'Maximum', R().max || 99, 1, 99, R().max || 'Geen');
-const strafKeuze = () => B.straf('rule', R().straf, [['bak', 'Een bak', 'Voor de hoogste', B.ICON.bak], ['over', 'Slokken', 'Wat over is', B.ICON.slok], ['spies', 'Een spies', 'Fles met rietje, voor de hoogste', B.ICON.spies]],
+const strafKeuze = () => B.straf('rule', R().straf, [['bak', 'Een bak', 'Voor de hoogste', B.ICON.bak], ['over', 'Slokken', 'Wat over is', B.ICON.slok], ['spies', 'Een spies', 'Fles met rietje, voor de hoogste', B.ICON.spies], ['geen', 'Geen', 'Alleen de stand', B.ICON.geen]],
   { k: 'straf', onder: perOver() ? maxStep() : '' });
-const uitSw = () => doosKapot ? '' : B.sw('rsw', 'uit', `Steen uit de doos: ${B.drank(soort(), 1)}`, R().uit, 'Als je te hard veegt');
-const meerRegels = () => `<div class="set col"><span>Klepjes per worp</span>${B.seg('rule', R().klep, [['twee', 'Hooguit 2'], ['vrij', 'Vrij']], 'klep')}</div>
+const uitSw = () => doosKapot ? '' : B.sw('rsw', 'uit', geen() ? 'Steen kan uit de doos' : `Steen uit de doos: ${B.drank(soort(), 1)}`, R().uit, 'Als je te hard veegt');
+const meerRegels = () => `${uitSw()}<div class="set col"><span>Klepjes per worp</span>${B.seg('rule', R().klep, [['twee', 'Hooguit 2'], ['vrij', 'Vrij']], 'klep')}</div>
       <div class="set col"><span>Kiezen voor één steen</span>${B.seg('rule', R().steen, [['dicht', '7, 8, 9 om'], ['zes', 'Rest ≤ 6'], ['nooit', 'Nooit']], 'steen')}</div>`;
 const klepjes = (open, om, cls) => `<div class="klepjes ${cls || ''}" ${om ? 'role="group" aria-label="Klepjes"' : 'aria-hidden="true"'}>${ALLE.map(n => { const o = open.includes(n), net = om && om.includes(n);
   return om ? `<button class="${o ? '' : net ? 'net' : 'om'}" data-act="klep" data-v="${n}" aria-label="Klepje ${n}, ${o ? 'open' : 'om'}" ${o || net ? '' : 'disabled'}>${n}</button>` : `<span class="${o ? '' : 'om'}">${n}</span>`; }).join('')}</div>`;
 function slot() {
   const spel = state.screen === 'game';
   if (doosKapot) return `<div class="doosslot kapot" id="slot"><span class="dooswacht">${spel ? '' : '3D laadt niet. Gebruik de knoppen.'}</span>${spel ? `<div class="liggen">${(state.t.worp || []).map(v => B.die2(v)).join('')}</div>${klepjes(state.t.open, state.t.om)}` : ''}</div>`;
-  const vak = `<div class="doosslot" id="slot"><span class="dooswacht">Laden</span></div>`;
+  const vak = `<div class="doosslot" id="slot">${doos ? '' : '<span class="dooswacht">Laden</span>'}</div>`;
   return spel ? `<div class="doosvak">${vak}${klepjes(state.t.open, state.t.om, 'verborgen')}${uitleg() ? `<span class="veeg">${PIJL}</span>` : ''}</div>` : vak;
 }
 
-const afspraak = () => !perOver() ? `De hoogste van de ronde ${B.drinkt(soort(), 1).replace(/ (.*)/, ' <b>$1</b>')}.` : `Wie niet verder kan, drinkt <b>wat er open staat</b>${R().max ? `, hooguit <b>${B.drank('slok', R().max)}</b>` : ''}.`;
+const afspraak = () => geen() ? 'Wat open staat, zijn punten. <b>De laagste wint.</b>' : !perOver() ? `De hoogste van de ronde ${B.drinkt(soort(), 1).replace(/ (.*)/, ' <b>$1</b>')}.` : `Wie niet verder kan, drinkt <b>wat er open staat</b>${R().max ? `, hooguit <b>${B.drank('slok', R().max)}</b>` : ''}.`;
 function viewSetup() {
-  return ui.stap === 1 ? B.wie(B.cover(WM, 'BOXer', slot()), state.names) : B.om({ straf: strafKeuze(), extra: uitSw(),
+  return ui.stap === 1 ? B.wie(B.cover(WM, 'BOXer', slot()), state.names) : B.om({ straf: strafKeuze(),
     meer: R().klep === 'twee' ? 'Hooguit 2 klepjes per worp' : 'Klepjes per worp vrij', regel: afspraak() });
 }
 const uitleg = () => !state.geveegd && !doosKapot && magGooien() && !kiesSteen();
@@ -310,17 +339,23 @@ function opdracht() {
   if (dicht()) return 'doos dicht';
   if (vast()) return 'kan niet';
   if (klem()) return 'zet een klepje terug';
-  if (nog()) return state.t.om.length ? 'klap de rest om' : R().klep === 'twee' ? 'klap de worp om, 1 of 2 klepjes' : 'klap samen de worp om';
+  if (nog()) return state.t.om.length ? 'klap de rest om' : state.t.open.length === 1 ? 'klap het laatste klepje om' : `klap de worp om${R().klep === 'vrij' || nog() < 3 ? '' : nog() > 9 ? ', 2 klepjes' : ', 1 of 2 klepjes'}`;
   if (kiesSteen()) return 'gooi met één of twee stenen';
   return state.t.nw ? 'gooi opnieuw' : doosKapot ? 'gooi de stenen' : 'veeg de stenen in de doos';
 }
-// Is er te gooien, dan staat de knop op de plek van wat nog moet: dat is er dan niet.
 function aflezen() {
   const t = state.t, telt = ui.tel && ui.tel.i;
-  return B.strook([['Ronde', state.round],
-    ...magGooien() && kiesSteen() ? [['', `<button class="ghost" data-act="steen" data-v="${t.n === 1 ? 2 : 1}" aria-label="Neem ${t.n === 1 ? 'twee stenen' : 'één steen'}">${t.n === 1 ? 'Twee stenen' : 'Eén steen'}</button>`]] : [],
-    magGooien() ? ['', '<button class="big" data-act="gooi">Gooi</button>'] : ['Nog', !t.worp || ui.rolt ? '–' : nog(), vast() || klem() ? 'heet' : ''],
-    ['Open', telt ? ui.tel.som : som(t.open), telt ? 'telt pop' : '']]);
+  return B.strook([['Ronde', state.round], ['Nog', !nog() || ui.rolt ? '–' : nog(), vast() || klem() ? 'heet' : ''], ['Open', telt ? ui.tel.som : som(t.open), telt ? 'telt pop' : '']]);
+}
+function gooiKnop() {
+  if (!magGooien()) return '';
+  const g = '<button class="big" data-act="gooi">Gooi</button>', n = state.t.n === 1 ? 2 : 1;
+  return kiesSteen() ? `<div class="two"><button class="ghost" data-act="steen" data-v="${n}">Neem ${n === 1 ? 'één steen' : 'twee stenen'}</button>${g}</div>` : g;
+}
+// Onder de naam: wat er deze ronde bij kwam (in ronde 1 is dat het totaal, dat staat er al), en wat iemand verder dronk.
+function regel(q, tot) {
+  const is = q.id in state.pt, n = state.pt[q.id];
+  return [!q.out && (is ? n === tot ? 'geweest' : `${n} erbij` : q === cur() ? 'aan de beurt' : 'nog gooien'), ...geen() ? [] : [(perOver() ? q.sl !== tot : q.sl > 0) && B.drank('slok', q.sl), q.bakken > 0 && B.drank('bak', q.bakken), q.spiesen > 0 && B.drank('spies', q.spiesen)]].filter(Boolean).join(' · ').replace(/^./, c => c.toUpperCase());
 }
 function voorlezen() {
   if (ui.rolt || ui.tel || state.over || dicht()) return '';
@@ -335,12 +370,11 @@ function viewGame() {
   ${slot()}
   ${aflezen()}
   <ul class="list">${state.players.map(q => {
-    const is = q.id in state.pt, over = perOver(), tot = q.tot + (is && !(state.over && state.over.t === 'ronde') ? state.pt[q.id] : 0);
-    const tags = (is && !q.out && !over && !gelijk && state.pt[q.id] === hoog ? '<em class="tag warn">hoogste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '');
-    const sub = [(!over || tot !== q.sl) && `totaal ${tot}`, (over || q.sl) && B.drank('slok', q.sl), (R().straf === 'bak' || q.bakken) && B.drank('bak', q.bakken), (R().straf === 'spies' || q.spiesen) && B.drank('spies', q.spiesen || 0)].filter(Boolean).join(' · ');
-    return B.prow(q, { tags, sub, num: is ? state.pt[q.id] : '–', unit: is ? punt(state.pt[q.id]) : '' }); }).join('')}</ul>
+    const is = q.id in state.pt, tot = q.tot + (is && !(state.over && state.over.t === 'ronde') ? state.pt[q.id] : 0);
+    const tags = (is && !q.out && metRonde() && !gelijk && state.pt[q.id] === hoog ? '<em class="tag warn">hoogste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '');
+    return B.prow(q, { tags, sub: regel(q, tot), num: tot, unit: punt(tot) }); }).join('')}</ul>
   </main>
-  <footer class="bottom"><div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
+  <footer class="bottom">${gooiKnop()}<div class="foot2">${B.alpha(1)}<button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button></div></footer>`;
 }
 
 function awards() {
@@ -350,6 +384,7 @@ function awards() {
   if (d) out.push(['Doos dicht', d.names, `${d.v}× gesloten`]);
   if (b && b.v) out.push(['Beste beurt', b.names, `${b.v} ${punt(b.v)}`]);
   if (o) out.push(['Hoogste beurt', o.names, `${o.v} ${punt(o.v)}`]);
+  if (geen()) return out;
   if (s) out.push(['Meeste slokken', s.names, B.drank('slok', s.v)]);
   if (k) out.push(['Meeste bakken', k.names, B.drank('bak', k.v)]);
   if (sp) out.push(['Meeste spiesen', sp.names, B.drank('spies', sp.v)]);
@@ -389,7 +424,7 @@ function viewSheet() {
   if (s.t === 'player') {
     const p = byId(s.id); if (!p) { ui.sheet = null; return ''; }
     body = `${B.naamKop(p, s.naam)}
-      ${B.pstats([['Beste', p.best == null ? '–' : p.best], ['Doos dicht', p.dicht], ...(perOver() || p.sl ? [['Slokken', p.sl]] : []), ...(soort() === 'bak' || p.bakken ? [['Bakken', p.bakken]] : []), ...(soort() === 'spies' || p.spiesen ? [['Spiesen', p.spiesen || 0]] : [])])}
+      ${B.pstats([['Beste', p.best == null ? '–' : p.best], ...(geen() ? [['Hoogste', p.beurten ? p.slechtst : '–']] : []), ['Doos dicht', p.dicht], ...(geen() ? [] : [...(perOver() || p.sl ? [['Slokken', p.sl]] : []), ...(soort() === 'bak' || p.bakken ? [['Bakken', p.bakken]] : []), ...(soort() === 'spies' || p.spiesen ? [['Spiesen', p.spiesen || 0]] : [])])])}
       <h2>Punten corrigeren</h2>${B.pstep('adj', p.id, p.tot, punt(p.tot))}
       <p class="secnote">Alleen voor correcties.</p>
       ${state.screen === 'game' ? `<div class="adm"><h2>Speler</h2>
@@ -400,16 +435,15 @@ function viewSheet() {
       <p>De doos heeft negen klepjes, 1 tot en met 9. ${doosKapot ? 'Gooi' : 'Veeg'} de stenen in de doos en klap klepjes om die <b>samen precies je worp</b> zijn. ${rules.klep === 'twee' ? 'Hooguit <b>2 klepjes per worp</b>: bij 9 mag dat de 9 zijn, of bijvoorbeeld 4 en 5.' : 'Bij 9 mag dat de 9 zijn, maar ook 4 en 5, of 1, 2 en 6.'}</p>
       <p>Wat om is, blijft om. Gooi opnieuw zolang het lukt. Een klepje mag terug tot je weer gooit.</p>
       <p>${EEN[rules.steen]}</p>
-      ${rules.uit && !doosKapot ? `<p>Veeg je te hard, dan vliegt er een steen uit de doos: <b>${B.drank(soort(), 1)}</b>. Alleen de steen in de doos telt voor die worp. Daarna gooi je weer gewoon.</p>` : ''}
+      ${rules.uit && !doosKapot ? `<p>Veeg je te hard, dan vliegt er een steen uit de doos${geen() ? '' : `: <b>${B.drank(soort(), 1)}</b>`}. Alleen de steen in de doos telt voor die worp. Daarna gooi je weer gewoon.</p>` : ''}
       <p>Kun je de worp niet maken, dan is je beurt voorbij. Wat nog open staat, zijn je <b>punten</b>.</p>
-      <p>${!perOver() ? `Is iedereen geweest, dan krijgt de hoogste <b>${B.drank(soort(), 1)}</b>. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.` : `Wat over is, <b>drink je meteen</b>: staan de 2 en de 5 nog open, dan is dat 7 slokken${rules.max ? `. Hooguit ${rules.max}` : ''}.`}</p>
-      <p>Alles om? <b>Doos dicht</b>: 0 punten, en de rest ${B.drinkt(soort(), 1)}.</p>
+      ${geen() ? '' : `<p>${!perOver() ? `Is iedereen geweest, dan krijgt de hoogste <b>${B.drank(soort(), 1)}</b>. Gelijk hoogste: allemaal. Iedereen gelijk: niemand.` : `Wat over is, <b>drink je meteen</b>: staan de 2 en de 5 nog open, dan is dat 7 slokken${rules.max ? `. Hooguit ${rules.max}` : ''}.`}</p>`}
+      <p>Alles om? <b>Doos dicht</b>: 0 punten${geen() ? '' : `, en de rest ${B.drinkt(soort(), 1)}`}.</p>
       <p>Elke ronde begint de volgende. Aan het eind wint wie de minste punten heeft.</p></div>`;
   }
   if (s.t === 'settings') {
     body = `<h3>Instellingen</h3>
       <h2>Straf</h2>${strafKeuze()}
-      ${uitSw()}
       ${meerRegels()}
       <h2>App</h2>
       ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
@@ -439,7 +473,8 @@ function viewOver() {
   }
   const p = byId(o.id);
   if (o.t === 'uit') return u({ wat: 'Steen uit de doos', naam: p.name, straf: drinkt(1), rest: `<p>De steen in de doos telt: ${o.oog}</p>`, knop: 'Verder' });
-  const j = nextFrom(state.turn, q => !q.out && !(q.id in state.pt)), knop = j >= 0 ? `Volgende: ${esc(state.players[j].name)}` : !perOver() ? 'Uitslag' : 'Volgende ronde';
+  const j = nextFrom(state.turn, q => !q.out && !(q.id in state.pt)), knop = j >= 0 ? `Volgende: ${esc(state.players[j].name)}` : metRonde() ? 'Uitslag' : 'Volgende ronde';
+  if (o.t === 'dicht' && o.wat === 'geen') return u({ wat: 'Doos dicht', naam: p.name, straf: 'heeft 0 punten', goud: true, knop });
   if (o.t === 'dicht') { const rest = alive().filter(q => q !== p); return u({ wat: `${esc(p.name)} sluit de doos`, naam: rest.length === 1 ? rest[0].name : 'De rest', straf: drinkt(1), goud: true, knop }); }
   return u({ wat: `Worp ${o.worp} kan niet`, naam: p.name, straf: o.sl ? `drinkt ${B.drank('slok', o.sl)}` : `heeft ${o.n} ${punt(o.n)}`,
     rest: `${klepjes(o.open)}<p class="vh">Open: ${o.open.join(', ')}</p>${o.sl && o.sl < o.n ? `<p>${o.n} open, maximum ${o.sl}</p>` : ''}`, knop });
@@ -456,7 +491,7 @@ function render() {
 const schudden = () => state.schud && B.kanSchudden;
 function schud() {
   if (!schudden() || state.screen !== 'game' || ui.sheet || state.over || ui.rolt) return;
-  if (magGooien()) { buzz(30); gooi(); } else if (nog() && !vast()) say('Klap eerst klepjes om.');
+  if (magGooien()) { buzz(30); gooi(); } else if (nog() && !vast()) say('Klap eerst de worp om.');
 }
 const geenSchud = () => { state.schud = false; say('Schudden staat uit: geen toestemming.', 4000); render(); };
 
@@ -515,12 +550,12 @@ document.addEventListener('click', e => {
   if (!niets) render();
 });
 // Een veeg mag ook onder de doos beginnen, op de rij met de getallen: de doos neemt de vinger dan over.
-document.addEventListener('pointerdown', e => { if (doos && magGooien() && e.target.closest('.strip') && !e.target.closest('button')) cv.dispatchEvent(new PointerEvent('pointerdown', e)); });
+document.addEventListener('pointerdown', e => { if (doos && magGooien() && e.target.closest('.strip')) cv.dispatchEvent(new PointerEvent('pointerdown', e)); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'add-player') { acts['add-player'](); render(); } });
 document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
 
 B.sea.pauseWhen(() => !!ui.sheet || !!state.over || !!(doos && doos.bezig));
-load(); if (state.screen === 'setup') state.names = B.groep(state.names); B.sea.start();
+load(); if (state.rol) rolAf(); if (state.screen === 'setup') state.names = B.groep(state.names); B.sea.start();
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
 state.seen = VERSION;
