@@ -43,7 +43,11 @@ B.straf('straf', R().straf,
 
 `B.drank('bak', 1)` geeft "een bak", `B.drank('bak', 2)` "2 bakken", `B.drank('slok', 1)` "een slok", `B.drank('slok', 3)` "3 slokken". Gebruik dit overal waar een straf genoemd wordt.
 
-Iconen: `B.ICON.bak`, `B.ICON.slok`, `B.ICON.vink`.
+**Een spies is in elk spel een keuze** (besluit van Tjomme, 25 december): een fles met een rietje erin, in het neutrale thema "rietadt". Waarde `'spies'`, tegel `['spies', 'Een spies', 'Fles met rietje, per beet', B.ICON.spies]`. Net als bij een bak is het er één per keer, zonder aantal. Volgorde overal: bak, slokken, spies, en dan wat alleen bij dat spel hoort.
+
+`B.drank('spies', 1)` geeft "een spies". Met werkwoord: `B.drinkt('bak', 1)` "drinkt een bak", `B.drinkt('spies', 1)` "doet een spies", derde argument `true` voor meer mensen ("doen een spies"). Gebruik `B.drinkt` voor `straf` in `B.uitslag`.
+
+Iconen: `B.ICON.bak`, `B.ICON.slok`, `B.ICON.spies`, `B.ICON.vink`.
 
 ## Speelscherm
 

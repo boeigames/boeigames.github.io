@@ -21,8 +21,12 @@ B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.
 // De kop op een uitslag (.bak): zo groot dat je hem aan de overkant van de tafel leest.
 B.kop = t => document.documentElement.classList.contains('glas') ? Math.round(B.fs(t, 52, 8) * (t.length > 30 ? .8 : 1)) : B.fs(t, 34, 8.5);
 B.rnd = (a, b) => a + Math.random() * (b - a);
-// Wat er gedronken wordt, overal in dezelfde woorden: "een bak", "2 bakken", "een slok", "3 slokken".
-B.drank = (soort, n) => soort === 'bak' ? (n === 1 ? 'een bak' : n + ' bakken') : n === 1 ? 'een slok' : n + ' slokken';
+// Wat er gedronken wordt, overal in dezelfde woorden: "een bak", "2 bakken", "een spies", "een slok", "3 slokken".
+// Een spies is een fles met een rietje erin. Buiten het BOEI-thema heet hij een rietadt.
+const DRANK = { bak: ['een bak', 'bakken'], slok: ['een slok', 'slokken'], spies: ['een spies', 'spiesen'], rietadt: ['een rietadt', 'rietadtjes'] };
+B.drank = (soort, n) => { const [een, meer] = DRANK[soort === 'spies' && document.documentElement.dataset.skin === 'neutral' ? 'rietadt' : soort]; return n === 1 ? een : `${n} ${meer}`; };
+// Met het werkwoord: "drinkt een bak", "doet een spies". mv: meer mensen.
+B.drinkt = (soort, n, mv) => `${soort === 'spies' ? (mv ? 'doen' : 'doet') : mv ? 'drinken' : 'drinkt'} ${B.drank(soort, n)}`;
 const vast = n => B.esc(String(n).replace(/Speler (?=\d)/g, 'Speler\u00a0')); // Speler 2 blijft op één regel
 
 /* ---------- de boei ---------- */
@@ -61,6 +65,7 @@ const I = B.ICON = {
   spelers: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.6c2 .8 3.2 2.7 3.5 5.4"/></svg>',
   vink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   bak: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.2 10h14.6l-1.3 17H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M7.8 10h15.4"/></svg>',
+  spies: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M9.8 17.5h9.4V26a1.8 1.8 0 0 1-1.8 1.8h-5.8A1.8 1.8 0 0 1 9.8 26z"/><path d="M12 9.5v3.2c0 1.6-3 2.6-3 5.3v8.4A2.6 2.6 0 0 0 11.6 29h5.8a2.6 2.6 0 0 0 2.6-2.6V18c0-2.7-3-3.7-3-5.3V9.5z"/><path d="M14.5 24V6.2l5.2-3.4"/></svg>',
   slok: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M9 20.5h13l-.6 6.5H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M8.8 20.5h13.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };

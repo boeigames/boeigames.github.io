@@ -30,6 +30,20 @@
 /* buiten het glas zijn namen in kapitalen te breed */
 :root:not(.glas) :is(.turnhead b,.shame .sh-t b){letter-spacing:0;text-transform:none}
 :root:not(.glas) .top .ic.hubback{width:44px}
+/* zonder glas: raakvlak 44, rood dat wit draagt, geen letters onder 12 */
+:root:not(.glas) :is(.hubpill,[data-act=terug],.ghost,.tog2 button){min-height:44px}
+:root:not(.glas) .kop button{margin:-14px -12px;padding:14px 12px}
+:root:not(.glas) .tag.warn{background:#b8342a;border-color:#b8342a}
+:root:not(.glas) :is(.tog .ts,.newc,.pstats span,.sheet h2,.sheet .lab,.sheet th,.over .lab){font-size:var(--t12);letter-spacing:.06em}
+:root:not(.glas) .p:has(.p-main:active){transform:scale(.985)}
+:root:not(.glas) .over .award .lab{font-size:var(--t12);letter-spacing:.04em}
+:root:not(.glas) .over .award b{letter-spacing:-.01em;text-transform:none}
+:root:not(.glas) .sheet h3{text-transform:none}
+@media (max-width:360px){:root:not(.glas) .armrow .av{display:none}:root:not(.glas) .shame .sh-t b.lang{font-size:var(--t15);letter-spacing:-.04em}}
+:root:not(.glas) .sheet small{font-size:var(--t12);letter-spacing:0}
+:root:not(.glas) .pstats{grid-template-columns:repeat(3,1fr)}
+:root:not(.glas) .turnhead b{letter-spacing:-.03em}
+.turnhead .ronde{padding-left:6px}
 /* De boei is de toepknop, met de inzet erin. Ernaast de kleine speler, of armoede. */
 :root .stage{align-items:center;gap:16px;padding:12px 16px 14px}
 .buoy{width:150px;height:150px;transition:transform .5s var(--speels)}
@@ -69,7 +83,11 @@
 .sheet :is(.boer,.endopt,.newc,.tog):active{transform:scale(.985)}
 /* namen in de lijst bij armoede blijven heel */
 .tog .tn{overflow-wrap:break-word}
+.tog .tpt{white-space:nowrap}
 .armrow .tog .ts{align-self:flex-end;padding-bottom:3px}
+/* namen in de volgorde aan tafel blijven heel */
+.sheet .ord .who{padding-inline:0;font-size:var(--t15)}
+@media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog .ts{align-self:flex-end;padding-bottom:3px}}
 /* eindscherm */
 .glas .hall.paper{--mut:#9eabc2;background:rgb(140 34 39 / .3);color:var(--cream);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
 .glas .hall .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-6px}
@@ -77,8 +95,11 @@
 .hall .lab,.hall b,.hall .txt{padding-right:92px}
 :root .hall b{font-size:var(--t30);line-height:1.1}
 .rijm span{display:block;padding-left:1em;text-indent:-1em;text-wrap:wrap}
-.rijm.lang{font-size:var(--t17)!important}
-@media (max-width:349px){.rijm.lang{font-size:var(--t15)!important}}
+:root .over .tag{font-size:var(--t12)}
+:root .over :is(.block>h2,.hall .lab,.hall .txt,.verlies .lab,.award .lab,.award span){font-size:var(--t15)}
+:root .over .verlies b{font-size:var(--t30)}
+:root .over .rijm{font-size:var(--t17)}
+@media (max-width:349px){:root .over .rijm.lang{font-size:var(--t15)}:root .over .kroonboei{margin-top:46px}}
 @media (max-width:379px){:root .stage{gap:12px}:root .stage .shame.paper{padding:10px 12px}}
 @media (max-height:660px){
   :root .stage{padding-block:8px 10px}
@@ -115,11 +136,12 @@ const CHANGELOG = [
     'De boei is de toepknop: tik erop en kies wie toept. De losse knoppen per speler zijn weg.',
     'Bovenaan staat groot wie deelt en wie uitkomt.',
     'Punten, deler en kleine speler staan elk op één plek. De turfjes staan in het spelersmenu.',
-    'De straf komt groot in beeld: eerst de naam, dan wat hij drinkt. Een tik slaat de opbouw over.',
-    'Tot één over: wie af gaat, ziet zijn straf meteen.',
+    'De straf komt groot in beeld: eerst de naam, dan de straf. Een tik slaat de opbouw over.',
+    'Tot één over: de straf voor wie af gaat komt meteen.',
     'Herladen tijdens een toep houdt de keuze wie past vast.',
     'Grotere letters en knoppen, beter contrast, en geluid in drie niveaus.',
     'Kortere, zakelijke teksten.',
+    'Een spies heeft een eigen tegel bij de straf: een fles met een rietje.',
     'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.',
     'Wie je hier invult, staat klaar in de andere spellen. En andersom.',
     'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'
@@ -268,12 +290,10 @@ function kleineSpeler() {
 const straf = k => (state.straf && state.straf[k]) || defaultStraf()[k];
 const strafOn = k => straf(k).t !== 'geen';
 // Buiten het BOEI-thema heet een spies een rietadt.
-const SP = () => prefs.skin === 'neutral' ? { een: 'een rietadt', mv: 'rietadtjes', S: 'Rietadt' } : { een: 'een spies', mv: 'spiesen', S: 'Spies' };
-// 'een bak', '2 bakken', 'een spies', '3 spiesen'
-const drank = (t, n) => t === 'bak' ? B.drank('bak', n) : n === 1 ? SP().een : n + ' ' + SP().mv;
-const strafTxt = k => { const x = straf(k); return x.t === 'geen' ? 'geen straf' : drank(x.t, x.n); };
+const SPIES = () => prefs.skin === 'neutral' ? 'Rietadt' : 'Spies';
+const strafTxt = k => { const x = straf(k); return x.t === 'geen' ? 'geen straf' : B.drank(x.t, x.n); };
 // 'drinkt een bak', 'drinken 2 bakken', 'doet een spies'
-const strafVerb = (k, m) => (straf(k).t === 'bak' ? (m ? 'drinken ' : 'drinkt ') : m ? 'doen ' : 'doet ') + strafTxt(k);
+const strafVerb = (k, m) => { const x = straf(k); return x.t === 'geen' ? (m ? 'krijgen' : 'krijgt') + ' geen straf' : B.drinkt(x.t, x.n, m); };
 function giveStraf(p, k) { const x = straf(k); if (x.t === 'bak') p.bakken = (p.bakken || 0) + x.n; else if (x.t === 'spies') p.spiesen = (p.spiesen || 0) + x.n; }
 // All penalties of a player over the whole game: those during play plus the ones at the end (out or lost, kleine speler).
 function strafTotaal(p) {
@@ -290,7 +310,7 @@ const mustMee = p => (p.streak || 0) >= 2;
 const elfOn = () => strafOn('elf') && prefs.skin !== 'neutral' && state.limit > 11;
 const armOpen = () => !!(state.arm && state.arm.open && state.screen === 'game');
 // Een uitslag klaarzetten; ze komen een voor een in beeld (viewBak).
-function meld(why, names, extra) { if (names.length) ui.bakQ.push(Object.assign({ id: ++ui.nr, why, names, ronde: state.round }, extra)); }
+function meld(why, names, extra) { if (!names.length) return; document.getElementById('toast').className = ''; ui.bakQ.push(Object.assign({ id: ++ui.nr, why, names, ronde: state.round }, extra)); }
 const RIJM = [
   ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'een bak voor de verliezer, zo gaat het hier echt.']],
   ['bak', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus pak maar een pils die in een keer verdwijnt.']],
@@ -694,7 +714,7 @@ function awards() {
   if (t) out.push(['Toepkoning', t.names, t.v + ' keer getoept']);
   if (b) out.push(['Boerenkoning', b.names, b.v + ' keer met een boer']);
   if (k) out.push(['Bakkentrekker', k.names, B.drank('bak', k.v) + (k.names.includes(' en ') ? ' elk' : '')]);
-  if (sp) out.push([SP().S + 'koning', sp.names, drank('spies', sp.v) + (sp.names.includes(' en ') ? ' elk' : '')]);
+  if (sp) out.push([SPIES() + 'koning', sp.names, B.drank('spies', sp.v) + (sp.names.includes(' en ') ? ' elk' : '')]);
   return out;
 }
 function headline() {
@@ -713,9 +733,6 @@ function headline() {
 /* ---------- render ---------- */
 function openSheet(s) { ui.sheet = s; ui.fresh = true; }
 const IC = {
-  spies: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.5 13h15v12.5h-15z"/><path d="M10.5 4h11l2 4v17l-2 3h-11l-2-3V8z"/><path d="M8.5 8h15"/><path d="m27.5 17.5-7 3.5"/></svg>',
-  riet: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.2 13h14.6l-1 14H9.5z"/><path d="M7.5 9h16l-1.8 18.5h-12.4z"/><path d="m14 23 4-19h6"/></svg>',
-  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>',
   deel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>'
 };
 const hoofd = s => s[0].toUpperCase() + s.slice(1);
@@ -740,7 +757,7 @@ function tally(p) {
 // Straf voor wie af is, in stap 2 en in de instellingen.
 function afKeuze() {
   const x = straf('af');
-  return B.straf('straf-t', x.t, [['bak', hoofd(drank('bak', x.n)), 'Voor wie af is', B.ICON.bak], ['spies', hoofd(drank('spies', x.n)), 'Voor wie af is', prefs.skin === 'neutral' ? IC.riet : IC.spies], ['geen', 'Geen straf']],
+  return B.straf('straf-t', x.t, [['bak', hoofd(B.drank('bak', x.n)), 'Voor wie af is', B.ICON.bak], ['spies', hoofd(B.drank('spies', x.n)), 'Fles met rietje', B.ICON.spies], ['geen', 'Geen straf']],
     { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', 'Aantal', x.n, 1, 5) : '' });
 }
 const strafEv = () => STRAF_EVENTS.filter(e => e[0] !== 'elf' || (prefs.skin !== 'neutral' && state.limit > 11));
@@ -1141,7 +1158,7 @@ function viewSheet() {
     body = `<h3>Andere straffen</h3>
       <div class="straflist">${strafEv().map(([k, nm, sub]) => { const x = straf(k);
         return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
-          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['geen', 'Geen'], ['bak', 'Bak'], ['spies', SP().S]], k)}</div>
+          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['bak', 'Bak'], ['spies', SPIES()], ['geen', 'Geen']], k)}</div>
           ${x.t !== 'geen' ? B.step('straf-n', k, 'Aantal', x.n, 1, 5) : ''}
         </div>`; }).join('')}</div>`;
   }

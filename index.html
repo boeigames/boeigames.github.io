@@ -61,7 +61,7 @@ main{flex:2 0 auto}
 .breed.wip{min-height:80px;padding-block:7px}.breed.wip .ico{width:66px;height:66px}
 .uitleg{font-family:var(--ui);font-size:13px;font-weight:500;line-height:1.2;color:rgb(244 239 226 / .72)}
 @supports (text-box:trim-both cap alphabetic){.naam,.uitleg{text-box:trim-both cap alphabetic}.tx{gap:10px}}
-.chip{position:absolute;top:14px;right:14px;min-width:0;padding:5px 9px;border:0;border-radius:999px;font-family:var(--ui);font-size:var(--t12);font-weight:600;line-height:1;color:var(--cream)}
+.chip{position:absolute;top:14px;right:14px;min-width:0;min-height:0;padding:5px 9px;border:0;border-radius:999px;font-family:var(--ui);font-size:var(--t12);font-weight:600;line-height:1;color:var(--cream)}
 .breed .chip{position:static;margin-left:auto}
 .chip.beta{background:rgb(255 255 255 / .1)}
 .pijl{flex:none;margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
@@ -109,6 +109,9 @@ main{flex:2 0 auto}
 .wint .uitleg{color:var(--ink);font-weight:600}
 .wint .chip{background:rgb(20 35 63 / .14);color:var(--ink)}
 .wint .pijl{background:rgb(20 35 63 / .14)}
+/* staat er niets open, dan is het goud voor TOEPer */
+.spellen:not(:has(.wint)) .pijl{background:#cbac76}
+.spellen:not(:has(.wint)) .pijl svg{stroke:var(--ink);opacity:1}
 .wint .pijl svg{stroke:var(--ink);opacity:1}
 .uitleg.verder:not(.wint *){color:var(--gold)}
 /* druk je op een spel, dan rolt de boei die kant op */

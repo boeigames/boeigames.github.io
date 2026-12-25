@@ -24,11 +24,14 @@
 .vloot>.rechts{transform:translate(62%,14%) scale(.66)}
 .vloot>span:nth-child(2) svg{animation-delay:-2.2s}
 /* stap 1: zes tegels (B.straf) met een plaatje van drie boeien; ze passen samen met de keuze eronder op het scherm */
-.keuze:has(.plaat){min-height:0}
+.keuze[data-k=modus]{min-height:0}
 .keuze>svg.plaat{width:66px;height:24px;margin-bottom:0}
 .keuze>.plaat+b{font-size:var(--t17)}
 .om .keuze:not(:last-child:nth-child(odd)){min-height:132px}
 .om .keuze>svg{width:40px;height:40px}
+/* Instellingen: de straftegels staan onder de rand, dus pas tekenen als je erheen schuift. Zo opent het menu sneller */
+@media (max-width:349px){.sheet .keuze[data-k=straf]{padding-inline:10px}} /* anders past Verrassing net niet */
+.sheet .straf~.straf{content-visibility:auto;contain-intrinsic-size:auto 480px}
 /* het water: over het hele scherm, onder de knoppen. Op de iPhone loopt het door achter de balken, net als de golven */
 #water{display:none;position:absolute;left:0;right:0;top:calc(-1*var(--r));bottom:calc(-1*var(--r));z-index:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .speelt #water{display:block}
@@ -124,7 +127,7 @@
 #app .uitslag.dekt[data-klaar]{animation:ebt .6s 4s forwards}
 @keyframes ebt{to{opacity:0}}
 .speelt #app>:is(.top,.bottom){transition:opacity .25s}
-.speelt #app:has(.uitslag) .top .wm,.speelt #app:has(.uitslag) .top .wm i{color:var(--cream)}
+.klaar #app .top .wm,.klaar #app .top .wm i{color:var(--cream)}
 .vast #app>:is(.top,.bottom){opacity:0}
 .vast #app :is(button,a){pointer-events:none}
 </style>
@@ -141,7 +144,7 @@
 const B = window.BOEI, esc = B.esc, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.2.0';
 const CHANGELOG = [
-  { v: '0.2.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst wat er gekozen wordt, dan de straf.', 'De uitslag is groter en komt in stappen: de kleur, dan de straf. Een tik slaat de opbouw over.', 'De boeien deinen mee met de golven en zakken in als je erop drukt.', 'Bij Volgorde staan de nummers groter in de boeien. Kop of munt en Afvallen noemen de hele uitslag.', 'Na het sluiten open je Kiezer weer op het water, met de laatste keuze.', 'Knoppen zijn te lezen op elke kleur water en minstens 44 hoog.', 'Op de computer sleep je boeien met de muis.', 'Kortere, zakelijke teksten.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.2.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst wat er gekozen wordt, dan de straf.', 'Nieuwe straf: een spies, een fles met een rietje erin.', 'De uitslag is groter en komt in stappen: de kleur, dan de straf. Een tik slaat de opbouw over.', 'De boeien deinen mee met de golven en zakken in als je erop drukt.', 'Bij Volgorde staan de nummers groter in de boeien. Kop of munt en Afvallen noemen de hele uitslag.', 'Na het sluiten open je Kiezer weer op het water, met de laatste keuze.', 'Knoppen zijn te lezen op elke kleur water en minstens 44 hoog.', 'Op de computer sleep je boeien met de muis.', 'Kortere, zakelijke teksten.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.1.2', d: '25 dec 2026', items: ['Vloeiender terwijl de boei kiest, ook met veel vingers op het scherm.'] },
   { v: '0.1.1', d: '25 dec 2026', items: ['Kleurt het water, dan kleuren de knoppen mee: het glas is nu echt doorzichtig.', 'Op de telefoon begin je altijd met vingers: vasthouden, en loslaten haalt je boei weg. Boeien neerzetten geldt alleen voor die keer.'] },
   { v: '0.1.0', d: '25 dec 2026', items: ['Eerste versie (idee van Guus en Julius). Vinger erop, en de boei kiest: één, een paar, teams, koppels, een volgorde of afvallen.'] }
@@ -164,7 +167,7 @@ const los = () => R().los || muis;
 const VINGERS = /iPhone|iPod/.test(navigator.userAgent) ? 5 : document.documentElement.classList.contains('ios') ? 10 : Math.max(5, navigator.maxTouchPoints || 0);
 const telw = n => ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'][n] || n;
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules: state.rules, sound: state.sound, buzz: state.buzz, seen: state.seen, screen: state.screen, keuze: MODI[state.rules.modus].naam.toLowerCase() })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules: state.rules, sound: state.sound, buzz: state.buzz, seen: state.seen, screen: state.screen, keuze: MODI[state.rules.modus].naam.toLowerCase().replace('eén', 'één') })); } catch (e) {} }
 function load() {
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   state.rules = Object.assign(DEF(), state.rules, { los: false }); // een telefoon begint altijd met vingers
@@ -199,16 +202,16 @@ const OPDRACHT = [ // [één boei, meer boeien]
   ['drinkt niets', 'drinken niets']
 ];
 // Goed nieuws of niet: bepaalt het geluid van de uitslag.
-const isGoed = straf => !/^(drink(t|en) (?!niets)|vertel|haal|hal|iedereen drinkt)/.test(straf);
-let vorige = -1, inzet = 0, zijde = ''; // inzet: zoveel slokken staan er op het spel, voor dubbel of niks. zijde: wat de munt werd
+const isGoed = straf => !/^(drink(t|en) (?!niets)|doe(t|n) |vertel|haal|hal|iedereen (drinkt|doet))/.test(straf);
+let vorige = -1, inzet = null, zijde = ''; // inzet: [soort, aantal] dat op het spel staat, voor dubbel of niks. zijde: wat de munt werd
 // samen: de straf geldt voor een groep ('de rest', 'iedereen'), dan alleen opdrachten die voor een groep kloppen.
 function strafTekst(n, samen) {
-  let s = R().straf; const ev = n === 1; inzet = 0; zijde = '';
+  let s = R().straf; const ev = n === 1; inzet = null; zijde = '';
   if (s === 'munt') { zijde = loot(2) ? 'Kop' : 'Munt'; s = zijde === 'Kop' ? 'slok' : 'deel'; }
   if (s === 'verras' && samen) return OPDRACHT[loot(3)][0];
-  if (s === 'slok' && ev && !samen) inzet = R().slok;
-  if (s === 'bak') return (ev ? 'drinkt ' : 'drinken ') + B.drank('bak', 1);
-  if (s === 'slok') return (ev ? 'drinkt ' : 'drinken ') + slokken(R().slok);
+  const aantal = s === 'slok' ? R().slok : 1; // een bak en een spies: altijd één per keer
+  if (['slok', 'spies'].includes(s) && ev && !samen && aantal <= 5) inzet = [s, aantal];
+  if (['bak', 'slok', 'spies'].includes(s)) return B.drinkt(s, aantal, !ev);
   if (s === 'deel') return (ev ? 'deelt ' : 'delen elk ') + slokken(R().slok) + ' uit';
   if (s === 'verras') { let i; do i = loot(OPDRACHT.length); while (i === vorige); vorige = i; return OPDRACHT[i][ev ? 0 : 1]; }
   return R().modus === 'afval' ? 'blijft over' : ev ? 'is gekozen' : 'zijn gekozen';
@@ -307,7 +310,7 @@ function vloed(b) {
 }
 function gekozen(bs, wat, veilig) {
   const straf = veilig ? 'is veilig' : strafTekst(bs.length);
-  klaar({ wat, naam: namen(bs), straf, goud: veilig || isGoed(straf), op: bs, dubbel: !veilig && inzet > 0 && inzet <= 5,
+  klaar({ wat, naam: namen(bs), straf, goud: veilig || isGoed(straf), op: bs, dubbel: !veilig && inzet,
     rest: veilig && R().straf !== 'niks' ? 'De rest ' + strafTekst(1, true) : zijde });
 }
 function touwen(groepen) {
@@ -373,7 +376,7 @@ function klaar(u) {
 function toonNaam() {
   const u = uitslag; if (u.naamKlaar) return; u.naamKlaar = true;
   if (!u.over) { sfx.naam(); buzz(25); }
-  (u.op || []).forEach(b => { b.el.classList.add('op'); B.burst(b.el); });
+  (u.op || []).forEach(b => { b.el.classList.add('op'); if (!rustig) B.burst(b.el); });
   if (u.op && u.op.length === 1 && !u.plat) vloed(u.op[0]);
 }
 function toonStraf() { const u = uitslag; if (u.strafKlaar) return; u.strafKlaar = true; sfx.uitslag(u.goud); buzz(u.goud ? [30, 60, 30, 60, 60] : [90, 50, 220]); }
@@ -382,6 +385,7 @@ function toonAlles() {
   if (!los()) wacht(sync, 300);
 }
 // De naam zo groot als kan, en dan het blad op de plek waar het de minste boeien raakt, zo dicht mogelijk bij het midden.
+// Over een team dat niet gekozen is (vaag) mag hij wel liggen.
 function plaats() {
   const el = $app.querySelector('.uitslag'), n = el.querySelector('.u-naam'), t = n.textContent.length, v = el.parentNode.getBoundingClientRect();
   for (const m of t > 30 ? [30] : t > 9 || uitslag.plat ? [48] : [60, 48]) { n.style.fontSize = uitslag.maat = `var(--t${m})`; if (n.scrollWidth <= n.clientWidth) break; }
@@ -389,7 +393,7 @@ function plaats() {
   const w = el.offsetWidth, h = el.offsetHeight, over = v.width - w - 32, hoog = v.height - h - 8, r = straal(), m = parseFloat($water.style.getPropertyValue('--m'));
   const er = boeien.filter(b => !b.el.classList.contains('weg')).flatMap(b => {
     const x = b.x - v.left, y = b.y - offY() - v.top, op = uitslag.op && uitslag.op.includes(b);
-    return [[x, y, r * (op ? 1.22 : 1) + 12, b.el.classList.contains('vaag') ? .1 : 1], // over een team dat niet gekozen is mag ...(b.el.classList.contains('telt') ? [[x, y + (b.el.classList.contains('laag') ? .61 : -.61) * m, 36, 1]] : [])]; });
+    return [[x, y, r * (op ? 1.22 : 1) + 12, b.el.classList.contains('vaag') ? .1 : 1], ...(b.el.classList.contains('telt') ? [[x, y + (b.el.classList.contains('laag') ? .61 : -.61) * m, 36, 1]] : [])]; });
   let beste = Infinity;
   for (let i = 0; i <= 8; i++) for (let y = 8; y <= Math.max(8, hoog); y += 8) {
     const x = 16 + over * i / 8;
@@ -484,7 +488,7 @@ const ICOON = {
 const keuze = () => B.straf('rule', R().modus, Object.entries(MODI).map(([k, m]) => [k, m.naam, m.sub(), `<svg class="plaat" viewBox="0 0 66 24" aria-hidden="true">${PLAATJE[k]}</svg>`]), { k: 'modus', label: 'Keuze', onder:
   R().modus === 'meer' ? B.step('rstep', 'aantal', 'Spelers', R().aantal, 2, 6)
   : R().modus === 'teams' ? B.step('rstep', 'teams', 'Teams', R().teams, 2, 6) + B.sw('rsw', 'klos', 'Eén team krijgt de straf', R().klos) : '' });
-const strafKeuze = () => B.straf('rule', R().straf, [['bak', 'Een bak', 'Per keuze', B.ICON.bak], ['slok', 'Slokken', R().slok + ' per keuze', B.ICON.slok], ['deel', 'Uitdelen', slokken(R().slok), ICOON.deel],
+const strafKeuze = () => B.straf('rule', R().straf, [['bak', 'Een bak', 'Per keuze', B.ICON.bak], ['slok', 'Slokken', R().slok + ' per keuze', B.ICON.slok], ['spies', 'Een spies', 'Fles met rietje', B.ICON.spies], ['deel', 'Uitdelen', slokken(R().slok), ICOON.deel],
   ['munt', 'Kop of munt', 'Drinken of uitdelen', ICOON.munt], ['verras', 'Verrassing', 'Elke keer anders', ICOON.verras], ['niks', 'Geen', 'Alleen kiezen', ICOON.niks]],
   { k: 'straf', onder: ['slok', 'deel', 'munt'].includes(R().straf) ? B.step('rstep', 'slok', 'Aantal', R().slok, 1, 10) : '' });
 const overSeg = () => R().modus === 'afval' ? `<div class="set col"><span>Wie overblijft</span>${B.seg('rule', R().over, [['klos', 'Krijgt de straf'], ['veilig', 'Is veilig']], 'over')}</div>` : '';
@@ -496,7 +500,7 @@ const meerKort = () => `Spanning ${TIJDEN.find(t => t[0] === R().tijd)[1].toLowe
 function afspraak() {
   const n = slokken(R().slok), s = R().straf, veilig = R().modus === 'afval' && R().over === 'veilig';
   const wie = { een: 'Wie gekozen wordt,', meer: 'Wie gekozen wordt,', afval: veilig ? 'Wie overblijft, is veilig. De rest' : 'Wie overblijft,', teams: 'Iedereen in het gekozen team' }[R().modus];
-  return s === 'niks' ? 'Er is <b>geen straf</b>.' : `${wie} ${{ bak: 'drinkt <b>een bak</b>', slok: `drinkt <b>${n}</b>`, deel: `deelt <b>${n}</b> uit`, munt: `drinkt <b>${n}</b> of deelt ze uit`, verras: 'krijgt een <b>opdracht</b>' }[s]}.`;
+  return s === 'niks' ? 'Er is <b>geen straf</b>.' : `${wie} ${{ bak: 'drinkt <b>een bak</b>', slok: `drinkt <b>${n}</b>`, spies: 'doet <b>een spies</b>', deel: `deelt <b>${n}</b> uit`, munt: `drinkt <b>${n}</b> of deelt ze uit`, verras: 'krijgt een <b>opdracht</b>' }[s]}.`;
 }
 function viewSetup() {
   if (ui.stap === 2) return B.om({ straf: strafKeuze(), extra: overSeg(), meer: meerKort(), regel: afspraak() }).replace('Terug naar de spelers', 'Terug naar de keuze').replace('<span>Spelers</span>', '<span>Keuze</span>');
@@ -509,7 +513,7 @@ function viewSetup() {
   </main>
   <footer class="gaan">${metStraf() ? '<button class="big" data-act="volgende">Volgende</button>' : '<button class="big" data-act="start">Spelen</button>'}</footer>`;
 }
-const strafKort = () => ({ bak: 'een bak', slok: slokken(R().slok), deel: slokken(R().slok) + ' uitdelen', munt: 'kop of munt', verras: 'verrassing', niks: '' })[R().straf];
+const strafKort = () => ({ bak: 'een bak', slok: slokken(R().slok), spies: 'een spies', deel: slokken(R().slok) + ' uitdelen', munt: 'kop of munt', verras: 'verrassing', niks: '' })[R().straf];
 const modusKort = () => R().modus === 'teams' ? R().teams + ' teams' : R().modus === 'meer' ? R().aantal + ' spelers' : MODI[R().modus].naam;
 const tekort = () => { const n = MODI[R().modus].min() - boeien.length; return n < 1 ? '' : `Nog ${n === 1 ? 'één boei' : n + ' boeien'}`; };
 function midden() {
@@ -552,7 +556,7 @@ function viewSheet() {
     <p>${los() ? 'Tik voor iedereen <b>een boei</b> neer en onthoud je kleur. Druk dan op Kies.' : 'Iedereen legt <b>een vinger</b> op het scherm en krijgt een boei in een eigen kleur. Houd vast. Komt er iemand bij of laat er iemand los, dan begint het wachten opnieuw.'}</p>
     <p>${REGEL[R().modus]}</p>
     <p>${los() ? 'Nog een keer? De boeien blijven liggen.' : `Nog een keer? Allemaal los, en leg je vinger weer neer. Dit scherm voelt hooguit ${telw(VINGERS)} vingers. Zijn jullie met meer, <b>zet dan boeien neer</b>: die blijven liggen.`}</p>
-    ${metStraf() && ['slok', 'munt'].includes(R().straf) ? '<p><b>Dubbel of niks:</b> de helft van de tijd niets, anders het dubbele. Tot 5 slokken, één keer per ronde.</p>' : ''}
+    ${metStraf() && ['slok', 'munt', 'spies'].includes(R().straf) ? `<p><b>Dubbel of niks:</b> de helft van de tijd niets, anders het dubbele. ${R().straf === 'spies' ? 'Eén' : 'Tot 5 slokken, één'} keer per ronde.</p>` : ''}
     <p>Elke boei maakt evenveel kans. Er wordt pas geloot als alles stilligt.</p></div>`);
   if (s === 'meer') return B.sheet(`<h3>Meer regels</h3>${meerRegels()}`);
   return B.sheet(`<h3>Instellingen</h3>
@@ -573,6 +577,7 @@ function render() {
   document.documentElement.dataset.skin = 'boei';
   document.body.classList.toggle('speelt', state.screen === 'spel');
   document.body.classList.toggle('drijft', boeien.length > 0);
+  document.body.classList.toggle('klaar', state.screen === 'spel' && fase === 'uitslag');
   glasStand();
   B.zet($app, state.screen === 'spel' ? viewSpel() : viewSetup(), state.screen === 'spel' ? 'game' : ui.stap === 2 ? 'om' : 'setup'); // game: dan houdt de kit het scherm aan
   B.zet($layer, viewSheet(), ui.sheet || '');
@@ -599,8 +604,8 @@ const acts = {
   rsw(el) { R()[el.dataset.k] = !R()[el.dataset.k]; opnieuw(); },
   dubbel() {
     if (uitslag.bezig) { toonAlles(); return false; }
-    const n = R().slok * 2, weg = !!loot(2); sfx.uitslag(weg); buzz(weg ? [30, 60, 30, 60, 60] : [90, 50, 220]);
-    Object.assign(uitslag, { straf: weg ? 'drinkt niets' : 'drinkt ' + slokken(n), rest: weg ? 'Niks' : 'Dubbel', dubbel: false, goud: weg }); rust = performance.now() + 900;
+    const [soort, n] = uitslag.dubbel, weg = !!loot(2); sfx.uitslag(weg); buzz(weg ? [30, 60, 30, 60, 60] : [90, 50, 220]);
+    Object.assign(uitslag, { straf: weg ? 'drinkt niets' : B.drinkt(soort, n * 2), rest: weg ? 'Niks' : 'Dubbel', dubbel: false, goud: weg }); rust = performance.now() + 900;
     if (!rustig) $app.querySelector('.u-straf').animate([{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.3,.4,1)' });
   },
   gsw(el) { const k = el.dataset.k; state[k] = !state[k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (k === 'sound' && state.sound) sfx.tick(); if (k === 'buzz') buzz(40); }
