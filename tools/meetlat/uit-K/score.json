@@ -1,0 +1,488 @@
+{
+ "A": {
+  "start": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Schermbeeld start: geen gouden knop; TOEPer is breder en staat bovenaan, maar zes tegels eronder hebben hetzelfde glas en trekken bijna even hard.",
+    "nodig": "Eén tegel echt laten winnen, bijvoorbeeld het lopende of laatst gespeelde spel met een gouden knop."
+   },
+   "A2": {
+    "s": 4,
+    "bewijs": "Geteld: geen feit staat er twee keer; ondertitels zeggen iets nieuws."
+   },
+   "A3": {
+    "s": null,
+    "reden": "Geen beginscherm met namen of keuzes; er valt vooraf niets in te stellen.",
+    "bewijs": "Geen beginscherm met namen of keuzes; er valt vooraf niets in te stellen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Geteld: TOEPer aantikken en Delen maar, dus 2 tikken, zonder typen."
+   },
+   "A5": {
+    "s": null,
+    "reden": "Er is hier niemand aan de beurt.",
+    "bewijs": "Er is hier niemand aan de beurt."
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Schermbeeld naast de spellen: zelfde golven, boei, glas, goud en rood, geen uitzondering gezien."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Boei in het logo en geïllustreerde iconen die meebewegen bij indrukken; de boei zelf doet niets.",
+    "nodig": "De boei of het voorwerp van het spel onderdeel maken van het kiezen."
+   },
+   "B3": {
+    "s": 4,
+    "bewijs": "Gemeten: 7 maten (93,6 / 33,1 / 31 / 21,9 / 13 / 12,5 / 11,5)."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "'Laagste worp drinkt', 'Pas op de zere tand', 'Vinger erop' zijn kort en eigen; 'Shut the Box' en 'Kaartspel' blijven kaal.",
+    "nodig": "Ook BOXer en Kinger een eigen regel geven."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boei schommelt; iconen kantelen, happen en klappen bij indrukken; Kinger schudt nee."
+   },
+   "C1": {
+    "s": 3,
+    "bewijs": "Afgetast met elementFromPoint: alleen de link 'Bug of idee? Meld het' is te klein, 121x16.",
+    "nodig": "De link in de voet een raakvlak van 44 hoog geven."
+   },
+   "C2": {
+    "s": 3,
+    "bewijs": "audit.js: versienummer in de voet 4,3 bij 12,5 px. De twee andere meldingen horen bij Kinger, die uit staat.",
+    "nodig": "Voettekst iets lichter: van .5 naar minstens .55 dekking."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Gemeten: KROKODILLer eindigt 9 px van de tegelrand, links is dat 16.",
+    "nodig": "Die naam een slag kleiner of smaller, zodat rechts ook 16 vrij blijft."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten",
+    "bewijs": "apart gemeten"
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Offline getest met echte service worker. Zoals geleverd installeert hij niet: sw.js bevat '.git' in ASSETS, dat geeft 404 en laat addAll mislukken (geen registratie, offline ERR_INTERNET_DISCONNECTED). Met een nagebootst .git-antwoord werkte offline wel. Herladen gaat goed; terugdraaien is hier niet van toepassing.",
+    "nodig": "sw.js opnieuw genereren zonder '.git' (gen_sw.py draaien vanuit een gewone map, of bestand .git overslaan) en offline opnieuw testen."
+   },
+   "D1": {
+    "s": 4,
+    "bewijs": "Afgedwongen :active vergeleken met rust: alle 7 links veranderen. Kinger is geen knop en schudt bij een tik."
+   },
+   "D2": {
+    "s": null,
+    "reden": "Geen herhaalde spelhandeling op dit scherm.",
+    "bewijs": "Geen herhaalde spelhandeling op dit scherm."
+   },
+   "D3": {
+    "s": null,
+    "reden": "Geen uitslag op dit scherm.",
+    "bewijs": "Geen uitslag op dit scherm."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Overgang naar het spel en terug allebei via view-transition (pagereveal gemeten). Bij terugkomst geen intro (1 animatie in plaats van 18). Rustige stand: 0 animaties. Beurtwissel niet van toepassing, telt als gehaald."
+   },
+   "D5": {
+    "s": null,
+    "reden": "Startscherm heeft geen geluid; telt bij de spellen.",
+    "bewijs": "Startscherm heeft geen geluid; telt bij de spellen."
+   },
+   "E1": {
+    "s": null,
+    "reden": "Geen namen op dit scherm; telt bij de spellen.",
+    "bewijs": "Geen namen op dit scherm; telt bij de spellen."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: tegel zegt in goud 'Verder in ronde 2'; in het spel wordt het schermslot aangevraagd."
+   },
+   "E3": {
+    "s": null,
+    "reden": "Geen uitslag of stand op dit scherm.",
+    "bewijs": "Geen uitslag of stand op dit scherm."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Ondertitels leggen het spel in een paar woorden uit. Niet met een nieuwe speler getest.",
+    "nodig": "Aantonen met iemand die de spellen niet kent."
+   },
+   "E5": {
+    "s": 4,
+    "bewijs": "Toegankelijkheidsboom: elke tegel heeft een naam, Kinger zegt 'nog in de maak'. Bèta staat in woorden. Met prefers-contrast more worden randen en ondertitels zichtbaar helder. Uitslag voorlezen is niet van toepassing en telt als gehaald."
+   }
+  },
+  "toeper": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop per scherm (Delen maar, Laatste slag is binnen, Spelen, Klaar), maar op het speelscherm trekken de rode TOEP-knoppen per speler even hard.",
+    "nodig": "TOEP-knoppen rustiger tot je ze nodig hebt, of goud weg zolang de hand loopt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld op het speelscherm: deler (rechtsboven en label), kleine speler (kaart en label), punten (turfjes en cijfer), wie net toepte (rechtsboven en op de knop). Vier dubbel.",
+    "nodig": "Per feit één plek kiezen: labels 'deelt' en 'kleine speler' weg, turfjes of cijfer, 'Toepte net' weg."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: limiet, wanneer klaar, straffen, thema. Vier keuzes.",
+    "nodig": "Twee ervan naar Instellingen, bijvoorbeeld thema en straffen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Geteld: tegel en Delen maar, dan kan TOEP. Zonder namen begint het met Speler 1 en 2."
+   },
+   "A5": {
+    "s": 2,
+    "bewijs": "Gemeten: namen in de lijst 17 px, deler 23 px en kleiner bij een lange naam. Niet in één blik te zien wie moet delen of uitkomen.",
+    "nodig": "Wie deelt op minstens 28 px, met wat die moet doen erbij."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde glas, golven en boei. Afwijkend: regenboogknop 11, crème kaart 'Kleine speler van de avond' en crème melding.",
+    "nodig": "De crème kaart in glas zetten en de 11 in huiskleuren vieren."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Boei met de inzet draait, gloeit en is een knop, maar je speelt vooral via de losse TOEP-knoppen.",
+    "nodig": "Toepen op de boei zelf laten doen, zodat die de bediening is."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten: 15 maten op het speelscherm, van 9 tot 56 px.",
+    "nodig": "Terug naar hooguit 7 maten; 11, 11,5, 12, 13 en 14 samenvoegen, net als 19 tot en met 24,5."
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Tien plaagzinnen bij passen, vijf bij het einde en dertig rijmpjes, met enkelvoud en meervoud. Gezien: 'Bas heeft de kaarten maar even vast.' Ook lege en uitgezette plekken hebben eigen tekst."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boeitjes en kleur bij kiezen voor 11, plaagzin bij passen, rijmpje, kroon en snippers aan het einde."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Afgetast: Husselen 84x38, schuifkeuzes 40 hoog, twee links op het beginscherm 20 hoog, schakelaars 52x32, stappers bij straffen 44x38. Speelscherm zelf is goed, het kruisje ook.",
+    "nodig": "Al deze raakvlakken onzichtbaar vergroten tot 44."
+   },
+   "C2": {
+    "s": 1,
+    "bewijs": "audit.js: stempel 'Kleine speler' 9 px; gepaste rij op 50% dekking geeft 2,3 tot 4,1; 'strafpunten' 4,3; label op de crème kaart 4,1. Meldingen op de gouden schuifduim niet meegeteld.",
+    "nodig": "Stempel naar 11 px, gepaste rij minder doorzichtig (de punten moeten leesbaar blijven), labels iets sterker."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Melding na passen bedekt 7 seconden de bovenbalk met Ongedaan maken en ligt ook over het volgende menu. In het armoedemenu breekt de naam: 'Bartholom / eus Jan'.",
+    "nodig": "Melding op een plek waar niets ligt, en namen in het armoedemenu op woorden laten breken of verkleinen."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten",
+    "bewijs": "apart gemeten"
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Offline getest met echte service worker. Zoals geleverd installeert hij niet: sw.js bevat '.git' in ASSETS, dat geeft 404 en laat addAll mislukken (geen registratie, offline ERR_INTERNET_DISCONNECTED). Met een nagebootst .git-antwoord werkte offline wel. Herladen houdt ronde 2; Ongedaan maken zette ronde 2 terug naar 1.",
+    "nodig": "sw.js opnieuw genereren zonder '.git' (gen_sw.py draaien vanuit een gewone map, of bestand .git overslaan) en offline opnieuw testen."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Afgedwongen :active vergeleken: speelscherm 14 van 14. Niet: limieten 10/15/20, schuifkeuzes, schakelaars, het kruisje, de rijen bij wie past en wie wint.",
+    "nodig": "Zelfde indrukreactie op .tog, .chip, schuifkeuze, schakelaar en kruisje."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Toep: rimpels, draaiende boei en schok, twee kloppen, trilling 35-70-35. Klop en beeld zijn elke keer gelijk, en het menu bedekt de rimpels meteen.",
+    "nodig": "Klop laten variëren in hoogte en kracht en het beeld kort laten zien voor het menu komt."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Laatste slag: snippers, bel, misthoorn, kroon en winnaar groot, maar alles staat er in één keer.",
+    "nodig": "In stappen: eerst punten tellen, dan wie af is, dan de winnaar."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Menu komt met rise en gaat met zak langs dezelfde weg; nieuwe ronde: boei draait, cijfer klapt, turfjes tekenen; in rust loopt niets bij inzet 1; rustige stand 0 animaties."
+   },
+   "D5": {
+    "s": 2,
+    "bewijs": "Eigen klop, bel, misthoorn en fles; uit te zetten. Geen variatie: win, passen en einde identiek bij herhaling. Geen twee niveaus: een gewone tik piekt op 0,65, het einde op 0,40.",
+    "nodig": "Kleine variatie per keer, en gewone tikken duidelijk zachter dan toep en einde."
+   },
+   "E1": {
+    "s": 4,
+    "bewijs": "Getest: Anna, Bas, Cleo en Bartholomeus Jan staan daarna klaar in Mexxer."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: schermslot gevraagd bij start en losgelaten op het eindscherm; startscherm toont 'Verder in ronde 2'."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: strafmelding 52 px bij korte namen, maar 35 bij Bartholomeus Jan; 'is af' op het eindscherm 28. Winnaar 54,6. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Ook lange namen en wie af is op 48, en de eindstand op 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: 'Scorebord voor toepen', TOEP per speler, 'Wie past?' en 'Wie pakte de laatste slag?' leiden je erdoor. Niet met een nieuwe speler getest.",
+    "nodig": "Aantonen met iemand die het niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Wel: namen op alle knoppen; gepast en meegaan ook in woorden. Niet: de winnaar staat in geen live-gebied en focus blijft op body. Meer contrast maakt vooral randen helder: .p houdt rgba(255,255,255,.035) in plaats van de bedoelde .94.",
+    "nodig": "Uitslag in een live-gebied of focus op de kop, en de contrastregel voor .p laten winnen."
+   }
+  }
+ },
+ "B": {
+  "start": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Schermbeeld start: geen gouden knop; TOEPer is breder en staat bovenaan, maar zes tegels eronder hebben hetzelfde glas en trekken bijna even hard.",
+    "nodig": "Eén tegel echt laten winnen, bijvoorbeeld het lopende of laatst gespeelde spel met een gouden knop."
+   },
+   "A2": {
+    "s": 3,
+    "bewijs": "Geteld: 'Krokodil' onder KROKODILLer herhaalt de naam.",
+    "nodig": "Ondertitel die zegt wat je doet."
+   },
+   "A3": {
+    "s": null,
+    "reden": "Geen beginscherm met namen of keuzes; er valt vooraf niets in te stellen.",
+    "bewijs": "Geen beginscherm met namen of keuzes; er valt vooraf niets in te stellen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Geteld: TOEPer aantikken en Delen maar, dus 2 tikken, zonder typen."
+   },
+   "A5": {
+    "s": null,
+    "reden": "Er is hier niemand aan de beurt.",
+    "bewijs": "Er is hier niemand aan de beurt."
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Schermbeeld naast de spellen: zelfde golven, boei, glas, goud en rood, geen uitzondering gezien."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Boei in het logo en geïllustreerde iconen die meebewegen bij indrukken; de boei zelf doet niets.",
+    "nodig": "De boei of het voorwerp van het spel onderdeel maken van het kiezen."
+   },
+   "B3": {
+    "s": 4,
+    "bewijs": "Gemeten: 7 maten (93,6 / 33,1 / 31 / 21,9 / 13 / 12,5 / 11,5)."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "'Kaartspel', twee keer 'Dobbelspel' en 'Krokodil' zijn kale soortnamen.",
+    "nodig": "Per spel één eigen regel die zegt waar het om gaat."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boei schommelt; iconen kantelen, happen en klappen bij indrukken; Kinger schudt nee."
+   },
+   "C1": {
+    "s": 3,
+    "bewijs": "Afgetast met elementFromPoint: alleen de link 'Bug of idee? Meld het' is te klein, 121x16.",
+    "nodig": "De link in de voet een raakvlak van 44 hoog geven."
+   },
+   "C2": {
+    "s": 3,
+    "bewijs": "audit.js: versienummer in de voet 4,3 bij 12,5 px. De twee andere meldingen horen bij Kinger, die uit staat.",
+    "nodig": "Voettekst iets lichter: van .5 naar minstens .55 dekking."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Gemeten: KROKODILLer eindigt 9 px van de tegelrand, links is dat 16.",
+    "nodig": "Die naam een slag kleiner of smaller, zodat rechts ook 16 vrij blijft."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten",
+    "bewijs": "apart gemeten"
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest met echte service worker: offline laden 7 tegels en TOEPer start. Herladen gaat goed; terugdraaien is niet van toepassing en telt als gehaald."
+   },
+   "D1": {
+    "s": 4,
+    "bewijs": "Afgedwongen :active vergeleken met rust: alle 7 links veranderen. Kinger is geen knop en schudt bij een tik."
+   },
+   "D2": {
+    "s": null,
+    "reden": "Geen herhaalde spelhandeling op dit scherm.",
+    "bewijs": "Geen herhaalde spelhandeling op dit scherm."
+   },
+   "D3": {
+    "s": null,
+    "reden": "Geen uitslag op dit scherm.",
+    "bewijs": "Geen uitslag op dit scherm."
+   },
+   "D4": {
+    "s": 2,
+    "bewijs": "Rustige stand: 0 animaties. Bij elke terugkomst loopt de hele intro opnieuw (18 animaties) en er is geen overgang heen of terug. Beurtwissel niet van toepassing, telt als gehaald.",
+    "nodig": "Intro alleen de eerste keer, en een overgang heen en terug."
+   },
+   "D5": {
+    "s": null,
+    "reden": "Startscherm heeft geen geluid; telt bij de spellen.",
+    "bewijs": "Startscherm heeft geen geluid; telt bij de spellen."
+   },
+   "E1": {
+    "s": null,
+    "reden": "Geen namen op dit scherm; telt bij de spellen.",
+    "bewijs": "Geen namen op dit scherm; telt bij de spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Getest: na een spel in ronde 2 staat er nog 'Kaartspel'; geen schermslot. Tik je de tegel aan, dan is het spel er wel nog.",
+    "nodig": "Lopend spel op de tegel tonen en het scherm aan houden."
+   },
+   "E3": {
+    "s": null,
+    "reden": "Geen uitslag of stand op dit scherm.",
+    "bewijs": "Geen uitslag of stand op dit scherm."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "'Dobbelspel' staat bij twee spellen en 'Kaartspel' vertelt niet dat TOEPer een scorebord is; je moet een spel openen om het te weten.",
+    "nodig": "Ondertitel die het spel uitlegt, daarna testen met een nieuwe speler."
+   },
+   "E5": {
+    "s": 4,
+    "bewijs": "Toegankelijkheidsboom: elke tegel heeft een naam, Kinger zegt 'nog in de maak'. Bèta staat in woorden. Met prefers-contrast more worden randen en ondertitels zichtbaar helder. Uitslag voorlezen is niet van toepassing en telt als gehaald."
+   }
+  },
+  "toeper": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop per scherm (Delen maar, Laatste slag is binnen, Spelen, Klaar), maar op het speelscherm trekken de rode TOEP-knoppen per speler even hard.",
+    "nodig": "TOEP-knoppen rustiger tot je ze nodig hebt, of goud weg zolang de hand loopt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld op het speelscherm: deler (rechtsboven en label), kleine speler (kaart en label), punten (turfjes en cijfer), wie net toepte (rechtsboven en op de knop). Vier dubbel.",
+    "nodig": "Per feit één plek kiezen: labels 'deelt' en 'kleine speler' weg, turfjes of cijfer, 'Toepte net' weg."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: limiet, wanneer klaar, straffen, thema. Vier keuzes.",
+    "nodig": "Twee ervan naar Instellingen, bijvoorbeeld thema en straffen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Geteld: tegel en Delen maar, dan kan TOEP. Zonder namen begint het met Speler 1 en 2."
+   },
+   "A5": {
+    "s": 2,
+    "bewijs": "Gemeten: namen in de lijst 17 px, deler 23 px en kleiner bij een lange naam. Niet in één blik te zien wie moet delen of uitkomen.",
+    "nodig": "Wie deelt op minstens 28 px, met wat die moet doen erbij."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde glas, golven en boei. Afwijkend: regenboogknop 11, crème kaart 'Kleine speler van de avond' en crème melding.",
+    "nodig": "De crème kaart in glas zetten en de 11 in huiskleuren vieren."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Boei met de inzet draait, gloeit en is een knop, maar je speelt vooral via de losse TOEP-knoppen.",
+    "nodig": "Toepen op de boei zelf laten doen, zodat die de bediening is."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten: 15 maten op het speelscherm, van 9 tot 56 px.",
+    "nodig": "Terug naar hooguit 7 maten; 11, 11,5, 12, 13 en 14 samenvoegen, net als 19 tot en met 24,5."
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Tien plaagzinnen bij passen, vijf bij het einde en dertig rijmpjes, met enkelvoud en meervoud. Gezien: 'Bas heeft de kaarten maar even vast.' Ook lege en uitgezette plekken hebben eigen tekst."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boeitjes en kleur bij kiezen voor 11, plaagzin bij passen, rijmpje, kroon en snippers aan het einde."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Afgetast: Husselen 84x38, schuifkeuzes 40 hoog, twee links 20 hoog, schakelaars 52x32, stappers 44x38 en in elk menu het kruisje 38x38. Speelscherm zelf is goed.",
+    "nodig": "Al deze raakvlakken onzichtbaar vergroten tot 44, het kruisje eerst."
+   },
+   "C2": {
+    "s": 1,
+    "bewijs": "audit.js: stempel 'Kleine speler' 9 px; gepaste rij op 50% dekking geeft 2,3 tot 4,1; 'strafpunten' 4,3; label op de crème kaart 4,1. Meldingen op de gouden schuifduim niet meegeteld. Stempel op de strafmelding 10 px.",
+    "nodig": "Stempel naar 11 px, gepaste rij minder doorzichtig (de punten moeten leesbaar blijven), labels iets sterker."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Melding na passen bedekt 7 seconden de bovenbalk met Ongedaan maken en ligt ook over het volgende menu. In het armoedemenu breekt de naam: 'Bartholom / eus Jan'.",
+    "nodig": "Melding op een plek waar niets ligt, en namen in het armoedemenu op woorden laten breken of verkleinen."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten",
+    "bewijs": "apart gemeten"
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest: offline starten, spelen en herladen lukt; online herladen houdt ronde 2; Ongedaan maken zette ronde 2 terug naar 1."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Afgedwongen :active vergeleken: speelscherm 14 van 14. Niet: limieten 10/15/20, schuifkeuzes, schakelaars, het kruisje, de rijen bij wie past en wie wint.",
+    "nodig": "Zelfde indrukreactie op .tog, .chip, schuifkeuze, schakelaar en kruisje."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Toep: rimpels, draaiende boei en schok, twee kloppen, trilling 35-70-35. Klop en beeld zijn elke keer gelijk, en het menu bedekt de rimpels meteen.",
+    "nodig": "Klop laten variëren in hoogte en kracht en het beeld kort laten zien voor het menu komt."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Laatste slag: snippers, bel, misthoorn, kroon en winnaar groot, maar alles staat er in één keer.",
+    "nodig": "In stappen: eerst punten tellen, dan wie af is, dan de winnaar."
+   },
+   "D4": {
+    "s": 3,
+    "bewijs": "Menu schuift open maar is bij sluiten in één klap weg (geen sluitanimatie gemeten). Nieuwe ronde wel zichtbaar, in rust niets bij inzet 1, rustige stand 0 animaties.",
+    "nodig": "Menu langs dezelfde weg laten sluiten."
+   },
+   "D5": {
+    "s": 2,
+    "bewijs": "Eigen klop, bel, misthoorn en fles; uit te zetten. Geen variatie: win, passen en einde identiek bij herhaling. Geen twee niveaus: een gewone tik piekt op 0,65, het einde op 0,40.",
+    "nodig": "Kleine variatie per keer, en gewone tikken duidelijk zachter dan toep en einde."
+   },
+   "E1": {
+    "s": 2,
+    "bewijs": "Getest: in TOEPer blijven de namen staan, Mexxer begint met lege velden.",
+    "nodig": "Namen delen tussen de spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Getest: geen schermslot, startscherm toont niets. Het spel zelf is er nog als je de tegel opent.",
+    "nodig": "Schermslot tijdens het spel en lopend spel op het startscherm."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: strafmelding 34 px, 24 bij Bartholomeus Jan; 'is af' op het eindscherm 28. Winnaar 54,6. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Strafmelding en wie af is naar 48, en de eindstand op 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: 'Scorebord voor toepen', TOEP per speler, 'Wie past?' en 'Wie pakte de laatste slag?' leiden je erdoor. Niet met een nieuwe speler getest.",
+    "nodig": "Aantonen met iemand die het niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Wel: namen op alle knoppen; gepast en meegaan ook in woorden. Niet: de winnaar staat in geen live-gebied en focus blijft op body. Meer contrast maakt vooral randen helder: .p houdt rgba(255,255,255,.035) in plaats van de bedoelde .94.",
+    "nodig": "Uitslag in een live-gebied of focus op de kop, en de contrastregel voor .p laten winnen."
+   }
+  }
+ }
+}

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <meta name="claude:search" content="Krokodiller, een drankspel met een 3D-krokodil die in een reddingsboei in het water drijft. Om de beurt druk je een tand van de krokodil omlaag; één tand is fout en dan klapt de kaak dicht. Wie gebeten wordt, drinkt. De app houdt de beurt, de stand en de straf bij. Donkerblauw water met golven en een glanzende groene krokodil met een rood-witte boei om zijn middel.">
@@ -54,8 +55,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.7.3';
+const VERSION = '0.8.0';
 const CHANGELOG = [
+  { v: '0.8.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.7.3', d: '25 dec 2026', items: ['De krokodil staat er eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.7.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.7.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -204,7 +206,7 @@ function viewGame() {
   return `<main class="spel schuif">${B.top(WM, undo.length)}
   <section style="position:relative">${slot()}${crocFail ? '' : '<span class="drag">Sleep om te draaien</span>'}</section>
   ${tg}
-  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div></div>
+  <div class="turnhead" data-id="${p.id}" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${state.closed ? 'gebeten' : opdracht()}</small></div></div>
   <dl class="strip">
     <div><dt class="lab">Ronde</dt><dd>${state.round}</dd></div>
     <div><dt class="lab">Tanden</dt><dd>${l}</dd></div>
@@ -223,7 +225,7 @@ function awards() {
   const best = k => { const mx = Math.max(...ps.map(p => p[k])); if (mx < 1) return null; const w = ps.filter(p => p[k] === mx); return { names: andList(w.map(p => p.name)), v: mx, elk: w.length > 1 }; };
   const b = best('bites'), t = best('teeth'), d = best(R().straf === 'bak' ? 'bakken' : 'sl');
   if (b) out.push(['Prooi', b.names, b.v + '× gebeten']);
-  if (t) out.push(['Tandarts', t.names, t.v + ' tanden']);
+  if (t) out.push(['Tandarts', t.names, t.v + ' ' + tandW(t.v)]);
   if (d) out.push(['Dorstig', d.names, R().straf === 'bak' ? `${d.v} ${d.v === 1 ? 'bak' : 'bakken'}` : `${d.v} slokken`]);
   return out;
 }
@@ -294,7 +296,7 @@ function viewSheet() {
 }
 function viewOver() {
   const o = ui.over; if (!o) return '';
-  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Hap</span><span class="lab">Gebeten bij tand ${o.n}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} drinkt ${strafTxt()}</b><p>${esc(o.q)}</p><button class="big" data-act="over-ok">Volgende ronde</button></section></div>`;
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Hap</span><span class="lab">Gebeten bij tand ${o.n}</span><b style="font-size:${B.kop(o.name)}px">${esc(o.name)} drinkt ${strafTxt()}</b><p>${esc(o.q)}</p><button class="big" data-act="over-ok">Volgende ronde</button></section></div>`;
 }
 
 function render() {
@@ -363,7 +365,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
 
 B.sea.pauseWhen(() => !!ui.sheet || !!ui.over);
-load(); B.sea.start();
+load(); if (state.screen === 'setup') state.names = B.groep(state.names); B.sea.start();
 if (state.screen === 'game' && state.closed && !ui.over) gebeten(); // herladen terwijl hij nog aan het happen was
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };

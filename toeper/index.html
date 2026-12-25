@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <link rel="stylesheet" href="../boei.css">
@@ -30,8 +31,9 @@
 const COLORS = window.BOEI.COLORS;
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
-const VERSION = '2.11.1';
+const VERSION = '2.12.0';
 const CHANGELOG = [
+  { v: '2.12.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '2.11.1', d: '25 dec 2026', items: ['Soepeler: de spelerslijst schuift zonder haperen, menu\'s openen sneller en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '2.11.0', d: '24 dec 2026', items: ['De stand staat duidelijk bij de namen als je kiest wie toept, past, meegaat of wint. Wie past, ziet waar hij op uitkomt. Idee van Julius.', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).', '"De was klopte" is nu "De was is vuil". Idee van Julius.'] },
   { v: '2.10.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -1155,17 +1157,17 @@ function viewSheet() {
         return `<li><span class="meta2"><em class="tag">${x.type === 'idee' ? 'Idee' : 'Bug'}</em><em class="tag ${sx[1]}">${sx[0]}${x.status === 'doorgevoerd' && x.inVersion ? ' in ' + esc(x.inVersion) : ''}</em>${x.name ? esc(x.name) : 'Anoniem'}${x.version ? ' · versie ' + esc(x.version) : ''}</span><p>${esc(x.text || '')}</p>${x.reply ? `<span class="reply">${esc(x.reply)}</span>` : ''}</li>`; }).join('')}</ol>` : ''}`;
   }
   const fresh = ui.fresh ? 'fresh' : '';
-  return `<div class="backdrop" data-act="close"></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"><button class="sheet-x" data-act="close" aria-label="${s.type === 'pass' ? 'Klaar' : 'Sluiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${body}</section>`;
+  return `<div class="backdrop" data-act="close"></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"${s.type === 'pass' ? ' data-vast' : ''}><button class="sheet-x" data-act="close" aria-label="${s.type === 'pass' ? 'Klaar' : 'Sluiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${body}</section>`;
 }
 
 function viewBak() {
   const b = ui.bakQ[0]; if (!b) return '';
   b.shown = true;
   const m = b.names.length > 1, nm = andList(b.names);
-  if (b.why === 'arm') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><b style="font-size:${fs(nm, 34, 8.5)}px">${esc(nm)} ${m ? 'staan' : 'staat'} op ${state.limit - 1}</b><p>Inzet 2. Eerst kaarten bekijken.</p><button class="big" data-act="arm-open">Kies wie meegaat</button><button class="ghost" data-act="bak-skip">Later</button></section></div>`;
+  if (b.why === 'arm') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><b style="font-size:${kit.kop(nm)}px">${esc(nm)} ${m ? 'staan' : 'staat'} op ${state.limit - 1}</b><p>Inzet 2. Eerst kaarten bekijken.</p><button class="big" data-act="arm-open">Kies wie meegaat</button><button class="ghost" data-act="bak-skip">Later</button></section></div>`;
   if (b.why === 'armres') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><div class="armres">${b.rows.map(r => `<div><span class="lab">${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div><button class="big" data-act="bak-skip">Spelen</button></section></div>`;
   const lab = b.why === 'elf' ? 'Precies 11 punten' : 'Derde keer gepast', k = b.why === 'elf' ? 'elf' : 'derde', isB = straf(k).t === 'bak';
-  return `<div class="bakwrap"><section class="bak paper" role="alertdialog" aria-label="Straf"><span class="stamp">${isB ? 'Bak<br>trekken' : SP().S}</span><span class="lab">${lab}</span><b style="font-size:${fs(nm, 34, 8.5)}px">${esc(nm)} ${strafVerb(k, m)}</b><button class="big" data-act="bak-done">Klaar</button></section></div>`;
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog" aria-label="Straf"><span class="stamp">${isB ? 'Bak<br>trekken' : SP().S}</span><span class="lab">${lab}</span><b style="font-size:${kit.kop(nm)}px">${esc(nm)} ${strafVerb(k, m)}</b><button class="big" data-act="bak-done">Klaar</button></section></div>`;
 }
 
 function render() {
@@ -1807,6 +1809,7 @@ function start(data) {
   if (saved && saved.state && mm(prefs.seen) !== mm(VERSION)) openSheet({ type: 'changelog', sel: [] });
   prefs.seen = VERSION;
   if (state.screen !== 'setup' && !state.players.length) state.screen = 'setup';
+  if (state.screen === 'setup') state.names = window.BOEI.groep(state.names, MAXP);
   applySkin(); size(); render();
 }
 const cl = window.claude, hot = cl && cl.hot;

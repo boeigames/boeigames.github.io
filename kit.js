@@ -18,6 +18,8 @@ B.COLORS = ['#1e4fc6', '#d95a10', '#0a7d6c', '#5d2389', '#c9246f', '#2b93c4', '#
 const OUD = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '#6aa84f', '#d46a9a', '#8d99a6', '#e0b84a',
   '', '#c8524a', '#3f9a94', '#5b8fd0', '#e08a5f', '#8fa04e', '#9a85cf', '#d67aa5']; // tweede regel: TOEPer
 B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.COLORS[OUD.indexOf(c) % 10] : c);
+// De kop op een uitslag (.bak): zo groot dat je hem aan de overkant van de tafel leest.
+B.kop = t => document.documentElement.classList.contains('glas') ? Math.round(B.fs(t, 52, 8) * (t.length > 30 ? .8 : 1)) : B.fs(t, 34, 8.5);
 B.rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- de boei ---------- */
@@ -96,10 +98,84 @@ B.zet = (el, html, scherm) => {
     el.addEventListener('input', () => { l.html = null; });
   }
   l.kijk(l.kijker.takeRecords());
-  if (el.dataset.scherm !== scherm) { el.innerHTML = html; el.dataset.scherm = scherm; }
+  if (el.dataset.scherm !== scherm) {
+    if (el.id === 'app') B.wakker(scherm === 'game');
+    if (el.id === 'layer') blad(el, () => { el.innerHTML = html; }); else el.innerHTML = html;
+    el.dataset.scherm = scherm;
+  }
   else if (l.html !== html || el.querySelector(OPNIEUW)) { const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content); }
   l.html = html; l.kijker.takeRecords();
 };
+/* Menu's en dialogen komen omhoog (.fresh in boei.css) en gaan langs dezelfde weg weer weg. Het oude blad verhuist
+   daarvoor even naar .weg: het spel zelf is dan al verder, je hoeft er niet op te wachten. */
+const stil = matchMedia('(prefers-reduced-motion: reduce)');
+let weg = null;
+function blad(el, vul) {
+  const was = el.querySelector('.sheet,.bak'), top = was && was.scrollTop;
+  if (weg) { weg.remove(); weg = null; }
+  const oud = [...el.children];
+  if (was) oud.forEach(k => k.remove());
+  vul();
+  const nu = el.querySelector('.sheet,.bak');
+  el.classList.toggle('door', !!(was && nu)); // van het ene blad naar het andere: de achtergrond blijft staan
+  if (!was || nu || stil.matches) return;
+  const w = weg = document.createElement('div');
+  w.className = 'weg'; w.inert = true; w.append(...oud);
+  w.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  document.body.append(w); was.scrollTop = top;
+  setTimeout(() => { w.remove(); if (weg === w) weg = null; }, 320);
+}
+// Een blad naar beneden vegen sluit het, net als het kruisje. Loslaten telt door: een korte snelle veeg is genoeg.
+// Niet als sluiten iets bevestigt (data-vast), en niet als er in het blad nog omhoog te scrollen valt.
+let veeg = null;
+document.addEventListener('touchstart', e => {
+  const s = e.target.closest('#layer .sheet');
+  veeg = s && e.touches.length === 1 && !s.hasAttribute('data-vast') && s.querySelector('.sheet-x') && !e.target.closest('input,textarea,select')
+    ? { s, x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, op: [], bezig: false } : null;
+  for (let k = e.target; veeg && k !== s.parentNode; k = k.parentNode) if (k.scrollTop > 0) veeg = null;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!veeg) return;
+  const t = e.touches[0], dx = t.clientX - veeg.x, dy = t.clientY - veeg.y;
+  if (!veeg.bezig) {
+    if (e.touches.length > 1 || dy <= 0 || Math.abs(dx) > dy || !e.cancelable) { if (dx || dy) veeg = null; return; }
+    if (dy < 10) { e.preventDefault(); return; }
+    veeg.bezig = true; veeg.y = t.clientY; veeg.s.classList.remove('fresh');
+  }
+  e.preventDefault();
+  veeg.d = Math.max(0, t.clientY - veeg.y);
+  veeg.op.push([e.timeStamp, veeg.d]); if (veeg.op.length > 5) veeg.op.shift();
+  veeg.s.style.transform = `translate(-50%,${veeg.d}px)`;
+}, { passive: false });
+const los = e => {
+  const v = veeg; veeg = null; if (!v || !v.bezig) return;
+  const [t0, d0] = v.op[0], vaart = (v.d - d0) / Math.max(16, e.timeStamp - t0); // px per ms
+  if (e.type === 'touchend' && v.d + vaart * 180 > v.s.offsetHeight * .4) { v.s.querySelector('.sheet-x').click(); return; }
+  v.s.style.transform = '';
+  if (!stil.matches) v.s.animate([{ transform: `translate(-50%,${v.d}px)` }, { transform: 'translate(-50%,0)' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
+};
+for (const e of ['touchend', 'touchcancel']) document.addEventListener(e, los);
+document.addEventListener('keydown', e => { const x = e.key === 'Escape' && document.querySelector('#layer .sheet-x'); if (x) x.click(); });
+
+/* Het scherm blijft aan zolang er een spel bezig is: de telefoon ligt op tafel en niemand raakt hem aan.
+   Na tien minuten zonder aanraking mag hij gewoon uit. */
+let wil = false, slot = null, rust = 0;
+const licht = () => {
+  clearTimeout(rust);
+  if (!wil || !navigator.wakeLock) return;
+  rust = setTimeout(() => { if (slot) slot.release(); }, 6e5);
+  if (!slot && !document.hidden) navigator.wakeLock.request('screen').then(s => { if (!wil || slot) { s.release(); return; } slot = s; s.onrelease = () => { slot = null; }; }, () => {});
+};
+B.wakker = aan => { wil = aan; if (aan) licht(); else { clearTimeout(rust); if (slot) slot.release(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) licht(); });
+document.addEventListener('click', licht);
+
+/* De groep van vanavond: wie je in het ene spel invult, staat klaar in het volgende. Alleen op deze telefoon. */
+const GROEP = 'boei-namen';
+const bewaarGroep = namen => { namen = namen.map(n => n.trim()).filter(n => n && !/^Speler \d+$/.test(n)); if (namen.length) try { localStorage.setItem(GROEP, JSON.stringify(namen)); } catch (e) {} };
+B.groep = (eigen, max) => { try { const g = JSON.parse(localStorage.getItem(GROEP)); if (Array.isArray(g) && g.length) { g.length = Math.min(g.length, max || 10); while (g.length < 2) g.push(''); return g.map(String); } } catch (e) {} return eigen; };
+document.addEventListener('click', e => { if (e.target.closest('[data-act=start]')) bewaarGroep([...document.querySelectorAll('.names input')].map(i => i.value)); }, true);
+
 B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
 B.hubPill = () => `<a class="hubpill" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}<span>BOEI Games</span></a>`;
 B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm}</span>
@@ -117,7 +193,7 @@ B.sw = (act, k, label, on, sub) => `<div class="set"><span>${label}${sub ? `<sma
 B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
 // Rij in een lijst waar je op tikt: icoon, tekst (met eventueel een regel eronder), pijltje.
 B.rij = (attrs, icoon, label, sub) => `<button class="rij" ${attrs}>${icoon}<span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${I.door}</button>`;
-B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
+B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper fresh" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
 B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
   <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled' : ''}>${I.x}</button></li>`).join('')}
     <li class="erbij"><button data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>${I.plus}<span>Speler erbij</span></button></li></ol></section>`;
@@ -180,9 +256,9 @@ function clackAt(t, vol, f) {
 function toneAt(t, f, d, vol, type) { const a = B.audio(); if (!a) return; const T = a.currentTime + t, o = a.createOscillator(), g = a.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + .02); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + d + .02); }
 B.sfx = {
   rattle() { for (let i = 0; i < 9; i++) clackAt(i * .035 + Math.random() * .02, .12 + Math.random() * .1, 2200 + Math.random() * 1800); },
-  land(big) { clackAt(0, big ? .55 : .3, 1900); },
+  land(big) { clackAt(0, (big ? .55 : .3) * B.rnd(.85, 1.1), 1900 * B.rnd(.86, 1.16)); }, // nooit twee keer precies dezelfde tik
   tik(kracht, hoogte) { clackAt(0, .03 + .42 * kracht, hoogte); }, // één botsing: kracht 0..1, hoogte in Hz (vilt laag, hout midden, steen hoog)
-  tick() { toneAt(0, 660, .12, .12, 'sine'); },
+  tick() { toneAt(0, 660 * B.rnd(.97, 1.03), .12, .12, 'sine'); },
   dbl() { toneAt(0, 784, .25, .14); toneAt(.1, 1175, .35, .14); },
   mex() { [523, 659, 784, 1047].forEach((f, i) => toneAt(i * .11, f, .45, .16)); toneAt(.44, 1568, .7, .1, 'sine'); },
   womp() { const a = B.audio(); if (!a) return; const T = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, T); o.frequency.exponentialRampToValueAtTime(70, T + .5); g.gain.setValueAtTime(.12, T); g.gain.exponentialRampToValueAtTime(.001, T + .55); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + .56); },

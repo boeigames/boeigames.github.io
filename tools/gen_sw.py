@@ -4,7 +4,7 @@ Draai dit na elke wijziging, voor je commit: python3 tools/gen_sw.py"""
 import hashlib, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', 'tools', '.github', '.claude', '.spannercg'}
-SKIP_FILES = {'sw.js', 'meldingen.json', 'README.md', 'CLAUDE.md', 'CHANGELOG.md', '.nojekyll', '.gitignore'}
+SKIP_FILES = {'.git', 'sw.js', 'meldingen.json', 'README.md', 'CLAUDE.md', 'CHANGELOG.md', '.nojekyll', '.gitignore'}
 files = sorted((p for p in ROOT.rglob('*') if p.is_file()
                and not (set(p.relative_to(ROOT).parts[:-1]) & SKIP_DIRS)
                and p.name not in SKIP_FILES), key=lambda p: p.relative_to(ROOT).as_posix())

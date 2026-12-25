@@ -1,0 +1,714 @@
+{
+ "A": {
+  "krokodiller": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Beginscherm: één grote gouden knop (Spelen), maar daarnaast gouden pillen Bak en Eén. Speelscherm: de krokodil is de handeling, zonder gouden knop; de rode knop Bèta Melden is daar de meest gekleurde knop.",
+    "nodig": "Melden in het spel kleurloos of in het menu; gekozen segmenten zonder gouden vlak."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld: 1) wie er is staat in de kop en als oplichtende kaart; 2) Tanden 13 en Kans 1 op 13 zijn hetzelfde getal; 3) bij straf bak is het aantal bakken altijd gelijk aan het getal gebeten.",
+    "nodig": "Eén van Tanden en Kans houden, bakken weglaten als de straf een bak is, en de beurt op één plek tonen."
+   },
+   "A3": {
+    "s": 4,
+    "bewijs": "Geteld op het beginscherm: 2 keuzes, Straf en Tanden per beurt."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de tand. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 bij korte namen, maar 25,6 bij Maximiliaan-Jan (23,6 op 360 breed). Druk een tand eronder is 14 en grijs.",
+    "nodig": "Ondergrens van 28 voor elke naam tot 16 tekens, en de handeling groter dan 14."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven, boei, glas, dialoog en eindscherm. Afwijkend: knoppen boven van 40 in plaats van 44, naamkop onder het voorwerp in plaats van erboven, eigen smalle strook met cijfers.",
+    "nodig": "Zelfde kopbalk en zelfde plek voor de naam als de andere spellen, cijfers zoals in BOXer."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "De tanden zelf zijn de knoppen. Glanzend 3D-plastic met schaduw, boei om het middel en kringen in het water; getest met vingers op de tanden."
+   },
+   "B3": {
+    "s": 2,
+    "bewijs": "Gemeten: 12 maten (11, 11,5, 12, 13, 14, 17, 17,9, 18,3, 20, 22, 26, 31,2).",
+    "nodig": "Terug naar 7: samenvoegen van 11 tot 13, van 17 tot 18,3 en van 20 tot 26."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Hij had honger, Tandarts is niks voor jou, Krokodil wakker maken. Uithoek: meteen stoppen geeft twee winnaars met 0× gebeten na 0 rondes. In Instellingen staat Gebetene.",
+    "nodig": "Bij nul rondes een eigen tekst zoals BOXer (Niet uitgespeeld), en Gebetene vervangen door Wie gebeten is."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: ogen knipperen en volgen de gedrukte tand, bij één op de vier tanden schrikt hij, wisselende opmerking na de hap, titels Prooi en Tandarts."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten met de onzichtbare rand mee: vijf knoppen boven 40 bij 40, segmenten 40 hoog, schakelaars 51 bij 31. Tanden liggen 12 tot 21 punten uit elkaar.",
+    "nodig": "Een onzichtbare rand tot 44 op kopknoppen, segmenten en schakelaars (de hele rij laten schakelen)."
+   },
+   "C2": {
+    "s": 3,
+    "bewijs": "Eén afwijking: Sleep om te draaien, 11,5 groot, contrast 4,0 op het schermbeeld (berekend 4,2).",
+    "nodig": "De doorzichtigheid van .75 op .drag weghalen, of de tekst na de eerste keer draaien weg."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Gemeten: kopknoppen eindigen op 383 van 390 terwijl de rest op 374 stopt. De melding Teruggedraaid ligt over de naam op de bovenste spelerskaart. Lange namen passen.",
+    "nodig": "Kopbalk passend maken op 16 van de rand, en de melding op een vrije plek."
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Offline werkt niet zoals geleverd: sw.js vraagt om .git, dat geeft 404 en dan wordt niets opgeslagen (getest). Zonder die regel werkt het wel. Herladen midden in de uitslag en ongedaan maken werken.",
+    "nodig": "sw.js opnieuw maken zonder .git in de lijst (gen_sw.py slaat .git alleen als map over, niet als bestand)."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): segmenten, Bak/Slok, schakelaars, naam wijzigen, +1, sluitkruis en Melden op begin- en eindscherm. Een tand zakt pas bij loslaten. Knoppen boven, Spelen en dialoogknop reageren wel.",
+    "nodig": "Ingedrukte stand voor die onderdelen, en de tand al bij pointerdown laten meegeven."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Getest per tand: beeld, klik en trilling (12) samen. Maar klik en trilling zijn elke keer identiek (vast 1900 naar 700); alleen de kaak beweegt steeds iets anders.",
+    "nodig": "Toonhoogte en sterkte per tand laten verschillen, oplopend naarmate er minder tanden zijn."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Gemeten: hap na 0,33 s, rode flits, dialoog na 1,1 s. De hap is het luidste geluid. Het inhouden duurt maar 0,24 s en is stil; naam en straf komen in één keer.",
+    "nodig": "Langer inhouden met een oplopend geluid, en eerst de naam, dan de straf."
+   },
+   "D4": {
+    "s": 3,
+    "bewijs": "Menu schuift open en langs dezelfde weg dicht, munt keert om en naam schuift binnen bij de beurtwissel, niets herhaalt nodeloos. Mist: met minder beweging blijft de krokodil bewegen (3,4% van de pixels in 0,7 s).",
+    "nodig": "prefers-reduced-motion in croc.js: niet drijven, geen staart en kringen."
+   },
+   "D5": {
+    "s": 3,
+    "bewijs": "Eigen klik en hap, zacht en hard, uit te zetten (0 geluiden getest). Mist variatie: klik en hap zijn elke keer gelijk.",
+    "nodig": "Klik en hap per keer iets anders van toon en sterkte."
+   },
+   "E1": {
+    "s": 4,
+    "bewijs": "Getest: Anna, Bas, Cleo en Maximiliaan-Jan stonden daarna klaar in BOXer."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: scherm blijft aan vanaf Spelen, en de tegel zegt Verder in ronde 2."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 52 bij gewone namen maar 38 bij Maximiliaan-Jan; stand in het spel 26, op het eindscherm 20.",
+    "nodig": "Uitslag minstens 48 voor elke naam tot 16 tekens, stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: een open bek met tanden en Druk een tand. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Goed: kleur nooit alleen, meer contrast maakt de randen helder. Mist: de tanden hebben geen naam (alleen één canvas in de boom) en uitslag: de dialoog heeft geen naam en krijgt geen focus (focus bleef op BODY).",
+    "nodig": "Verborgen knoppen Tand 1 tot 13 zoals bij uitval van de 3D, en de dialoog een naam plus focus geven."
+   }
+  },
+  "boxer": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Gooi is de enige grote gouden knop. Zijn 7, 8 en 9 om, dan staat er een gouden segment Twee stenen boven; onderin trekt de rode knop Melden. Tijdens het klappen blijft een grote uitgeschakelde gouden balk Nog 6 staan.",
+    "nodig": "Segment zonder gouden vlak, Melden kleurloos, en de dode balk weg of klein zolang er geklapt wordt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld na een worp van 6: 1) wat nog moet staat drie keer (Klap samen 6 om, Nog 6, knop Nog 6); 2) de beurt staat in de kop, als oplichtende kaart en als label beurt; 3) ronde 1 staat bij elke speler die nog moet.",
+    "nodig": "Wat nog moet alleen in het grote getal, knop zonder getal, beurt één keer, ronde één keer."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: 3 keuzes, Drinken, Max slokken en Steen uit de doos.",
+    "nodig": "Max slokken of Steen uit de doos naar Instellingen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de veeg. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Gemeten: naam 31,2, ook bij Maximiliaan-Jan (28,8 op 360 breed). De handeling staat groot: Veeg de stenen in de doos met pijl, daarna het getal Nog in 52."
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Vergeleken in beeld: zelfde kopbalk, naamkop, spelerskaarten, dialoog met stempel en eindscherm met kroonboei. Golven en boei zitten ook in het vilt, BOEI op het naamplaatje."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Getest: stenen met de vinger de doos in vegen en klepjes op het hout omtikken. Hout, messing scharnier en vilt kloppen, stenen botsen met natuurkunde."
+   },
+   "B3": {
+    "s": 2,
+    "bewijs": "Gemeten: 12 maten (11, 12, 14, 15, 17, 20, 22, 24, 24,5, 26, 31,2, 52).",
+    "nodig": "Terug naar 7: samenvoegen van 11 en 12, 14 en 15, en 20 tot 26."
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Ook in uithoeken eigen: Doos pakken, 4 kan zo niet, zet iets terug, titels Slotenmaker en Open deur, en bij meteen stoppen Niet uitgespeeld, Niemand."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: confetti en een golf van klepjes bij doos dicht (gezien), een steen die uit de doos vliegt, titels als Slotenmaker."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Speelscherm en beginscherm bijna goed, maar in Instellingen zijn zeven segmenten 40 hoog en de schakelaars 51 bij 31. Klepjes in de doos zijn 37 breed.",
+    "nodig": "Segmenten en schakelaars een onzichtbare rand tot 44 geven; bij klepjes het dichtstbijzijnde kiezen."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Twee afwijkingen op het schermbeeld: grijze 0 bij Nog 2,75 (moet 3) en Nog 6 op de uitgeschakelde knop 2,3, terwijl daar het getal staat dat je nodig hebt.",
+    "nodig": ".leeg van .35 naar minstens .5, en geen informatie op een gedimde knop."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Raster klopt op 390 en 360 breed (16 en 374), niets loopt uit het scherm, Maximiliaan-Jan past overal. Eén plek: de melding ligt over de bovenste spelerskaarten.",
+    "nodig": "De melding op een vrije plek, bijvoorbeeld boven de doos."
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Offline werkt niet zoals geleverd: sw.js vraagt om .git, dat geeft 404 en dan wordt niets opgeslagen (getest). Zonder die regel werkt het wel. Herladen met een klepje om en ongedaan maken werken.",
+    "nodig": "sw.js opnieuw maken zonder .git in de lijst (gen_sw.py slaat .git alleen als map over, niet als bestand)."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): segmenten, schakelaars, sluitkruis, naam wijzigen, +1 en Melden op begin- en eindscherm. Kopknoppen, Gooi en de dialoogknop reageren wel.",
+    "nodig": "Ingedrukte stand voor segmenten, schakelaars, sluitkruis, +1, naam en Melden."
+   },
+   "D2": {
+    "s": 4,
+    "bewijs": "Getest: elke worp rolt anders, 13 tegen 19 botsgeluiden in twee worpen met hoogte en sterkte per botsing en materiaal, trilling 15 en 20; klepje met tik en trilling."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Kan niet: 0,9 s stil, dan alles in één dialoog met een zachte womp, zachter dan de stenen. Doos dicht heeft wel opbouw: klepjesgolf, confetti en na 2,2 s de dialoog.",
+    "nodig": "Bij kan niet de open klepjes één voor één optellen tot het aantal slokken, met een geluid dat boven de stenen uitkomt."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Alle vier getest: menu schuift open en dicht, munt en naam bewegen bij de beurtwissel, de veegpijl stopt na de eerste veeg, met minder beweging 0% verschil."
+   },
+   "D5": {
+    "s": 4,
+    "bewijs": "Eigen geluid per materiaal (vilt, hout, steen, klepje), sterkte volgt de botsing, zacht spel en luid slot, uit te zetten (0 geluiden getest)."
+   },
+   "E1": {
+    "s": 4,
+    "bewijs": "Getest: BOXer vulde de namen in die bij Krokodiller waren opgegeven."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: scherm blijft aan vanaf Spelen, en de tegel zegt Verder in ronde 1."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 52 bij gewone namen maar 30 bij Maximiliaan-Jan; stand in het spel 26, open punten 52, op het eindscherm 20.",
+    "nodig": "Uitslag minstens 48 voor elke naam (naam en slokken op eigen regels), stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: Veeg de stenen in de doos, daarna Klap samen 6 om. De regel van hooguit twee klepjes hoor je pas bij de derde. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Goed: kleur nooit alleen, meer contrast maakt de randen helder. Mist: de klepjes hebben geen naam (alleen één canvas in de boom) en uitslag: de dialoog heeft geen naam en krijgt geen focus (focus bleef op BODY).",
+    "nodig": "De knoppen Klepje 1 tot 9 die er bij uitval al zijn ook naast de 3D aanbieden, en de dialoog een naam plus focus geven."
+   }
+  },
+  "kiezer": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Speelscherm met vingers: geen concurrentie, alleen het water. Beginscherm: naast Spelen twee gouden pillen (Een bak, Normaal) en een tegel met gouden rand; in het spel de rode knop Melden.",
+    "nodig": "Goud alleen voor Spelen, gekozen opties anders markeren."
+   },
+   "A2": {
+    "s": 3,
+    "bewijs": "Lege stand: Vinger erop en daaronder Allemaal een vinger op het water zeggen hetzelfde. Verder één keer (Eén · een bak staat alleen onderin).",
+    "nodig": "Onderregel inkorten tot Blijf liggen tot de boei kiest."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: 4 keuzes, wat de boei kiest, straf, spanning en boeien laten liggen.",
+    "nodig": "Spanning en Boeien laten liggen naar Instellingen (de tweede staat ook al als knop in het spel)."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de vinger. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Iedereen doet mee. Vinger erop in 34, met een ademende boei als doel; elke vinger krijgt een eigen boei."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven en boei, maar eigen glas voor de knoppen, eigen tegels en losse pillen, en een eigen uitslagkaart zonder stempel.",
+    "nodig": "Pillen en uitslagkaart uit de gedeelde stijl halen."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "De boei volgt de vinger en is zo de bediening, maar het is een platte tekening met schaduw, geen materiaal zoals de krokodil en de doos.",
+    "nodig": "De boeien materiaal geven: glans, dikte, en deinen op de golven."
+   },
+   "B3": {
+    "s": 4,
+    "bewijs": "Gemeten: 7 maten (11, 14, 15, 20, 24, 24,5, 34)."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "De uitleg toont letterlijk code: Dit scherm voelt hooguit ${telw(VINGERS)} vingers. Gezien in de browser, z-A-regels.png en z-B-regels.png. De rest is goed (De boei heeft geen zin).",
+    "nodig": "In kiezer/index.html bij de regels de enkele aanhalingstekens rond die zin vervangen door backticks."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: het water kleurt in de winnende kleur (gezien), Verrassing met soms iedereen of niemand, Dubbel of niks. De laatste twee alleen bij die straf."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten: zes strafpillen en vier segmenten 40 hoog, schakelaars 51 bij 31, knop Zet boeien neer 42 hoog.",
+    "nodig": "Pillen, segmenten en schakelaars tot 44, knop Zet boeien neer 2 hoger."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Op geel water zijn de knoppen onderin te licht: Eén · een bak 2,9 en Melden 4,2 (gemeten in B, de kleurregels zijn hier gelijk). De uitslagkaart zelf is goed.",
+    "nodig": "Donkere tint in die knoppen zodra het water kleurt, of het water donkerder bij geel, lichtblauw en lichtgroen."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: bij Volgorde ligt de uitslagkaart over de nummers van twee boeien en bij Teams over een boei (gezien); de rij Boeien laten liggen heeft 2 en 0 ruimte boven en onder, de andere rijen 14 tot 16.",
+    "nodig": "Kaart kleiner of naar een vrije plek als er veel boeien blijven, en de rij dezelfde binnenruimte geven."
+   },
+   "C5": {
+    "s": 2,
+    "bewijs": "Offline werkt niet zoals geleverd: sw.js vraagt om .git, dat geeft 404 en dan wordt niets opgeslagen (getest). Zonder die regel werkt het wel. Herladen brengt je terug op het beginscherm. Een boei weghalen (loslaten of nog een tik) werkt.",
+    "nodig": "sw.js opnieuw maken zonder .git in de lijst (gen_sw.py slaat .git alleen als map over, niet als bestand). En na herladen meteen terug op het water."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): zes strafpillen, vier segmenten, schakelaars, sluitkruis en Melden op het beginscherm. In het spel reageert alles en ligt de boei er meteen.",
+    "nodig": "Ingedrukte stand voor pillen, segmenten, schakelaars, sluitkruis en Melden."
+   },
+   "D2": {
+    "s": 4,
+    "bewijs": "Getest: 37 geluiden en 18 trillingen per ronde, tikken die sneller en hoger worden, elke ronde andere kleuren en een andere weg van het licht."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Gemeten: 3,2 s draaien met steeds snellere tikken, 0,5 s stilte met een dreun, boeien zinken, dan kleurt het water en komt de tekst. De dreun is het luidste geluid."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Alle vier: menu schuift open en dicht, elke fase is zichtbaar anders (geen beurten), kringen alleen om liggende boeien, met minder beweging geen enkele animatie."
+   },
+   "D5": {
+    "s": 4,
+    "bewijs": "Eigen dreun en plons, tikken lopen op in toon en tempo, zacht en hard, uit te zetten (0 geluiden getest)."
+   },
+   "E1": {
+    "s": null,
+    "reden": "Kiezer kent geen namen, alleen vingers en kleuren."
+   },
+   "E2": {
+    "s": 2,
+    "bewijs": "Getest: scherm blijft aan vanaf Spelen. Op het startscherm staat niets terug te vinden; er is ook geen lopend spel om te bewaren.",
+    "nodig": "Na sluiten meteen terug op het water met de laatste keuze, met die keuze op de tegel."
+   },
+   "E3": {
+    "s": 2,
+    "bewijs": "Gemeten: Blauw in 35, trekt een bak in 21, er is geen stand. De kleur over het hele scherm is wel van ver te zien.",
+    "nodig": "Kleurnaam minstens 48 en de opdracht minstens 24; er is ruimte zat."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: Vinger erop, met een boei als doel. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 3,
+    "bewijs": "Goed: water en knoppen hebben namen, uitslag staat in een statusvak, kleur wordt bij naam genoemd. Mist: op het speelscherm verandert meer contrast niets aan de randen (gemeten, .3 blijft .3).",
+    "nodig": "De knoppen op het water ook --rand laten gebruiken."
+   }
+  }
+ },
+ "B": {
+  "krokodiller": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Beginscherm: één grote gouden knop (Spelen), maar daarnaast gouden pillen Bak en Eén. Speelscherm: de krokodil is de handeling, zonder gouden knop; de rode knop Bèta Melden is daar de meest gekleurde knop.",
+    "nodig": "Melden in het spel kleurloos of in het menu; gekozen segmenten zonder gouden vlak."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld: 1) wie er is staat in de kop en als oplichtende kaart; 2) Tanden 13 en Kans 1 op 13 zijn hetzelfde getal; 3) bij straf bak is het aantal bakken altijd gelijk aan het getal gebeten.",
+    "nodig": "Eén van Tanden en Kans houden, bakken weglaten als de straf een bak is, en de beurt op één plek tonen."
+   },
+   "A3": {
+    "s": 4,
+    "bewijs": "Geteld op het beginscherm: 2 keuzes, Straf en Tanden per beurt."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de tand. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 bij korte namen, maar 25,6 bij Maximiliaan-Jan (23,6 op 360 breed). Druk een tand eronder is 14 en grijs.",
+    "nodig": "Ondergrens van 28 voor elke naam tot 16 tekens, en de handeling groter dan 14."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven, boei, glas, dialoog en eindscherm. Afwijkend: knoppen boven van 40 in plaats van 44, naamkop onder het voorwerp in plaats van erboven, eigen smalle strook met cijfers.",
+    "nodig": "Zelfde kopbalk en zelfde plek voor de naam als de andere spellen, cijfers zoals in BOXer."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "De tanden zelf zijn de knoppen. Glanzend 3D-plastic met schaduw, boei om het middel en kringen in het water; getest met vingers op de tanden."
+   },
+   "B3": {
+    "s": 2,
+    "bewijs": "Gemeten: 12 maten (11, 11,5, 12, 13, 14, 17, 17,9, 18,3, 20, 22, 26, 31,2).",
+    "nodig": "Terug naar 7: samenvoegen van 11 tot 13, van 17 tot 18,3 en van 20 tot 26."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Zelfde goede regels in de uitslag, maar het eindscherm schrijft 1 tanden (gezien), en meteen stoppen geeft 0× gebeten na 0 rondes.",
+    "nodig": "Enkelvoud 1 tand, eigen tekst bij nul rondes, Gebetene vervangen."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: ogen knipperen en volgen de gedrukte tand, bij één op de vier tanden schrikt hij, wisselende opmerking na de hap, titels Prooi en Tandarts."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten met de onzichtbare rand mee: vijf knoppen boven 40 bij 40, segmenten 40 hoog, schakelaars 51 bij 31. Ook het sluitkruis van elk menu is 38 bij 38. Tanden liggen 12 tot 21 punten uit elkaar.",
+    "nodig": "Een onzichtbare rand tot 44 op kopknoppen, segmenten en schakelaars (de hele rij laten schakelen)."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Twee afwijkingen: Sleep om te draaien contrast 4,0, en de stempel Hap is 10 groot.",
+    "nodig": "Doorzichtigheid op .drag weg en de stempel minstens 11."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Gemeten: kopknoppen eindigen op 383 van 390 terwijl de rest op 374 stopt. De melding Teruggedraaid ligt over de naam op de bovenste spelerskaart. Lange namen passen.",
+    "nodig": "Kopbalk passend maken op 16 van de rand, en de melding op een vrije plek."
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest: offline laadt spel en krokodil, herladen houdt de uitslag vast, ongedaan maken geeft tand en beurt terug. (Voor de test bood mijn server de ontbrekende map ontwerp/ leeg aan.)"
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): segmenten, Bak/Slok, schakelaars, naam wijzigen, +1, sluitkruis en Melden op begin- en eindscherm. Een tand zakt pas bij loslaten. Knoppen boven, Spelen en dialoogknop reageren wel.",
+    "nodig": "Ingedrukte stand voor die onderdelen, en de tand al bij pointerdown laten meegeven."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Getest per tand: beeld, klik en trilling (12) samen. Maar klik en trilling zijn elke keer identiek (vast 1900 naar 700); alleen de kaak beweegt steeds iets anders.",
+    "nodig": "Toonhoogte en sterkte per tand laten verschillen, oplopend naarmate er minder tanden zijn."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Gemeten: hap na 0,33 s, rode flits, dialoog na 1,1 s. De hap is het luidste geluid. Het inhouden duurt maar 0,24 s en is stil; naam en straf komen in één keer.",
+    "nodig": "Langer inhouden met een oplopend geluid, en eerst de naam, dan de straf."
+   },
+   "D4": {
+    "s": 2,
+    "bewijs": "Beurtwissel zichtbaar (kaart verkleurt), niets herhaalt nodeloos. Mist: menu springt open en dicht zonder beweging, en met minder beweging blijft de krokodil bewegen (5,2% van de pixels).",
+    "nodig": "Menu open en dicht laten schuiven, en prefers-reduced-motion in croc.js."
+   },
+   "D5": {
+    "s": 3,
+    "bewijs": "Eigen klik en hap, zacht en hard, uit te zetten (0 geluiden getest). Mist variatie: klik en hap zijn elke keer gelijk.",
+    "nodig": "Klik en hap per keer iets anders van toon en sterkte."
+   },
+   "E1": {
+    "s": 2,
+    "bewijs": "Getest: na Krokodiller zijn de namen in BOXer leeg. Binnen het spel blijven ze staan (Revanche, Andere spelers).",
+    "nodig": "De ingevulde groep delen tussen de spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Scherm aan houden wordt niet gevraagd (geteld: 0 keer) en de tegel op het startscherm toont niets. Alleen als je het spel zelf weer opent, gaat het verder.",
+    "nodig": "Scherm aan houden zolang er gespeeld wordt, en Verder in ronde op de tegel."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 34 (26 bij Maximiliaan-Jan); stand in het spel 26, op het eindscherm 20.",
+    "nodig": "Uitslag van 34 naar minstens 48, stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: een open bek met tanden en Druk een tand. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Goed: kleur nooit alleen, meer contrast maakt de randen helder. Mist: de tanden hebben geen naam (alleen één canvas in de boom) en uitslag: de dialoog heeft geen naam en krijgt geen focus (focus bleef op BODY).",
+    "nodig": "Verborgen knoppen Tand 1 tot 13 zoals bij uitval van de 3D, en de dialoog een naam plus focus geven."
+   }
+  },
+  "boxer": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Gooi is de enige grote gouden knop. Zijn 7, 8 en 9 om, dan staat er een gouden segment Twee stenen boven; onderin trekt de rode knop Melden. Tijdens het klappen blijft een grote uitgeschakelde gouden balk Nog 6 staan.",
+    "nodig": "Segment zonder gouden vlak, Melden kleurloos, en de dode balk weg of klein zolang er geklapt wordt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Geteld na een worp van 6: 1) wat nog moet staat drie keer (Klap samen 6 om, Nog 6, knop Nog 6); 2) de beurt staat in de kop, als oplichtende kaart en als label beurt; 3) ronde 1 staat bij elke speler die nog moet.",
+    "nodig": "Wat nog moet alleen in het grote getal, knop zonder getal, beurt één keer, ronde één keer."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: 3 keuzes, Drinken, Max slokken en Steen uit de doos.",
+    "nodig": "Max slokken of Steen uit de doos naar Instellingen."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de veeg. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Gemeten: naam 31,2, ook bij Maximiliaan-Jan (28,8 op 360 breed). De handeling staat groot: Veeg de stenen in de doos met pijl, daarna het getal Nog in 52."
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Vergeleken in beeld: zelfde kopbalk, naamkop, spelerskaarten, dialoog met stempel en eindscherm met kroonboei. Golven en boei zitten ook in het vilt, BOEI op het naamplaatje."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Getest: stenen met de vinger de doos in vegen en klepjes op het hout omtikken. Hout, messing scharnier en vilt kloppen, stenen botsen met natuurkunde."
+   },
+   "B3": {
+    "s": 2,
+    "bewijs": "Gemeten: 12 maten (11, 12, 14, 15, 17, 20, 22, 24, 24,5, 26, 31,2, 52).",
+    "nodig": "Terug naar 7: samenvoegen van 11 en 12, 14 en 15, en 20 tot 26."
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Ook in uithoeken eigen: Doos pakken, 4 kan zo niet, zet iets terug, titels Slotenmaker en Open deur, en bij meteen stoppen Niet uitgespeeld, Niemand."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: confetti en een golf van klepjes bij doos dicht (gezien), een steen die uit de doos vliegt, titels als Slotenmaker."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Zeven segmenten 40 hoog en schakelaars 51 bij 31 in Instellingen. Ook het sluitkruis van elk menu is 38 bij 38. Klepjes in de doos zijn 37 breed.",
+    "nodig": "Segmenten en schakelaars een onzichtbare rand tot 44 geven; bij klepjes het dichtstbijzijnde kiezen."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Drie afwijkingen: grijze 0 bij Nog 2,75, Nog 6 op de uitgeschakelde knop 2,3, stempel Kan niet is 10 groot.",
+    "nodig": ".leeg minstens .5, geen informatie op een gedimde knop, stempel minstens 11."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Raster klopt op 390 en 360 breed (16 en 374), niets loopt uit het scherm, Maximiliaan-Jan past overal. Eén plek: de melding ligt over de bovenste spelerskaarten.",
+    "nodig": "De melding op een vrije plek, bijvoorbeeld boven de doos."
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest: offline laadt spel en doos, herladen houdt worp en klepje vast, ongedaan maken zet het klepje terug. (Voor de test bood mijn server de ontbrekende map ontwerp/ leeg aan.)"
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): segmenten, schakelaars, sluitkruis, naam wijzigen, +1 en Melden op begin- en eindscherm. Kopknoppen, Gooi en de dialoogknop reageren wel.",
+    "nodig": "Ingedrukte stand voor segmenten, schakelaars, sluitkruis, +1, naam en Melden."
+   },
+   "D2": {
+    "s": 4,
+    "bewijs": "Getest: elke worp rolt anders, 13 tegen 19 botsgeluiden in twee worpen met hoogte en sterkte per botsing en materiaal, trilling 15 en 20; klepje met tik en trilling."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Kan niet: 0,9 s stil, dan alles in één dialoog met een zachte womp, zachter dan de stenen. Doos dicht heeft wel opbouw: klepjesgolf, confetti en na 2,2 s de dialoog.",
+    "nodig": "Bij kan niet de open klepjes één voor één optellen tot het aantal slokken, met een geluid dat boven de stenen uitkomt."
+   },
+   "D4": {
+    "s": 3,
+    "bewijs": "Beurtwissel zichtbaar (kaart verkleurt), de veegpijl stopt na de eerste veeg, met minder beweging 0% verschil. Mist: menu springt open en dicht.",
+    "nodig": "Menu langs dezelfde weg open en dicht laten schuiven."
+   },
+   "D5": {
+    "s": 4,
+    "bewijs": "Eigen geluid per materiaal (vilt, hout, steen, klepje), sterkte volgt de botsing, zacht spel en luid slot, uit te zetten (0 geluiden getest)."
+   },
+   "E1": {
+    "s": 2,
+    "bewijs": "Getest: BOXer opent met lege namen na een ander spel. Binnen het spel blijven ze staan.",
+    "nodig": "De ingevulde groep delen tussen de spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Scherm aan houden wordt niet gevraagd (geteld: 0 keer) en de tegel op het startscherm toont niets. Alleen als je het spel zelf weer opent, gaat het verder.",
+    "nodig": "Scherm aan houden zolang er gespeeld wordt, en Verder in ronde op de tegel."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 34 (31 bij Maximiliaan-Jan); stand in het spel 26, open punten 52, op het eindscherm 20.",
+    "nodig": "Uitslag van 34 naar minstens 48, stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: Veeg de stenen in de doos, daarna Klap samen 6 om. De regel van hooguit twee klepjes hoor je pas bij de derde. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Goed: kleur nooit alleen, meer contrast maakt de randen helder. Mist: de klepjes hebben geen naam (alleen één canvas in de boom) en uitslag: de dialoog heeft geen naam en krijgt geen focus (focus bleef op BODY).",
+    "nodig": "De knoppen Klepje 1 tot 9 die er bij uitval al zijn ook naast de 3D aanbieden, en de dialoog een naam plus focus geven."
+   }
+  },
+  "kiezer": {
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "A1": {
+    "s": 3,
+    "bewijs": "Speelscherm met vingers: geen concurrentie, alleen het water. Beginscherm: naast Spelen twee gouden pillen (Een bak, Normaal) en een tegel met gouden rand; in het spel de rode knop Melden.",
+    "nodig": "Goud alleen voor Spelen, gekozen opties anders markeren."
+   },
+   "A2": {
+    "s": 3,
+    "bewijs": "Lege stand: Vinger erop en daaronder Allemaal een vinger op het water zeggen hetzelfde. Verder één keer (Eén · een bak staat alleen onderin).",
+    "nodig": "Onderregel inkorten tot Blijf liggen tot de boei kiest."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: 4 keuzes, wat de boei kiest, straf, spanning en boeien laten liggen.",
+    "nodig": "Spanning en Boeien laten liggen naar Instellingen (de tweede staat ook al als knop in het spel)."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, dan de vinger. Twee tikken; namen mogen leeg blijven."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Iedereen doet mee. Vinger erop in 34, met een ademende boei als doel; elke vinger krijgt een eigen boei."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven en boei, maar eigen glas voor de knoppen, eigen tegels en losse pillen, en een eigen uitslagkaart zonder stempel.",
+    "nodig": "Pillen en uitslagkaart uit de gedeelde stijl halen."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "De boei volgt de vinger en is zo de bediening, maar het is een platte tekening met schaduw, geen materiaal zoals de krokodil en de doos.",
+    "nodig": "De boeien materiaal geven: glans, dikte, en deinen op de golven."
+   },
+   "B3": {
+    "s": 4,
+    "bewijs": "Gemeten: 7 maten (11, 14, 15, 20, 24, 24,5, 34)."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "De uitleg toont letterlijk code: Dit scherm voelt hooguit ${telw(VINGERS)} vingers. Gezien in de browser, z-A-regels.png en z-B-regels.png. De rest is goed (De boei heeft geen zin).",
+    "nodig": "In kiezer/index.html bij de regels de enkele aanhalingstekens rond die zin vervangen door backticks."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: het water kleurt in de winnende kleur (gezien), Verrassing met soms iedereen of niemand, Dubbel of niks. De laatste twee alleen bij die straf."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten: zes strafpillen en vier segmenten 40 hoog, schakelaars 51 bij 31, knop Zet boeien neer 42 hoog. Ook het sluitkruis van elk menu is 38 bij 38.",
+    "nodig": "Pillen, segmenten en schakelaars tot 44, knop Zet boeien neer 2 hoger."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Op geel water, gemeten op het schermbeeld: Eén · een bak 2,9 en Melden 4,2. De uitslagkaart zelf is goed.",
+    "nodig": "Donkere tint in die knoppen zodra het water kleurt, of het water donkerder bij geel, lichtblauw en lichtgroen."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: bij Volgorde ligt de uitslagkaart over de nummers van twee boeien en bij Teams over een boei (gezien); de rij Boeien laten liggen heeft 2 en 0 ruimte boven en onder, de andere rijen 14 tot 16.",
+    "nodig": "Kaart kleiner of naar een vrije plek als er veel boeien blijven, en de rij dezelfde binnenruimte geven."
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Getest: offline laadt, een boei weghalen (loslaten of nog een tik) werkt. Herladen brengt je terug op het beginscherm. (Voor de test bood mijn server de ontbrekende map ontwerp/ leeg aan.)",
+    "nodig": "Na herladen meteen terug op het water met dezelfde instellingen."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Zonder enige reactie bij indrukken (gemeten): zes strafpillen, vier segmenten, schakelaars, sluitkruis en Melden op het beginscherm. In het spel reageert alles en ligt de boei er meteen.",
+    "nodig": "Ingedrukte stand voor pillen, segmenten, schakelaars, sluitkruis en Melden."
+   },
+   "D2": {
+    "s": 4,
+    "bewijs": "Getest: 37 geluiden en 18 trillingen per ronde, tikken die sneller en hoger worden, elke ronde andere kleuren en een andere weg van het licht."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Gemeten: 3,2 s draaien met steeds snellere tikken, 0,5 s stilte met een dreun, boeien zinken, dan kleurt het water en komt de tekst. De dreun is het luidste geluid."
+   },
+   "D4": {
+    "s": 3,
+    "bewijs": "Fasen zichtbaar anders, kringen alleen om liggende boeien, met minder beweging geen enkele animatie. Mist: menu springt open en dicht.",
+    "nodig": "Menu langs dezelfde weg open en dicht laten schuiven."
+   },
+   "D5": {
+    "s": 4,
+    "bewijs": "Eigen dreun en plons, tikken lopen op in toon en tempo, zacht en hard, uit te zetten (0 geluiden getest)."
+   },
+   "E1": {
+    "s": null,
+    "reden": "Kiezer kent geen namen, alleen vingers en kleuren."
+   },
+   "E2": {
+    "s": 2,
+    "bewijs": "Getest: scherm blijft aan vanaf Spelen. Op het startscherm staat niets terug te vinden; er is ook geen lopend spel om te bewaren.",
+    "nodig": "Na sluiten meteen terug op het water met de laatste keuze, met die keuze op de tegel."
+   },
+   "E3": {
+    "s": 2,
+    "bewijs": "Gemeten: Blauw in 35, trekt een bak in 21, er is geen stand. De kleur over het hele scherm is wel van ver te zien.",
+    "nodig": "Kleurnaam minstens 48 en de opdracht minstens 24; er is ruimte zat."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: Vinger erop, met een boei als doel. Niet met een nieuwe speler geprobeerd.",
+    "nodig": "Laten zien met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 3,
+    "bewijs": "Goed: water en knoppen hebben namen, uitslag staat in een statusvak, kleur wordt bij naam genoemd. Mist: op het speelscherm verandert meer contrast niets aan de randen (gemeten, .3 blijft .3).",
+    "nodig": "De knoppen op het water ook --rand laten gebruiken."
+   }
+  }
+ }
+}

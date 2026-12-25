@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <meta name="claude:search" content="Mexxer, een app voor het dobbelspel mexxen (mexen). Je gooit met 3D-dobbelstenen in de app of voert de worp van je eigen stenen in; de app houdt inzet, Mex, laten liggen, overgooien en wie drinkt bij. Twee regelsets voor verschillende vriendengroepen en twee thema's: donkerblauw met bewegende golven en een reddingsboei, of een Mexicaans thema in groen, wit en rood met papel picado.">
@@ -46,8 +47,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.12.1';
+const VERSION = '0.13.0';
 const CHANGELOG = [
+  { v: '0.13.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.12.1', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.12.0', d: '24 dec 2026', items: ['Dubbel 1: je gooit beide stenen opnieuw, in plaats van dat er een 1 blijft liggen. Standaard bij 015, bij Instellingen om te zetten (gemeld door Julius).', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.11.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -314,7 +316,7 @@ function viewGame() {
       <div><dt class="lab">Worpen</dt><dd class="mono">${maxNow()}</dd></div>
     </dl>
   </section>
-  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${r.i === 0 ? 'zet op' : 'max ' + maxNow()}</small></div>${modeTog()}</div>
+  <div class="turnhead" data-id="${p.id}" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${r.i === 0 ? 'zet op' : 'max ' + maxNow()}</small></div>${modeTog()}</div>
   ${state.mode === 'app' ? viewDice() : viewGrid()}
   <ul class="list">${state.players.map(q => {
     const i = r.ids.indexOf(q.id), res = r.res[q.id], isLow = res && rank(res.c) === low;
@@ -431,7 +433,7 @@ function viewSheet() {
 }
 
 // Alfa Slab (Mexico) is breder: kopjes in de kaarten iets kleiner.
-const ovFs = t => B.fs(t, state.skin === 'mexico' ? 28 : 34, state.skin === 'mexico' ? 10 : 8.5);
+const ovFs = t => state.skin === 'mexico' ? B.fs(t, 28, 10) : B.kop(t);
 function viewOver() {
   if (ui.tafel) { const t = ui.tafel; return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">3×<br>${label(t.c)}</span><span class="lab">Drie keer ${label(t.c)}</span><b style="font-size:${ovFs(t.name)}px">${esc(t.name)} drinkt de tafel leeg</b><p>Alles wat op tafel staat.</p><button class="big" data-act="tafel-ok">Leeg</button></section></div>`; }
   const o = ui.over; if (!o) return '';
@@ -543,7 +545,7 @@ function paint() {
 }
 
 B.sea.pauseWhen(() => B.rolling || !!ui.sheet || !!ui.over);
-load(); paint();
+load(); if (state.screen === 'setup') state.names = B.groep(state.names); paint();
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
 state.seen = VERSION;

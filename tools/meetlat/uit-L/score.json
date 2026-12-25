@@ -1,0 +1,492 @@
+{
+ "A": {
+  "mexxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "A-mexxer-05-worp.png: één grote gouden knop, maar de schuif App/Eigen is even goud en Melden is rood. A-mexxer-09-eigen.png: gouden tegel Mex naast twee gouden schuiven.",
+    "nodig": "Schuiven niet in het goud van de hoofdknop en Melden in het spel neutraal. De tegel Mex bij eigen stenen alleen een gouden rand."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel op A-mexxer-03-spel.png: wie aan de beurt is (naamkop en \"Aan de beurt\" op de kaart), wie opzet (veld Opzetter, \"Zet op\", label \"zet op\"), aantal worpen (veld Worpen en \"3 worpen\" of \"Worp 1/3\").",
+    "nodig": "Velden Opzetter en Worpen weg, of de labels en de regel onder de stenen weg. Beurt alleen in de naamkop."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: Stenen, Regels en Thema, dus 3 keuzes naast de namen.",
+    "nodig": "Thema (of Stenen) naar Instellingen, dan blijven er 2 over."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, en de knop Gooi staat klaar. Dat zijn 2 tikken, zonder namen te typen (Speler 1 en Speler 2); geteld op 30er, Mexxer loopt via dezelfde twee knoppen."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 punten bij Anna, maar 25,6 bij Maximiliaan-Jan en 23,4 bij Bartholomeus Jan. Eronder staat \"Zet op\" of \"Max 3\", niet wat je moet doen.",
+    "nodig": "Ook lange namen minstens 28 punten (schuif App/Eigen uit die regel halen geeft de ruimte) en eronder de handeling, zoals \"Gooi\" of \"Kies een waarde\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen als 30er, maar het Mexico-thema heeft geen golven en geen boei. Op het voorblad is de 1 een rood oog, in het spel een boei.",
+    "nodig": "Op het voorblad de boei als 1. Boei ook in het Mexico-thema herkenbaar."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Echte 3D-stenen, tik op de stenen gooit ook (getest). Gooien gaat vooral met een losse knop; de stenen rollen niet over een tafel en zijn voor de worp grijs doorschijnend (A-mexxer-03-spel.png).",
+    "nodig": "Gooien met een veeg over de stenen, en stenen die ook in rust van materiaal zijn."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten na een worp: 16 lettergroottes (11, 11,5, 12, 14, 15, 17, 19, 20, 22, 23, 24, 24,5, 26, 31,2, 46, 60).",
+    "nodig": "Terug naar hooguit 7 vaste maten, bijvoorbeeld 12, 15, 17, 22, 31, 46 en 60."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Uitslag heeft eigen zinnen (\"Opdrinken.\", \"Gooi gewoon hoger, Bas.\"), titels als Pechvogel. Kaal: \"Teruggedraaid.\", \"Nog niets.\", \"31 weg\".",
+    "nodig": "Ook de kleine meldingen en lege plekken een eigen toon."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: Mexico-thema, snippers bij Mex (getest, 34 stuks), boei als 1 op de steen, wisselende zin bij de uitslag."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten, onzichtbare rand meegeteld: schakelaars 51x31 en keuzeknoppen 40 hoog in Instellingen (samen meer dan vijf), \"Mex in worp\" 59x40 op het speelscherm. App/Eigen is 164x36 maar heeft een onzichtbare rand tot 44.",
+    "nodig": "Onzichtbare rand tot 44 bij schakelaars en keuzeknoppen, \"Mex in worp\"."
+   },
+   "C2": {
+    "s": 1,
+    "bewijs": "BOEI-thema: geen afwijkingen op de gemeten schermen. Mexico-thema: tien of meer teksten van 7,5 tot 10,5 punten (Inzet 7,5, zet op 8,5, slokken 9, Ronde 10,5) en rode \"er\" op groen met contrast 1,2.",
+    "nodig": "Mexico-thema minstens 11 punten en een leesbare \"er\"."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Gemeten: knop Instellingen eindigt op 383 van 390, dus 7 van de rand in plaats van 16. Naam breekt midden in het woord: \"Maximiliaa / n-Jan\" (A-mexxer-09-eigen.png).",
+    "nodig": "Bovenbalk smaller zodat rechts ook 16 overblijft, en de naam in één regel of alleen op streepje of spatie afbreken."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Herladen midden in een worp: spel en worp staan er nog. Terugdraaien werkt. Offline werkt niet: sw.js zet \".git\" in de lijst, dat geeft 404 en dan mislukt de hele installatie (28 seconden gewacht, nooit een service worker). Met een server die .git wel beantwoordt werkt offline gewoon.",
+    "nodig": "Regel \".git\" uit sw.js (tools/gen_sw.py slaat .git alleen als map over, niet als bestand) en daarna offline opnieuw testen."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Gemeten met ingedrukte knop: 14 soorten reageren. Niet: App/Eigen, keuzeknoppen, schakelaars, kruis van een menu, +1, naam wijzigen, Bèta-rij, stenen en alle vakjes met worpen bij eigen stenen.",
+    "nodig": "Indrukstand voor al deze knoppen, te beginnen met de vakjes met worpen."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Gemeten over drie worpen: beeld telkens anders, ratel telkens anders, landing wisselt (1640 tot 2170 Hz). Trilling altijd één keer 15 ms bij het gooien, niets bij het landen. Bij eigen stenen geeft een gewone worp geen geluid en geen trilling.",
+    "nodig": "Trilling bij elke landing, met wisselende sterkte. Geluid en trilling bij invoeren van eigen stenen."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eén duidelijk moment: kaart groeit op zijn plek, stempel valt een kwart seconde later. Niet het luidste: uitslag 0,12 tegen 0,6 voor een landende steen.",
+    "nodig": "Opbouw in stappen (worp, laagste, naam, slokken) met een korte stilte ervoor, en harder dan de stenen."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Getest: menu komt omhoog en zakt weer weg, uitslag groeit en krimpt; bij de beurtwissel keert de munt om en schuift de naam in; niets speelt opnieuw af bij een tik; met rustig aan is er niets meer in beweging."
+   },
+   "D5": {
+    "s": 3,
+    "bewijs": "Eigen geluiden, variatie in ratel, landing en tik, en uit te zetten. Twee niveaus ontbreekt: het grote moment (0,12 tot 0,16) is zachter dan een gewone landing (0,6), en er is geen volumekeuze.",
+    "nodig": "Grote momenten duidelijk harder dan de stenen."
+   },
+   "E1": {
+    "s": 4,
+    "bewijs": "Getest: Anna en Bas ingevuld, daarna staan ze klaar in BOXer."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: schermslot aangevraagd zodra het spel begint (nagebootste wakeLock), en de tegel op het startscherm zegt \"Verder in ronde 1\"."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 52 punten bij namen tot 8 letters, 38 bij Maximiliaan-Jan. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Uitslag ook bij lange namen minstens 48 (naam en slokken op eigen regels), stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: grote knop Gooi, de app legt zelf een steen vast (\"Ligt\", \"gratis worp\") en zegt wie drinkt. \"Zet op\" en Mex worden niet uitgelegd.",
+    "nodig": "Proef met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 3,
+    "bewijs": "Getest: alle knoppen hebben een naam, kleur staat nooit alleen (Ligt, laagste, weg), meer contrast geeft duidelijke randen. Uitslag wordt niet voorgelezen: alertdialog zonder naam, focus blijft op de pagina.",
+    "nodig": "Uitslag een naam geven (aria-labelledby) en de focus erheen, of melden in een live-gebied."
+   }
+  },
+  "30er": {
+   "A1": {
+    "s": 3,
+    "bewijs": "A-30er-05-worp.png, A-30er-11-spaar.png: één grote gouden knop, maar de schuif App/Eigen is even goud en Melden is rood.",
+    "nodig": "Schuiven niet in het goud van de hoofdknop en Melden in het spel neutraal."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: wie aan de beurt is (naamkop en label \"beurt\"), de score (boei en opzij-bak, A-30er-10-eigen-vol.png: 34 en 34), wat je pakt (\"2\" en \"+2 opzij\", A-30er-06-gekozen.png). Bij sparen staat \"4-en\" in het veld en in de naamkop.",
+    "nodig": "Score alleen in de boei, de bak alleen steentjes. Regel \"+2 opzij\" en label \"beurt\" weg."
+   },
+   "A3": {
+    "s": 4,
+    "bewijs": "Geteld: alleen Stenen (App of Eigen), dus 1 keuze."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, en de knop Gooi staat klaar. Dat zijn 2 tikken, zonder namen te typen (Speler 1 en Speler 2)."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 punten bij Anna, maar 25,6 bij Maximiliaan-Jan en 23,4 bij Bartholomeus Jan. Eronder staat alleen \"Aan de beurt\".",
+    "nodig": "Ook lange namen minstens 28 punten (schuif App/Eigen uit die regel halen geeft de ruimte) en eronder de handeling, zoals \"Gooi\" of \"Kies een waarde\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen als Mexxer. Uitzondering: op het voorblad is de 1 een rood oog, in het spel een boei; de gouden knop is in een uitslag een andere, dichte kleur.",
+    "nodig": "Op het voorblad de boei als 1. Overal hetzelfde goud op de hoofdknop."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Echte 3D-stenen, en je pakt ze door ze aan te tikken. Gooien kan alleen met de knop: een tik op een steen voor de worp doet niets (getest, B.rolling blijft false).",
+    "nodig": "Tik of veeg op de stenen gooit, ook voor de eerste worp en bij het sparen."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten na een worp: 15 lettergroottes (11, 11,5, 12, 14, 15, 17, 19, 20, 22, 24, 24,5, 26, 31,2, 46, 60).",
+    "nodig": "Terug naar hooguit 7 vaste maten, bijvoorbeeld 12, 15, 17, 22, 31, 46 en 60."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Onaf in beeld: kop \"Nog open regels\" bij Instellingen en \"regel nog open\" in de uitleg. Kaal: \"Anna: 10\", \"Geen slokken.\", \"Uitgedeeld.\". \"Spaart 4-en\" is geen Nederlands.",
+    "nodig": "Open regels beslissen en die teksten weg, \"spaart vieren\", en eigen zinnen bij de uitslag zoals in Mexxer."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: boei als 1 op de steen, snippers en gloeiende boei bij 31 of hoger (getest, 34 stuks), titels op het eindscherm zoals Bakkentrekker."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten, onzichtbare rand meegeteld: schakelaars 51x31 en keuzeknoppen 40 hoog in Instellingen (samen meer dan vijf), gelegde steentjes weghalen 28x33 op het speelscherm. App/Eigen is 164x36 maar heeft een onzichtbare rand tot 44.",
+    "nodig": "Onzichtbare rand tot 44 bij schakelaars en keuzeknoppen, steentjes in de bak."
+   },
+   "C2": {
+    "s": 3,
+    "bewijs": "Gemeten: alles 11 of meer. Eén afwijking: bij eigen stenen zakken de aantallen \"2×\" en \"4×\" naar contrast 2,2 zodra er zes liggen. Uitgeschakelde knoppen niet meegeteld.",
+    "nodig": "Aantallen niet mee laten verbleken met de uitgeschakelde steen."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Bovenbalk klopt (16 links, 16 rechts). Eén plek: de naamkop breekt lange namen midden in het woord af; gemeten \"Maximiliaa / n-Jan\" op 25,6 punten.",
+    "nodig": "Naam in één regel of alleen op streepje of spatie afbreken."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "C5": {
+    "s": 3,
+    "bewijs": "Herladen midden in een worp: spel en worp staan er nog. Terugdraaien werkt. Offline werkt niet: sw.js zet \".git\" in de lijst, dat geeft 404 en dan mislukt de hele installatie (28 seconden gewacht, nooit een service worker). Met een server die .git wel beantwoordt werkt offline gewoon.",
+    "nodig": "Regel \".git\" uit sw.js (tools/gen_sw.py slaat .git alleen als map over, niet als bestand) en daarna offline opnieuw testen."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Gemeten met ingedrukte knop: 15 soorten reageren. Niet: App/Eigen, keuzeknoppen, schakelaars, kruis van een menu, +1, naam wijzigen, Bèta-rij, stenen en gelegde steentjes.",
+    "nodig": "Indrukstand voor al deze knoppen, te beginnen met de stenen."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Gemeten over drie worpen: beeld telkens anders, ratel telkens anders, landing wisselt (1640 tot 2170 Hz). Trilling altijd één keer 15 ms bij het gooien, niets bij het landen.",
+    "nodig": "Trilling bij elke landing, met wisselende sterkte."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eén duidelijk moment: kaart groeit op zijn plek, stempel valt een kwart seconde later. Niet het luidste: uitslag 0,12 tegen 0,6 voor een landende steen.",
+    "nodig": "Opbouw in stappen (worp, laagste, naam, slokken) met een korte stilte ervoor, en harder dan de stenen."
+   },
+   "D4": {
+    "s": 4,
+    "bewijs": "Getest: menu komt omhoog en zakt weer weg, uitslag groeit en krimpt; bij de beurtwissel keert de munt om en schuift de naam in; niets speelt opnieuw af bij een tik; met rustig aan is er niets meer in beweging."
+   },
+   "D5": {
+    "s": 3,
+    "bewijs": "Eigen geluiden, variatie in ratel, landing en tik, en uit te zetten. Twee niveaus ontbreekt: het grote moment (0,12 tot 0,16) is zachter dan een gewone landing (0,6), en er is geen volumekeuze.",
+    "nodig": "Grote momenten duidelijk harder dan de stenen."
+   },
+   "E1": {
+    "s": 4,
+    "bewijs": "Getest: Anna en Bas ingevuld, daarna staan ze klaar in Krokodiller."
+   },
+   "E2": {
+    "s": 4,
+    "bewijs": "Getest: schermslot aangevraagd zodra het spel begint (nagebootste wakeLock), en de tegel op het startscherm zegt \"Verder in ronde 1\"."
+   },
+   "E3": {
+    "s": 3,
+    "bewijs": "Gemeten: uitslag 52 punten bij namen tot 8 letters, 38 bij Maximiliaan-Jan. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Uitslag ook bij lange namen minstens 48 (naam en slokken op eigen regels), stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "\"Doel 31 / 10\" zegt niet dat je boven de 30 of onder de 11 wilt komen. Je kunt tikken en gooien, maar kiezen kan pas na het lezen van de regels.",
+    "nodig": "In het spel zelf zeggen: \"31 of hoger, of 10 of lager\", en daarna een proef met een nieuwe speler."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Getest: kleur staat nooit alleen en meer contrast werkt. Stenen heten \"Steen 1\" zonder hun waarde of of ze gekozen zijn. Uitslag wordt niet voorgelezen: alertdialog zonder naam, focus blijft op de pagina.",
+    "nodig": "Steen noemen als \"vier, gekozen\" en de uitslag een naam en focus geven."
+   }
+  }
+ },
+ "B": {
+  "mexxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "B-mexxer-05-worp.png: één grote gouden knop, maar de schuif App/Eigen is even goud en Melden is rood. B-mexxer-09-eigen.png: gouden tegel Mex naast twee gouden schuiven.",
+    "nodig": "Schuiven niet in het goud van de hoofdknop en Melden in het spel neutraal. De tegel Mex bij eigen stenen alleen een gouden rand."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel op B-mexxer-03-spel.png: wie aan de beurt is (naamkop en \"Aan de beurt\" op de kaart), wie opzet (veld Opzetter, \"Zet op\", label \"zet op\"), aantal worpen (veld Worpen en \"3 worpen\" of \"Worp 1/3\").",
+    "nodig": "Velden Opzetter en Worpen weg, of de labels en de regel onder de stenen weg. Beurt alleen in de naamkop."
+   },
+   "A3": {
+    "s": 3,
+    "bewijs": "Geteld: Stenen, Regels en Thema, dus 3 keuzes naast de namen.",
+    "nodig": "Thema (of Stenen) naar Instellingen, dan blijven er 2 over."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, en de knop Gooi staat klaar. Dat zijn 2 tikken, zonder namen te typen (Speler 1 en Speler 2); geteld op 30er, Mexxer loopt via dezelfde twee knoppen."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 punten bij Anna, maar 25,6 bij Maximiliaan-Jan en 23,4 bij Bartholomeus Jan. Eronder staat \"Zet op\" of \"Max 3\", niet wat je moet doen.",
+    "nodig": "Ook lange namen minstens 28 punten (schuif App/Eigen uit die regel halen geeft de ruimte) en eronder de handeling, zoals \"Gooi\" of \"Kies een waarde\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen als 30er, maar het Mexico-thema heeft geen golven en geen boei. Op het voorblad is de 1 een rood oog, in het spel een boei.",
+    "nodig": "Op het voorblad de boei als 1. Boei ook in het Mexico-thema herkenbaar."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Echte 3D-stenen, tik op de stenen gooit ook (getest). Gooien gaat vooral met een losse knop; de stenen rollen niet over een tafel en zijn voor de worp grijs doorschijnend (B-mexxer-03-spel.png).",
+    "nodig": "Gooien met een veeg over de stenen, en stenen die ook in rust van materiaal zijn."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten na een worp: 16 lettergroottes (11, 11,5, 12, 14, 15, 17, 19, 20, 22, 23, 24, 24,5, 26, 31,2, 46, 60).",
+    "nodig": "Terug naar hooguit 7 vaste maten, bijvoorbeeld 12, 15, 17, 22, 31, 46 en 60."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Uitslag heeft eigen zinnen (\"Opdrinken.\", \"Gooi gewoon hoger, Bas.\"), titels als Pechvogel. Kaal: \"Teruggedraaid.\", \"Nog niets.\", \"31 weg\".",
+    "nodig": "Ook de kleine meldingen en lege plekken een eigen toon."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: Mexico-thema, snippers bij Mex (getest, 34 stuks), boei als 1 op de steen, wisselende zin bij de uitslag."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten, onzichtbare rand meegeteld: schakelaars 51x31 en keuzeknoppen 40 hoog in Instellingen (samen meer dan vijf), \"Mex in worp\" 59x40 op het speelscherm, kruis van elk menu 38x38. App/Eigen is 164x36 maar heeft een onzichtbare rand tot 44.",
+    "nodig": "Onzichtbare rand tot 44 bij schakelaars en keuzeknoppen, \"Mex in worp\" en het kruis."
+   },
+   "C2": {
+    "s": 1,
+    "bewijs": "BOEI-thema: stempel op de uitslag 10 punten. Mexico-thema: tien of meer teksten van 7,5 tot 10,5 punten (Inzet 7,5, zet op 8,5, slokken 9, Ronde 10,5) en rode \"er\" op groen met contrast 1,2.",
+    "nodig": "Mexico-thema minstens 11 punten en een leesbare \"er\". Stempel naar minstens 11."
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Gemeten: knop Instellingen eindigt op 383 van 390, dus 7 van de rand in plaats van 16. Naam breekt midden in het woord: \"Maximiliaa / n-Jan\" (B-mexxer-09-eigen.png). Bij gelijk laagste met twee lange namen loopt de kaart rechts het scherm uit (B-x-mex-gelijk.png, extreme naam).",
+    "nodig": "Bovenbalk smaller zodat rechts ook 16 overblijft, en de naam in één regel of alleen op streepje of spatie afbreken. Kaart nooit breder dan het scherm."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest: offline laden, beginnen en gooien met 3D-stenen; herladen midden in een worp houdt spel en worp vast; terugdraaien werkt."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Gemeten met ingedrukte knop: 14 soorten reageren. Niet: App/Eigen, keuzeknoppen, schakelaars, kruis van een menu, +1, naam wijzigen, Bèta-rij, stenen en alle vakjes met worpen bij eigen stenen.",
+    "nodig": "Indrukstand voor al deze knoppen, te beginnen met de vakjes met worpen."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Gemeten over drie worpen: beeld telkens anders, ratel telkens anders, landing altijd 1900 Hz. Trilling altijd één keer 15 ms bij het gooien, niets bij het landen. Bij eigen stenen geeft een gewone worp geen geluid en geen trilling.",
+    "nodig": "Trilling bij elke landing, met wisselende sterkte. Ook de landing laten wisselen. Geluid en trilling bij invoeren van eigen stenen."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eén duidelijk moment: kaart springt in beeld, stempel valt een kwart seconde later. Niet het luidste: uitslag 0,12 tegen 0,6 voor een landende steen.",
+    "nodig": "Opbouw in stappen (worp, laagste, naam, slokken) met een korte stilte ervoor, en harder dan de stenen."
+   },
+   "D4": {
+    "s": 2,
+    "bewijs": "Getest: menu staat er meteen en is meteen weg, zonder beweging. Beurtwissel: alleen een andere naam. Wel goed: niets speelt opnieuw af, en met rustig aan is er niets meer in beweging.",
+    "nodig": "Menu en uitslag langs dezelfde weg open en dicht, en een zichtbare beurtwissel."
+   },
+   "D5": {
+    "s": 2,
+    "bewijs": "Eigen geluiden en uit te zetten. Variatie zit alleen in de ratel: landing altijd 1900 Hz, tik altijd 660 Hz. Het grote moment (0,12 tot 0,16) is zachter dan een landing (0,55).",
+    "nodig": "Landing en tik laten wisselen, en grote momenten harder dan de stenen."
+   },
+   "E1": {
+    "s": 2,
+    "bewijs": "Getest: ingevuld in mexxer, daarna is BOXer leeg. In hetzelfde spel blijven ze staan.",
+    "nodig": "Eén groep voor alle spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Getest: geen schermslot, en de tegel op het startscherm zegt gewoon \"Dobbelspel\". Het spel is wel bewaard en staat er weer als je het opent.",
+    "nodig": "Scherm aanhouden tijdens het spel en op de tegel tonen dat er een spel open staat."
+   },
+   "E3": {
+    "s": 2,
+    "bewijs": "Gemeten: uitslag 34 punten, 26 bij Maximiliaan-Jan. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Uitslag minstens 48 en stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Aannemelijk: grote knop Gooi, de app legt zelf een steen vast (\"Ligt\", \"gratis worp\") en zegt wie drinkt. \"Zet op\" en Mex worden niet uitgelegd.",
+    "nodig": "Proef met iemand die het spel niet kent."
+   },
+   "E5": {
+    "s": 3,
+    "bewijs": "Getest: alle knoppen hebben een naam, kleur staat nooit alleen (Ligt, laagste, weg), meer contrast geeft duidelijke randen. Uitslag wordt niet voorgelezen: alertdialog zonder naam, focus blijft op de pagina.",
+    "nodig": "Uitslag een naam geven (aria-labelledby) en de focus erheen, of melden in een live-gebied."
+   }
+  },
+  "30er": {
+   "A1": {
+    "s": 3,
+    "bewijs": "B-30er-05-worp.png, B-30er-11-spaar.png: één grote gouden knop, maar de schuif App/Eigen is even goud en Melden is rood.",
+    "nodig": "Schuiven niet in het goud van de hoofdknop en Melden in het spel neutraal."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: wie aan de beurt is (naamkop en label \"beurt\"), de score (boei en opzij-bak, B-30er-10-eigen-vol.png: 34 en 34), wat je pakt (\"2\" en \"+2 opzij\", B-30er-06-gekozen.png). Bij sparen staat \"4-en\" in het veld en in de naamkop.",
+    "nodig": "Score alleen in de boei, de bak alleen steentjes. Regel \"+2 opzij\" en label \"beurt\" weg."
+   },
+   "A3": {
+    "s": 4,
+    "bewijs": "Geteld: alleen Stenen (App of Eigen), dus 1 keuze."
+   },
+   "A4": {
+    "s": 4,
+    "bewijs": "Getest: tegel, Spelen, en de knop Gooi staat klaar. Dat zijn 2 tikken, zonder namen te typen (Speler 1 en Speler 2)."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Gemeten: naam 31,2 punten bij Anna, maar 25,6 bij Maximiliaan-Jan en 23,4 bij Bartholomeus Jan. Eronder staat alleen \"Aan de beurt\".",
+    "nodig": "Ook lange namen minstens 28 punten (schuif App/Eigen uit die regel halen geeft de ruimte) en eronder de handeling, zoals \"Gooi\" of \"Kies een waarde\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen als Mexxer. Uitzondering: op het voorblad is de 1 een rood oog, in het spel een boei; de gouden knop is in een uitslag een andere, dichte kleur.",
+    "nodig": "Op het voorblad de boei als 1. Overal hetzelfde goud op de hoofdknop."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Echte 3D-stenen, en je pakt ze door ze aan te tikken. Gooien kan alleen met de knop: een tik op een steen voor de worp doet niets (getest, B.rolling blijft false).",
+    "nodig": "Tik of veeg op de stenen gooit, ook voor de eerste worp en bij het sparen."
+   },
+   "B3": {
+    "s": 1,
+    "bewijs": "Gemeten na een worp: 15 lettergroottes (11, 11,5, 12, 14, 15, 17, 19, 20, 22, 24, 24,5, 26, 31,2, 46, 60).",
+    "nodig": "Terug naar hooguit 7 vaste maten, bijvoorbeeld 12, 15, 17, 22, 31, 46 en 60."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Onaf in beeld: kop \"Nog open regels\" bij Instellingen en \"regel nog open\" in de uitleg. Kaal: \"Anna: 10\", \"Geen slokken.\", \"Uitgedeeld.\". \"Spaart 4-en\" is geen Nederlands.",
+    "nodig": "Open regels beslissen en die teksten weg, \"spaart vieren\", en eigen zinnen bij de uitslag zoals in Mexxer."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Geteld: boei als 1 op de steen, snippers en gloeiende boei bij 31 of hoger (getest, 34 stuks), titels op het eindscherm zoals Bakkentrekker."
+   },
+   "C1": {
+    "s": 1,
+    "bewijs": "Gemeten, onzichtbare rand meegeteld: schakelaars 51x31 en keuzeknoppen 40 hoog in Instellingen (samen meer dan vijf), gelegde steentjes weghalen 28x33 op het speelscherm, kruis van elk menu 38x38. App/Eigen is 164x36 maar heeft een onzichtbare rand tot 44.",
+    "nodig": "Onzichtbare rand tot 44 bij schakelaars en keuzeknoppen, steentjes in de bak en het kruis."
+   },
+   "C2": {
+    "s": 2,
+    "bewijs": "Gemeten: stempel op de uitslag 10 punten, en bij eigen stenen de aantallen \"2×\" en \"4×\" op contrast 2,2 zodra er zes liggen. Uitgeschakelde knoppen niet meegeteld.",
+    "nodig": "Stempel naar minstens 11 en aantallen niet laten verbleken."
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Bovenbalk klopt (16 links, 16 rechts). Eén plek: de naamkop breekt lange namen midden in het woord af; gemeten \"Maximiliaa / n-Jan\" op 25,6 punten.",
+    "nodig": "Naam in één regel of alleen op streepje of spatie afbreken."
+   },
+   "C4": {
+    "s": null,
+    "reden": "apart gemeten"
+   },
+   "C5": {
+    "s": 4,
+    "bewijs": "Getest: offline laden, beginnen en gooien met 3D-stenen; herladen midden in een worp houdt spel en worp vast; terugdraaien werkt."
+   },
+   "D1": {
+    "s": 2,
+    "bewijs": "Gemeten met ingedrukte knop: 15 soorten reageren. Niet: App/Eigen, keuzeknoppen, schakelaars, kruis van een menu, +1, naam wijzigen, Bèta-rij, stenen en gelegde steentjes.",
+    "nodig": "Indrukstand voor al deze knoppen, te beginnen met de stenen."
+   },
+   "D2": {
+    "s": 3,
+    "bewijs": "Gemeten over drie worpen: beeld telkens anders, ratel telkens anders, landing altijd 1900 Hz. Trilling altijd één keer 15 ms bij het gooien, niets bij het landen.",
+    "nodig": "Trilling bij elke landing, met wisselende sterkte. Ook de landing laten wisselen."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eén duidelijk moment: kaart springt in beeld, stempel valt een kwart seconde later. Niet het luidste: uitslag 0,12 tegen 0,6 voor een landende steen.",
+    "nodig": "Opbouw in stappen (worp, laagste, naam, slokken) met een korte stilte ervoor, en harder dan de stenen."
+   },
+   "D4": {
+    "s": 2,
+    "bewijs": "Getest: menu staat er meteen en is meteen weg, zonder beweging. Beurtwissel: alleen een andere naam. Wel goed: niets speelt opnieuw af, en met rustig aan is er niets meer in beweging.",
+    "nodig": "Menu en uitslag langs dezelfde weg open en dicht, en een zichtbare beurtwissel."
+   },
+   "D5": {
+    "s": 2,
+    "bewijs": "Eigen geluiden en uit te zetten. Variatie zit alleen in de ratel: landing altijd 1900 Hz, tik altijd 660 Hz. Het grote moment (0,12 tot 0,16) is zachter dan een landing (0,55).",
+    "nodig": "Landing en tik laten wisselen, en grote momenten harder dan de stenen."
+   },
+   "E1": {
+    "s": 2,
+    "bewijs": "Getest: ingevuld in 30er, daarna is Krokodiller leeg. In hetzelfde spel blijven ze staan.",
+    "nodig": "Eén groep voor alle spellen."
+   },
+   "E2": {
+    "s": 1,
+    "bewijs": "Getest: geen schermslot, en de tegel op het startscherm zegt gewoon \"Dobbelspel\". Het spel is wel bewaard en staat er weer als je het opent.",
+    "nodig": "Scherm aanhouden tijdens het spel en op de tegel tonen dat er een spel open staat."
+   },
+   "E3": {
+    "s": 2,
+    "bewijs": "Gemeten: uitslag 34 punten. Stand 26 in het spel, 20 op het eindscherm.",
+    "nodig": "Uitslag minstens 48 en stand op het eindscherm minstens 24."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "\"Doel 31 / 10\" zegt niet dat je boven de 30 of onder de 11 wilt komen. Je kunt tikken en gooien, maar kiezen kan pas na het lezen van de regels.",
+    "nodig": "In het spel zelf zeggen: \"31 of hoger, of 10 of lager\", en daarna een proef met een nieuwe speler."
+   },
+   "E5": {
+    "s": 2,
+    "bewijs": "Getest: kleur staat nooit alleen en meer contrast werkt. Stenen heten \"Steen 1\" zonder hun waarde of of ze gekozen zijn. Uitslag wordt niet voorgelezen: alertdialog zonder naam, focus blijft op de pagina.",
+    "nodig": "Steen noemen als \"vier, gekozen\" en de uitslag een naam en focus geven."
+   }
+  }
+ }
+}

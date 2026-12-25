@@ -33,6 +33,8 @@
   background:var(--cream); color:var(--fg); color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* Van het startscherm naar een spel en terug: de golven blijven liggen, de rest vloeit over. Aan staat het in de kop van elke pagina: hier komt de regel soms te laat. */
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.24s}
 /* Snel tikken mag nooit inzoomen (dubbeltik-zoom van Safari). Waar een spel zelf vegen of slepen afhandelt staat touch-action:none, dat wint. */
 :where(*){touch-action:manipulation}
 html,body{height:100%}
@@ -1055,8 +1057,21 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .sheet.paper{bottom:8px;width:calc(100% - 16px);max-width:504px;max-height:calc(90% - 8px);padding:26px 20px 24px}
 .glas .sheet.fresh{animation:rise var(--veer-tijd) var(--veer)}
 @keyframes rise{from{transform:translate(-50%,110%)}}
+/* het dimmen komt en gaat mee; een dialoog groeit op zijn plek. Weg gaat sneller dan komen (blad in kit.js) */
+.glas :is(.backdrop,.bakwrap){animation:gz-zicht .22s ease-out}
+.glas .bak{animation:dialoog .42s cubic-bezier(.2,1.25,.4,1)}
+.glas .door :is(.backdrop,.bakwrap){animation:none}
+@keyframes dialoog{from{transform:scale(.92) translateY(14px)}}
+.weg{pointer-events:none}
+.weg :is(.backdrop,.bakwrap){animation:uitbeeld .24s ease-in forwards!important}
+.weg .sheet{animation:zak .28s cubic-bezier(.4,0,.9,.5) forwards!important}
+.weg .bak{animation:krimp .22s ease-in forwards!important}
+@keyframes uitbeeld{to{opacity:0}}
+@keyframes zak{to{transform:translate(-50%,115%)}}
+@keyframes krimp{to{transform:scale(.95)}}
+.sheet{overscroll-behavior:none}
 .glas .sheet h3{letter-spacing:.02em;text-transform:none;font-size:30px;font-weight:600}
-.glas .sheet-x{border:0;border-radius:999px;background:rgb(255 255 255 / .08);color:var(--cream)}
+.glas .sheet-x{top:15px;right:15px;width:44px;height:44px;border:0;border-radius:999px;background:rgb(255 255 255 / .08);color:var(--cream)}
 .glas .sheet :is(.tog,.boer,.ghost){border-radius:16px}
 .glas .sheet .tog{border:0;background:rgb(255 255 255 / .06)}
 .glas .sheet .tog.pas{background:rgb(233 144 134 / .12);box-shadow:inset 0 0 0 1px var(--danger)}
@@ -1098,6 +1113,11 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .turnhead .av{width:44px;height:44px;font-size:26px}
 .glas .turnhead b{display:block;font-size:calc(clamp(24px,8vw,32px) * var(--k,1));letter-spacing:.01em;text-transform:none}
 .glas .turnhead small{margin-top:3px;font-size:14px}
+/* de volgende speler: de munt keert om, de naam schuift binnen (data-id: B.zet zet hem dan vers neer) */
+.glas .turnhead .av{animation:munt .5s cubic-bezier(.2,1.3,.4,1)}
+.glas .turnhead .av+div{animation:gz-zicht .25s ease-out,binnen .45s cubic-bezier(.2,1.15,.4,1)}
+@keyframes munt{from{transform:rotateY(180deg) scale(.7)}}
+@keyframes binnen{from{transform:translateX(16px)}}
 
 /* stenen en worp */
 .glas .read b{font-family:var(--display);font-size:60px;line-height:.9}
@@ -1215,12 +1235,14 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 
 /* dialoog: wie drinkt, armoede (matglas zoals een blad, het stempel blijft) */
 .glas .bakwrap{background:rgb(3 9 20 / .5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.glas .bak{padding:28px 22px 22px}
+.glas .bak{padding:30px 22px 22px}
+.glas .bak>b{padding-right:0}
 .glas .bak .lab{font-size:14px;letter-spacing:0;text-transform:none;color:var(--mut)}
 .glas .bak>b{text-wrap:balance;font-weight:600;letter-spacing:.01em;text-transform:none;line-height:1.08}
 .glas .bak p{margin-bottom:4px;font-size:16px}
 .glas .armres b{font-weight:600}
-.glas .bak .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-7px;font-size:10px;letter-spacing:.06em}
+.glas .bak .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-7px;font-size:13px;letter-spacing:.03em;
+  top:-34px;right:18px;width:100px;height:100px;background:#1c2e50} /* half over de rand gestempeld, zo houdt de kop de hele breedte */
 .glas .bak.arm .stamp{color:var(--gold);border-color:var(--gold);outline-color:rgb(214 172 92 / .45)}
 .glas .bak .big{background:#d6ae62;box-shadow:inset 0 1px 0 rgb(255 255 255 / .35)}
 .glas .bak .ghost{background:rgb(255 255 255 / .08);box-shadow:none}
@@ -1259,5 +1281,5 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 /* zonder WebGL of met het glas uit: matglas */
 :is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
 
-@media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .p.pover .klop:not([disabled])::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .bak,.glas .turnhead :is(.av,.av+div),.glas .p.pover .klop:not([disabled])::after{animation:none}}
 @media (prefers-contrast:more){.glas :is(.names,.groep,.over .rank,.alpha,.verlies,.award){background:rgb(23 40 68);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5)}.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.big){--rand:rgb(255 255 255 / .85)}.glas .p{background:rgb(23 40 68 / .94)}}

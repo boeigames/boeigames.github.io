@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <meta name="claude:search" content="BOXer, Shut the Box als drankspel met een 3D houten doosje met negen klepjes. Je veegt twee dobbelstenen zelf de doos in, met echte natuurkunde, en klapt klepjes om die samen de worp zijn. Kan het niet, dan tellen je open klepjes als punten; de hoogste van de ronde drinkt. De app houdt de beurt, de punten en de slokken bij. Donkerblauw water met golven.">
@@ -65,8 +66,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.3.2';
+const VERSION = '0.4.0';
 const CHANGELOG = [
+  { v: '0.4.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
@@ -293,7 +295,7 @@ function viewGame() {
   const p = cur(), r = nog(), pts = alive().filter(q => q.id in state.pt).map(q => state.pt[q.id]), hoog = Math.max(...pts), gelijk = pts.length < 2 || Math.min(...pts) === hoog;
   const knop = magGooien() ? 'Gooi' : ui.rolt ? 'Gooi' : dicht() ? 'Doos dicht' : vast() ? 'Kan niet' : 'Nog ' + r;
   return `<main class="spel schuif">${B.top(WM, undo.length && !ui.rolt)}
-  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 12) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${opdracht()}</small></div></div>
+  <div class="turnhead" data-id="${p.id}" style="--c:${p.color};--k:${B.fs(p.name, 100, 12) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${opdracht()}</small></div></div>
   ${slot()}
   ${aflezen()}
   <ul class="list">${state.players.map((q, i) => {
@@ -392,7 +394,7 @@ function viewSheet() {
 }
 function viewOver() {
   const o = state.over; if (!o) return '';
-  const dlg = (goud, stempel, lab, kop, rest, knop) => `<div class="bakwrap"><section class="bak paper ${goud ? 'arm' : ''}" role="alertdialog"><span class="stamp">${stempel}</span><span class="lab">${lab}</span><b style="font-size:${B.fs(kop, 34, 10)}px">${esc(kop)}</b>${rest}<button class="big" data-act="over-ok">${knop}</button></section></div>`;
+  const dlg = (goud, stempel, lab, kop, rest, knop) => `<div class="bakwrap"><section class="bak paper ${goud ? 'arm' : ''}" role="alertdialog"><span class="stamp">${stempel}</span><span class="lab">${lab}</span><b style="font-size:${B.kop(kop)}px">${esc(kop)}</b>${rest}<button class="big" data-act="over-ok">${knop}</button></section></div>`;
   const namen = ids => andList(ids.map(id => byId(id).name));
   if (o.t === 'ronde') {
     const n = o.wie.length, wie = namen(o.wie);
@@ -477,7 +479,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
 
 B.sea.pauseWhen(() => !!ui.sheet || !!state.over || !!(doos && doos.bezig));
-load(); B.sea.start();
+load(); if (state.screen === 'setup') state.names = B.groep(state.names); B.sea.start();
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
 state.seen = VERSION;

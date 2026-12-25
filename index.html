@@ -12,10 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="pwa.js" defer></script>
 <link rel="stylesheet" href="boei.css">
 <meta name="claude:search" content="Startscherm van BOEI Games, een verzameling drankspel-apps voor een vriendenclub. Je kiest een spel: TOEPer, een scorebord voor het kaartspel toepen, de dobbelspellen Mexxer, 30er en BOXer (Shut the Box), Krokodiller, en Kiezer, waarbij de boei een vinger kiest. Kinger is nog in de maak. Donkerblauwe achtergrond met golfpatroon, een reddingsboei en crèmekleurige kaarten in paspoortstijl.">
+<script>try { if (sessionStorage.getItem('intro')) document.documentElement.classList.add('terug'); sessionStorage.setItem('intro', 1); } catch (e) {}</script>
 <style>
 /* Startscherm in glas. Het karakter zit in de inhoud (golven, logo, iconen, goud en rood),
    de tegels zijn stil, helder glas (data-glas="kaart"). Regels: ontwerp/GLASREGELS.md. */
@@ -98,6 +100,11 @@ main{flex:2 0 auto}
 .spellen li{animation:zicht .3s ease-out backwards,op .9s var(--speels) backwards;animation-delay:calc(var(--i) * 55ms + 200ms)}
 .voet{animation:zicht .6s ease-out .6s backwards}
 
+/* al binnen geweest: geen intro meer, je kwam om iets te kiezen */
+.terug :is(.head,.spellen li,.voet){animation:none}
+/* een spel dat nog openstaat */
+.uitleg.verder{color:var(--gold)}
+
 /* ---------- voet ---------- */
 .voet{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;font-family:var(--ui);font-size:12.5px;color:rgb(244 239 226 / .5);text-align:center}
 .voet a{color:rgb(244 239 226 / .78);text-decoration:none}
@@ -124,7 +131,7 @@ main{flex:2 0 auto}
         <g class="beweeg achter"><g transform="rotate(-13 26 32)"><rect x="12" y="11" width="28" height="40" rx="4.5" fill="#8c2227"/><rect x="15.5" y="14.5" width="21" height="33" rx="2.5" fill="none" stroke="#e3be6e" stroke-width="1.2"/><circle cx="26" cy="31" r="5" fill="none" stroke="#e3be6e" stroke-width="1.4"/><circle cx="26" cy="31" r="1.6" fill="#e3be6e"/></g></g>
         <g class="beweeg voor"><g transform="rotate(9 38 32)"><rect x="25.5" y="13.5" width="28" height="40" rx="4.5" fill="#0a1424" opacity=".35"/><rect x="24" y="12" width="28" height="40" rx="4.5" fill="#f4efe2"/><path transform="translate(38 33)" d="M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z" fill="#c4202b"/><path transform="translate(29 18.6) scale(.34)" d="M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z" fill="#c4202b"/><path transform="translate(47 46.4) rotate(180) scale(.34)" d="M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z" fill="#c4202b"/></g></g>
       </svg>
-      <span class="tx"><b class="naam">TOEP<i>er</i></b><span class="uitleg">Kaartspel</span></span>
+      <span class="tx"><b class="naam">TOEP<i>er</i></b><span class="uitleg">Scorebord voor toepen</span></span>
       <span class="pijl vul" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
     </a></li>
 
@@ -133,7 +140,7 @@ main{flex:2 0 auto}
         <g class="beweeg steen1"><g transform="rotate(-14 22 27)"><rect x="9" y="16.5" width="26" height="26" rx="6.5" fill="#cbbf9f"/><rect x="9" y="14" width="26" height="26" rx="6.5" fill="#f4efe2"/><circle cx="16.5" cy="21.5" r="2.7" fill="#172844"/><circle cx="27.5" cy="32.5" r="2.7" fill="#172844"/></g></g>
         <g class="beweeg steen2"><g transform="rotate(13 43 39)"><rect x="31" y="29" width="24" height="24" rx="6" fill="#6e0d18"/><rect x="31" y="26.5" width="24" height="24" rx="6" fill="#c4202b"/><circle cx="43" cy="38.5" r="3.3" fill="#f4efe2"/></g></g>
       </svg>
-      <span class="tx"><b class="naam">MEXX<i>er</i></b><span class="uitleg">Dobbelspel</span></span>
+      <span class="tx"><b class="naam">MEXX<i>er</i></b><span class="uitleg">Laagste worp drinkt</span></span>
       <span class="chip beta">Bèta</span>
     </a></li>
 
@@ -142,7 +149,7 @@ main{flex:2 0 auto}
         <g class="beweeg steen1"><g transform="rotate(-11 22 25)"><rect x="9" y="14.5" width="26" height="26" rx="6.5" fill="#cbbf9f"/><rect x="9" y="12" width="26" height="26" rx="6.5" fill="#f4efe2"/><g fill="#172844"><circle cx="16" cy="18.5" r="2.3"/><circle cx="28" cy="18.5" r="2.3"/><circle cx="16" cy="25" r="2.3"/><circle cx="28" cy="25" r="2.3"/><circle cx="16" cy="31.5" r="2.3"/><circle cx="28" cy="31.5" r="2.3"/></g></g></g>
         <g class="beweeg munt"><circle cx="43" cy="43" r="14" fill="#8a6a2e"/><circle cx="43" cy="40.5" r="14" fill="#d3ab5e"/><circle cx="43" cy="40.5" r="10.6" fill="none" stroke="#f1d79c" stroke-width="1"/><text x="43" y="45.6" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="15" fill="#172844">30</text></g>
       </svg>
-      <span class="tx"><b class="naam">30<i>er</i></b><span class="uitleg">Dobbelspel</span></span>
+      <span class="tx"><b class="naam">30<i>er</i></b><span class="uitleg">Kom boven de 30</span></span>
       <span class="chip beta">Bèta</span>
     </a></li>
 
@@ -153,7 +160,7 @@ main{flex:2 0 auto}
           <g class="beweeg kaak"><g transform="translate(0 -3.2)"><path d="M6.5 15.6c0-4.5 5.8-7.6 13.5-7.6s13.5 3.1 13.5 7.6c0 1.1-.6 1.8-1.6 1.8H8.1c-1 0-1.6-.7-1.6-1.8z" fill="#2f9e4c"/><path d="M8.6 17.4h22.8l-1.1 1.2H9.7z" fill="#8a1019"/><g fill="#fbf5e8"><path d="M10.4 17.4h2.2l-1.1 2.3z"/><path d="M14.4 17.4h2.2l-1.1 2.5z"/><path d="M18.4 17.4h2.2l-1.1 2.6z"/><path d="M22.4 17.4h2.2l-1.1 2.5z"/><path d="M26.4 17.4h2.2l-1.1 2.3z"/></g><g fill="#172844" opacity=".75"><ellipse cx="17.6" cy="11.4" rx=".9" ry=".6"/><ellipse cx="22.4" cy="11.4" rx=".9" ry=".6"/></g><circle cx="13.4" cy="8.2" r="3.9" fill="#2f9e4c"/><circle cx="26.6" cy="8.2" r="3.9" fill="#2f9e4c"/><circle cx="13.4" cy="8.6" r="2.9" fill="#fbf5e8"/><circle cx="26.6" cy="8.6" r="2.9" fill="#fbf5e8"/><circle cx="14" cy="9.3" r="1.5" fill="#4f8a1e"/><circle cx="26" cy="9.3" r="1.5" fill="#4f8a1e"/><circle cx="14" cy="9.4" r=".75" fill="#0a0d0b"/><circle cx="26" cy="9.4" r=".75" fill="#0a0d0b"/><path d="M10.2 7.4c1.2-2.5 5.2-2.9 6.4.4z" fill="#1c8a36"/><path d="M29.8 7.4c-1.2-2.5-5.2-2.9-6.4.4z" fill="#1c8a36"/></g></g>
         </g>
       </svg>
-      <span class="tx"><b class="naam">KROKODILL<i>er</i></b><span class="uitleg">Krokodil</span></span>
+      <span class="tx"><b class="naam">KROKODILL<i>er</i></b><span class="uitleg">Pas op de zere tand</span></span>
       <span class="chip beta">Bèta</span>
     </a></li>
 
@@ -194,10 +201,19 @@ main{flex:2 0 auto}
 </main>
 
 <footer class="voet">
-  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.17.1" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.17.1</p>
+  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.18.0" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.18.0</p>
   </footer>
 </div>
 
+<script>
+// Staat er in een spel nog een potje open, dan zegt de tegel dat.
+for (const [map, sleutel] of [['toeper', 'toepen-turfbord-v1'], ['mexxer', 'boei-mexxen-v1'], ['30er', 'boei-31er-v1'], ['krokodiller', 'boei-bijter-v1'], ['boxer', 'boei-boxer-v1']]) {
+  try {
+    const { state: s } = JSON.parse(localStorage.getItem(sleutel)) || {}; if (!s || s.screen !== 'game') continue;
+    const u = document.querySelector(`a[href^="${map}/"] .uitleg`); u.textContent = 'Verder in ronde ' + s.round; u.classList.add('verder');
+  } catch (e) {}
+}
+</script>
 <script src="kit.js"></script>
 <script>BOEI.sea.start(); // meteen golven, niet wachten op het glas</script>
 <script type="module">

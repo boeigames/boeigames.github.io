@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BOEI">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <meta name="claude:search" content="30er (30en), een dobbelspel met zes stenen. Je gooit met 3D-stenen in de app of voert je eigen worp in, legt elke worp stenen opzij en probeert boven de 31 te komen of onder de 10 te duiken. De app rekent de slokken uit, telt het sparen van enen tot zessen bij en helpt de slokken uit te delen. Donkerblauw met bewegende golven, een reddingsboei en paspoortkaarten.">
@@ -27,8 +28,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.10.3';
+const VERSION = '0.11.0';
 const CHANGELOG = [
+  { v: '0.11.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.10.3', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.10.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.10.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -246,7 +248,7 @@ function viewGame() {
       <div><dt class="lab">Worp</dt><dd class="mono">${spare ? t.sp.n : t.n}</dd></div>
     </dl>
   </section>
-  <div class="turnhead" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${spare ? 'spaart ' + t.sp.v + '-en' : 'aan de beurt'}</small></div>${modeTog()}</div>
+  <div class="turnhead" data-id="${p.id}" style="--c:${p.color};--k:${B.fs(p.name, 100, 9) / 100}"><span class="av">${esc(B.ini(p.name))}</span><div><b>${esc(p.name)}</b><small>${spare ? 'spaart ' + t.sp.v + '-en' : 'aan de beurt'}</small></div>${modeTog()}</div>
   ${state.mode === 'eigen' ? viewEigen() : spare ? viewSpare() : viewThrow()}
   <ul class="list">${state.players.map(q => B.prow(q, { now: q.id === p.id, tags: (q.id === p.id ? '<em class="tag">beurt</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : ''), sub: `${q.ge} uitgedeeld${q.best ? ' · beste <b>' + q.best + '</b>' : ''}`, num: q.dr, unit: slok(q.dr) })).join('')}</ul>
   </main>
@@ -352,9 +354,9 @@ function viewSheet() {
 
 function viewOver() {
   const o = ui.over; if (!o) return '';
-  if (o.t === 'bak') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Bak<br>trekken</span><span class="lab">Precies 30</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} trekt een bak</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
-  if (o.t === 'duik') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.perfect ? 'Per<br>fect' : 'Gedoken'}</span><span class="lab">${o.perfect ? '6× een 1' : 'Duik gehaald'}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)}: ${o.s}</b><p>Geen slokken.</p><button class="big" data-act="over-ok">Volgende</button></section></div>`;
-  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.s}</span><span class="lab">${o.dive ? 'Duik mislukt' : 'Geen 31'}</span><b style="font-size:${B.fs(o.name, 34, 8.5)}px">${esc(o.name)} drinkt ${o.pen}</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+  if (o.t === 'bak') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">Bak<br>trekken</span><span class="lab">Precies 30</span><b style="font-size:${B.kop(o.name)}px">${esc(o.name)} trekt een bak</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+  if (o.t === 'duik') return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.perfect ? 'Per<br>fect' : 'Gedoken'}</span><span class="lab">${o.perfect ? '6× een 1' : 'Duik gehaald'}</span><b style="font-size:${B.kop(o.name)}px">${esc(o.name)}: ${o.s}</b><p>Geen slokken.</p><button class="big" data-act="over-ok">Volgende</button></section></div>`;
+  return `<div class="bakwrap"><section class="bak paper" role="alertdialog"><span class="stamp">${o.s}</span><span class="lab">${o.dive ? 'Duik mislukt' : 'Geen 31'}</span><b style="font-size:${B.kop(o.name)}px">${esc(o.name)} drinkt ${o.pen}</b><button class="big" data-act="over-ok">Volgende</button></section></div>`;
 }
 
 function render() {
@@ -461,7 +463,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null && e.target.id && e.target.id.startsWith('name-')) { state.names[+i] = e.target.value; save(); } });
 
 B.sea.pauseWhen(() => B.rolling || !!ui.sheet || !!ui.over);
-load(); B.sea.start();
+load(); if (state.screen === 'setup') state.names = B.groep(state.names); B.sea.start();
 const mm = v => String(v || '').split('.').slice(0, 2).join('.');
 if (state.seen && mm(state.seen) !== mm(VERSION)) ui.sheet = { t: 'changelog' };
 state.seen = VERSION;

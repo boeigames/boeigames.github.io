@@ -1,0 +1,734 @@
+{
+ "A": {
+  "start": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Geen gouden knop, zeven tegels. TOEPer is breder, maar vijf rode Bèta-chips trekken net zo hard (A/B-start-1-begin.png).",
+    "nodig": "Eén duidelijke eerste keus, bijvoorbeeld het open of laatst gespeelde spel bovenaan en groter; Bèta-chips in neutraal glas."
+   },
+   "A2": {
+    "s": 4,
+    "bewijs": "Elke tegel zegt één ding, niets staat er twee keer (A-start-1-begin.png).",
+    "nodig": ""
+   },
+   "A5": {
+    "s": null,
+    "bewijs": "Niet van toepassing: er is niemand aan de beurt op het startscherm.",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Golven, boei in het logo, glas en letters zijn dezelfde als in alle spellen (schermbeelden start naast de zes spellen).",
+    "nodig": ""
+   },
+   "B2": {
+    "s": null,
+    "bewijs": "Niet van toepassing: het startscherm is een menu, geen spel.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Eigen regels als \"Pas op de zere tand\" en \"Laagste worp drinkt\".",
+    "nodig": "\"Shut the Box\" en \"Kaartspel\" (KINGer) zijn nog kaal; geef ze ook een eigen regel."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Icoon beweegt per spel anders bij indrukken (stenen draaien, kaak omhoog, klepje klapt: index.html .tegel:active) en KINGer schudt nee als je erop tikt (@keyframes nee).",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "KROKODILLer loopt tot 9 px van de tegelrand, terwijl links 16 px staat (A/B-start-1-begin.png).",
+    "nodig": "Lettergrootte of spatiëring van de lange naam zo dat rechts ook 16 px blijft."
+   },
+   "D3": {
+    "s": null,
+    "bewijs": "Niet van toepassing: geen uitslag op het startscherm.",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Je ziet per tegel wat je gaat doen en welk spel nog openstaat.",
+    "nodig": "Toets met iemand die de spellen niet kent."
+   }
+  },
+  "toeper": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Goud is \"Laatste slag is binnen\", maar per speler staat er een volrode TOEP-knop met gloed, één per speler, tot acht (toeper-3-spel.png). Op het eindscherm is delen goud en staat Revanche tussen de rijen.",
+    "nodig": "TOEP rustiger (rood als rand of alleen op de eigen rij na een tik) en Revanche als gouden knop op het eindscherm."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: de deler (veld \"Deelt\" en label \"deelt\"), de strafpunten (turfjes en getal), de kleine speler (kaart en label in de rij, code viewGame).",
+    "nodig": "Deler alleen als label, kleine speler alleen in de kaart, en turfjes of het getal als enige grote weergave."
+   },
+   "A5": {
+    "s": 2,
+    "bewijs": "Namen 17 px (gemeten). Nergens staat wie nu wat moet doen; je zoekt de deler rechtsboven.",
+    "nodig": "Naam van de deler of uitkomer minstens 28 px met de handeling erbij, zoals de beurtkop in de andere spellen."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven, boei en glas, maar eigen onderdelen: boei 150 px waar Mexxer en 30er 128 px hebben, eigen limietblok met chips en stepper, geen beurtkop.",
+    "nodig": "Boei op dezelfde maat, limiet met het gewone keuze-onderdeel uit de kit."
+   },
+   "B2": {
+    "s": 2,
+    "bewijs": "De kaarten staan alleen als plaatje op de voorkant. In het spel is de platte boei wel een knop, maar de rode knoppen doen het werk.",
+    "nodig": "Een voorwerp dat je bedient: turven door over het bord te vegen, of kloppen op tafel om te toepen."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Rijmpjes, \"groot glas, kleine speler\", \"Vuile was\" zijn echt eigen. Uitzondering: de titel Bakkentrekker schrijft \"1 bak\" waar de huisregel \"een bak\" is (index.html awards).",
+    "nodig": "\"een bak\" ook in de titels."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Rijm voor de verliezer, boeien als confetti, spot voor de kleine speler (toeper-10-eind.png).",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Rijmregels breken midden in de naam bij \"Bas en Bartholomeus Jan\": het vers wordt vijf regels (toeper-10-eind.png). Verder klopt het raster, bovenbalk eindigt op 374.",
+    "nodig": "Bij lange namen kleinere letter of een rijm kiezen waarin de naam op een eigen regel staat."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Dialoog met stempel en geluid, daarna het eindscherm met kroon, confetti en rijm. De punten na elke ronde verschijnen in één keer zonder moment.",
+    "nodig": "Per ronde de punten optellen in beeld, en bij het einde eerst de spanning en dan pas de naam."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "Zonder toepen te kennen weet je niet wat \"TOEP\", \"Vuile was\", \"Kleine speler\" of \"Laatste slag\" doen.",
+    "nodig": "Eén regel onder de boei die zegt wat er nu gebeurt (\"Speel je kaarten. Klopt iemand? Tik TOEP.\"), dan toetsen."
+   }
+  },
+  "mexxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop onderaan, maar de gouden schakelaar \"App\" naast de naam trekt ook (mexxer-3-spel.png).",
+    "nodig": "App/Eigen naar Instellingen, of het spelscherm laten zien wat gekozen is zonder goud."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: de opzetter (veld, \"Zet op\" onder de naam, label in de rij), wie er aan de beurt is (kop en \"Aan de beurt\" in de rij), het aantal worpen (veld en \"3 worpen\" of \"Max 1\").",
+    "nodig": "Veld Opzetter en Worpen weg; de kop en de regel onder de stenen zeggen het al."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, maar 23,4 px bij \"Bartholomeus Jan\" (gemeten). Onder de naam staat \"Zet op\" en niet wat je moet doen.",
+    "nodig": "Naam altijd minstens 28 px (de schakelaar ernaast weg geeft ruimte) en onder de naam de handeling: \"gooi, nog 2 worpen\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen, maar het MEX-thema is een heel ander gezicht en cijfers in de velden staan in het systeemlettertype naast namen in Cormorant.",
+    "nodig": "Cijfers in één letter over alle spellen; thema als kleur en niet als andere letter."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Een tik op de stenen gooit echt (getest) en ze tuimelen in 3D, maar het blijven gladde CSS-kubussen en bijna iedereen drukt op de knop.",
+    "nodig": "Vegen of schudden als hoofdbediening, stenen met gewicht, botsing en schaduw zoals in BOXer."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "\"De stenen hebben gesproken.\", \"Opdrinken.\" Nuchter en eigen. \"015\" en \"050\" op het beginscherm zeggen een nieuwe speler niets.",
+    "nodig": "Regels als \"Delft\" en \"Groningen\" schrijven; die namen staan al in de code (SETS)."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Wisselende opmerking bij elke uitslag, boei als één op de steen, vonken bij Mex, titels als Pechvogel en Weggever.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: de bovenbalk eindigt op 383 in plaats van 374 (gemeten) en de naam breekt midden in het woord: \"Bartholomeu / s Jan\" (lang-mexxer.png).",
+    "nodig": "Bovenbalk binnen 16 px houden; naam breken op de spatie of kleiner zetten."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "De stenen vallen na elkaar stil en het getal springt op, maar wie er drinkt staat meteen in één dialoog. Stempel, geluid en trilling horen erbij.",
+    "nodig": "Eerst de laagste worp tonen, een tel wachten, dan de naam en pas daarna het aantal."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Er is steeds één knop die zegt wat kan (Gooi, Gratis worp, Opnieuw, Klaar). Of 51 goed is, moet je raden.",
+    "nodig": "Toetsen met een nieuwe speler; bij de worp zeggen of je nu de laagste bent."
+   }
+  },
+  "30er": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop, maar de gouden schakelaar \"App\" naast de naam trekt ook (30er-3-spel.png).",
+    "nodig": "Schakelaar naar Instellingen of zonder goud."
+   },
+   "A2": {
+    "s": 2,
+    "bewijs": "Twee feiten dubbel: de score in de boei is hetzelfde getal als in het bakje opzij (6 en 6, 2 en 2), en de beurt staat in de kop en als label.",
+    "nodig": "Score in de boei laten meetellen met wat je kiest en het getal in het bakje weg; label \"beurt\" weg."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, 23,4 px bij een lange naam (gemeten). \"Aan de beurt\" zegt niet wat je moet doen.",
+    "nodig": "Naam altijd minstens 28 px en onder de naam \"gooi zes stenen\" of \"leg een waarde opzij\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde kit; uitzonderingen zijn de platte steentjes in het bakje naast 3D-stenen en systeemcijfers naast Cormorant.",
+    "nodig": "Eén soort steen en één cijferletter."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Je tikt de stenen zelf aan om ze opzij te leggen (getest), maar een tik op de zes klaarliggende stenen gooit niet en opzij leggen is een streepje in plaats van een beweging.",
+    "nodig": "Tik of veeg gooit, en gekozen stenen schuiven echt naar het bakje."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Onaffe tekst in beeld: \"regel nog open\" in de uitleg en het kopje \"Nog open regels\" in Instellingen. \"Geen 31\" als uitslag in een spel dat 30er heet.",
+    "nodig": "De open regels beslissen en die teksten vervangen."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boei als één op de steen, vonken bij sparen, titels als Duiker en Uitdeler op het eindscherm.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "De naam breekt midden in het woord (\"Bartholomeu / s Jan\") en van de stand is maar een halve rij te zien: lijst begint op 668, knop op 720 (lang-30er.png).",
+    "nodig": "Naam op de spatie breken en ruimte maken voor minstens twee rijen, bijvoorbeeld door de velden te schrappen."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Zes stenen vallen verspreid stil, dat bouwt op. De uitslag zelf komt in één dialoog, met een stempel waarin alleen een klein getal staat (\"27\").",
+    "nodig": "Optellen in beeld tot 27, dan pas het oordeel; het stempel iets laten zeggen."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "\"Doel 31 / 10\" snap je niet zonder de regels, en ook niet waarom je hoog of juist laag wilt.",
+    "nodig": "In het spel zeggen waar je op speelt: \"nog 15 tot 31\" of \"duiken: blijf onder 10\"."
+   }
+  },
+  "krokodiller": {
+   "A1": {
+    "s": 3,
+    "bewijs": "De krokodil is de actie en er is geen gouden knop nodig, maar de enige gekleurde knop op het scherm is het rode \"Melden\" (krokodiller-3-spel.png).",
+    "nodig": "Melden tijdens het spel in neutraal glas of alleen in Instellingen."
+   },
+   "A2": {
+    "s": 2,
+    "bewijs": "Twee feiten dubbel: \"Tanden 13\" en \"Kans 1 op 13\", en bij straf bak is \"1 gebeten\" hetzelfde als \"1 bak\".",
+    "nodig": "Alleen de kans tonen; in de rij alleen het grote getal."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, 23,4 px bij een lange naam terwijl er rechts ruimte is (gemeten 72 tot 240). \"Druk een tand\" is duidelijk.",
+    "nodig": "Lange naam niet verkleinen: er is 134 px over. Minstens 28 px."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "De boei om de krokodil is fel oranjerood en glanzend, het huisrood is bordeaux. Ronde knoppen bovenin zijn 40 px, elders 44.",
+    "nodig": "Boei in huisrood, knoppen 44 px."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Je drukt de tanden zelf op de 3D-krokodil: drie echte aanrakingen gaven pressed [5,4,3]. Glanzend plastic, tanden zakken in het tandvlees, hij hangt in het water.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "\"Tandarts is niks voor jou\" is eigen, maar fout: \"1 slokken\" in de titels (getest) en \"1 bak\" waar de huisregel \"een bak\" is.",
+    "nodig": "Enkelvoud goed en overal \"een bak\"."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Ogen en oogleden bewegen, staart en kringen in het water, je kunt hem draaien, wisselende opmerking na de hap.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: de bovenbalk eindigt op 383 in plaats van 374 (gemeten) en \"Doorschuiven\" staat tegen de rand van de keuzebalk (krokodiller-2-begin-onder.png).",
+    "nodig": "Bovenbalk binnen 16 px; keuze in ongelijke breedtes of een korter woord."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Spanning per tand met een kans die oploopt, dan klapt de bek dicht met flits, klap en trilling, en pas ruim een tel later komt de dialoog (krokodiller hap en uitslag, code tap/chomp/flash).",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Druk een tand\" en een open bek met tanden: aannemelijk dat iedereen dit snapt.",
+    "nodig": "Toetsen met een nieuwe speler."
+   }
+  },
+  "boxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "\"Gooi\" in goud en \"Veeg de stenen in de doos\" vragen tegelijk om dezelfde handeling. Na de worp blijft een grote dode knop \"Nog 6\" staan (boxer-4-worp.png).",
+    "nodig": "Gooiknop pas tonen als vegen niet lukt, en geen knop als er niets te drukken valt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: \"nog 6\" staat drie keer (onder de naam, bij Nog, op de knop), de beurt in de kop en als label, en \"ronde 1\" in elke rij.",
+    "nodig": "Nog-getal op één plek, ronde één keer, label \"beurt\" weg."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Naam 31,2 px, ook bij \"Bartholomeus Jan\" (gemeten), met de handeling eronder: \"Klap samen 6 om\".",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde kit en golven in het vilt, maar de grote cijfers staan hier in Cormorant 52 en in Krokodiller en Mexxer in het systeemlettertype.",
+    "nodig": "Eén cijferstijl voor de aflezing in alle spellen."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Een veeg over het vilt gooit de stenen (getest: worp [2,5] en [6,6]) en je tikt de klepjes zelf om. Hout, vilt, messing scharnier en naamplaatje kloppen.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Eigen tot in de hoeken: \"Doos pakken…\", \"De doos laadt niet. Je speelt met knoppen.\", \"De 7 is te veel: nog 5.\", \"Niemand. Geen ronde afgemaakt\", titel \"Open deur\".",
+    "nodig": ""
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Te hard vegen gooit een steen uit de doos, feest bij doos dicht, boei op de achterkant van de klepjes, messing plaatje BOEI.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Bij drie spelers past er anderhalve rij van de stand boven de knop; de rest is weggesneden (boxer-5-om.png). Lange namen passen wel.",
+    "nodig": "Rijen lager of de doos iets kleiner, zodat minstens twee hele rijen zichtbaar zijn."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eerst 0,9 seconde kijken naar wat er ligt, dan alles tegelijk in één dialoog met de open klepjes.",
+    "nodig": "Klepjes die open staan een voor een optellen, dan het aantal slokken."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Veeg de stenen in de doos\", dan \"Klap samen 6 om\", en een foute tik legt uit waarom niet.",
+    "nodig": "Toetsen met een nieuwe speler."
+   }
+  },
+  "kiezer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Het spelscherm is leeg op één vraag na, maar het beginscherm heeft vier keer goud: gekozen soort, straf, spanning en Spelen.",
+    "nodig": "Straf en spanning in één rij samenvatten en pas openen als je ze wilt wijzigen."
+   },
+   "A2": {
+    "s": 4,
+    "bewijs": "Op het speelscherm staat elk feit één keer; soort en straf alleen in de knop rechtsonder (kiezer-3-spel.png).",
+    "nodig": ""
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "\"Vinger erop\" en de uitslag (\"Paars trekt een bak\") staan op 34 px (gemeten) en het hele water krijgt de kleur van de gekozene. Kleur in plaats van naam past hier.",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven en boei, maar eigen keuzekaarten en losse pillen die nergens anders voorkomen.",
+    "nodig": "De keuzekaart als gewoon onderdeel in de kit, of de bestaande keuzebalk gebruiken."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "De boei komt onder je vinger en is de bediening, maar hij is plat getekend: geen licht, geen dobberen op de golven.",
+    "nodig": "Boei met volume die op de golven beweegt en onder je vinger indrukt."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "In de uitleg staat letterlijk \"Dit scherm voelt hooguit ${telw(VINGERS)} vingers.\" (kiezer-8-uitleg.png).",
+    "nodig": "Binnenste tekst met backticks schrijven, zodat er \"vijf\" staat."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Bij Verrassing kiest de boei soms iedereen of niemand (\"De boei heeft geen zin\"), het water loopt vol met jouw kleur, en Dubbel of niks.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Uitleg bij \"Boeien laten liggen\" staat tegen de onderrand van het blok (kiezer-2-begin-onder.png).",
+    "nodig": "Rij laten meegroeien met 12 px onder de tekst."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Licht springt steeds sneller, alles valt stil, de rest zinkt, dan loopt het water vol en komt de tekst (kiezer-5, -6, -7).",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Vinger erop. Blijf liggen tot de boei kiest.\" Aannemelijk dat dit zonder uitleg lukt.",
+    "nodig": "Toetsen met een nieuwe groep."
+   }
+  }
+ },
+ "B": {
+  "start": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Geen gouden knop, zeven tegels. TOEPer is breder, maar vijf rode Bèta-chips trekken net zo hard (A/B-start-1-begin.png).",
+    "nodig": "Eén duidelijke eerste keus, bijvoorbeeld het open of laatst gespeelde spel bovenaan en groter; Bèta-chips in neutraal glas."
+   },
+   "A2": {
+    "s": 3,
+    "bewijs": "Onder KROKODILLer, naast een krokodil, staat nog eens \"Krokodil\" (B-start-1-begin.png).",
+    "nodig": "Zeg onder KROKODILLer wat je doet in plaats van wat het is."
+   },
+   "A5": {
+    "s": null,
+    "bewijs": "Niet van toepassing: er is niemand aan de beurt op het startscherm.",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 4,
+    "bewijs": "Golven, boei in het logo, glas en letters zijn dezelfde als in alle spellen (schermbeelden start naast de zes spellen).",
+    "nodig": ""
+   },
+   "B2": {
+    "s": null,
+    "bewijs": "Niet van toepassing: het startscherm is een menu, geen spel.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Kale soortnamen: \"Dobbelspel\" twee keer, \"Kaartspel\", \"Krokodil\". TOEPer heet \"Kaartspel\" maar is een scorebord.",
+    "nodig": "Per spel een korte eigen regel over wat je doet."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Icoon beweegt per spel anders bij indrukken (stenen draaien, kaak omhoog, klepje klapt: index.html .tegel:active) en KINGer schudt nee als je erop tikt (@keyframes nee).",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "KROKODILLer loopt tot 9 px van de tegelrand, terwijl links 16 px staat (A/B-start-1-begin.png).",
+    "nodig": "Lettergrootte of spatiëring van de lange naam zo dat rechts ook 16 px blijft."
+   },
+   "D3": {
+    "s": null,
+    "bewijs": "Niet van toepassing: geen uitslag op het startscherm.",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "Mexxer en 30er heten allebei \"Dobbelspel\"; je moet ze openen om het verschil te weten.",
+    "nodig": "Ondertitels die het doel noemen, daarna toetsen met een nieuwe speler."
+   }
+  },
+  "toeper": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Goud is \"Laatste slag is binnen\", maar per speler staat er een volrode TOEP-knop met gloed, één per speler, tot acht (toeper-3-spel.png). Op het eindscherm is delen goud en staat Revanche tussen de rijen.",
+    "nodig": "TOEP rustiger (rood als rand of alleen op de eigen rij na een tik) en Revanche als gouden knop op het eindscherm."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: de deler (veld \"Deelt\" en label \"deelt\"), de strafpunten (turfjes en getal), de kleine speler (kaart en label in de rij, code viewGame).",
+    "nodig": "Deler alleen als label, kleine speler alleen in de kaart, en turfjes of het getal als enige grote weergave."
+   },
+   "A5": {
+    "s": 2,
+    "bewijs": "Namen 17 px (gemeten). Nergens staat wie nu wat moet doen; je zoekt de deler rechtsboven.",
+    "nodig": "Naam van de deler of uitkomer minstens 28 px met de handeling erbij, zoals de beurtkop in de andere spellen."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven, boei en glas, maar eigen onderdelen: boei 150 px waar Mexxer en 30er 128 px hebben, eigen limietblok met chips en stepper, geen beurtkop.",
+    "nodig": "Boei op dezelfde maat, limiet met het gewone keuze-onderdeel uit de kit."
+   },
+   "B2": {
+    "s": 2,
+    "bewijs": "De kaarten staan alleen als plaatje op de voorkant. In het spel is de platte boei wel een knop, maar de rode knoppen doen het werk.",
+    "nodig": "Een voorwerp dat je bedient: turven door over het bord te vegen, of kloppen op tafel om te toepen."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "Rijmpjes, \"groot glas, kleine speler\", \"Vuile was\" zijn echt eigen. Uitzondering: de titel Bakkentrekker schrijft \"1 bak\" waar de huisregel \"een bak\" is (index.html awards).",
+    "nodig": "\"een bak\" ook in de titels."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Rijm voor de verliezer, boeien als confetti, spot voor de kleine speler (toeper-10-eind.png).",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Rijmregels breken midden in de naam bij \"Bas en Bartholomeus Jan\": het vers wordt vijf regels (toeper-10-eind.png). Verder klopt het raster, bovenbalk eindigt op 374.",
+    "nodig": "Bij lange namen kleinere letter of een rijm kiezen waarin de naam op een eigen regel staat."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Dialoog met stempel en geluid, daarna het eindscherm met kroon, confetti en rijm. De punten na elke ronde verschijnen in één keer zonder moment.",
+    "nodig": "Per ronde de punten optellen in beeld, en bij het einde eerst de spanning en dan pas de naam."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "Zonder toepen te kennen weet je niet wat \"TOEP\", \"Vuile was\", \"Kleine speler\" of \"Laatste slag\" doen.",
+    "nodig": "Eén regel onder de boei die zegt wat er nu gebeurt (\"Speel je kaarten. Klopt iemand? Tik TOEP.\"), dan toetsen."
+   }
+  },
+  "mexxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop onderaan, maar de gouden schakelaar \"App\" naast de naam trekt ook (mexxer-3-spel.png).",
+    "nodig": "App/Eigen naar Instellingen, of het spelscherm laten zien wat gekozen is zonder goud."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: de opzetter (veld, \"Zet op\" onder de naam, label in de rij), wie er aan de beurt is (kop en \"Aan de beurt\" in de rij), het aantal worpen (veld en \"3 worpen\" of \"Max 1\").",
+    "nodig": "Veld Opzetter en Worpen weg; de kop en de regel onder de stenen zeggen het al."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, maar 23,4 px bij \"Bartholomeus Jan\" (gemeten). Onder de naam staat \"Zet op\" en niet wat je moet doen.",
+    "nodig": "Naam altijd minstens 28 px (de schakelaar ernaast weg geeft ruimte) en onder de naam de handeling: \"gooi, nog 2 worpen\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde onderdelen, maar het MEX-thema is een heel ander gezicht en cijfers in de velden staan in het systeemlettertype naast namen in Cormorant.",
+    "nodig": "Cijfers in één letter over alle spellen; thema als kleur en niet als andere letter."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Een tik op de stenen gooit echt (getest) en ze tuimelen in 3D, maar het blijven gladde CSS-kubussen en bijna iedereen drukt op de knop.",
+    "nodig": "Vegen of schudden als hoofdbediening, stenen met gewicht, botsing en schaduw zoals in BOXer."
+   },
+   "B4": {
+    "s": 3,
+    "bewijs": "\"De stenen hebben gesproken.\", \"Opdrinken.\" Nuchter en eigen. \"015\" en \"050\" op het beginscherm zeggen een nieuwe speler niets.",
+    "nodig": "Regels als \"Delft\" en \"Groningen\" schrijven; die namen staan al in de code (SETS)."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Wisselende opmerking bij elke uitslag, boei als één op de steen, vonken bij Mex, titels als Pechvogel en Weggever.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: de bovenbalk eindigt op 383 in plaats van 374 (gemeten) en de naam breekt midden in het woord: \"Bartholomeu / s Jan\" (lang-mexxer.png).",
+    "nodig": "Bovenbalk binnen 16 px houden; naam breken op de spatie of kleiner zetten."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "De stenen vallen na elkaar stil en het getal springt op, maar wie er drinkt staat meteen in één dialoog. Stempel, geluid en trilling horen erbij.",
+    "nodig": "Eerst de laagste worp tonen, een tel wachten, dan de naam en pas daarna het aantal."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "Er is steeds één knop die zegt wat kan (Gooi, Gratis worp, Opnieuw, Klaar). Of 51 goed is, moet je raden.",
+    "nodig": "Toetsen met een nieuwe speler; bij de worp zeggen of je nu de laagste bent."
+   }
+  },
+  "30er": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Eén gouden knop, maar de gouden schakelaar \"App\" naast de naam trekt ook (30er-3-spel.png).",
+    "nodig": "Schakelaar naar Instellingen of zonder goud."
+   },
+   "A2": {
+    "s": 2,
+    "bewijs": "Twee feiten dubbel: de score in de boei is hetzelfde getal als in het bakje opzij (6 en 6, 2 en 2), en de beurt staat in de kop en als label.",
+    "nodig": "Score in de boei laten meetellen met wat je kiest en het getal in het bakje weg; label \"beurt\" weg."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, 23,4 px bij een lange naam (gemeten). \"Aan de beurt\" zegt niet wat je moet doen.",
+    "nodig": "Naam altijd minstens 28 px en onder de naam \"gooi zes stenen\" of \"leg een waarde opzij\"."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde kit; uitzonderingen zijn de platte steentjes in het bakje naast 3D-stenen en systeemcijfers naast Cormorant.",
+    "nodig": "Eén soort steen en één cijferletter."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "Je tikt de stenen zelf aan om ze opzij te leggen (getest), maar een tik op de zes klaarliggende stenen gooit niet en opzij leggen is een streepje in plaats van een beweging.",
+    "nodig": "Tik of veeg gooit, en gekozen stenen schuiven echt naar het bakje."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Onaffe tekst in beeld: \"regel nog open\" in de uitleg en het kopje \"Nog open regels\" in Instellingen. \"Geen 31\" als uitslag in een spel dat 30er heet.",
+    "nodig": "De open regels beslissen en die teksten vervangen."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Boei als één op de steen, vonken bij sparen, titels als Duiker en Uitdeler op het eindscherm.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "De naam breekt midden in het woord (\"Bartholomeu / s Jan\") en van de stand is maar een halve rij te zien: lijst begint op 668, knop op 720 (lang-30er.png).",
+    "nodig": "Naam op de spatie breken en ruimte maken voor minstens twee rijen, bijvoorbeeld door de velden te schrappen."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Zes stenen vallen verspreid stil, dat bouwt op. De uitslag zelf komt in één dialoog, met een stempel waarin alleen een klein getal staat (\"27\").",
+    "nodig": "Optellen in beeld tot 27, dan pas het oordeel; het stempel iets laten zeggen."
+   },
+   "E4": {
+    "s": 2,
+    "bewijs": "\"Doel 31 / 10\" snap je niet zonder de regels, en ook niet waarom je hoog of juist laag wilt.",
+    "nodig": "In het spel zeggen waar je op speelt: \"nog 15 tot 31\" of \"duiken: blijf onder 10\"."
+   }
+  },
+  "krokodiller": {
+   "A1": {
+    "s": 3,
+    "bewijs": "De krokodil is de actie en er is geen gouden knop nodig, maar de enige gekleurde knop op het scherm is het rode \"Melden\" (krokodiller-3-spel.png).",
+    "nodig": "Melden tijdens het spel in neutraal glas of alleen in Instellingen."
+   },
+   "A2": {
+    "s": 2,
+    "bewijs": "Twee feiten dubbel: \"Tanden 13\" en \"Kans 1 op 13\", en bij straf bak is \"1 gebeten\" hetzelfde als \"1 bak\".",
+    "nodig": "Alleen de kans tonen; in de rij alleen het grote getal."
+   },
+   "A5": {
+    "s": 3,
+    "bewijs": "Naam 31,2 px, 23,4 px bij een lange naam terwijl er rechts ruimte is (gemeten 72 tot 240). \"Druk een tand\" is duidelijk.",
+    "nodig": "Lange naam niet verkleinen: er is 134 px over. Minstens 28 px."
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "De boei om de krokodil is fel oranjerood en glanzend, het huisrood is bordeaux. Ronde knoppen bovenin zijn 40 px, elders 44.",
+    "nodig": "Boei in huisrood, knoppen 44 px."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Je drukt de tanden zelf op de 3D-krokodil: drie echte aanrakingen gaven pressed [5,4,3]. Glanzend plastic, tanden zakken in het tandvlees, hij hangt in het water.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "Fout: \"1 tanden\" en \"1 slokken\" in de titels (getest), en \"1 bak\" waar de huisregel \"een bak\" is.",
+    "nodig": "Enkelvoud goed en overal \"een bak\"."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Ogen en oogleden bewegen, staart en kringen in het water, je kunt hem draaien, wisselende opmerking na de hap.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 2,
+    "bewijs": "Twee plekken: de bovenbalk eindigt op 383 in plaats van 374 (gemeten) en \"Doorschuiven\" staat tegen de rand van de keuzebalk (krokodiller-2-begin-onder.png).",
+    "nodig": "Bovenbalk binnen 16 px; keuze in ongelijke breedtes of een korter woord."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Spanning per tand met een kans die oploopt, dan klapt de bek dicht met flits, klap en trilling, en pas ruim een tel later komt de dialoog (krokodiller hap en uitslag, code tap/chomp/flash).",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Druk een tand\" en een open bek met tanden: aannemelijk dat iedereen dit snapt.",
+    "nodig": "Toetsen met een nieuwe speler."
+   }
+  },
+  "boxer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "\"Gooi\" in goud en \"Veeg de stenen in de doos\" vragen tegelijk om dezelfde handeling. Na de worp blijft een grote dode knop \"Nog 6\" staan (boxer-4-worp.png).",
+    "nodig": "Gooiknop pas tonen als vegen niet lukt, en geen knop als er niets te drukken valt."
+   },
+   "A2": {
+    "s": 1,
+    "bewijs": "Drie feiten dubbel: \"nog 6\" staat drie keer (onder de naam, bij Nog, op de knop), de beurt in de kop en als label, en \"ronde 1\" in elke rij.",
+    "nodig": "Nog-getal op één plek, ronde één keer, label \"beurt\" weg."
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "Naam 31,2 px, ook bij \"Bartholomeus Jan\" (gemeten), met de handeling eronder: \"Klap samen 6 om\".",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde kit en golven in het vilt, maar de grote cijfers staan hier in Cormorant 52 en in Krokodiller en Mexxer in het systeemlettertype.",
+    "nodig": "Eén cijferstijl voor de aflezing in alle spellen."
+   },
+   "B2": {
+    "s": 4,
+    "bewijs": "Een veeg over het vilt gooit de stenen (getest: worp [2,5] en [6,6]) en je tikt de klepjes zelf om. Hout, vilt, messing scharnier en naamplaatje kloppen.",
+    "nodig": ""
+   },
+   "B4": {
+    "s": 4,
+    "bewijs": "Eigen tot in de hoeken: \"Doos pakken…\", \"De doos laadt niet. Je speelt met knoppen.\", \"De 7 is te veel: nog 5.\", \"Niemand. Geen ronde afgemaakt\", titel \"Open deur\".",
+    "nodig": ""
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Te hard vegen gooit een steen uit de doos, feest bij doos dicht, boei op de achterkant van de klepjes, messing plaatje BOEI.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Bij drie spelers past er anderhalve rij van de stand boven de knop; de rest is weggesneden (boxer-5-om.png). Lange namen passen wel.",
+    "nodig": "Rijen lager of de doos iets kleiner, zodat minstens twee hele rijen zichtbaar zijn."
+   },
+   "D3": {
+    "s": 3,
+    "bewijs": "Eerst 0,9 seconde kijken naar wat er ligt, dan alles tegelijk in één dialoog met de open klepjes.",
+    "nodig": "Klepjes die open staan een voor een optellen, dan het aantal slokken."
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Veeg de stenen in de doos\", dan \"Klap samen 6 om\", en een foute tik legt uit waarom niet.",
+    "nodig": "Toetsen met een nieuwe speler."
+   }
+  },
+  "kiezer": {
+   "A1": {
+    "s": 3,
+    "bewijs": "Het spelscherm is leeg op één vraag na, maar het beginscherm heeft vier keer goud: gekozen soort, straf, spanning en Spelen.",
+    "nodig": "Straf en spanning in één rij samenvatten en pas openen als je ze wilt wijzigen."
+   },
+   "A2": {
+    "s": 4,
+    "bewijs": "Op het speelscherm staat elk feit één keer; soort en straf alleen in de knop rechtsonder (kiezer-3-spel.png).",
+    "nodig": ""
+   },
+   "A5": {
+    "s": 4,
+    "bewijs": "\"Vinger erop\" en de uitslag (\"Paars trekt een bak\") staan op 34 px (gemeten) en het hele water krijgt de kleur van de gekozene. Kleur in plaats van naam past hier.",
+    "nodig": ""
+   },
+   "B1": {
+    "s": 3,
+    "bewijs": "Zelfde golven en boei, maar eigen keuzekaarten en losse pillen die nergens anders voorkomen.",
+    "nodig": "De keuzekaart als gewoon onderdeel in de kit, of de bestaande keuzebalk gebruiken."
+   },
+   "B2": {
+    "s": 3,
+    "bewijs": "De boei komt onder je vinger en is de bediening, maar hij is plat getekend: geen licht, geen dobberen op de golven.",
+    "nodig": "Boei met volume die op de golven beweegt en onder je vinger indrukt."
+   },
+   "B4": {
+    "s": 2,
+    "bewijs": "In de uitleg staat letterlijk \"Dit scherm voelt hooguit ${telw(VINGERS)} vingers.\" (kiezer-8-uitleg.png).",
+    "nodig": "Binnenste tekst met backticks schrijven, zodat er \"vijf\" staat."
+   },
+   "B5": {
+    "s": 4,
+    "bewijs": "Bij Verrassing kiest de boei soms iedereen of niemand (\"De boei heeft geen zin\"), het water loopt vol met jouw kleur, en Dubbel of niks.",
+    "nodig": ""
+   },
+   "C3": {
+    "s": 3,
+    "bewijs": "Uitleg bij \"Boeien laten liggen\" staat tegen de onderrand van het blok (kiezer-2-begin-onder.png).",
+    "nodig": "Rij laten meegroeien met 12 px onder de tekst."
+   },
+   "D3": {
+    "s": 4,
+    "bewijs": "Licht springt steeds sneller, alles valt stil, de rest zinkt, dan loopt het water vol en komt de tekst (kiezer-5, -6, -7).",
+    "nodig": ""
+   },
+   "E4": {
+    "s": 3,
+    "bewijs": "\"Vinger erop. Blijf liggen tot de boei kiest.\" Aannemelijk dat dit zonder uitleg lukt.",
+    "nodig": "Toetsen met een nieuwe groep."
+   }
+  }
+ }
+}

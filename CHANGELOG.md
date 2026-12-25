@@ -1,5 +1,17 @@
 # Changelog
 
+## Startscherm 0.18.0, TOEPer 2.12.0, Mexxer 0.13.0, 30er 0.11.0, Krokodiller 0.8.0, BOXer 0.4.0, Kiezer 0.2.0 (25 december 2026)
+Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awards. Het uiterlijk blijft, het gedrag wordt net zo verzorgd.
+- Namen gaan mee: wie je in het ene spel invult, staat klaar op het beginscherm van het volgende (`B.groep` in `kit.js`, alleen op de telefoon zelf). Een lopend spel houdt zijn eigen spelers.
+- Het scherm blijft aan zolang er een spel bezig is, tot tien minuten zonder aanraking (`B.wakker`). Voorheen alleen in Kiezer.
+- Menu's en dialogen komen in elk spel met een veer omhoog en gaan langs dezelfde weg weg. Alleen TOEPer had dat, en alleen bij het openen. Het spel wacht er niet op: het oude blad verhuist even naar `.weg`.
+- Een menu veeg je naar beneden dicht. Niet bij "wie past" in TOEPer: sluiten bevestigt daar de keuze.
+- De uitslag (wie drinkt) staat in letters van 52 in plaats van 34 (`B.kop`), het stempel ligt half over de rand.
+- Dobbelspellen, Krokodiller en BOXer: bij een nieuwe beurt keert de munt om en schuift de naam binnen.
+- Landende stenen klinken nooit twee keer precies hetzelfde.
+- Startscherm: een tegel zegt "Verder in ronde 4" als er nog een spel openstaat, de intro speelt één keer per sessie, en onder elk spel staat waar het om gaat. Van en naar een spel vloeit het scherm over.
+- Fix: "1 tanden" op het eindscherm van Krokodiller. Kruisjes in menu's zijn 44 bij 44.
+
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
 - Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).
 - De golven en het glas worden in een eigen draad (worker) getekend. Het glas meet alleen opnieuw als er iets verandert (`glaslaag.js`, `zeeglas.js`). Kan een toestel dat niet (iPhone voor iOS 17), dan gebeurt het in de pagina zelf.
