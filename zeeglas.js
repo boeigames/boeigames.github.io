@@ -8,7 +8,9 @@
                            // x/y: plek op de golven (CSS px), mw/mh: maat
                            // tint: [r, g, b, sterkte] (0..1), licht het glas op in die kleur (screen)
    De lenzen komen naast en onder elkaar op het canvas, alleen zo groot als nodig. render zet bij elke lens ax/ay:
-   de plek op het canvas, in echte pixels. */
+   de plek op het canvas, in echte pixels.
+   maakTekenaar(golven) zet het resultaat in het canvasje van elke lens. glaslaag.js gebruikt die, liefst in een worker:
+   dan is dit bestand zelf de worker (zie onderaan). */
 import { DEFAULTS, renderLensMap } from './vendor/liquidglass/liquid-glass.js';
 
 const VERT = `
@@ -53,6 +55,8 @@ void main() {
 const VORM = ['radius', 'bezel', 'curvature', 'ior', 'invert', 'specular', 'specularWidth', 'lightAngle'];
 const UNIFORMS = ['uResolution', 'uPlek', 'uCanvas', 'uLens', 'uScale', 'uTint', 'uSource', 'uMap'];
 
+const BALK = 120; // zo ver buiten het venster kan iets nog te zien zijn, achter de balken van Safari
+
 export function createZeeglas(canvas, zee) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true, depth: false });
   if (!gl) throw new Error('Geen WebGL');
@@ -72,8 +76,9 @@ export function createZeeglas(canvas, zee) {
   canvas.addEventListener('webglcontextrestored', maak);
 
   function vorm(l) {
-    const p = { ...DEFAULTS, ...l, width: l.mw, height: l.mh };
-    const key = [p.width, p.height, ...VORM.map(k => p[k])].join('|') + '|' + zee.dpr;
+    const p = l.p || (l.p = { ...DEFAULTS, ...l, width: l.mw, height: l.mh });
+    const key = l.key || (l.key = [p.width, p.height, ...VORM.map(k => p[k])].join('|'));
+    if (vormen.dpr !== zee.dpr) { for (const t of vormen.values()) gl.deleteTexture(t); vormen.clear(); vormen.dpr = zee.dpr; }
     let t = vormen.get(key);
     if (!t) {
       t = texture(gl);
@@ -130,8 +135,8 @@ export function createZeeglas(canvas, zee) {
       gl.uniform2f(loc.uCanvas, zee.W, zee.H);
       gl.activeTexture(gl.TEXTURE1);
       for (const l of lenzen) {
-        const p = { ...DEFAULTS, ...l }, bend = 2 * p.refraction, t = l.tint || [0, 0, 0, 0];
         gl.bindTexture(gl.TEXTURE_2D, vorm(l));
+        const bend = 2 * l.p.refraction, p = l.p, t = l.tint || [0, 0, 0, 0];
         gl.uniform3f(loc.uScale, bend, bend * (1 + p.chroma / 2), bend * (1 + p.chroma));
         gl.uniform4f(loc.uTint, t[0], t[1], t[2], t[3]);
         gl.uniform4f(loc.uLens, l.x, l.y, l.mw, l.mh);
@@ -141,6 +146,46 @@ export function createZeeglas(canvas, zee) {
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
     },
+  };
+}
+
+// Tekent alle lenzen in hun canvasje. bericht: { zee: [t, W, H, dpr] }, met alleen als het anders is
+//   plek: x en y per lens, of lenzen: de hele beschrijving (doek: het canvas, bij een nieuwe id) en weg: vervallen ids.
+export function maakTekenaar(golven) {
+  const reken = document.createElement('canvas'), zee = { golven, t: 0, W: 0, H: 0, dpr: 1 }, glas = createZeeglas(reken, zee), doeken = new Map();
+  let lenzen = [];
+
+  // Het stuk van één lens uit het rekencanvas in zijn canvasje, met vulling en rand van het element erover.
+  function kopieer(l, k) {
+    const g = doeken.get(l.id), c = g.canvas;
+    const bw = Math.round(l.mw * k), bh = Math.round(l.mh * k);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'copy';
+    g.drawImage(reken, l.ax, l.ay, bw, bh, 0, 0, bw, bh);
+    g.globalCompositeOperation = 'source-over';
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.beginPath(); g.roundRect(0, 0, l.mw, l.mh, l.radius);
+    g.fillStyle = l.vul; g.fill();
+    if (l.rand) {
+      g.beginPath(); g.roundRect(0.25, 0.25, l.mw - 0.5, l.mh - 0.5, Math.max(0, l.radius - 0.25));
+      g.lineWidth = 0.5; g.strokeStyle = l.rand; g.stroke();
+    }
+  }
+  function teken() {
+    const zicht = lenzen.filter(l => l.zicht && l.y + l.mh > -BALK && l.y < zee.H + BALK && l.x + l.mw > 0 && l.x < zee.W);
+    glas.render(zicht);
+    for (const l of zicht) kopieer(l, zee.dpr);
+  }
+  return function (b) {
+    [zee.t, zee.W, zee.H, zee.dpr] = b.zee;
+    if (b.lenzen) {
+      lenzen = b.lenzen;
+      for (const id of b.weg) doeken.delete(id);
+      for (const l of lenzen) if (l.doek) doeken.set(l.id, l.doek.getContext('2d'));
+    }
+    if (b.plek) lenzen.forEach((l, i) => { l.x = b.plek[2 * i]; l.y = b.plek[2 * i + 1]; });
+    teken();
   };
 }
 
@@ -166,4 +211,17 @@ function link(gl, vs, fs) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   return program;
+}
+
+// In de worker: eerst komt de tekst van de golventekenaar uit kit.js (golven.bron), daarna de berichten van glaslaag.js.
+if (typeof document === 'undefined') {
+  self.document = { createElement: () => new OffscreenCanvas(1, 1) }; // renderLensMap maakt er een canvas mee
+  let teken;
+  self.onmessage = ({ data }) => {
+    if (teken) { teken(data); return; }
+    try {
+      teken = maakTekenaar(new Function(data.bron)());
+      postMessage('klaar');
+    } catch (err) { postMessage('kan niet: ' + err); close(); }
+  };
 }

@@ -61,10 +61,13 @@ const I = B.ICON = {
    Wat bij een tik opnieuw moet bewegen (OPNIEUW, of een schakelaar die verspringt) komt er wel vers in. Wat scripts er zelf
    bij zetten (canvassen, snippers) laten we staan. */
 const OPNIEUW = '.punch,.hit,.moved,.pop,.ripple,.new', EIGEN = 'canvas,.bits,.flash';
-const soort = e => [e.nodeName, e.id, ...['act', 'v', 'k', 'i', 'id', 'pid'].map(k => e.dataset[k]), e.dataset.act ? '' : (e.getAttribute('class') || '').trim().split(/\s+/)[0]].join();
-const zelfde = (o, n) => o.nodeType === n.nodeType && (n.nodeType !== 1 || (soort(o) === soort(n) && !n.matches(OPNIEUW) && !(n.matches('.seg,.tog2') && o.getAttribute('style') !== n.getAttribute('style'))));
+const KEN = ['id', 'data-act', 'data-v', 'data-k', 'data-i', 'data-id', 'data-pid'], att = (e, a) => e.getAttribute(a) || '';
+const klas = e => att(e, 'class').trim().split(/\s+/, 1)[0];
+const soort = (o, n) => o.nodeName === n.nodeName && KEN.every(a => att(o, a) === att(n, a)) && (att(n, 'data-act') !== '' || klas(o) === klas(n));
+const zelfde = (o, n) => o.nodeType === n.nodeType && (n.nodeType !== 1 || (soort(o, n) && !n.matches(OPNIEUW) && !(n.matches('.seg,.tog2') && o.getAttribute('style') !== n.getAttribute('style'))));
 function pasAan(o, n) {
   if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+  if (n.nodeName === 'svg' && o.isEqualNode(n)) return; // iconen en boeien: veel knopen, zelden anders
   for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && a.name !== 'data-lens') o.removeAttribute(a.name);
   for (const a of n.attributes) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
   kinderen(o, n);
@@ -81,9 +84,21 @@ function kinderen(o, n) {
   }
   while (c) { const na = volgende(c.nextSibling); c.remove(); c = na; }
 }
+// Per el de laatste html, tot iemand anders eraan zit (een script of een invoerveld; het glas telt niet mee).
+// Is de nieuwe html precies gelijk, dan hoeft er niets: bij het openen van een menu staat het spel er al.
+const laatste = new Map();
+const vanGlas = r => r.attributeName === 'data-lens' || (r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every(k => k.className === 'glasvlak'));
 B.zet = (el, html, scherm) => {
-  if (el.dataset.scherm !== scherm) { el.innerHTML = html; el.dataset.scherm = scherm; return; }
-  const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content);
+  let l = laatste.get(el);
+  if (!l) {
+    l = { html: null, kijk: rs => { if (!rs.every(vanGlas)) l.html = null; } }; laatste.set(el, l);
+    l.kijker = new MutationObserver(l.kijk); l.kijker.observe(el, { childList: true, characterData: true, attributes: true, subtree: true });
+    el.addEventListener('input', () => { l.html = null; });
+  }
+  l.kijk(l.kijker.takeRecords());
+  if (el.dataset.scherm !== scherm) { el.innerHTML = html; el.dataset.scherm = scherm; }
+  else if (l.html !== html || el.querySelector(OPNIEUW)) { const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content); }
+  l.html = html; l.kijker.takeRecords();
 };
 B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
 B.hubPill = () => `<a class="hubpill" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}<span>BOEI Games</span></a>`;
@@ -359,25 +374,42 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, n);
     };
   }
-  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, pauseWhen: f => { paused = f; } };
-  let on = false, paused = () => false;
-  const gl = sea.getContext('webgl', { alpha: false, antialias: false, depth: false });
-  let teken = gl && golven(gl);
-  sea.addEventListener('webglcontextlost', e => e.preventDefault()); // de telefoon ruimt soms op als de app weg is
-  sea.addEventListener('webglcontextrestored', () => { teken = golven(gl); draw(S.t); });
-  function size() {
-    S.dpr = Math.min(2, window.devicePixelRatio || 1); S.W = sea.clientWidth; S.H = sea.clientHeight;
-    const w = Math.round(S.W * S.dpr), h = Math.round(S.H * S.dpr);
-    if (sea.width !== w || sea.height !== h) { sea.width = w; sea.height = h; }
+  // Dezelfde tekenaar als tekst, voor een worker: new Function(golven.bron)() geeft golven terug.
+  golven.bron = `const VERT=${JSON.stringify(VERT)},FRAG=${JSON.stringify(FRAG)};return ${golven}`;
+  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, pauseWhen: f => { paused = f; }, opStap: f => { stappen.push(f); } };
+  const stappen = []; // opStap(f): f(t) na elke stap van de golven, voor wie meeloopt (het glas)
+  let on = false, klok = 0, paused = () => false;
+  // Tekent op een canvas. Gebruikt niets van hierbuiten, want hij draait ook in de worker.
+  const tekenaar = (doek, golven) => {
+    const gl = doek.getContext('webgl', { alpha: false, antialias: false, depth: false });
+    if (!gl) return () => {};
+    let zet = golven(gl), laatst = null;
+    doek.addEventListener('webglcontextlost', e => e.preventDefault()); // de telefoon ruimt soms op als de app weg is
+    doek.addEventListener('webglcontextrestored', () => { zet = golven(gl); if (laatst) zet(...laatst); });
+    return (...a) => {
+      const w = Math.round(a[1] * a[3]), h = Math.round(a[2] * a[3]);
+      if (doek.width !== w || doek.height !== h) { doek.width = w; doek.height = h; }
+      laatst = a; zet(...a);
+    };
+  };
+  // In een spel tekent een worker de golven, zodat de hoofddraad vrij blijft. Kan dat niet (Safari voor 17), dan doen we het
+  // hier. Het startscherm (geen #app) doet het altijd hier: daar zijn de golven het eerste beeld, en zo staan ze er eerder.
+  const teken = (() => {
+    if (!document.getElementById('app') || !sea.transferControlToOffscreen || !new OffscreenCanvas(1, 1).getContext('webgl')) return tekenaar(sea, golven);
+    const code = `const golven=(()=>{${golven.bron}})(),tekenaar=${tekenaar};let teken;onmessage=({data:d})=>{if(d.doek)teken=tekenaar(d.doek,golven);else teken(...d)}`;
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))), doek = sea.transferControlToOffscreen();
+    w.postMessage({ doek }, [doek]);
+    return (...a) => w.postMessage(a);
+  })();
+  function size() { S.dpr = Math.min(2, window.devicePixelRatio || 1); S.W = sea.clientWidth; S.H = sea.clientHeight; }
+  function draw(t) { S.t = t; if (S.W) teken(t, S.W, S.H, S.dpr); for (const f of stappen) f(t); }
+  // Zo'n 20 stappen per seconde, op een klok: met requestAnimationFrame loopt de browser elk beeldje de hele pagina na.
+  function loop() {
+    klok = setTimeout(loop, 48);
+    if (!document.hidden && !paused()) draw(performance.now());
   }
-  function draw(t) { S.t = t; if (teken && S.W) teken(t, S.W, S.H, S.dpr); }
-  function loop(t) {
-    if (!on) return;
-    if (!paused() && t - S.t > 40) draw(t);
-    requestAnimationFrame(loop);
-  }
-  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; requestAnimationFrame(loop); } startGlas(); }
-  function stop() { on = false; sea.style.display = 'none'; }
+  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; klok = setTimeout(loop, 48); } startGlas(); }
+  function stop() { on = false; clearTimeout(klok); sea.style.display = 'none'; }
   window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
   return S;
 })();
@@ -400,6 +432,13 @@ const volgThema = () => html.classList.toggle('glas', !eigenGlas && glasThema())
 volgThema();
 new MutationObserver(volgThema).observe(html, { attributes: true, attributeFilter: ['data-skin'] });
 let glasGestart = false;
+// Het matglas van een menu: de videokaart maakt zijn programma pas als hij het voor het eerst tekent, en dan hapert de eerste
+// tik. Daarom tekenen we na het eerste beeld even een piepklein, onzichtbaar stukje. Korter dan 1,5 s laten staan werkt niet altijd.
+if (document.getElementById('app')) addEventListener('load', () => setTimeout(() => {
+  const d = document.createElement('div'); d.className = 'proefglas'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<i></i><i></i>';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+}, 300));
 function startGlas() {
   if (glasGestart || eigenGlas || !kitSrc) return;
   glasGestart = true;

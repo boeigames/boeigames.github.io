@@ -2,9 +2,9 @@
 // Notenhout met vingerlassen, een messing stang met negen klepjes, navy vilt met golven en een gouden boei.
 // Je pakt de stenen met je vinger, veegt en laat los: vanaf dat moment rekent fysica.js de worp uit.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { steenmaker } from '../dice3d.js';
+import { adem, af, laatVallen, losBijWeg, omgeving, schaduwMesh, vraagAan, warm } from '../bouw3d.js';
 import { BAK, MIN_VEEG, boven, handStand, maakWorp, standVoor, uitKans, uitVeeg, wissel } from './fysica.js';
 
 /* ---------- maten (eenheid = een steen) ---------- */
@@ -66,9 +66,10 @@ function boeiPad(x, cx, cy, R, r, wat) {              // de boei uit het logo, i
   }
 }
 
-export function createDoos(canvas, opts = {}) {
+export async function createDoos(canvas, opts = {}) {
   const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const staat = losBijWeg(laatVallen(renderer));
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,31 +77,74 @@ export function createDoos(canvas, opts = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+  let geladen = !document.fonts;                      // de letters voor de klepjes: meestal zijn ze er voor we gaan tekenen
+  const letters = geladen ? null : Promise.all([document.fonts.load("500 100px 'Bodoni Moda'", '123456789'), document.fonts.load("600 74px 'Cormorant Garamond'", 'BOEI')]).then(() => { geladen = true; });
+  renderer.debug.checkShaderErrors = false;           // navragen houdt de pagina op
+  await adem();
+
   const scene = new THREE.Scene(); let M = null;
-  const licht = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; if (M) { M.hout.envMap = M.vilt.envMap = scene.environment; } };
+  let gewild = false, raf = 0, vorige = 0, om = false, vuil = true;   // voor de tekenlus onderaan
+  const licht = () => { const o = omgeving(renderer); scene.environment = o.textuur; if (M) { M.hout.envMap = M.vilt.envMap = scene.environment; } return o.klaar; };
   const camera = new THREE.PerspectiveCamera(10, 1, 20, 160);
 
-  /* ---------- texturen bakken ---------- */
+  /* ---------- licht ---------- */
+  scene.environmentIntensity = 0.5;
+  scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x3a2a20, 0.5));
+  const key = new THREE.DirectionalLight(0xfff0dc, 2.7);
+  key.position.set(-5.5, 13, 3.5); key.target.position.set(0, 0, -1.2);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -6.6, right: 6.6, top: 6.4, bottom: -6.4, near: 4, far: 24 });
+  key.shadow.bias = -0.0007; key.shadow.normalBias = 0.025;
+  scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(0xb4d0ff, 0.7); rim.position.set(6, 5, -7); scene.add(rim);
+
+  /* ---------- materialen ----------
+     De canvassen zijn nog leeg: zo kan de videokaart vast aan de programma's beginnen terwijl wij ze vullen. */
+  const vel = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const plankC = vel(2048, 1024), esC = vel(2048, 1024), viltC = vel(1024, Math.round(1024 * BAK.z / BAK.x));
+  const plankT = tex(plankC); plankT.wrapS = THREE.MirroredRepeatWrapping;
+  const viltT = tex(viltC);
+  // Klepjes: een vel met boven negen voorkanten (cijfer), daaronder negen achterkanten, en stroken voor de zijkant en het messing.
+  const VEL = { w: 2048, h: 1024, k: 224, l: 416 };
+  const velC = vel(VEL.w, VEL.h), glansC = vel(VEL.w / 2, VEL.h / 2);   // groen = ruw, blauw = metaal
+  const velT = tex(velC), glansT = tex(glansC, false);
+  M = {
+    hout: new THREE.MeshPhysicalMaterial({ map: plankT, bumpMap: plankT, bumpScale: 0.4, roughness: 0.6, specularIntensity: 0.6, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.34 }),
+    klep: new THREE.MeshPhysicalMaterial({ map: velT, metalnessMap: glansT, roughnessMap: glansT, metalness: 1, roughness: 1, specularIntensity: 0.3 }),
+    messing: new THREE.MeshStandardMaterial({ color: 0xdda94c, metalness: 1, roughness: 0.3 }),
+    vilt: new THREE.MeshPhysicalMaterial({ map: viltT, bumpMap: viltT, bumpScale: 1.4, roughness: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x4a6da8), envMapIntensity: 0.4 })
+  };
+  const lichtKlaar = licht(), vorm0 = new THREE.BufferGeometry();
+  await vraagAan(renderer, [M.hout, M.vilt, M.klep, M.messing].map(m => new THREE.Mesh(vorm0, m)), scene, camera);
+  await vraagAan(renderer, [schaduwMesh(vorm0), schaduwMesh(vorm0, { map: plankT })], scene, camera, new THREE.WebGLRenderTarget(1, 1));
+
+  /* ---------- texturen bakken ----------
+     Loopt naast het maken van de vormen: zolang de videokaart nog bezig is, rekenen wij daaraan door. */
+  const texturen = (async () => {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), platteCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const ruis = (() => { const d = new Uint8Array(64 ** 3); let s = 9; for (let i = 0; i < d.length; i++) { s = (s * 48271) % 2147483647; d[i] = s >> 11; } const t = new THREE.Data3DTexture(d, 64, 64, 64); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
+  const ruis = new THREE.Data3DTexture(new Uint8Array(64 ** 3), 64, 64, 64); ruis.format = THREE.RedFormat; ruis.minFilter = ruis.magFilter = THREE.LinearFilter; ruis.wrapS = ruis.wrapT = ruis.wrapR = THREE.RepeatWrapping; ruis.unpackAlignment = 1;
   quad.frustumCulled = false;
   const verf = frag => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: frag, uniforms: { uRuis: { value: ruis } }, depthTest: false });
-  function bak(mat, w, h, u) {
+  function bak(mat, c, u) {
     for (const k in u) mat.uniforms[k] = { value: u[k] };
-    quad.material = mat; renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(quad, platteCam);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0); return c;
+    quad.material = mat; renderer.setViewport(0, 0, c.width, c.height); renderer.render(quad, platteCam);
+    c.getContext('2d').drawImage(canvas, 0, canvas.height - c.height, c.width, c.height, 0, 0, c.width, c.height); return adem();
   }
   const kleur = s => new THREE.Color().setStyle(s, THREE.LinearSRGBColorSpace);     // zo blijven het de getallen uit de kleurcode
   const NOTEN = { uDiep: kleur('#4a2c19'), uMidden: kleur('#6b4429'), uLicht: kleur('#875a38'), uRing: 7.5, uTeken: 0.14, uPorie: 0.1, uVezel: 0.35, uWolk: 0.5 };   // rustige nerf: het hout mag niet afleiden
   const ESDOORN = { uDiep: kleur('#a8713a'), uMidden: kleur('#cf9c5e'), uLicht: kleur('#e8c188'), uRing: 8, uTeken: 0.34, uPorie: 0.1, uVezel: 0.6, uWolk: 0.6 };
-  const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const houtVerf = verf(HOUT), viltVerf = verf(VILT);
-  const plankC = bak(houtVerf, 2048, 1024, { uMaat: new THREE.Vector2(...PLANK), uKlep: 0, ...NOTEN });
-  const esC = bak(houtVerf, 2048, 1024, { uMaat: new THREE.Vector2(8.5, 3.8), uKlep: 1, ...ESDOORN });
-  const viltC = bak(viltVerf, 1024, Math.round(1024 * BAK.z / BAK.x), { uMaat: new THREE.Vector2(2 * BAK.x, 2 * BAK.z) });
+  await vraagAan(renderer, [houtVerf, viltVerf].map(m => new THREE.Mesh(quad.geometry, m)), quad, platteCam);
+  await af(renderer);
+  { const d = ruis.image.data; let s = 9; for (let i = 0; i < d.length; i++) { s = (s * 48271) % 2147483647; d[i] = s >> 11; if (!(i & 32767)) await adem(); } ruis.needsUpdate = true; }
+  renderer.setPixelRatio(1); renderer.setSize(2048, 1024, false); await adem();
+  await bak(houtVerf, plankC, { uMaat: new THREE.Vector2(...PLANK), uKlep: 0, ...NOTEN });
+  await bak(houtVerf, esC, { uMaat: new THREE.Vector2(8.5, 3.8), uKlep: 1, ...ESDOORN });
+  await bak(viltVerf, viltC, { uMaat: new THREE.Vector2(2 * BAK.x, 2 * BAK.z) });
   houtVerf.dispose(); viltVerf.dispose(); ruis.dispose(); quad.geometry.dispose();
-  renderer.setPixelRatio(DPR);
-  canvas.addEventListener('webglcontextrestored', () => { licht(); wek(); });       // de telefoon ruimt soms op als de app weg is
+  renderer.setSize(64, 64, false); renderer.setPixelRatio(DPR);
+  canvas.addEventListener('webglcontextrestored', () => { licht().then(wek); });       // de telefoon ruimt soms op als de app weg is
 
   // Vilt: de gouden boei in het midden, als een geborduurde lijn.
   { const x = viltC.getContext('2d'), s = viltC.width / (2 * BAK.x), cx = viltC.width / 2, cy = viltC.height / 2;
@@ -108,15 +152,8 @@ export function createDoos(canvas, opts = {}) {
     x.strokeStyle = 'rgba(8,16,34,.5)'; x.lineWidth = 0.075 * s; boeiPad(x, cx, cy + 0.015 * s, 1.62 * s, 0.93 * s);
     x.strokeStyle = '#dba94f'; x.lineWidth = 0.045 * s; boeiPad(x, cx, cy, 1.62 * s, 0.93 * s);
     x.globalAlpha = 0.35; x.strokeStyle = '#6b4c1c'; x.setLineDash([0.012 * s, 0.05 * s]); boeiPad(x, cx, cy, 1.62 * s, 0.93 * s); }
-  const plankT = tex(plankC); plankT.wrapS = THREE.MirroredRepeatWrapping;
-  const viltT = tex(viltC);
 
-  // Klepjes: een vel met boven negen voorkanten (cijfer), daaronder negen achterkanten, en stroken voor de zijkant en het messing.
-  const VEL = { w: 2048, h: 1024, k: 224, l: 416 };
-  const velC = document.createElement('canvas'); velC.width = VEL.w; velC.height = VEL.h;
-  const glansC = document.createElement('canvas'); glansC.width = VEL.w / 2; glansC.height = VEL.h / 2;   // groen = ruw, blauw = metaal
-  const velT = tex(velC), glansT = tex(glansC, false);
-  function tekenVel() {
+  async function tekenVel() {
     const x = velC.getContext('2d'), g = glansC.getContext('2d'), S = VEL.k / KB, { k: B, l: L } = VEL;
     g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.fillStyle = 'rgb(0,150,0)'; g.fillRect(0, 0, VEL.w, VEL.h);
     const GOUD = '#e2b65e', beide = f => { x.fillStyle = x.strokeStyle = GOUD; f(x); g.fillStyle = g.strokeStyle = 'rgb(0,72,255)'; f(g); };
@@ -124,7 +161,7 @@ export function createDoos(canvas, opts = {}) {
     const plank = (bron, x0, y0, i, sx, sy, sw, sh) => { x.save(); x.translate(x0, y0); x.rotate(Math.PI / 2); x.scale(1, i % 2 ? 1 : -1); x.drawImage(bron, sx, sy, sw, sh, 0, i % 2 ? -B : 0, L, B); x.restore(); };
     const font = document.fonts && document.fonts.check("500 100px 'Bodoni Moda'") ? "500 100px 'Bodoni Moda'" : '700 100px Georgia, serif';
     for (let i = 0; i < 9; i++) {
-      const x0 = i * B, c = x0 + B / 2, sx = esC.width / 8.5, sy = esC.height / 3.8;
+      await adem(); const x0 = i * B, c = x0 + B / 2, sx = esC.width / 8.5, sy = esC.height / 3.8;
       plank(esC, x0, 0, i, (i % 5) * 1.7 * sx, Math.floor(i / 5) * 0.95 * sy + 4, 1.68 * sx, 0.9 * sy);
       plank(plankC, x0, L, i, (0.3 + i * 0.93) * plankC.width / PLANK[0], (PLANK[1] - 0.85 - (i % 3 ? STROOK.half + 0.2 : STROOK.vlam + 0.5)) / PLANK[1] * plankC.height, 1.6 * plankC.width / PLANK[0], 0.85 * plankC.height / PLANK[1]);
       x.fillStyle = 'rgba(12,8,8,.34)'; x.fillRect(x0, L, B, L);                                // de blinde kant iets donkerder
@@ -149,28 +186,9 @@ export function createDoos(canvas, opts = {}) {
     x.fillStyle = '#2c1a06'; x.fillText('BOEI', 7, 5); x.restore();
     velT.needsUpdate = glansT.needsUpdate = true;
   }
-  tekenVel();
-  if (document.fonts) Promise.all([document.fonts.load("500 100px 'Bodoni Moda'", '123456789'), document.fonts.load("600 74px 'Cormorant Garamond'", 'BOEI')]).then(() => { tekenVel(); wek(); }).catch(() => {});
-
-  /* ---------- licht ---------- */
-  scene.environmentIntensity = 0.5;
-  scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x3a2a20, 0.5));
-  const key = new THREE.DirectionalLight(0xfff0dc, 2.7);
-  key.position.set(-5.5, 13, 3.5); key.target.position.set(0, 0, -1.2);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, { left: -6.6, right: 6.6, top: 6.4, bottom: -6.4, near: 4, far: 24 });
-  key.shadow.bias = -0.0007; key.shadow.normalBias = 0.025;
-  scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xb4d0ff, 0.7); rim.position.set(6, 5, -7); scene.add(rim);
-
-  /* ---------- materialen ---------- */
-  M = {
-    hout: new THREE.MeshPhysicalMaterial({ map: plankT, bumpMap: plankT, bumpScale: 0.4, roughness: 0.6, specularIntensity: 0.6, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.34 }),
-    klep: new THREE.MeshPhysicalMaterial({ map: velT, metalnessMap: glansT, roughnessMap: glansT, metalness: 1, roughness: 1, specularIntensity: 0.3 }),
-    messing: new THREE.MeshStandardMaterial({ color: 0xdda94c, metalness: 1, roughness: 0.3 }),
-    vilt: new THREE.MeshPhysicalMaterial({ map: viltT, bumpMap: viltT, bumpScale: 1.4, roughness: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x4a6da8), envMapIntensity: 0.4 })
-  };
-  licht();
+  const goed = geladen; await tekenVel();
+  if (!goed) letters.then(tekenVel).then(() => wek()).catch(() => {});
+  })();                                               // einde texturen
 
   /* ---------- vormen ---------- */
   // Losse vormen tot een maken: scheelt de videokaart tientallen opdrachten per beeldje.
@@ -188,8 +206,8 @@ export function createDoos(canvas, opts = {}) {
   function glad(g, grens = 0.6) {
     g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals();
     const p = g.attributes.position, n = g.attributes.normal, bij = new Map(), c = Math.cos(grens), uit = new Float32Array(n.array.length);
-    const sleutel = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2000)).join();
-    for (let i = 0; i < p.count; i++) { const s = sleutel(i); bij.has(s) ? bij.get(s).push(i) : bij.set(s, [i]); }
+    const r = v => Math.round(v * 2000) + 65536, sleutel = i => (r(p.getX(i)) * 131072 + r(p.getY(i))) * 131072 + r(p.getZ(i));
+    for (let i = 0; i < p.count; i++) { const s = sleutel(i), l = bij.get(s); l ? l.push(i) : bij.set(s, [i]); }
     const a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3();
     for (const buur of bij.values()) for (const i of buur) { a.fromBufferAttribute(n, i); t.set(0, 0, 0); for (const j of buur) { b.fromBufferAttribute(n, j); if (a.dot(b) > c) t.add(b); } t.normalize().toArray(uit, i * 3); }
     n.array.set(uit); return g;
@@ -222,32 +240,32 @@ export function createDoos(canvas, opts = {}) {
   {
     const delen = [];
     delen.push(nerf(blok(2 * X - 2 * LAS, RAND - ONDER, WAND, 0.05, 0, (RAND + ONDER) / 2, VOOR - WAND / 2), 'x', 'half'));
-    delen.push(nerf(blok(2 * X - 2 * LAS, TOP - ONDER, WAND, 0.05, 0, (TOP + ONDER) / 2, EIND + WAND / 2), 'x', 'half'));
+    await adem(); delen.push(nerf(blok(2 * X - 2 * LAS, TOP - ONDER, WAND, 0.05, 0, (TOP + ONDER) / 2, EIND + WAND / 2), 'x', 'half'));
     // Zijkant: laag langs het vilt, met een golf omhoog naar de achterwand.
     const vorm = new THREE.Shape(), r = 0.05, z0 = VOOR - LAS - r, z1 = EIND + LAS + r, zt = -BAK.z + 0.25, zh = AS.z - 0.1;
     vorm.moveTo(z0, ONDER + r); vorm.lineTo(z0, RAND - r); vorm.lineTo(zt, RAND - r);
     vorm.bezierCurveTo(zt - 0.95, RAND - r, zh + 0.85, TOP - r, zh, TOP - r);
     vorm.lineTo(z1, TOP - r); vorm.lineTo(z1, ONDER + r); vorm.closePath();
     for (const k of [-1, 1]) {
-      const g = new THREE.ExtrudeGeometry(vorm, { depth: WAND - 2 * r, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 26 });
+      await adem(); const g = new THREE.ExtrudeGeometry(vorm, { depth: WAND - 2 * r, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 26 });
       g.applyMatrix4(new THREE.Matrix4().set(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)).translate(k > 0 ? X - r : -BAK.x - r, 0, 0);
-      delen.push(nerf(glad(g), 'z', 'half'));
+      await adem(); const h = glad(g); await adem(); delen.push(nerf(h, 'z', 'half'));
     }
     // Vingerlassen: om en om een vinger van de ene en van de andere plank.
     for (const kx of [-1, 1]) for (const [zk, top, n] of [[1, RAND, 5], [-1, TOP, 7]]) {
       const h = (top - ONDER) / n, b = 0.018, u = 0.004, s = new THREE.Shape(), a = WAND / 2 + u - b, q = LAS;
       s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a - q); s.absarc(a - q, a - q, q, 0, Math.PI / 2); s.lineTo(-a, a); s.closePath();
-      const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 10 }).rotateX(-Math.PI / 2);   // ronde hoek op +x, -z
+      await adem(); const g = glad(new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 10 }).rotateX(-Math.PI / 2));   // ronde hoek op +x, -z
       for (let i = 0; i < n; i++) {
-        const v = g.clone(); if (zk > 0) v.rotateY(-Math.PI / 2); if (kx < 0) v.rotateY(zk > 0 ? -Math.PI / 2 : Math.PI / 2);
+        await adem(); const v = g.clone(); if (zk > 0) v.rotateY(-Math.PI / 2); if (kx < 0) v.rotateY(zk > 0 ? -Math.PI / 2 : Math.PI / 2);
         v.translate(kx * (X - WAND / 2), ONDER + i * h + b + (i === n - 1 ? u : 0), zk > 0 ? VOOR - WAND / 2 : EIND + WAND / 2);
-        delen.push(nerf(glad(v), i % 2 ? 'x' : 'z', 'recht'));
+        delen.push(nerf(v, i % 2 ? 'x' : 'z', 'recht'));
       }
     }
-    delen.push(nerf(blok(2 * BAK.x + 0.04, 0.3, -BAK.z - ACHTER.z + 0.04, 0.045, 0, BAK.hoog - 0.15, (-BAK.z + ACHTER.z) / 2), 'x', 'vlam'));   // het dek
+    await adem(); delen.push(nerf(blok(2 * BAK.x + 0.04, 0.3, -BAK.z - ACHTER.z + 0.04, 0.045, 0, BAK.hoog - 0.15, (-BAK.z + ACHTER.z) / 2), 'x', 'vlam'));   // het dek
     delen.push(nerf(new THREE.BoxGeometry(2 * BAK.x + 0.1, BAK.hoog, 0.2).translate(0, BAK.hoog / 2 - 0.1, -BAK.z - 0.12), 'x', 'half'));
     delen.push(nerf(new THREE.BoxGeometry(2 * X - 0.3, 0.2, VOOR - EIND - 0.3).translate(0, -0.12, (VOOR + EIND) / 2), 'x', 'vlam'));
-    zet(samen(delen), M.hout);
+    await adem(); zet(samen(delen), M.hout); await adem();
   }
   zet(new THREE.PlaneGeometry(2 * BAK.x, 2 * BAK.z).rotateX(-Math.PI / 2), M.vilt, false);
 
@@ -261,7 +279,7 @@ export function createDoos(canvas, opts = {}) {
       delen.push(new THREE.BoxGeometry(0.05, 0.012, VOOR + BAK.z - 0.2 - WAND / 2).translate(k * (X - WAND / 2), RAND + 0.002, (VOOR - WAND / 2 - BAK.z + 0.2) / 2));
     }
     delen.push(new THREE.BoxGeometry(2 * X - WAND + 0.05, 0.012, 0.05).translate(0, RAND + 0.002, VOOR - WAND / 2));
-    zet(samen(delen), M.messing);
+    zet(samen(delen), M.messing); await adem();
     const g = blok(1.76, 0.5, 0.05, 0.022, 0, (RAND + ONDER) / 2, VOOR + 0.012), p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (1880 + p.getX(i) / 1.76 * 310) / VEL.w, 1 - (2 * VEL.l + 96 - (p.getY(i) - (RAND + ONDER) / 2) / 0.5 * 92) / VEL.h);
     zet(g, M.klep);
@@ -274,7 +292,7 @@ export function createDoos(canvas, opts = {}) {
     const scharnier = samen([-1, 1].map(k => new THREE.CylinderGeometry(RK, RK, 0.2, 20).rotateZ(Math.PI / 2).translate(k * (KB / 2 - 0.13), 0, 0)).concat([-1, 1].map(k => new THREE.BoxGeometry(0.2, 0.07, 0.16).translate(k * (KB / 2 - 0.13), 0, 0.12))));
     const m = new THREE.Vector3(), v = new THREE.Vector3();
     for (let i = 0; i < 9; i++) {
-      const g = samen([lijf, scharnier]), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, nl = lijf.attributes.position.count;
+      await adem(); const g = samen([lijf, scharnier]), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, nl = lijf.attributes.position.count;
       for (let j = 0; j < p.count; j += 3) {
         m.set(0, 0, 0); for (let k = 0; k < 3; k++) m.add(v.fromBufferAttribute(n, j + k)); m.normalize();
         for (let k = 0; k < 3; k++) {
@@ -319,6 +337,7 @@ export function createDoos(canvas, opts = {}) {
     x.shadowColor = '#000'; x.shadowBlur = 26; x.shadowOffsetX = 256; x.fillStyle = '#000'; x.beginPath(); x.roundRect(34 - 256, 34, 60, 60, 12); x.fill(); x.fill();
     return new THREE.CanvasTexture(c);
   })();
+  await adem();
   const stenen = [0, 1].map(() => {
     const los = maakSteen(); los.updateMatrixWorld(true);
     const g = new THREE.Group(), per = new Map();
@@ -342,6 +361,7 @@ export function createDoos(canvas, opts = {}) {
     s.vlek.material.opacity = 0.62 * (1 - 0.72 * dik) * s.s;
   }
 
+  await adem();
   /* ---------- schaduw op de golven ---------- */
   {
     const bw = X + 1.2, bd = (VOOR - EIND) / 2 + 1.2, c = document.createElement('canvas'), s = 26; c.width = Math.round(bw * 2 * s); c.height = Math.round(bd * 2 * s);
@@ -621,7 +641,6 @@ export function createDoos(canvas, opts = {}) {
   canvas.addEventListener('lostpointercapture', breek);
 
   /* ---------- tekenlus: draait alleen als er iets beweegt ---------- */
-  let gewild = false, raf = 0, vorige = 0, om = false, vuil = true;
   function wek() { vuil = true; if (gewild && !raf && !document.hidden) { vorige = 0; raf = requestAnimationFrame(tel); } }
   const beweegt = () => !!(hand || worp || zwaai || zicht.van || spoor.ps.length || feestje.t >= 0) || kleppen.some(k => !k.rust || k.druk !== k.drukDoel) || stenen.some(s => s.naar || s.s !== s.sDoel);
   function tel(nu) {
@@ -650,11 +669,12 @@ export function createDoos(canvas, opts = {}) {
   }
   function halt() { cancelAnimationFrame(raf); raf = 0; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else wek(); });
-  new ResizeObserver(() => { resize(); wek(); }).observe(canvas);
   // Een keer alles tekenen, ook wat nog verborgen is: anders hapert de eerste worp terwijl de videokaart zijn programma's maakt.
-  { const om0 = [...stenen.flatMap(s => [s.g, s.vlek]), spoor.m, feestje.ring, feestje.snip]; om0.forEach(o => { o.visible = true; });
-    renderer.setSize(64, 64, false); plaatsCamera(); renderer.render(scene, camera); om0.forEach(o => { o.visible = false; }); }
-  resize(); plaatsCamera(); canvas.style.touchAction = 'none';
+  await vraagAan(renderer, [...stenen.flatMap(s => [...s.g.children, s.vlek]), scene.userData.grond, spoor.m, feestje.ring, feestje.snip], scene, camera);
+  await Promise.all([texturen, lichtKlaar]); await af(renderer);
+  plaatsCamera(); await warm(renderer, scene, camera); staat();
+  new ResizeObserver(() => { resize(); wek(); }).observe(canvas);
+  plaatsCamera(); canvas.style.touchAction = 'none';
 
   function klepNaar(open, meteen, golf = 0.055) {
     let i = 0;

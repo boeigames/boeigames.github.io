@@ -65,8 +65,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 const CHANGELOG = [
+  { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
   { v: '0.2.0', d: '24 dec 2026', items: ['Na je beurt drink je wat er bij jou nog open staat, in plaats van het verschil met de laagste. Of kies: de hoogste van de ronde trekt een bak.', 'Nieuwe regel, uit te kiezen op het beginscherm: hooguit twee klepjes per worp.', 'De doos is van rustiger hout.'] },
@@ -210,15 +211,14 @@ function gooi() {
 let doos = null, doosKapot = false, ligt = null, klaar = 0;
 const cv = document.createElement('canvas'); cv.id = 'doos'; cv.setAttribute('aria-label', 'De doos met klepjes. Veeg om te gooien, tik een klepje om.');
 const HOOGTE = { vloer: 700, wand: 1500, steen: 3400, klep: 2300 }; // vilt, hout, steen op steen, klepje
-import('./doos.js').then(m => {
-  doos = m.createDoos(cv, {
+import('./doos.js').then(m => m.createDoos(cv, {
     onTegel: tik,
     onGooi() { ui.rolt = true; if (!ui.knop) state.geveegd = true; ui.knop = false; B.audio(); buzz(15); render(); },
     onLand(ogen, uit) { ligt = JSON.stringify(ogen); klaar = 0; geland(ogen, uit); },
     magUit: () => R().uit,
     onTik(kracht, wat) { sfx.tik(kracht, HOOGTE[wat]); }
-  });
-  zetDoos(true); mountDoos();
+  })).then(d => {
+  doos = d; zetDoos(true); mountDoos();
 }).catch(e => { console.error('De doos laadt niet', e); doosKapot = true; render(); });
 // Zet klepjes en stenen zoals het spel staat. Het plaatje op het beginscherm maakt de doos zelf (frame 'cover').
 function zetDoos(meteen) {

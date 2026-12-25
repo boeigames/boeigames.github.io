@@ -194,14 +194,15 @@ main{flex:2 0 auto}
 </main>
 
 <footer class="voet">
-  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.17.0" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.17.0</p>
+  <p><a href="https://tally.so/r/xVQM8v?spel=Startscherm&amp;versie=0.17.1" target="_blank" rel="noopener">Bug of idee? Meld het</a> · 0.17.1</p>
   </footer>
 </div>
 
 <script src="kit.js"></script>
+<script>BOEI.sea.start(); // meteen golven, niet wachten op het glas</script>
 <script type="module">
 import { startGlas } from './glaslaag.js';
-BOEI.sea.start();
+import './zeeglas.js'; import './vendor/liquidglass/liquid-glass.js'; // glaslaag.js haalt deze ook, zo komen ze tegelijk binnen
 startGlas();
 
 // Kinger is nog in de maak: schudt nee.

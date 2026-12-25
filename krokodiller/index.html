@@ -54,8 +54,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.7.2';
+const VERSION = '0.7.3';
 const CHANGELOG = [
+  { v: '0.7.3', d: '25 dec 2026', items: ['De krokodil staat er eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.7.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.7.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
   { v: '0.7.0', d: '18 dec 2026', items: ['Alles loopt veel soepeler: de golven en het glas kosten nog maar een fractie van het rekenwerk, en een tik ververst alleen wat er verandert.', 'Tanden per beurt: één, of zelf kiezen. Dan druk je er zoveel als je wilt, op één na, en geef je de beurt door.', 'Doorschuiven kent geen maximum van 3 meer: minstens zoveel als je voorganger.', 'Meldingen zijn crème met een rode bies, zodat je ze goed ziet.', 'Overal dezelfde marges en tussenruimtes.'] },
@@ -137,9 +138,8 @@ function flash() { const f = document.getElementById('flash'); f.classList.remov
 /* ---------- de krokodil ---------- */
 let croc = null, crocFail = false;
 const cv = document.createElement('canvas'); cv.id = 'croc'; cv.setAttribute('aria-label', 'De krokodil. Tik op een tand.');
-import('./croc.js').then(m => {
-  croc = m.createCroc(cv, { teeth: state.screen === 'game' ? state.N : R().tanden, onTooth: i => tap(i) });
-  syncCroc(); mountCroc();
+import('./los.js').then(m => m.createCroc(cv, { teeth: state.screen === 'game' ? state.N : R().tanden, onTooth: i => tap(i) })).then(c => {
+  croc = c; syncCroc(); mountCroc();
 }).catch(e => { console.error('Krokodil laadt niet', e); crocFail = true; render(); });
 function syncCroc() { if (!croc) return; croc.setTeeth(state.screen === 'game' ? state.N : R().tanden); croc.setPressed(state.screen === 'game' ? state.pressed : []); croc.setClosed(state.screen === 'game' && state.closed); }
 function mountCroc() {

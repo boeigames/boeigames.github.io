@@ -27,8 +27,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.10.2';
+const VERSION = '0.10.3';
 const CHANGELOG = [
+  { v: '0.10.3', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.10.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.10.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
   { v: '0.10.0', d: '20 dec 2026', items: ['De kant met één oog is een boei (gemeld door Julius).', 'Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -188,10 +189,10 @@ function viewThrow() {
   if (rolling) read = `<div class="wait"><i></i><i></i><i></i></div>`;
   else if (!t.dice.length) read = `<small>Zes stenen${schudden() ? ' · schud of tik' : ''}</small>`;
   else read = `<b class="${ui.fresh ? 'pop' : ''}">${ks + selSum}</b><small>${nSel ? `+${selSum} opzij` : 'Tik een waarde om alle stenen daarvan te pakken'}${t.forced ? ' · <span class="chip2 hot">verplicht duiken</span>' : ''}</small>`;
-  return `<div class="dtable"><div class="dstage six" ${rolling ? 'data-act="skip"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
+  return `<div class="dtable"><div class="dstage six" data-act="tafel">${[0, 1, 2, 3, 4, 5].map(i => {
       const has = i < t.dice.length;
       const idle = !t.dice.length && !rolling && i < 6 - t.kept.length;
-      return B.cube(i, (has ? '' : idle ? 'idle' : 'empty') + (has && t.sel[i] ? ' sel' : ''), has && !rolling ? 'pick' : ''); }).join('')}</div>
+      return B.cube(i, (has ? '' : idle ? 'idle' : 'empty') + (has && t.sel[i] ? ' sel' : ''), has || idle ? 'pick' : ''); }).join('')}</div>
     <div class="read">${read}</div></div>
     <div class="tray">${t.kept.length ? t.kept.map(v => B.die2(v)).join('') : '<span>Nog niets opzij</span>'}<b>${ks}</b></div>`;
 }
@@ -207,7 +208,7 @@ function viewSpare() {
   if (rolling) read = `<div class="wait"><i></i><i></i><i></i></div>`;
   else if (!sp.n) read = `<b class="gold">${sp.total}</b><small>${sp.v}-en sparen · ${sp.v} per steen</small>`;
   else read = `<b class="${done ? '' : 'gold'} ${ui.fresh ? 'pop' : ''}">${sp.total}</b><small>${done ? 'Geen ' + sp.v + ' meer.' : `+${sp.last * sp.v} · nog ${sp.left} ${sp.left === 1 ? 'steen' : 'stenen'}`}</small>`;
-  return `<div class="dtable"><div class="dstage six" ${rolling ? 'data-act="skip"' : ''}>${[0, 1, 2, 3, 4, 5].map(i => {
+  return `<div class="dtable"><div class="dstage six" data-act="tafel">${[0, 1, 2, 3, 4, 5].map(i => {
       const has = i < sp.dice.length, idle = !sp.dice.length && !rolling && i < sp.left;
       return B.cube(i, (has ? '' : idle ? 'idle' : 'empty') + (has && sp.hits[i] && !rolling ? ' hit' : '')); }).join('')}</div>
     <div class="read">${read}</div></div>`;
@@ -390,8 +391,10 @@ const acts = {
   close() { ui.sheet = null; },
   none() { return false; },
   skip() { B.skip(); return false; },
+  tafel() { return acts.skip(); }, // altijd dezelfde naam, dan blijven de stenen staan
   // Pak je een waarde, dan pak je alle stenen met die waarde.
   pick(el) {
+    if (B.rolling || !state.t.dice.length) return acts.skip();
     const t = state.t, v = t.dice[+el.dataset.i];
     if (t.lock[+el.dataset.i]) { say('Verplicht duiken: de enen blijven opzij.'); return false; }
     const on = !t.sel[+el.dataset.i];

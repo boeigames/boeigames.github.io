@@ -46,8 +46,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, andList = B.andList;
-const VERSION = '0.12.0';
+const VERSION = '0.12.1';
 const CHANGELOG = [
+  { v: '0.12.1', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.12.0', d: '24 dec 2026', items: ['Dubbel 1: je gooit beide stenen opnieuw, in plaats van dat er een 1 blijft liggen. Standaard bij 015, bij Instellingen om te zetten (gemeld door Julius).', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.11.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
   { v: '0.11.0', d: '20 dec 2026', items: ['De kant met één oog is een boei, net als in 30er. In het Mexico-thema blijft het een rood oog.', 'Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -273,12 +274,12 @@ function viewSetup() {
 
 function viewDice() {
   const r = state.r, d = r.d, c = d.last, rolling = B.rolling || !!ui.roll;
-  const mexed = c && isMex(c), no31 = c === 31 && R().r31 === 'geef', more = canRoll(d), max = maxNow();
+  const mexed = c && isMex(c), no31 = c === 31 && R().r31 === 'geef', max = maxNow();
   let read;
   if (rolling) read = `<div class="wait" aria-label="Gooit"><i></i><i></i><i></i></div>`;
   else if (!c) read = `<small>${max} ${max === 1 ? 'worp' : 'worpen'}${schudden() ? ' · schud of tik' : ''}</small>`;
   else read = `<b class="${mexed ? 'mex' : isDbl(c) ? 'gold' : no31 ? 'no' : ''} ${ui.fresh ? 'pop' : ''}">${mexed ? 'Mex' : label(c)}</b><small>${no31 ? `Geef een ${unit(1)} weg` : `Worp ${d.n}/${max}`}${d.free && !mexed && !no31 ? ' · <span class="chip2">gratis worp</span>' : ''}${R().tafel && state.trip && state.trip.n === 2 && state.trip.c === c ? ' · <span class="chip2">2× op rij</span>' : ''}</small>`;
-  return `<div class="dtable"><div class="dstage" ${rolling ? 'data-act="skip"' : more || !c ? 'data-act="roll"' : ''}>${[0, 1].map(i => B.cube(i, d.k === i && !rolling ? 'kept' : !c && !rolling ? 'idle' : '')).join('')}</div><div class="read">${read}</div></div>`;
+  return `<div class="dtable"><div class="dstage" data-act="tafel">${[0, 1].map(i => B.cube(i, d.k === i && !rolling ? 'kept' : !c && !rolling ? 'idle' : '')).join('')}</div><div class="read">${read}</div></div>`;
 }
 function diceActs() {
   const d = state.r.d, c = d.last, rolling = B.rolling || !!ui.roll, no31 = c === 31 && R().r31 === 'geef', more = canRoll(d);
@@ -478,6 +479,7 @@ const acts = {
   out(el) { enter(+el.dataset.c, setsMax() ? ui.n : maxNow()); },
   roll() { if (B.rolling) { B.skip(); return false; } B.audio(); roll(); },
   skip() { B.skip(); return false; },
+  tafel() { return B.rolling || !canRoll(state.r.d) ? acts.skip() : acts.roll(); }, // altijd dezelfde naam, dan blijven de stenen staan
   stop() { const d = state.r.d; if (canRoll(d) && !canStop()) return false; stopTurn(); },
   vast() { const p = cur(); log(`Vast! ${p.name} stopt op 32.`); stopTurn(); },
   'over-ok'() { ui.over = null; },

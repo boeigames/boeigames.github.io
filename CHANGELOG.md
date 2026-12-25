@@ -1,5 +1,16 @@
 # Changelog
 
+## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
+- Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).
+- De golven en het glas worden in een eigen draad (worker) getekend. Het glas meet alleen opnieuw als er iets verandert (`glaslaag.js`, `zeeglas.js`). Kan een toestel dat niet (iPhone voor iOS 17), dan gebeurt het in de pagina zelf.
+- `B.zet` slaat een scherm over dat niet veranderd is.
+- De 3D wordt na het eerste beeld in brokjes klaargezet (`bouw3d.js`, `dice3d.js`). De krokodil leeft in een eigen draad (`krokodiller/los.js`, `draad.js`).
+- `three.module.min.js` bevat alleen nog wat onze bestanden gebruiken. Een nieuw onderdeel nodig? Zie `vendor/three/README.md`.
+- Het matglas van de menu's staat na het laden al klaar op de videokaart (`proefglas` in `kit.js`), zodat de eerste tik niet hapert.
+- Ga je weg terwijl de 3D nog wordt klaargezet, dan laten we die los (`losBijWeg` in `bouw3d.js`). Safari bleef anders tot 15 seconden hangen.
+- Lettertypes: zeldzame tekens staan in losse bestanden (`-rest`) en laden alleen als ze voorkomen.
+- De ring in de spelersmedaillons en de vlekken en vloed in Kiezer zijn zo getekend dat de videokaart niet meer hapert.
+
 ## BOXer 0.3.1 (25 december 2026)
 - Vliegt er een steen uit de doos, dan telt alleen die worp met één steen. De volgende worp gooi je weer gewoon (was: de rest van de beurt met één steen).
 

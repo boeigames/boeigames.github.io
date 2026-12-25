@@ -40,9 +40,11 @@
 .speelt #app :is(button,a){pointer-events:auto}
 /* vingers raken altijd het water zelf: verdwijnt het onderdeel eronder, dan komt het loslaten nooit meer aan */
 #water>*{pointer-events:none}
-.vloed{position:absolute;inset:0;opacity:0;clip-path:circle(0 at var(--x) var(--y));background:color-mix(in srgb,var(--k) 62%,transparent)}
-.vloed.aan{opacity:1;clip-path:circle(150% at var(--x) var(--y));transition:clip-path .9s cubic-bezier(.3,.1,.2,1)}
-.vloed.uit{clip-path:circle(150% at var(--x) var(--y));transition:opacity .35s}
+/* een schijf die groeit met transform: een groeiende clip-path tekent de telefoon elk beeldje over het hele scherm opnieuw */
+.vloed{position:absolute;left:calc(var(--x) - 256px);top:calc(var(--y) - 256px);width:512px;height:512px;border-radius:50%;will-change:transform,opacity;transform:scale(var(--s));background:color-mix(in srgb,var(--k) 62%,transparent)}
+.vloed.aan{animation:vloed .9s cubic-bezier(.3,.1,.2,1)}
+.vloed.uit{opacity:0;transition:opacity .35s}
+@keyframes vloed{from{transform:scale(0)}}
 .touw{position:absolute;inset:0;width:100%;height:100%}
 .touw path{fill:none;stroke-linecap:round;opacity:0;animation:touw .5s ease-out .25s forwards}
 .touw .onder{stroke:rgb(4 12 28 / .5);stroke-width:9}
@@ -55,10 +57,12 @@
 .kb .kring{border:2px solid color-mix(in srgb,var(--k),#fff 45%);opacity:0;will-change:transform,opacity;animation:kring 2.8s ease-out infinite}
 .kb .kring+.kring{animation-delay:1.4s}
 @keyframes kring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.85);opacity:0}}
-.kb .gloed{background:radial-gradient(closest-side,color-mix(in srgb,var(--k),#fff 40%) 55%,transparent);transform:scale(1.55);opacity:0;will-change:opacity;transition:opacity .25s} /* will-change: vast getekend bij het neerleggen, niet pas bij het oplichten */
-.kb .tol{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+/* de zachte randen (--glans, --schaduw, --flits) zijn plaatjes, zie verlopen: een radial-gradient laat de videokaart de eerste keer lang haperen */
+.kb .gloed{border-radius:0;background:color-mix(in srgb,var(--k),#fff 40%);-webkit-mask:var(--glans) 0 0/100% 100%;mask:var(--glans) 0 0/100% 100%;transform:scale(1.55);opacity:0;will-change:opacity;transition:opacity .25s} /* will-change: vast getekend bij het neerleggen, niet pas bij het oplichten */
+.kb .tol{will-change:transform,opacity;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
 /* de schaduw ligt los onder de boei: als filter op iets dat draait, rekent de telefoon hem elk beeldje opnieuw uit */
-.kb .tol::before{content:"";position:absolute;inset:-8%;top:-1%;bottom:-15%;border-radius:50%;background:radial-gradient(closest-side,transparent 42%,rgb(2 8 20 / .5) 52% 78%,transparent)}
+.kb .tol::before{content:"";position:absolute;inset:-8%;top:-1%;bottom:-15%;background:var(--schaduw) 0 0/100% 100%}
+.kb .flash{border-radius:0;background:var(--flits) 0 0/100% 100%}
 .kb .tol svg{position:relative;will-change:transform;display:block;width:100%;height:100%}
 .kb .tol path[fill="#8c2227"]{fill:var(--k);transition:fill .5s}
 .kb.nieuw .tol{animation:plop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -117,8 +121,9 @@
 <script>
 {
 const B = window.BOEI, esc = B.esc, sfx = B.sfx, buzz = B.buzz, say = B.say;
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const CHANGELOG = [
+  { v: '0.1.2', d: '25 dec 2026', items: ['Vloeiender terwijl de boei kiest, ook met veel vingers op het scherm.'] },
   { v: '0.1.1', d: '25 dec 2026', items: ['Kleurt het water, dan kleuren de knoppen mee: het glas is nu echt doorzichtig.', 'Op de telefoon begin je altijd met vingers: vasthouden, en loslaten haalt je boei weg. Boeien neerzetten geldt alleen voor die keer.'] },
   { v: '0.1.0', d: '25 dec 2026', items: ['Eerste versie (idee van Guus en Julius). Vinger erop, en de boei kiest: één, een paar, teams, koppels, een volgorde of afvallen.'] }
 ];
@@ -197,7 +202,10 @@ let boeien = [], fase = 'leggen', uitslag = null, oude = new Set(), rust = 0, be
 const wacht = (f, ms) => timers.push(setTimeout(f, ms));
 const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const plek = b => { b.el.style.transform = `translate(${b.x}px,${b.y}px)`; b.el.classList.toggle('laag', b.y - offY() < 150); };
-const offY = () => -$water.getBoundingClientRect().top; // op de iPhone begint het water boven het scherm
+// Op de iPhone begint het water boven het scherm. Eén keer opmeten per aanraking: per vinger rekent de browser elke keer de hele pagina na.
+let vak = { left: 0, top: 0, width: 0, height: 0 };
+const meetVak = () => { vak = $water.getBoundingClientRect(); };
+const offY = () => -vak.top;
 const kleur = (b, k) => { b.nu = k; b.el.style.setProperty('--k', k.hex); };
 function maat() {
   const n = Math.max(2, boeien.length);
@@ -213,6 +221,21 @@ function leg(id, x, y) {
   const b = { id, x, y, el, kleur: k }; boeien.push(b); kleur(b, k); maat(); plek(b); $water.appendChild(el);
   sfx.tik(.35, 700 + 90 * boeien.length); buzz(12);
   return b;
+}
+// Zachte ronde vlekken als plaatje. punten: [afstand tot het midden, dekking], daartussen loopt het recht door.
+function vlek(rgb, punten) {
+  const n = 128, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), d = g.createImageData(c.width = c.height = n, n);
+  for (let i = 0; i < n * n; i++) {
+    const r = Math.hypot(i % n + .5 - n / 2, Math.floor(i / n) + .5 - n / 2) / (n / 2), j = punten.findIndex(p => p[0] > r), [a, b] = [punten[j - 1], punten[j]];
+    d.data.set([...rgb, j < 0 ? 0 : 255 * (a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]))], i * 4);
+  }
+  g.putImageData(d, 0, 0); return `url(${c.toDataURL()})`;
+}
+function verlopen() {
+  if ($water.style.getPropertyValue('--glans')) return;
+  $water.style.setProperty('--glans', vlek([255, 255, 255], [[0, 1], [.55, 1], [1, 0]]));
+  $water.style.setProperty('--schaduw', vlek([2, 8, 20], [[0, 0], [.42, 0], [.52, .5], [.78, .5], [1, 0]]));
+  $water.style.setProperty('--flits', vlek([200, 162, 90], [[0, .55], [.9192, 0]])); // de flits uit boei.css
 }
 function haalWeg(b) { boeien = boeien.filter(x => x !== b); b.el.classList.remove('nieuw', 'aan'); b.el.classList.add('weg'); setTimeout(() => b.el.remove(), 700); maat(); }
 function wis() { stopTimers(); beurt++; boeien.forEach(b => b.el.remove()); boeien = []; fase = 'leggen'; uitslag = null; schoon(); }
@@ -262,8 +285,8 @@ const hoofd = s => s[0].toUpperCase() + s.slice(1);
 const namen = bs => hoofd(B.andList(bs.map(b => b.nu.naam)));
 const zink = b => b.el.classList.add('weg');
 function vloed(b) {
-  const v = document.createElement('div'); v.className = 'vloed';
-  v.style.cssText = `--k:${b.nu.hex};--x:${b.x}px;--y:${b.y}px`; $water.prepend(v); void v.offsetWidth; v.classList.add('aan');
+  const v = document.createElement('div'), s = Math.hypot(vak.width, vak.height) * 1.0607 / 256; v.className = 'vloed aan'; // tot voorbij de verste hoek
+  v.style.cssText = `--k:${b.nu.hex};--x:${b.x}px;--y:${b.y}px;--s:${s}`; $water.prepend(v);
 }
 function gekozen(bs, veilig) {
   bs.forEach(b => { b.el.classList.add('op'); B.burst(b.el); });
@@ -322,6 +345,7 @@ function onthul() {
   }
 }
 function klaar(u) {
+  meetVak();
   // De tekst komt boven, midden of onder: waar hij het verst van de boeien ligt die er nog zijn.
   const er = boeien.filter(b => !b.el.classList.contains('weg')), ruim = y => Math.min(...er.map(b => Math.abs(b.y - offY() - y * innerHeight)));
   u.plek = !er.length ? '' : [['onder', .77], ['boven', .15], ['', .47]].sort((a, b) => ruim(b[1]) - ruim(a[1]))[0][0];
@@ -333,7 +357,7 @@ function klaar(u) {
    Zonder 'los' is de lijst met vingers van de browser de waarheid: elke keer lopen we die na. Zo blijft er nooit een boei
    hangen van een vinger die al weg is, en missen we er geen die tijdens de uitslag al werd neergelegd. */
 let vingers = [];
-const punt = t => { const r = $water.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+const punt = t => [t.clientX - vak.left, t.clientY - vak.top];
 function sync() {
   const ids = new Set(vingers.map(t => t.identifier));
   oude.forEach(id => ids.has(id) || oude.delete(id));
@@ -365,6 +389,7 @@ function op(id) { const g = greep.get(id); greep.delete(id); if (g && g.lag && !
 for (const soort of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) $water.addEventListener(soort, e => {
   if (e.cancelable) e.preventDefault();
   if (soort === 'touchend') B.audio();
+  meetVak();
   vingers = [...e.touches].filter(t => $water.contains(t.target));
   if (los()) {
     for (const t of e.changedTouches) { const [x, y] = punt(t); soort === 'touchstart' ? neer(t.identifier, x, y) : soort === 'touchmove' ? sleep(t.identifier, x, y) : soort === 'touchend' ? op(t.identifier) : greep.delete(t.identifier); }
@@ -378,7 +403,7 @@ for (const soort of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) $wat
   }
   sync();
 }, { passive: false });
-$water.addEventListener('click', e => { if (muis) { const [x, y] = punt(e); neer('muis', x, y); op('muis'); } });
+$water.addEventListener('click', e => { if (muis) { meetVak(); const [x, y] = punt(e); neer('muis', x, y); op('muis'); } });
 $water.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- weergave ---------- */
@@ -476,7 +501,7 @@ B.fbInit('Kiezer', VERSION, fbCtx);
 const acts = {
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, 'Kiezer', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
-  start() { B.audio(); wis(); state.screen = 'spel'; wakker(); },
+  start() { B.audio(); verlopen(); wis(); state.screen = 'spel'; wakker(); },
   kies() { if (fase === 'uitslag') terug(); if (fase !== 'leggen') return false; B.audio(); draai(); return false; },
   sheet(el) { if (['draait', 'stil', 'onthult'].includes(fase)) return false; ui.sheet = el.dataset.v; },
   close() { ui.sheet = null; },

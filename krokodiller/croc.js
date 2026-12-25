@@ -1,15 +1,16 @@
 // BIJTer: de krokodil. Volledig procedureel opgebouwd in three.js, geen modelbestanden.
 // Glanzend speelgoedplastic, een boei om zijn buik, en een kaak die op veren dichtklapt.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../vendor/three/addons/geometries/RoundedBoxGeometry.js';
+import { adem, af, laatVallen, losBijWeg, normalen, omgeving, schaduwMesh, vraagAan, warm } from '../bouw3d.js';
 
 const OPEN = 0.62;           // kaak open (radialen)
 const LIP = 0.13;            // bovenkant onderkaak
 const HINGE = new THREE.Vector3(0, LIP, -0.8);
 
-export function createCroc(canvas, opts = {}) {
+export async function createCroc(canvas, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const staat = losBijWeg(laatVallen(renderer));
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -19,8 +20,10 @@ export function createCroc(canvas, opts = {}) {
   renderer.localClippingEnabled = true;
 
   const scene = new THREE.Scene();
-  const licht = () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; };
-  licht(); canvas.addEventListener('webglcontextrestored', licht); // de telefoon ruimt soms op als de app weg is
+  const licht = () => { const o = omgeving(renderer); scene.environment = o.textuur; return o.klaar; };
+  renderer.debug.checkShaderErrors = false;           // navragen houdt de pagina op
+  await adem();
+  const lichtKlaar = licht(); canvas.addEventListener('webglcontextrestored', licht); // de telefoon ruimt soms op als de app weg is
   scene.environmentIntensity = 0.55;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
@@ -42,7 +45,9 @@ export function createCroc(canvas, opts = {}) {
   scene.add(fill);
 
   /* ---------- materialen ---------- */
-  const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 }, o));
+  const WL = -0.3;                     // waterlijn: alles erboven tekenen we gewoon, wat eronder zit als schim (zie draw)
+  const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WL), BELOW = new THREE.Plane(new THREE.Vector3(0, -1, 0), WL);
+  const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12, clippingPlanes: [ABOVE] }, o));
   const M = {
     green: phys(0x1c8a36, { roughness: 0.34, clearcoat: 0.85, clearcoatRoughness: 0.16 }),
     greenDeep: phys(0x156b2a, { roughness: 0.4 }),
@@ -58,6 +63,11 @@ export function createCroc(canvas, opts = {}) {
     rope: phys(0xc8a25a, { roughness: 0.55, clearcoat: 0.2, metalness: 0.15 }),
     hit: new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
   };
+  const silMat = new THREE.MeshBasicMaterial({ color: 0x0f4a3c, transparent: true, opacity: 0.55, depthWrite: true, clippingPlanes: [BELOW] });
+  // De grootste programma's vast aanvragen: die maakt de videokaart terwijl wij de vormen uitrekenen.
+  const vorm0 = new THREE.BufferGeometry(), doel0 = new THREE.WebGLRenderTarget(1, 1);
+  await vraagAan(renderer, [M.green, M.hole, M.buoy, silMat].map(m => new THREE.Mesh(vorm0, m)), scene, camera);
+  await vraagAan(renderer, [schaduwMesh(vorm0)], scene, camera, doel0);
 
   const shadowy = o => { o.traverse(c => { if (c.isMesh && c.material !== M.hit) { c.castShadow = true; c.receiveShadow = true; } }); return o; };
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
@@ -65,25 +75,26 @@ export function createCroc(canvas, opts = {}) {
 
   // Losse vormen met hetzelfde materiaal tot één maken: scheelt de videokaart tientallen opdrachten per beeldje.
   const samen = (ms, m) => {
-    const pos = [], nrm = [], idx = [];
+    const n = f => ms.reduce((a, o) => a + f(o.geometry), 0), nv = n(g => g.attributes.position.count);
+    const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), idx = new Uint32Array(n(g => g.index ? g.index.count : g.attributes.position.count)); let v0 = 0, i0 = 0;
     for (const o of ms) {
-      o.updateMatrix(); const g = o.geometry.clone().applyMatrix4(o.matrix), n = pos.length / 3, p = g.attributes.position;
-      for (const v of p.array) pos.push(v);
-      for (const v of g.attributes.normal.array) nrm.push(v);
-      for (const i of g.index ? g.index.array : Array.from({ length: p.count }, (_, k) => k)) idx.push(i + n);
+      o.updateMatrix(); const g = o.geometry.clone().applyMatrix4(o.matrix), p = g.attributes.position, l = g.index ? g.index.count : p.count;
+      pos.set(p.array, v0 * 3); nrm.set(g.attributes.normal.array, v0 * 3);
+      for (let k = 0; k < l; k++) idx[i0 + k] = (g.index ? g.index.array[k] : k) + v0;
+      v0 += p.count; i0 += l;
     }
-    const g = new THREE.BufferGeometry(); g.setIndex(idx);
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     return new THREE.Mesh(g, m);
   };
 
   // Loft: een buis langs een curve met een eigen dikteprofiel, afgeplatte doorsnede, en vervorming per punt.
   // Zo wordt het lijf één doorlopende, geboetseerde vorm in plaats van losse bollen.
-  function loft(curve, prof, o = {}) {
+  async function loft(curve, prof, o = {}) {
     const seg = o.seg || 140, rad = o.rad || 48, flat = o.flat || 1, pos = [], col = [], idx = [];
     const T = new THREE.Vector3(), Nv = new THREE.Vector3(), Bv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Vector3(), p = new THREE.Vector3();
     for (let i = 0; i <= seg; i++) {
-      const t = i / seg; curve.getPointAt(t, c); curve.getTangentAt(t, T);
+      if (!(i & 31)) await adem(); const t = i / seg; curve.getPointAt(t, c); curve.getTangentAt(t, T);
       Bv.crossVectors(T, up); if (Bv.lengthSq() < 1e-6) Bv.set(1, 0, 0); Bv.normalize();
       Nv.crossVectors(Bv, T).normalize();
       const r = Math.max(0.0005, prof(t));
@@ -99,10 +110,10 @@ export function createCroc(canvas, opts = {}) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     if (o.color) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex(idx); g.computeVertexNormals();
+    g.setIndex(idx); normalen(g);
     // Wijzen de normalen naar binnen? Dan de driehoeken omdraaien.
     { const mid = Math.floor(seg / 2) * (rad + 1) + Math.floor(rad / 4), cc = curve.getPointAt(Math.floor(seg / 2) / seg), pp = new THREE.Vector3().fromBufferAttribute(g.attributes.position, mid), nn = new THREE.Vector3().fromBufferAttribute(g.attributes.normal, mid);
-      if (nn.dot(pp.sub(cc)) < 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const tmp = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = tmp; } g.index.needsUpdate = true; g.computeVertexNormals(); } }
+      if (nn.dot(pp.sub(cc)) < 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const tmp = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = tmp; } normalen(g); } }
     return g;
   }
   const curve = pts => new THREE.CatmullRomCurve3(pts.map(q => new THREE.Vector3(...q)), false, 'centripetal');
@@ -128,21 +139,18 @@ export function createCroc(canvas, opts = {}) {
     sh.bezierCurveTo(...P(-0.8, -0.86), ...P(-0.55, -0.95), ...P(0, -0.95));
     return sh;
   }
-  // Uitgetrokken plaat: bovenkant op y = +bevel, onderkant op y = -(depth + bevel).
-  function slab(shape, depth, bevel, size) {
-    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: size, bevelSegments: 10, curveSegments: 64 });
-    g.rotateX(Math.PI / 2);
-    g.computeVertexNormals();
-    return g;
-  }
-
   /* ---------- onderkaak ---------- */
   const lower = new THREE.Group();
   root.add(lower);
   // Groep 0 = boven- en onderkant (rood mondvlak), groep 1 = de ronde lip (groen).
-  const lowerJaw = new THREE.Mesh(slab(jawShape(1), 0.34, LIP, 0.15), [M.red, M.green]);
+  await adem();
+  // Uitgetrokken plaat: bovenkant op y = +LIP, onderkant op y = -(0.34 + LIP).
+  const kaakG = new THREE.ExtrudeGeometry(jawShape(1), { depth: 0.34, bevelEnabled: true, bevelThickness: LIP, bevelSize: 0.15, bevelSegments: 10, curveSegments: 64 });
+  await adem(); kaakG.rotateX(Math.PI / 2);
+  const lowerJaw = new THREE.Mesh(kaakG, [M.red, M.green]);
   lower.add(lowerJaw);
   // Iets donkerder groene buik onder de kaak voor diepte.
+  await adem();
   // Tong
   // Keel: donkerrood achter in de bek, zodat je niet tegen de groene nek aankijkt.
   const throat = ball(1, new THREE.MeshPhysicalMaterial({ color: 0x4a0710, roughness: 0.8 }), 0.6, 0.3, 0.22); throat.position.set(0, LIP + 0.14, -0.74); lower.add(throat);
@@ -152,33 +160,46 @@ export function createCroc(canvas, opts = {}) {
   { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); if (y > 0) p.setY(i, y * (1 - 0.55 * Math.exp(-(x * x) / 0.004))); } tg.computeVertexNormals(); }
   const tongue = new THREE.Mesh(tg, M.tongue); tongue.position.set(0, LIP - 0.02, -0.1); lower.add(tongue);
 
+  await adem();
   /* ---------- tanden ---------- */
   const teeth = [];
   const toothGroup = new THREE.Group(); lower.add(toothGroup);
   let gum = null;
   const arc = (t, a = 0.575, b = 0.83, z0 = 0.26) => { const th = THREE.MathUtils.degToRad(-14 + 208 * t); return { x: a * Math.cos(th), z: z0 + b * Math.sin(th), tx: -a * Math.sin(th), tz: b * Math.cos(th) }; };
+  const kronen = [];                   // een kies en een voortand
+  for (const [w, h, d] of [[0.165, 0.23, 0.15], [0.135, 0.25, 0.12]]) {
+    const delen = [new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(w, d) * 0.38))];
+    // kies: twee knobbeltjes bovenop
+    if (!kronen.length) for (const s of [-1, 1]) { const k = ball(0.032, null, 1, 0.7, 1, 16); k.position.set(s * w * 0.22, h / 2 + 0.002, 0); delen.push(k); }
+    await adem(); kronen.push({ w, h, d, g: samen(delen).geometry }); await adem();
+  }
+  // Per soort tekenen we alle tanden in een keer. Alleen een tand die oplicht, tekent even zichzelf.
+  const rijen = kronen.map(k => { const o = new THREE.InstancedMesh(k.g, M.tooth.clone(), 16); o.frustumCulled = false; toothGroup.add(o); return o; });
+  const tandM = new THREE.Matrix4(), tandP = new THREE.Vector3(), tandS = new THREE.Vector3();
+  function zetTand(t) {
+    const los = t.glow > 0; if (t.los === los && Math.abs(t.yWas - t.y.x) < 1e-5) return;
+    t.los = t.m.visible = los; t.yWas = t.y.x;
+    t.rij.setMatrixAt(t.nr, tandM.compose(tandP.set(t.g.position.x, LIP + t.y.x + t.m.position.y, t.g.position.z), t.g.quaternion, tandS.setScalar(los ? 0 : 1)));
+    t.rij.instanceMatrix.needsUpdate = true;
+  }
   function buildTeeth(n) {
-    teeth.forEach(t => toothGroup.remove(t.g)); teeth.length = 0;
+    teeth.forEach(t => toothGroup.remove(t.g)); teeth.length = 0; rijen.forEach(o => { o.count = 0; });
     if (gum) { lower.remove(gum); gum.geometry.dispose(); }
     const pts = []; for (let i = 0; i <= 48; i++) { const p = arc(i / 48); pts.push(new THREE.Vector3(p.x, LIP + 0.015, p.z)); }
     gum = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.085, 16, false), M.red);
     gum.scale.y = 0.55; gum.position.y = LIP * 0.45;
     shadowy(gum); lower.add(gum);
     for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n, p = arc(t), front = Math.abs(t - 0.5) < 0.18;
-      const w = front ? 0.135 : 0.165, h = front ? 0.25 : 0.23, d = front ? 0.12 : 0.15;
+      const t = (i + 0.5) / n, p = arc(t), soort = +(Math.abs(t - 0.5) < 0.18), { w, h, d, g: kroon } = kronen[soort];
       const g = new THREE.Group();
       g.position.set(p.x, LIP, p.z);
       g.rotation.y = Math.atan2(-p.tz, p.tx);
-      const delen = [new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(w, d) * 0.38))];
-      // kies: twee knobbeltjes bovenop
-      if (!front) { for (const s of [-1, 1]) { const k = ball(0.032, null, 1, 0.7, 1, 16); k.position.set(s * w * 0.22, h / 2 + 0.002, 0); delen.push(k); } }
-      const m = samen(delen, M.tooth.clone()); m.position.y = h / 2 - 0.02;
+      const m = new THREE.Mesh(kroon, M.tooth.clone()); m.position.y = h / 2 - 0.02;
       const hit = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.25, d + 0.16), M.hit);
       hit.position.y = h / 2; hit.userData.i = i; hit.visible = false; // alleen om te raken
       g.add(m, hit); shadowy(g);
       toothGroup.add(g);
-      teeth.push({ g, m, hit, h, y: { x: 0, v: 0 }, target: 0, glow: 0, i });
+      teeth.push({ g, m, hit, h, y: { x: 0, v: 0 }, target: 0, glow: 0, i, rij: rijen[soort], nr: rijen[soort].count++ }); zetTand(teeth[i]);
     }
   }
 
@@ -188,9 +209,11 @@ export function createCroc(canvas, opts = {}) {
   const UB = 0.42; // onderkant bovenkaak in gesloten stand
   // Bovenkaak: een fijnmazige bol die we vervormen tot een snuit (superellipsoïde):
   // plat van onder, rond van boven, voorin smaller en lager, achterin hoger. Geen facetten.
+  await adem();
   const ujG = new THREE.SphereGeometry(1, 128, 72);
   { const pos = ujG.attributes.position, sp = (a, e) => Math.sign(a) * Math.pow(Math.abs(a), e);
     for (let i = 0; i < pos.count; i++) {
+      if (!(i & 2047)) await adem();
       let x = sp(pos.getX(i), 0.55), y = sp(pos.getY(i), 0.75), z = sp(pos.getZ(i), 0.55);
       z = 0.24 + z * 1.22;                                              // lengte: van -0.98 tot 1.46
       const front = THREE.MathUtils.clamp((z - 0.15) / 1.3, 0, 1), back = THREE.MathUtils.clamp((1.1 - z) / 2.0, 0, 1);
@@ -209,7 +232,8 @@ export function createCroc(canvas, opts = {}) {
       }
       pos.setXYZ(i, x, y, z);
     }
-    ujG.computeVertexNormals(); }
+    await adem(); normalen(ujG); }
+  await adem();
   const upperJaw = new THREE.Mesh(ujG, M.green);
   upperJaw.position.y = UB + 0.12; hw.add(upperJaw);
   const palateG = new THREE.ShapeGeometry(jawShape(0.9, 0.94), 48); palateG.rotateX(Math.PI / 2);
@@ -224,15 +248,17 @@ export function createCroc(canvas, opts = {}) {
   }
   hw.add(samen(fangs, M.tooth));
   // Neusgaten: donkere ovale gaatjes, precies op de neusbulten.
+  const gaten = [];
   for (const sx of [-1, 1]) {
-    const y0 = surfY(upperJaw, sx * 0.2, 1.03);
+    await adem(); const y0 = surfY(upperJaw, sx * 0.2, 1.03);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.042, 32), M.hole); hole.scale.set(1.35, 0.8, 1);
-    hole.rotation.set(-Math.PI / 2 + 0.28, 0, sx * 0.35); hole.position.set(sx * 0.2, UB + 0.12 + y0 + 0.004, 1.03); hw.add(hole);
+    hole.rotation.set(-Math.PI / 2 + 0.28, 0, sx * 0.35); hole.position.set(sx * 0.2, UB + 0.12 + y0 + 0.004, 1.03); gaten.push(hole);
   }
+  const neus = samen(gaten, M.hole); hw.add(neus);
   // Ogen: oogkas, oogbol met iris en pupil, en een boos ooglid.
   const eyes = [];
   for (const s of [-1, 1]) {
-    const eyeY = UB + 0.12 + surfY(upperJaw, s * 0.3, -0.27);
+    await adem(); const eyeY = UB + 0.12 + surfY(upperJaw, s * 0.3, -0.27);
     const pivot = new THREE.Group(); pivot.position.set(s * 0.3, eyeY + 0.03, -0.24); hw.add(pivot);
     const look = new THREE.Group(); pivot.add(look);
     const ER = 0.205; const ballM = ball(ER, M.sclera, 1, 1, 1, 48); look.add(ballM);
@@ -243,20 +269,21 @@ export function createCroc(canvas, opts = {}) {
     const lidG = new THREE.SphereGeometry(ER * 1.16, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
     const lid = new THREE.Mesh(lidG, M.green); pivot.add(lid);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(ER * 1.16, 0.022, 14, 64), M.greenDeep); rim.rotation.x = Math.PI / 2; lid.add(rim);
+    await adem();
     // Wenkbrauw: een gebogen, taps toelopende rug boven het oog, binnenkant laag (boos).
-    const brow = new THREE.Mesh(loft(curve([[-s * 0.11, 0.15, 0.15], [-s * 0.01, 0.205, 0.11], [s * 0.1, 0.2, 0.05], [s * 0.18, 0.15, -0.02]]), profile([[0, 0.018], [0.4, 0.034], [1, 0.012]]), { seg: 40, rad: 16, flat: 0.7 }), M.greenDeep);
+    const brow = new THREE.Mesh(await loft(curve([[-s * 0.11, 0.15, 0.15], [-s * 0.01, 0.205, 0.11], [s * 0.1, 0.2, 0.05], [s * 0.18, 0.15, -0.02]]), profile([[0, 0.018], [0.4, 0.034], [1, 0.012]]), { seg: 40, rad: 16, flat: 0.7 }), M.greenDeep);
     pivot.add(brow);
     eyes.push({ s, pivot, look, lid, brow, lidOpen: 0.95, lidX: { x: 0.95, v: 0 } });
   }
 
   /* ---------- lijf: één geboetseerde vorm van nek tot staartpunt ---------- */
   // Hij hangt in het water: de nek ligt achter de kop, het lijf zakt schuin weg, de staartpunt steekt achteraan boven.
-  const WL = -0.3;                     // waterlijn
   const body = new THREE.Group(); root.add(body);
   const spine = curve([[0, -0.04, -0.55], [0, -0.1, -1.25], [0, -0.3, -1.95], [0, -0.66, -2.55], [0.12, -0.98, -3.05], [0.5, -1.12, -3.5], [1.05, -0.86, -3.72], [1.38, -0.32, -3.5], [1.47, 0.1, -3.22]]);
   const bodyProf = profile([[0, 0.74], [0.12, 0.8], [0.26, 0.7], [0.4, 0.62], [0.55, 0.42], [0.72, 0.22], [0.9, 0.1], [1, 0.012]]);
   const cTop = new THREE.Color(0x1c8a36), cBelly = new THREE.Color(0x9cc456), cMix = new THREE.Color();
-  const bodyG = loft(spine, bodyProf, {
+  await adem();
+  const bodyG = await loft(spine, bodyProf, {
     seg: 220, rad: 64, flat: 0.68,
     // rugschubben: twee rijen knobbels op het lijf, één kam op de staart
     disp: (t, a, r) => {
@@ -275,17 +302,19 @@ export function createCroc(canvas, opts = {}) {
     const base = bodyG.attributes.position.array, nrm = bodyG.attributes.normal.array, n = bodyG.attributes.position.count;
     bodyG.morphAttributes.position = []; bodyG.morphAttributes.normal = []; bodyG.morphTargetsRelative = true;
     for (const as of [0, 1, 2]) for (const golf of [Math.cos, Math.sin]) {
+      await adem();
       const d = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) {
         const tt = Math.floor(i / 65) / 220; if (tt < 0.4) continue;
         const w = THREE.MathUtils.smoothstep(tt, 0.42, 1);
         d[i * 3 + as] = golf(tt * 7) * [0.32 * w * w, 0.06 * w * w * w, 0.12 * w * w * (base[i * 3] > 0.3 ? 1 : 0.4)][as];
       }
-      const g = new THREE.BufferGeometry(); g.setIndex(bodyG.index); g.setAttribute('position', new THREE.BufferAttribute(base.map((v, i) => v + d[i]), 3)); g.computeVertexNormals();
+      await adem(); const g = new THREE.BufferGeometry(); g.setIndex(bodyG.index); g.setAttribute('position', new THREE.BufferAttribute(base.map((v, i) => v + d[i]), 3)); normalen(g);
       bodyG.morphAttributes.position.push(new THREE.BufferAttribute(d, 3));
       bodyG.morphAttributes.normal.push(new THREE.BufferAttribute(g.attributes.normal.array.map((v, i) => v - nrm[i]), 3));
     }
   }
+  await adem();
   const torso = new THREE.Mesh(bodyG, M.body); body.add(torso); torso.frustumCulled = false;
   function swayTail(time, kick) {
     const a = time * 1.7, k = 1 + kick / 0.32, s = Math.sin(a), c = Math.cos(a);
@@ -294,30 +323,31 @@ export function createCroc(canvas, opts = {}) {
 
   // Armpjes over de boei heen, met handjes die over de rand hangen.
   const RING = { c: new THREE.Vector3(0, WL + 0.02, -2.08), R: 0.9, r: 0.175 };
-  function arm(sx) {
-    const g = new THREE.Group();
+  async function arm(sx) {
     const path = curve([[sx * 0.42, -0.14, -1.86], [sx * 0.66, 0.08, -1.66], [sx * 0.86, 0.06, -1.48], [sx * 1.0, -0.1, -1.36]]);
-    const delen = [new THREE.Mesh(loft(path, profile([[0, 0.19], [0.45, 0.13], [0.8, 0.1], [1, 0.1]]), { seg: 60, rad: 28, flat: 0.85 }))];
+    const delen = [new THREE.Mesh(await loft(path, profile([[0, 0.19], [0.45, 0.13], [0.8, 0.1], [1, 0.1]]), { seg: 60, rad: 28, flat: 0.85 }))];
     // Hand: de vingers groeien uit het eind van de arm (pols), lopen eerst door en buigen dan over de rand naar beneden.
     const W0 = path.getPoint(1), Tw = path.getTangent(1).normalize(), Sw = new THREE.Vector3().crossVectors(Tw, new THREE.Vector3(0, 1, 0)).normalize(), D = new THREE.Vector3(0, -1, 0);
     const P = (f, side, down) => W0.clone().addScaledVector(Tw, f).addScaledVector(Sw, side).addScaledVector(D, down);
     for (let f = 0; f < 4; f++) {
       const o = (f - 1.5) * 0.055;
       const fp = new THREE.CatmullRomCurve3([P(-0.06, o * 0.4, -0.01), P(0.04, o * 0.9, 0.0), P(0.1, o * 1.1, 0.05), P(0.12, o * 1.2, 0.14), P(0.1, o * 1.2, 0.2)]);
-      delen.push(new THREE.Mesh(loft(fp, profile([[0, 0.065], [0.3, 0.045], [0.85, 0.034], [1, 0.006]]), { seg: 30, rad: 16 })));
+      delen.push(new THREE.Mesh(await loft(fp, profile([[0, 0.065], [0.3, 0.045], [0.85, 0.034], [1, 0.006]]), { seg: 30, rad: 16 })));
     }
-    g.add(samen(delen, M.green)); body.add(g); return g;
+    return delen;
   }
-  arm(1); arm(-1);
+  body.add(samen([...await arm(1), ...await arm(-1)], M.green));
+  await adem();
   // Achterpoten onder water, peddelend.
   const legs = [];
   for (const sx of [-1, 1]) {
     const g = new THREE.Group(); g.position.set(sx * 0.36, -0.82, -2.75); body.add(g);
     const path = curve([[0, 0, 0], [sx * 0.3, -0.1, 0.05], [sx * 0.5, -0.26, 0.15], [sx * 0.58, -0.38, 0.3]]);
-    g.add(new THREE.Mesh(loft(path, profile([[0, 0.24], [0.5, 0.14], [0.85, 0.1], [1, 0.02]]), { seg: 40, rad: 24 }), M.green));
+    g.add(new THREE.Mesh(await loft(path, profile([[0, 0.24], [0.5, 0.14], [0.85, 0.1], [1, 0.02]]), { seg: 40, rad: 24 }), M.green));
     legs.push({ g, sx });
   }
 
+  await adem();
   /* ---------- de boei, om zijn middel op het water ---------- */
   const buoyG = new THREE.TorusGeometry(RING.R, RING.r, 36, 160);
   { const pos = buoyG.attributes.position, col = [], red = new THREE.Color(0xc8282f), wht = new THREE.Color(0xf6f2ea);
@@ -328,14 +358,13 @@ export function createCroc(canvas, opts = {}) {
   const touw = [];
   for (let k = 0; k < 4; k++) {
     const a = k * Math.PI / 2 + Math.PI / 8, r = new THREE.Mesh(new THREE.TorusGeometry(RING.r + 0.012, 0.014, 10, 40));
-    r.position.set(Math.cos(a) * RING.R, 0, -Math.sin(a) * RING.R); r.rotation.y = a; touw.push(r);
+    await adem(); r.position.set(Math.cos(a) * RING.R, 0, -Math.sin(a) * RING.R); r.rotation.y = a; touw.push(r);
   }
   buoy.add(samen(touw, M.rope));
 
+  await adem();
   /* ---------- water: de golvende achtergrond van de pagina ís het water ---------- */
   // Alles boven de waterlijn tekenen we gewoon; wat eronder zit alleen als donkere schim, alsof je het door het water ziet.
-  const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WL), BELOW = new THREE.Plane(new THREE.Vector3(0, -1, 0), WL);
-  const silMat = new THREE.MeshBasicMaterial({ color: 0x0f4a3c, transparent: true, opacity: 0.55, depthWrite: true, clippingPlanes: [BELOW] });
   const overlays = [];
   // Schaduw op het water
   const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.3 }));
@@ -344,7 +373,7 @@ export function createCroc(canvas, opts = {}) {
   const ripples = [], rippleG = new THREE.RingGeometry(1, 1.022, 160, 1);
   const SRC = [{ x: 0, z: 0.25, sx: 0.86, sz: 1.3, r0: 1.0, every: 2.2, off: 0 }, { x: RING.c.x, z: RING.c.z, sx: 1, sz: 1, r0: RING.R + RING.r + 0.04, every: 1.9, off: 0.9 }, { x: 1.47, z: -3.22, sx: 1, sz: 1, r0: 0.12, every: 1.6, off: 0.4 }];
   function ripple(src, t0, amp = 1, speed = 0.55, life = 3.6) {
-    const m = new THREE.Mesh(rippleG, new THREE.MeshBasicMaterial({ color: 0x7f9fcf, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(rippleG, new THREE.MeshBasicMaterial({ color: 0x7f9fcf, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));   // plat, dus een keer tekenen is genoeg
     m.rotation.x = -Math.PI / 2; m.position.set(src.x, WL + 0.004, src.z); m.renderOrder = 3; body.add(m); overlays.push(m);
     ripples.push({ m, src, t0, amp, speed, life });
   }
@@ -359,10 +388,14 @@ export function createCroc(canvas, opts = {}) {
   }
   const foamOut = foamRing(RING.R + RING.r - 0.03, RING.R + RING.r + 0.16, 0.5), foamIn = foamRing(RING.R - RING.r - 0.12, RING.R - RING.r + 0.03, 0.35);
   for (const f of [foamOut, foamIn]) { f.position.set(RING.c.x, WL + 0.006, RING.c.z); body.add(f); overlays.push(f); }
-  const foamJaw = new THREE.Mesh(new THREE.ShapeGeometry(jawShape(1.17, 1.12), 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+  const foamJaw = new THREE.Mesh(new THREE.ShapeGeometry(jawShape(1.17, 1.12), 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));
   foamJaw.rotation.x = Math.PI / 2; foamJaw.position.set(0, WL + 0.006, 0.02); foamJaw.renderOrder = 3; lower.add(foamJaw); overlays.push(foamJaw);
 
-  shadowy(root);
+  shadowy(root); await adem();
+  // Een eigen schaduwmateriaal voor wat anders is dan de rest: dan hoeft three.js niet elk beeldje van programma te wisselen.
+  for (const o of [torso, ...rijen]) o.customDepthMaterial = schaduwMesh(vorm0).material;
+  // Deze werpen geen schaduw die je kunt zien: ze liggen plat op de kop of het water, of helemaal onder water.
+  for (const o of [neus, foamOut, foamIn, ...legs.map(l => l.g.children[0])]) o.castShadow = false;
   buildTeeth(opts.teeth || 13);
   const clipAll = () => root.traverse(o => { if (o.isMesh && !overlays.includes(o)) [].concat(o.material).forEach(m => { if (m !== M.hit) m.clippingPlanes = [ABOVE]; }); });
   clipAll();
@@ -507,7 +540,7 @@ export function createCroc(canvas, opts = {}) {
       tt.g.position.y = LIP + tt.y.x;
       const hl = (!closed && hover === tt.i && !pressed.has(tt.i)) ? 0.35 : 0;
       tt.glow = Math.max(hl, tt.glow - dt * 2.2);
-      tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.6;
+      tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.6; zetTand(tt);
     });
     // ogen: knipperen, kijken
     blinkT -= dt;
@@ -534,13 +567,14 @@ export function createCroc(canvas, opts = {}) {
     placeCamera(shakeV);
     draw();
   }
-  // Twee passen: eerst de schim onder water, dan alles boven de waterlijn eroverheen.
+  // Twee passen: eerst de schim onder water, dan alles boven de waterlijn eroverheen. De bek steekt altijd boven water uit, de poten nooit.
   function draw() {
     renderer.autoClear = false; renderer.clear();
-    const vis = overlays.map(o => o.visible); overlays.forEach(o => { o.visible = false; }); head.visible = false;
+    const vis = overlays.map(o => o.visible); overlays.forEach(o => { o.visible = false; });
+    const boven = [head, toothGroup, gum, tongue, throat]; boven.forEach(o => { o.visible = false; }); legs.forEach(l => { l.g.visible = true; });
     scene.overrideMaterial = silMat; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera);
-    scene.overrideMaterial = null; head.visible = true; overlays.forEach((o, k) => { o.visible = vis[k]; });
-    renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; renderer.render(scene, camera);
+    scene.overrideMaterial = null; boven.forEach(o => { o.visible = true; }); legs.forEach(l => { l.g.visible = false; }); overlays.forEach((o, k) => { o.visible = vis[k]; });
+    renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; scene.matrixWorldAutoUpdate = false; renderer.render(scene, camera); scene.matrixWorldAutoUpdate = true;
   }
   function start() { if (running) return; running = true; clock.getDelta(); tick(); }
   function stop() { running = false; cancelAnimationFrame(raf); }
@@ -548,8 +582,14 @@ export function createCroc(canvas, opts = {}) {
   let wanted = false;
 
   const ro = new ResizeObserver(() => { resize(); if (!running) { placeCamera(); draw(); } });
-  ro.observe(canvas);
   resize(); placeCamera();
+  // Alles aanvragen en een keer los tekenen (ook een kring, die er pas komt als hij beweegt), zodat het eerste echte beeld en de eerste hap niet haperen.
+  ripple(SRC[0], -99);
+  const alle = []; root.traverse(o => { if (o.isMesh && o.material !== M.hit) [].concat(o.material).forEach(m => alle.push(new THREE.Mesh(o.geometry, m))); });
+  await lichtKlaar;
+  await vraagAan(renderer, [...alle, ...rijen, shadowPlane, new THREE.Mesh(bodyG, silMat)], scene, camera);
+  await vraagAan(renderer, [schaduwMesh(bodyG), schaduwMesh(vorm0, { side: THREE.DoubleSide }), new THREE.InstancedMesh(vorm0, schaduwMesh(vorm0).material, 1)], scene, camera, doel0);
+  await af(renderer); await warm(renderer, scene, camera, draw); staat(); ro.observe(canvas);
 
   return {
     start() { wanted = true; start(); },
