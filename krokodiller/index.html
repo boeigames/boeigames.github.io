@@ -59,7 +59,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.8.0';
 const CHANGELOG = [
-  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies. Of kies geen straf: dan telt alleen de stand.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Tikken drukt een tand in. Vasthouden vergroot en wijst aan: schuiven kiest een andere, loslaten drukt in, wegschuiven annuleert.', 'De stand verandert pas als de kaak dicht is.', ' Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies. Of kies geen straf: dan telt alleen de stand.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Tikken drukt een tand in. Vasthouden vergroot en wijst aan: schuiven kiest een andere, loslaten drukt in, wegschuiven annuleert.', 'De stand verandert pas als de kaak dicht is.', ' Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.7.3', d: '25 dec 2026', items: ['De krokodil staat er eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.7.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.7.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -252,7 +252,7 @@ function viewSheet() {
   const s = ui.sheet; if (!s) return '';
   const rules = R(); let body = '';
   if (s.t === 'stand') {
-    const ps = state.players.slice().sort((a, b) => b.bites - a.bites);
+    const ps = state.players.slice().sort((a, b) => a.bites - b.bites);
     const ch = B.chart(state.hist, state.players);
     body = `<h3>Stand</h3>
       <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
