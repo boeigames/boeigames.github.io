@@ -53,11 +53,10 @@
 .buoy .lbl{letter-spacing:0;line-height:1;text-transform:none}
 :root .buoy .num{padding:0;font-size:var(--t48);line-height:.72}
 .buoy .toep{font:800 var(--t15)/1 var(--ui);letter-spacing:.06em;margin-right:-.06em;color:var(--cream)}
-:root .buoy svg{animation:none;transform:rotate(-7deg)}
-:root .buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1)}
-/* na een toep draait de boei door, schommelt uit en ligt stil */
-:root .buoy.toept svg{animation:toept 1.8s ease-in-out}
-@keyframes toept{0%{transform:rotate(var(--van)) scale(.8);animation-timing-function:cubic-bezier(.2,.8,.4,1)}30%{transform:rotate(14deg) scale(1.08)}50%{transform:rotate(-19deg)}68%{transform:rotate(0)}84%{transform:rotate(-10deg)}100%{transform:rotate(-7deg)}}
+/* na een toep draait de boei door en komt tot rust zoals in de basis */
+.buoy.toept svg{animation:toept 1.8s ease-in-out,uitdeinen 9s 1.8s ease-in-out forwards}
+.buoy.toept .num{animation:flip .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes toept{0%{transform:rotate(var(--van)) scale(.8);animation-timing-function:cubic-bezier(.2,.8,.4,1)}30%{transform:rotate(14deg) scale(1.08)}50%{transform:rotate(-12deg)}68%{transform:rotate(7deg)}84%{transform:rotate(-3deg)}100%{transform:none}}
 :root .stage .shame.paper{position:relative;flex:1;min-width:0;min-height:142px;margin:0;padding:12px 14px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px}
 .stage .stamp{width:68px;height:68px}
 .shame.empty .stamp{opacity:.8}
@@ -845,10 +844,9 @@ function viewGame() {
   ${B.beurt(dealer, `deelt. ${esc(komt.name)} komt uit<span class="tot">. Tot ${state.limit}</span>`, `<span class="ronde">Ronde ${state.round}<br>Tot ${state.limit}</span>`)}
   <p class="vh" role="status">Ronde ${state.round}. ${esc(dealer.name)} deelt, ${esc(komt.name)} komt uit. Inzet ${state.stake}. Tot ${state.limit} punten.</p>
   <section class="stage">
-    <button class="buoy ${fx === 'toep' ? 'punch toept' : performance.now() < ui.draait ? 'toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
-      ${fx === 'toep' ? '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>' : ''}
+    <button class="buoy ${fx === 'toep' || performance.now() < ui.draait ? 'toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
       ${buoySvg()}
-      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong><span class="toep">TOEP</span></span>
+      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong><span class="toep">TOEP</span></span>${fx === 'toep' ? '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>' : ''}
     </button>
     ${armOpen() ? (() => { const nm = andList(state.arm.ids.map(byId).filter(Boolean).map(p => p.name)); return kaart('arm', 'arm' + (fx === 'arm' ? ' hit' : ''), 'Armoede', nm, 'Kies wie meegaat', `Armoede: ${esc(nm)}. Kies wie meegaat.`); })()
       : ks ? kaart('kleine', fx === 'shame' ? 'hit' : '', 'Kleine<br>speler', ks.name, `${meeN(ks)} van ${totN(ks)} mee`, `Kleine speler: ${esc(ks.name)}, ${meeTxt(ks)}. Open klassement.`)
@@ -1259,8 +1257,9 @@ function viewBak() {
 function render() {
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
   const bak = ui.bakQ[0], over = state.screen === 'over' && !bak; // achter de laatste uitslagen staat het spel nog
-  if (ui.fx === 'toep') ui.draait = performance.now() + 1800, ui.van = (Math.random() < .5 ? -1 : 1) * Math.round(B.rnd(150, 290)); // elke toep draait anders
+  if (ui.fx === 'toep') ui.draait = performance.now() + 10800, ui.van = (Math.random() < .5 ? -1 : 1) * Math.round(B.rnd(150, 290)); // elke toep draait anders
   B.zet($app, state.screen === 'setup' ? viewSetup() : over ? viewOver() : viewGame(), state.screen === 'setup' ? (ui.stap === 2 ? 'om' : 'setup') : over ? 'over' : 'game');
+  if (ui.fx === 'toep') { const b = $app.querySelector('.buoy'); b.classList.remove('toept'); b.offsetWidth; b.classList.add('toept'); } // ook bij een tweede toep opnieuw draaien
   if (ui.fresh) delete $layer.dataset.scherm;
   B.zet($layer, viewSheet() + viewBak(), (ui.sheet ? ui.sheet.type : '') + (bak ? 'bak' + bak.id : ''));
   if (!over) state.players.forEach(p => ui.shown[p.id] = p.pts);
