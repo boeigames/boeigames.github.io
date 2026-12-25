@@ -40,7 +40,7 @@
 /* Boei met links het getal, rechts wie er is. Past een lange naam niet naast de boei, dan komt hij eronder. */
 :root .stage{flex-wrap:wrap;gap:12px 16px;justify-content:center}
 .dg .stage .buoy{width:116px;height:116px}
-:root .stage .turnhead{flex:1 1 min-content;padding:0}
+:root .stage .turnhead{flex:1 1 min-content;max-width:100%;padding:0}
 .stage .turnhead .av{display:none}
 :root .rank .tag{font-size:var(--t12)}
 :root .over .rank li{padding-block:8px}
@@ -80,7 +80,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList;
 const VERSION = '0.13.0';
 const CHANGELOG = [
-  { v: '0.13.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'De straf is slokken of een bak, met de inzet erbij, of een spies.', 'Een maximum aan slokken, bij Meer regels. Standaard is er geen.', 'Gooien kan ook door over de stenen te vegen.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'Bij een worp staat of je nu de laagste bent, en voor je worp wat de laagste is.', 'Bij gelijke straf wint wie de minste bakken en spiesen heeft.', 'Het Mexico-thema heeft dezelfde letters en onderdelen als het gewone thema.', 'De regels heten Delft en Groningen in plaats van 015 en 050.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.13.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'De straf is slokken of een bak, met de inzet erbij, of een spies.', 'Een maximum aan slokken, bij Meer regels. Standaard is er geen.', 'Gooien kan ook door over de stenen te vegen.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over. De knop noemt wie er daarna gooit.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'Bij een worp staat of je nu de laagste bent, en voor je worp wat de laagste is.', 'Bij gelijke straf wint wie de minste bakken en spiesen heeft.', 'Het Mexico-thema heeft dezelfde letters en onderdelen als het gewone thema.', 'De regels heten Delft en Groningen in plaats van 015 en 050.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.12.1', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.12.0', d: '24 dec 2026', items: ['Dubbel 1: je gooit beide stenen opnieuw, in plaats van dat er een 1 blijft liggen. Standaard bij 015, bij Instellingen om te zetten (gemeld door Julius).', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.11.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -518,11 +518,12 @@ function viewSheet() {
 }
 
 function viewOver() {
-  if (ui.tafel) { const t = ui.tafel; return B.uitslag({ id: 'tafel' + state.log.length, stempel: `3×<br>${label(t.c)}`, wat: `Drie keer ${label(t.c)} op rij`, naam: t.name, straf: 'drinkt de tafel leeg', knop: 'Verder', act: 'tafel-ok' }); }
+  const knop = state.r && `Volgende: ${esc(cur().name).replace(/ /g, '&nbsp;')}`; // na een ronde staat de volgende opzetter al klaar
+  if (ui.tafel) { const t = ui.tafel; return B.uitslag({ id: 'tafel' + state.log.length, stempel: `3×<br>${label(t.c)}`, wat: `Drie keer ${label(t.c)} op rij`, naam: t.name, straf: 'drinkt de tafel leeg', knop: ui.over ? 'Verder' : knop, act: 'tafel-ok' }); }
   const o = ui.over; if (!o) return '';
   const ronde = o.r || state.round - (o.t === 'af' ? 1 : 0), stempel = `Ronde<br>${ronde}`; // zonder o.r: opgeslagen voor 0.13
-  if (o.t === 'gelijk') return B.uitslag({ id: 'over' + ronde + '-' + (o.n || 0), stempel, wat: o.c ? `Gelijk laagste: ${label(o.c)}` : 'Gelijk laagste', naam: o.names, straf: 'gooien over', rest: `<p>${spies() ? 'Straf' : 'Inzet'}: ${straf(o.stake)}</p>`, knop: 'Overgooien' });
-  return B.uitslag({ id: 'af' + ronde, stempel, wat: `Laagste worp: ${label(o.c)}`, naam: o.names, straf: `${doet(o.names.length)} ${straf(o.stake)}`, rest: o.vol ? `<p>Inzet ${o.vol}, maximum ${o.stake}</p>` : o.mex > 0 ? `<p>${o.mex} erbij door Mex</p>` : '' });
+  if (o.t === 'gelijk') return B.uitslag({ id: 'over' + ronde + '-' + (o.n || 0), stempel, wat: o.c ? `Gelijk laagste: ${label(o.c)}` : 'Gelijk laagste', naam: o.names, straf: 'gooien over', rest: `<p>${spies() ? 'Straf' : 'Inzet'}: ${straf(o.stake)}</p>`, knop });
+  return B.uitslag({ id: 'af' + ronde, stempel, wat: `Laagste worp: ${label(o.c)}`, naam: o.names, straf: `${doet(o.names.length)} ${straf(o.stake)}`, rest: o.vol ? `<p>Inzet ${o.vol}, maximum ${o.stake}</p>` : o.mex > 0 ? `<p>${o.mex} erbij door Mex</p>` : '', knop });
 }
 
 function render() {
