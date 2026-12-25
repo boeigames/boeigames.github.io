@@ -584,6 +584,8 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 :root[data-skin="neutral"] .av{font-size:16px}
 :root[data-skin="neutral"] .paper{--fg:#16181c;--mut:#6c6f76;--lab:#6c6f76;--rule:rgba(22,24,28,.16);--panel:rgba(22,24,28,.04);--danger:#c0392b;--ok:#23794a;--btn:#16181c;--btn-fg:#f3f3f1;--red:#c0392b;--cream:#fafaf8;background:#fafaf8}
 :root[data-skin="neutral"] #sea{display:none}
+:root[data-skin="neutral"] .tag{font-size:var(--t12);letter-spacing:.02em;text-transform:none}
+:root[data-skin="neutral"] .tag.warn{background:#c0392b;border-color:#c0392b}
 :root[data-skin="neutral"] .wm{letter-spacing:.01em;font-weight:800;color:var(--cream)}
 :root[data-skin="neutral"] .wm i{font-size:1em;color:var(--mut);margin-left:0}
 :root[data-skin="neutral"] :is(.sheet h3,.over h1,.hall b,.shame .sh-t b,.fields dd,.award b,.rules b,.bak b){letter-spacing:0;font-weight:800}
@@ -1026,6 +1028,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 
 /* eindscherm */
 .glas .over .hero{gap:0;margin-top:-60px}
+@media (max-width:349px){.glas .over .hero{margin-top:-16px}} /* anders raakt de kroon de terugknop */
 .glas .kroonboei{--maat:clamp(132px,20vh,164px);margin:34px 0 0}
 .glas .kroonboei b{font-size:calc(var(--maat)*.4);color:var(--cream)}
 .glas .kroon{top:calc(var(--maat)*-.2);width:calc(var(--maat)*.34);height:calc(var(--maat)*.34);margin-left:calc(var(--maat)*-.17)}
