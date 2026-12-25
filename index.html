@@ -88,7 +88,8 @@ main{flex:2 0 auto}
 
 /* in de maak: zichtbaar, rustiger, niet te openen */
 .tegel.wip{cursor:default}
-.tegel.wip :is(.ico,.tx){opacity:.45}
+.tegel.wip .ico{opacity:.45}
+.tegel.wip .tx{opacity:.8}
 .tegel.wip .ico{filter:grayscale(.35) drop-shadow(0 5px 9px rgb(2 8 20 / .3))}
 .tegel.wip:active{transform:none}
 .tegel.nee{animation:nee .5s ease}

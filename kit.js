@@ -67,6 +67,7 @@ const I = B.ICON = {
   vink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   bak: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.2 10h14.6l-1.3 17H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M7.8 10h15.4"/></svg>',
   spies: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M9.8 17.5h9.4V26a1.8 1.8 0 0 1-1.8 1.8h-5.8A1.8 1.8 0 0 1 9.8 26z"/><path d="M12 9.5v3.2c0 1.6-3 2.6-3 5.3v8.4A2.6 2.6 0 0 0 11.6 29h5.8a2.6 2.6 0 0 0 2.6-2.6V18c0-2.7-3-3.7-3-5.3V9.5z"/><path d="M14.5 24V6.2l5.2-3.4"/></svg>',
+  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M4 28 27.5 4.5"/></svg>',
   slok: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M9 20.5h13l-.6 6.5H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M8.8 20.5h13.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };

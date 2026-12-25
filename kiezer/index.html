@@ -27,8 +27,6 @@
 .keuze[data-k=modus]{min-height:0}
 .keuze>svg.plaat{width:66px;height:24px;margin-bottom:0}
 .keuze>.plaat+b{font-size:var(--t17)}
-.om .keuze:not(:last-child:nth-child(odd)){min-height:132px}
-.om .keuze>svg{width:40px;height:40px}
 /* Instellingen: de straftegels staan onder de rand, dus pas tekenen als je erheen schuift. Zo opent het menu sneller */
 .sheet .straf~.straf{content-visibility:auto;contain-intrinsic-size:auto 480px}
 @media (max-width:349px){.sheet .keuze[data-k=straf]{padding-inline:10px}} /* anders past Verrassing net niet */
@@ -484,7 +482,7 @@ const ICOON = {
   deel: plaat('<path class="bier" d="M5.4 14h9.8l-.8 13H6.2z"/><path d="M4.5 9.5h11.6l-1.3 18H5.8z"/><path d="M20 18.5h8M24.5 14.5l4 4-4 4"/>'),
   munt: plaat('<path class="bier" d="M16 4.8a11.2 11.2 0 0 1 0 22.4z"/><circle cx="16" cy="16" r="11.2"/><path d="M16 4.8v22.4"/>'),
   verras: plaat(GLAS + '<path d="M13 13.8a2.7 2.7 0 1 1 3.9 2.5c-.9.5-1.3 1-1.3 2M15.6 21.8v.1"/>'),
-  niks: plaat(GLAS + '<path d="M4 28 27.5 4.5"/>')
+  niks: B.ICON.geen
 };
 const keuze = () => B.straf('rule', R().modus, Object.entries(MODI).map(([k, m]) => [k, m.naam, m.sub(), `<svg class="plaat" viewBox="0 0 66 24" aria-hidden="true">${PLAATJE[k]}</svg>`]), { k: 'modus', label: 'Keuze', onder:
   R().modus === 'meer' ? B.step('rstep', 'aantal', 'Spelers', R().aantal, 2, 6)

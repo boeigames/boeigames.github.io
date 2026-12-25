@@ -879,7 +879,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .p.pover{--rand:rgb(233 144 134 / .6)}
 .glas .p.moved{--rand:rgb(232 200 140 / .75)}
 .glas .p.dragging{background:var(--navy-2);box-shadow:inset 0 0 0 1px var(--gold),0 16px 32px rgb(0 0 0 / .45)}
-.glas .tag{font:600 11px/1 var(--ui);letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;border:0;background:rgb(255 255 255 / .1);color:rgb(244 239 226 / .85)}
+.glas .tag{font:600 var(--t12)/1 var(--ui);letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;border:0;background:rgb(255 255 255 / .1);color:rgb(244 239 226 / .85)}
 .glas .tag.warn{background:var(--rood-diep);color:#fff}
 .glas .tag.ok{background:var(--ok);color:var(--ink)}
 .glas .tag.win{background:var(--gold);color:var(--ink)}
@@ -1174,7 +1174,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .pstats b{font-size:22px;font-weight:600}
 .glas .pstats b small{font-size:13px}
 .glas .pstats .bar{left:14px;right:14px;bottom:0}
-@media (max-width:360px){.glas .pstats span{font-size:11px}.glas .armrow .av{display:none}}
+@media (max-width:360px){.glas .pstats span{letter-spacing:-.02em}.glas .armrow .av{display:none}}
 .glas .act{border:0;border-radius:20px;background:var(--vlak)}
 .glas .act b{font-size:15px;font-weight:600}
 .glas .pstep button{font-size:19px;font-weight:600}
@@ -1298,12 +1298,13 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 /* buiten het glas zijn dit gespatieerde kapitalen: een maat kleiner, anders past de voet niet */
 :root:not(.glas) :is(.fields .lab,.strip .lab,.bottom :is(.ghost,.wasbtn,.endbtn),.addrow button){font-size:var(--t12)}
 /* een lang woordmerk in de bovenbalk (B.top): de knoppen blijven 44. Op het smalste scherm is er geen plek, dan alleen voor de schermlezer */
+:root .top .wm i{font-size:inherit}
 :root .top .wm.lang{font-size:var(--t15);letter-spacing:0}
 @media (max-width:379px){:root .top .wm.lang{font-size:var(--t12)}}
 @media (max-width:349px){:root .top .wm:not(.lang){font-size:var(--t17)}:root .top .wm.lang{width:1px;overflow:hidden;opacity:0}}
 
 /* alleen voor de schermlezer */
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font-size:var(--t12)}
 
 /* een naam breekt nooit midden in een woord: past wat ernaast staat niet meer, dan gaat dat naar de volgende regel */
 :root .turnhead{flex-wrap:wrap}
@@ -1363,12 +1364,13 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 .omkop{outline:0;font-family:var(--display);font-weight:600;font-size:var(--t48);line-height:1;text-wrap:balance}
 .straf{display:flex;flex-direction:column;gap:8px}
 .keuzes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px;border-radius:22px;background:var(--vlak,var(--panel));box-shadow:inset 0 0 0 .5px var(--lijn,var(--rule));color:var(--fg);text-align:left;transition:transform .3s,background-color .2s,box-shadow .2s}
-.keuze:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
-@media (min-height:740px){.om .keuze:not(:last-child:nth-child(odd)){min-height:168px}.om .keuze>svg{width:56px;height:56px}}
+.keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:116px;padding:14px 16px;border-radius:22px;background:var(--vlak,var(--panel));box-shadow:inset 0 0 0 .5px var(--lijn,var(--rule));color:var(--fg);text-align:left;transition:transform .3s,background-color .2s,box-shadow .2s}
 .keuze>svg{width:40px;height:40px;margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.keuze .bier{fill:var(--gold);stroke:none}
 .keuze b{margin-top:8px;font-size:var(--t22);font-weight:600;line-height:1.15}
+.keuze:last-child:nth-child(odd){grid-column:1/-1;min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center} /* alleen op een rij: plat, met het beeld links */
+.keuze:last-child:nth-child(odd)>svg{grid-row:1/3;margin:0}
+.keuze:last-child:nth-child(odd) b{margin-top:0}
+.keuze .bier{fill:var(--gold);stroke:none}
 .keuze small::first-letter{text-transform:uppercase}
 .keuze small{font-size:var(--t15);line-height:1.3;color:var(--zacht,var(--mut))}
 .keuze .vink{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 35%,transparent)}

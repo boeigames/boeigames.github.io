@@ -18,9 +18,6 @@
 <link rel="stylesheet" href="../boei.css">
 <style>
 /* straf (stap 2): iets lager, zodat alles op één scherm past */
-.keuze:last-child:nth-child(odd){padding-block:12px 14px}
-.keuze:last-child b{margin-top:0}
-.keuze:last-child .vink{top:12px}
 /* De ronde staat rechts naast de naam van de deler */
 :root #app>.turnhead{position:relative;padding-top:10px}
 .ronde{position:absolute;right:16px;top:18px;font-size:var(--t15);color:var(--mut)}
@@ -103,8 +100,6 @@
 .sheet .ord .who{padding-inline:0;font-size:var(--t15)}
 @media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog .ts{align-self:flex-end;padding-bottom:3px}}
 /* vier straffen, twee bij twee */
-:root .om .keuze.keuze.keuze{min-height:116px;padding:14px 16px}
-.om .keuze.keuze>svg{width:40px;height:40px}
 @media (max-width:360px){.om .keuze.keuze b{margin-top:4px;font-size:var(--t17)}:root .over .hall b{font-size:var(--t22)}}
 /* eindscherm */
 .glas .hall.paper{--mut:#9eabc2;background:rgb(140 34 39 / .3);color:var(--cream);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
@@ -761,9 +756,6 @@ function headline() {
 
 /* ---------- render ---------- */
 function openSheet(s) { ui.sheet = s; ui.fresh = true; }
-const IC = {
-  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>'
-};
 const hoofd = s => s[0].toUpperCase() + s.slice(1);
 
 function tally(p) {
@@ -786,7 +778,7 @@ function tally(p) {
 // Straf voor wie af is, in stap 2 en in de instellingen.
 function afKeuze() {
   const x = straf('af');
-  return B.straf('straf-t', x.t, [['bak', hoofd(B.drank('bak', strafN(x, 'bak'))), 'Voor wie af is', B.ICON.bak], ['slok', 'Slokken', strafN(x, 'slok') + ' voor wie af is', B.ICON.slok], ['spies', hoofd(B.drank('spies', strafN(x, 'spies'))), 'Fles met rietje', B.ICON.spies], ['geen', 'Geen straf', '', IC.geen]],
+  return B.straf('straf-t', x.t, [['bak', hoofd(B.drank('bak', strafN(x, 'bak'))), 'Voor wie af is', B.ICON.bak], ['slok', 'Slokken', strafN(x, 'slok') + ' voor wie af is', B.ICON.slok], ['spies', hoofd(B.drank('spies', strafN(x, 'spies'))), 'Fles met rietje', B.ICON.spies], ['geen', 'Geen', 'Alleen de stand', B.ICON.geen]],
     { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : '' });
 }
 const strafEv = () => STRAF_EVENTS.filter(e => e[0] !== 'elf' || (prefs.skin !== 'neutral' && state.limit > 11));
