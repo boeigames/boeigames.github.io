@@ -23,6 +23,7 @@ export async function createCroc(canvas, opts = {}) {
     w.onmessage = ({ data: d }) => {
       if (d.klaar) { removeEventListener('pagehide', weg); ok(); } else if (d.fout) mis(new Error(d.fout));
       else if (d.tand !== undefined) opts.onTooth && opts.onTooth(d.tand);
+      else if (d.wijs !== undefined) opts.onWijs && opts.onWijs(d.wijs);
       else if (d.cursor) canvas.style.cursor = d.cursor;
       else if (d.snap) { const o = open.get(d.snap); o.snap && o.snap(); }
       else if (d.af) { open.get(d.af).af(d.uit); open.delete(d.af); }

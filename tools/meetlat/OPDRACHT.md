@@ -30,3 +30,7 @@ Leeswijzer bij criteria waar de vorige beoordelaars verschillend op uitkwamen (d
 - E2: is er geen spel om terug te vinden (Kiezer), dan telt of je na heropenen verder kunt waar je was.
 - C1: een onzichtbaar vergroot raakvlak telt mee; meet het met elementFromPoint.
 - Indrukken testen: nagebootste aanraking zet geen :active, gebruik een ingedrukte muis.
+- A3: tel de zichtbare keuzes in stap 2. Een rij die een menu opent (Meer regels) is geen keuze. Noem in je bewijs ook het aantal met die rij erbij.
+- E3 "uitslag": de naam en de straf samen, dus de kleinste van de twee telt.
+- D4: een beweging die vanzelf uitloopt is goed. Een die in rust eindeloos doorgaat niet.
+- De spellen starten in twee stappen: [data-act=volgende], dan [data-act=start].

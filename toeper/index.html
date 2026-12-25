@@ -18,10 +18,11 @@
 <link rel="stylesheet" href="../boei.css">
 <style>
 /* straf (stap 2): iets lager, zodat alles op één scherm past */
-/* De ronde staat rechts naast de naam van de deler */
-:root #app>.turnhead{position:relative;padding-top:10px}
-.ronde{position:absolute;right:16px;top:18px;font-size:var(--t15);color:var(--mut)}
-@media (max-width:349px){.ronde{display:none}}
+/* De ronde en de limiet staan rechts naast de naam van de deler; op een smal scherm staat alleen de limiet eronder */
+:root #app>.turnhead{padding-top:10px}
+.ronde{flex:none;align-self:center;text-align:right;font-size:var(--t15);line-height:1.35;color:var(--mut)}
+.tot{display:none}
+@media (max-width:349px){.ronde{display:none}.tot{display:inline}}
 .heel{display:inline-block}
 /* buiten het glas zijn namen in kapitalen te breed */
 :root:not(.glas) :is(.turnhead b,.shame .sh-t b){letter-spacing:0;text-transform:none}
@@ -32,6 +33,7 @@
 :root:not(.glas) :is(.tag.warn,.klop:not([disabled])){background:#b8342a;border-color:#b8342a}
 :root:not(.glas) :is(.tog .ts,.newc,.pstats span,.sheet h2,.sheet .lab,.sheet th,.over .lab){font-size:var(--t12);letter-spacing:.06em}
 :root:not(.glas) .p:has(.p-main:active){transform:scale(.985)}
+:root:not(.glas) :is(.hubpill,.erbij button):active{background:color-mix(in srgb,var(--fg) 14%,transparent);transform:scale(1.03)}
 :root:not(.glas) .over .award .lab{font-size:var(--t12);letter-spacing:.04em}
 :root:not(.glas) .over .award b{letter-spacing:-.01em;text-transform:none}
 :root:not(.glas) .sheet h3{text-transform:none}
@@ -43,7 +45,6 @@
 :root:not(.glas) .sheet small{font-size:var(--t12);letter-spacing:0}
 :root:not(.glas) .pstats{grid-template-columns:repeat(3,1fr)}
 :root:not(.glas) .turnhead b{letter-spacing:-.03em}
-.turnhead .ronde{padding-left:6px}
 /* De boei is de toepknop, met de inzet erin. Ernaast de kleine speler, of armoede. */
 :root .stage{align-items:center;gap:16px;padding:12px 16px 14px}
 .buoy{width:150px;height:150px;transition:transform .5s var(--speels)}
@@ -52,8 +53,11 @@
 .buoy .lbl{letter-spacing:0;line-height:1;text-transform:none}
 :root .buoy .num{padding:0;font-size:var(--t48);line-height:.72}
 .buoy .toep{font:800 var(--t15)/1 var(--ui);letter-spacing:.06em;margin-right:-.06em;color:var(--cream)}
-.buoy.toept svg{animation:toept .8s cubic-bezier(.2,1.2,.4,1)}
-@keyframes toept{0%{transform:rotate(var(--van)) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-7deg)}}
+:root .buoy svg{animation:none;transform:rotate(-7deg)}
+:root .buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1)}
+/* na een toep draait de boei door, schommelt uit en ligt stil */
+:root .buoy.toept svg{animation:toept 1.8s ease-in-out}
+@keyframes toept{0%{transform:rotate(var(--van)) scale(.8);animation-timing-function:cubic-bezier(.2,.8,.4,1)}30%{transform:rotate(14deg) scale(1.08)}50%{transform:rotate(-19deg)}68%{transform:rotate(0)}84%{transform:rotate(-10deg)}100%{transform:rotate(-7deg)}}
 :root .stage .shame.paper{position:relative;flex:1;min-width:0;min-height:142px;margin:0;padding:12px 14px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px}
 .stage .stamp{width:68px;height:68px}
 .shame.empty .stamp{opacity:.8}
@@ -76,11 +80,9 @@
   :root .list .klop{width:56px}
   .p-name .lang{font-size:var(--t15);letter-spacing:-.02em}
 }
-/* wat erbij kwam staat even op de plek van "van 15" */
-.p-pts .plus{position:absolute;right:0;bottom:-3px;font-style:normal;font-size:var(--t15);font-weight:700;color:var(--danger);opacity:0;animation:plus 2s ease-out var(--d)}
-.p-pts .plus~small{animation:plusweg 2s ease-out var(--d)}
+/* wat erbij kwam staat even onder het getal */
+.p-pts .plus{position:absolute;right:6px;top:100%;line-height:1;font-style:normal;font-size:var(--t15);font-weight:700;color:var(--danger);opacity:0;animation:plus 2s ease-out var(--d)}
 @keyframes plus{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes plusweg{0%,85%{opacity:0}100%{opacity:1}}
 /* gepast of af: gedimd met kleur, zodat naam en punten leesbaar blijven */
 .p:is(.folded,.out){opacity:1}
 .p:is(.folded,.out) :is(.p-name,.p-pts b){color:var(--mut)}
@@ -98,9 +100,23 @@
 .armrow .tog .ts{align-self:flex-end;padding-bottom:3px}
 /* namen in de volgorde aan tafel blijven heel */
 .sheet .ord .who{padding-inline:0;font-size:var(--t15)}
-@media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog .ts{align-self:flex-end;padding-bottom:3px}}
+@media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog{position:relative}.sheet .tog .ts{position:absolute;right:12px;bottom:12px}}
 /* vier straffen, twee bij twee */
 @media (max-width:360px){.om .keuze.keuze b{margin-top:4px;font-size:var(--t17)}:root .over .hall b{font-size:var(--t22)}}
+/* uitslag: elke naam op een eigen regel */
+.onthul .u-naam span{display:block}
+/* de cijfers bij Stand en verloop */
+.sheet :is(th,td){padding-inline:3px}
+.sheet td:first-child{white-space:nowrap}
+/* smal: de naam krijgt een eigen regel boven de cijfers */
+@media (max-width:374px){.sheet table,.sheet :is(thead,tbody){display:block}.sheet tr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}.sheet tr:last-child{border:0}.sheet tr>*{border:0}.sheet tr>:first-child{grid-column:1/-1;padding-bottom:0}.sheet th:first-child{display:none}}
+/* grafieken: letters van 12 en ruimte voor een naam van 16 letters */
+.chart.chart text{font-size:var(--t12)}
+.bars li.li{grid-template-columns:18px minmax(0,1fr) auto;gap:4px 10px}
+.bars .bn{font-size:var(--t15)}
+.bars li.li .bt{grid-column:2/-1;grid-row:2}
+.bars li.li .bv{grid-column:3;grid-row:1;min-width:0;font-size:var(--t17)}
+.pieleg.pieleg{grid-template-columns:1fr}
 /* eindscherm */
 .glas .hall.paper{--mut:#9eabc2;background:rgb(140 34 39 / .3);color:var(--cream);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
 .glas .hall .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-6px}
@@ -156,6 +172,9 @@ const CHANGELOG = [
     'Herladen tijdens een toep houdt de keuze wie past vast.',
     'Grotere letters en knoppen, beter contrast, en geluid in drie niveaus.',
     'Kortere, zakelijke teksten.',
+    'De limiet staat één keer in beeld, bij de ronde. De uitslag noemt de echte stand.',
+    'De keuze wie past sluit je met Spelen of Toep intrekken. Het kruisje is daar weg.',
+    'Grafieken met grotere letters en volledige namen.',
     'Slokken als straf, 1 tot 10. Bak, slokken, spies en geen staan als tegels naast elkaar.',
     'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.',
     'Wie je hier invult, staat klaar in de andere spellen. En andersom.',
@@ -330,6 +349,7 @@ const elfOn = () => strafOn('elf') && prefs.skin !== 'neutral' && state.limit > 
 const armOpen = () => !!(state.arm && state.arm.open && state.screen === 'game');
 // Een uitslag klaarzetten; ze komen een voor een in beeld (viewBak).
 function meld(why, names, extra) { if (!names.length) return; document.getElementById('toast').className = ''; ui.bakQ.push(Object.assign({ id: ++ui.nr, why, names, ronde: state.round }, extra)); }
+const meldAf = ps => meld('af', ps.map(p => p.name), { pts: ps.map(p => p.pts) });
 const RIJM = [
   ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'een bak voor de verliezer, zo gaat het hier echt.']],
   ['bak', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus pak maar een pils die in een keer verdwijnt.']],
@@ -516,7 +536,7 @@ function rematch() {
   undo = [];
 }
 function checkOver() {
-  const af = afNu.filter(p => p.out).map(p => p.name); afNu = [];
+  const af = afNu.filter(p => p.out); afNu = [];
   let over = null;
   if (state.endMode === 'first') {
     const dead = state.players.filter(p => p.out);
@@ -524,7 +544,7 @@ function checkOver() {
   } else if (alive().length <= 1 && state.players.length > 1) {
     over = { mode:'last', winner: alive()[0] ? alive()[0].id : null };
   }
-  if (!over) { meld('af', af); return false; }
+  if (!over) { meldAf(af); return false; }
   const last = state.history[state.history.length - 1];
   if (!last || last.r !== state.round) snap(); else state.players.forEach(p => last.pts[p.id] = p.pts);
   over.rijm = pickRijm();
@@ -534,8 +554,8 @@ function checkOver() {
 // Het spel is uit: eerst de uitslagen, daarna het eindscherm.
 function klaar(over, af) {
   state.over = over; state.screen = 'over'; ui.sheet = null; ui.fx = 'over';
-  if (over.mode === 'first') meld('af', over.losers.map(id => byId(id).name));
-  else { meld('af', af); if (over.winner) meld('wint', [byId(over.winner).name]); }
+  if (over.mode === 'first') meldAf(over.losers.map(byId));
+  else { meldAf(af); if (over.winner) meld('wint', [byId(over.winner).name]); }
   const ks = kleineSpeler(); if (ks && strafOn('ks')) meld('ks', [ks.name], { rest: meeTxt(ks) });
 }
 function nextRound(winnerId) {
@@ -783,7 +803,13 @@ function afKeuze() {
     { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : '' });
 }
 const strafEv = () => STRAF_EVENTS.filter(e => e[0] !== 'elf' || (prefs.skin !== 'neutral' && state.limit > 11));
-const anderRij = () => B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen', strafEv().map(([k, nm]) => `<span class="heel">${nm}: ${strafOn(k) ? strafTxt(k) : 'geen'}`).join(',</span> ') + '</span>');
+// De straffen bij de andere gebeurtenissen, achter Meer regels en in de instellingen.
+const andereStraf = () => `<div class="straflist">${strafEv().map(([k, nm, sub]) => { const x = straf(k);
+  return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
+    <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['bak', 'Bak'], ['slok', 'Slokken'], ['spies', SPIES()], ['geen', 'Geen']], k)}</div>
+    ${x.t !== 'geen' ? B.step('straf-n', k, x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : ''}
+  </div>`; }).join('')}</div>`;
+const meerKort = () => { const n = strafEv().filter(([k]) => strafOn(k)).length; return `<span class="heel">${state.endMode === 'last' ? 'Tot één over' : 'Eerste af verliest'},</span> <span class="heel">${n || 'geen'} andere straf${n === 1 ? '' : 'fen'}</span>`; };
 function limietKeuze() {
   const v = [10, 11, 15, 20]; if (!v.includes(state.limit)) v.push(state.limit);
   return `<div class="set col"><span>Af bij hoeveel strafpunten</span>${B.seg('limit', state.limit, v.sort((a, b) => a - b).map(n => [n, n]))}</div>`;
@@ -791,7 +817,7 @@ function limietKeuze() {
 const sw = (k, label, sub) => B.sw('switch', k, label, state[k], sub);
 const meerRegels = () => `<div class="set col"><span>Einde</span>${B.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}</div>
   <div class="set col"><span>Wie deelt</span>${B.seg('deelt', state.deelt === 'klok' ? 'klok' : 'winnaar', [['winnaar', 'Winnaar'], ['klok', 'Met de klok']])}</div>
-  ${B.step('limit-step', 'limit', 'Strafpunten', state.limit, 3, 50)}
+  ${B.step('limit-step', 'limit', 'Andere limiet', state.limit, 3, 50)}
   ${sw('armoede', 'Armoede', 'Op 1 punt onder de limiet: een ronde om 2, die speler mag niet toepen')}
   ${state.armoede ? sw('armNieuw', 'Nieuwe kaarten bij armoede', 'Voor 1 punt') : ''}
   ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
@@ -800,8 +826,7 @@ const meerRegels = () => `<div class="set col"><span>Einde</span>${B.seg('mode',
 const themaRij = () => `<div class="set"><span>Thema</span>${B.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema Neutraal')}</div>`;
 const viewSetup = () => ui.stap === 1
   ? B.wie(B.cover(WM, 'TOEPer', B.embleem(VRACHT)), state.names, MAXP, `<p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Nieuw</button> · <button data-act="sheet" data-v="feedback">Melden</button></p>`)
-  : B.om({ straf: afKeuze(), extra: limietKeuze() + anderRij(),
-    meer: `${state.endMode === 'last' ? 'Tot één over' : 'Eerste af verliest'}, ${state.armoede ? 'met' : 'zonder'} armoede`,
+  : B.om({ straf: afKeuze(), extra: limietKeuze(), meer: meerKort(),
     regel: `Tot ${state.limit} strafpunten. <span class="heel">Wie af is, ${strafOn('af') ? strafVerb('af').replace(/ /, ' <b>') : 'krijgt <b>geen straf'}</b>.</span>` });
 
 /* ---------- speelscherm ----------
@@ -817,10 +842,10 @@ function viewGame() {
     </button>`;
   let rij = 0; // de punten verschijnen een voor een
   return `${B.top(WM, undo.length)}
-  ${B.beurt(dealer, `deelt. ${esc(komt.name)} komt uit`, `<span class="ronde">Ronde ${state.round}</span>`)}
-  <p class="vh" role="status">Ronde ${state.round}. ${esc(dealer.name)} deelt, ${esc(komt.name)} komt uit. Inzet ${state.stake}.</p>
+  ${B.beurt(dealer, `deelt. ${esc(komt.name)} komt uit<span class="tot">. Tot ${state.limit}</span>`, `<span class="ronde">Ronde ${state.round}<br>Tot ${state.limit}</span>`)}
+  <p class="vh" role="status">Ronde ${state.round}. ${esc(dealer.name)} deelt, ${esc(komt.name)} komt uit. Inzet ${state.stake}. Tot ${state.limit} punten.</p>
   <section class="stage">
-    <button class="buoy ${fx === 'toep' ? 'punch toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
+    <button class="buoy ${fx === 'toep' ? 'punch toept' : performance.now() < ui.draait ? 'toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
       ${fx === 'toep' ? '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>' : ''}
       ${buoySvg()}
       <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong><span class="toep">TOEP</span></span>
@@ -841,7 +866,7 @@ function viewGame() {
       <button class="p-main" data-act="player" data-id="${p.id}" aria-label="${esc(p.name)}, ${pt(p.pts)} van ${state.limit}${p.out ? ', af' : p.folded ? ', gepast' : ''}. Open speler.">
         <span class="av">${esc(ini(p.name))}</span>
         <span class="p-info"><span class="p-name"><span${lang(p.name)}>${esc(p.name)}</span>${tags}</span></span>
-        <span class="p-pts" style="--d:${plus ? (.25 + .09 * rij++).toFixed(2) : 0}s">${plus > 0 ? `<i class="plus new" aria-hidden="true">+${plus}</i>` : ''}<b${plus ? ' class="new"' : ''}>${p.pts}</b><small>van ${state.limit}</small></span>
+        <span class="p-pts" style="--d:${plus ? (.25 + .09 * rij++).toFixed(2) : 0}s">${plus > 0 ? `<i class="plus new" aria-hidden="true">+${plus}</i>` : ''}<b${plus ? ' class="new"' : ''}>${p.pts}</b></span>
       </button>
       <button class="klop" data-act="toep" data-id="${p.id}" ${canToep(p) === 'ok' ? '' : 'disabled'} aria-label="${esc(p.name)} toept">TOEP</button>
     </li>`; }).join('')}
@@ -884,13 +909,16 @@ function viewOver() {
 
 function barChart() {
   const lim = state.limit, r = ranking();
-  return `<ol class="bars" aria-label="Strafpunten per speler">${r.map((p, i) => `<li class="${p.out ? 'out' : isPover(p) ? 'pover' : ''} ${i === 0 && !p.out ? 'lead' : ''}" style="--c:${p.color};--w:${Math.min(100, 100 * p.pts / lim)}%;--seg:${(500 / lim).toFixed(3)}%;--last:${state.armoede ? (100 / lim).toFixed(3) : 0}%;--d:${(i * .08).toFixed(2)}s">
+  return `<ol class="bars" aria-label="Strafpunten per speler">${r.map((p, i) => `<li class="li ${p.out ? 'out' : isPover(p) ? 'pover' : ''} ${i === 0 && !p.out ? 'lead' : ''}" style="--c:${p.color};--w:${Math.min(100, 100 * p.pts / lim)}%;--seg:${(500 / lim).toFixed(3)}%;--last:${state.armoede ? (100 / lim).toFixed(3) : 0}%;--d:${(i * .08).toFixed(2)}s">
     <span class="br">${i + 1}</span>
     <span class="bn">${esc(p.name)}</span>
     <span class="bt"><i></i><b class="lim" title="Limiet ${lim}"></b></span>
-    <span class="bv">${p.pts}<small>/${lim}</small></span></li>`).join('')}</ol>
+    <span class="bv">${p.pts}</span></li>`).join('')}</ol>
     <p class="sub" style="margin:0">Vakje is 5 punten. Rode streep is ${lim}.</p>`;
 }
+// Breedte van tekst in de grafieken, in punten.
+const penseel = document.createElement('canvas').getContext('2d');
+const breed = (t, px, w = 600) => { penseel.font = `${w} ${px}px ${getComputedStyle(document.body).fontFamily}`; return penseel.measureText(t).width; };
 function pieChart() {
   const ps = state.players.filter(p => p.pts > 0), tot = ps.reduce((a, p) => a + p.pts, 0);
   const boei = prefs.skin !== 'neutral', TAU = Math.PI * 2, cx = 120, cy = 120, R = 112, ri = 82, rp = 76;
@@ -914,8 +942,10 @@ function pieChart() {
         : `<path d="M${cx} ${cy} L${pt2(rp, a)} A${rp} ${rp} 0 ${f > .5 ? 1 : 0} 1 ${pt2(rp, a2)}Z" fill="${p.color}" stroke="#172844" stroke-width="2.2" stroke-linejoin="round"/>`;
       if (f >= .07) {
         const lr = f >= .9999 ? 0 : f > .3 ? 44 : 50, lx = cx + lr * Math.cos(mid), ly = cy + lr * Math.sin(mid);
-        const room = f >= .9999 ? 120 : Math.min(70, 2 * lr * Math.sin(Math.min(Math.PI / 2, f * Math.PI)) + 8), fz = Math.max(7, Math.min(11, room / Math.max(1, p.name.length * .6)));
-        labels += `<g class="plb" style="paint-order:stroke;stroke:rgb(8 18 36 / .4);stroke-width:2px;stroke-linejoin:round"><text x="${lx.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="middle" fill="#fbf6ea" font-size="${fz.toFixed(1)}" font-weight="700">${esc(p.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" class="num" text-anchor="middle" fill="#fbf6ea" font-size="9" font-weight="600">${p.pts} · ${Math.round(100 * f)}%</text></g>`;
+        // de naam alleen als hij in het vak past; de lijst eronder noemt ze allemaal
+        const room = f >= .9999 ? 130 : 2 * lr * Math.sin(Math.min(Math.PI / 2, f * Math.PI)), naam = f >= .15 && breed(p.name, 12, 700) <= Math.min(room, 72);
+        const regel = (t, dy, px) => `<text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="middle" fill="#fbf6ea" font-size="${px}" font-weight="700">${t}</text>`;
+        labels += `<g class="plb" style="paint-order:stroke;stroke:rgb(8 18 36 / .4);stroke-width:2px;stroke-linejoin:round">${naam ? regel(esc(p.name), -2, 12) + regel(p.pts, 12, 13) : regel(p.pts, 5, 15)}</g>`;
       }
       a = a2;
     });
@@ -926,18 +956,20 @@ function pieChart() {
 }
 function chart() {
   const h = state.history; if (h.length < 2) return '<p class="sub" style="margin:0">Nog geen ronde gespeeld.</p>';
-  const C = { navy: 'var(--fg)', cream: 'var(--cream)', red: 'var(--danger)', mut: 'var(--mut)', grid: 'var(--rule)' }, lim = state.limit, W = 340, H = 214, L = 24, R = 104, T = 12, B = 24, n = h.length;
+  const C = { navy: 'var(--fg)', cream: 'var(--cream)', red: 'var(--danger)', mut: 'var(--mut)', grid: 'var(--rule)' }, lim = state.limit, T = 12, B = 24, n = h.length;
+  // Getekend op ware grootte, zodat 12 ook 12 blijft. Rechts zoveel ruimte als de langste naam vraagt.
+  const W = Math.max(250, Math.min(innerWidth, 440) - 58), H = 214, L = 24, R = Math.ceil(Math.max(...state.players.map(p => breed(p.name, 12)))) + 42;
   const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (1 - Math.min(v, lim) / lim) * (H - T - B);
   const last = h[n - 1];
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop van de strafpunten per ronde, met de naam van elke speler aan het eind van zijn lijn"><defs>`;
   state.players.forEach((p, i) => { s += `<linearGradient id="ga${i}" style="--c:${p.color}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2)" stop-opacity=".15"/><stop offset="1" stop-color="var(--c2)" stop-opacity="0"/></linearGradient>`; });
   s += '</defs>';
   // armoede zone just under the limit
-  if (state.armoede) s += `<rect x="${L}" y="${y(lim)}" width="${W - L - R}" height="${y(lim - 1) - y(lim)}" fill="${C.red}" opacity=".1"/><text x="${L + 4}" y="${y(lim - 1) - 2.5}" fill="${C.red}" font-size="9" opacity=".9">Armoede</text>`;
-  for (let t = 0; t < lim; t += 5) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grid}" stroke-dasharray="${t ? '2 3' : ''}"/><text class="num" x="${L - 6}" y="${y(t) + 3}" text-anchor="end" fill="${C.mut}" font-size="9">${t}</text>`;
-  s += `<line x1="${L}" x2="${W - R}" y1="${y(lim)}" y2="${y(lim)}" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="5 4"/><text class="num" x="${L - 6}" y="${y(lim) + 3}" text-anchor="end" fill="${C.red}" font-size="9">${lim}</text>`;
-  const step = Math.ceil(n / 9);
-  h.forEach((e, i) => { if (i % step === 0 || i === n - 1) s += `<text class="num" x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="${C.mut}" font-size="8.5">${i === 0 ? 'start' : e.r}</text>`; });
+  if (state.armoede) s += `<rect x="${L}" y="${y(lim)}" width="${W - L - R}" height="${y(lim - 1) - y(lim)}" fill="${C.red}" opacity=".1"/><text x="${L + 4}" y="${y(lim - 1) + 12}" fill="${C.red}" opacity=".9">Armoede</text>`;
+  for (let t = 0; t < lim; t += 5) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grid}" stroke-dasharray="${t ? '2 3' : ''}"/><text class="num" x="${L - 6}" y="${y(t) + 3}" text-anchor="end" fill="${C.mut}">${t}</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(lim)}" y2="${y(lim)}" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="5 4"/><text class="num" x="${L - 6}" y="${y(lim) + 3}" text-anchor="end" fill="${C.red}">${lim}</text>`;
+  const step = Math.max(1, Math.ceil(n * 18 / (W - L - R)));
+  h.forEach((e, i) => { if ((i % step === 0 && n - 1 - i >= step) || i === n - 1) s += `<text class="num" x="${x(i)}" y="${H - 8}" text-anchor="middle" fill="${C.mut}">${i === 0 ? 0 : e.r}</text>`; });
   const order = state.players.map((p, i) => ({ p, i, v: last.pts[p.id] || 0 })).sort((a, b) => b.v - a.v);
   order.forEach(({ p, i }, k) => {
     const pts = h.map((e, j) => [x(j), y(e.pts[p.id] == null ? 0 : e.pts[p.id])]);
@@ -949,15 +981,14 @@ function chart() {
   });
   // names at the end of each line, pushed apart so they never overlap
   const ends = order.map(o => ({ p: o.p, v: o.v, y0: y(o.v), y: y(o.v) })).sort((a, b) => a.y0 - b.y0);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
   const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(e => e.y -= over);
-  const xe = x(n - 1), tx = xe + 14, maxW = W - tx - 18;
+  const xe = x(n - 1), tx = xe + 14;
   ends.forEach((e, k) => {
-    const fz = Math.min(10, maxW / Math.max(1, e.p.name.length * .58));
     s += `<g class="lb" style="--d:${(.8 + k * .05).toFixed(2)}s;--c:${e.p.color}">`;
     if (Math.abs(e.y - e.y0) > 1) s += `<path d="M${xe + 5} ${e.y0} L${xe + 10} ${e.y}" stroke="var(--c2)" stroke-width="1.2" fill="none"/>`;
     s += `<circle cx="${xe}" cy="${e.y0}" r="4.6" fill="var(--c2)" stroke="${C.cream}" stroke-width="2"/>`;
-    s += `<text x="${tx}" y="${e.y + 3.5}" fill="${C.navy}" font-size="${fz.toFixed(1)}">${esc(e.p.name)}</text><text class="num" x="${W - 2}" y="${e.y + 3.5}" text-anchor="end" fill="${e.p.out ? C.red : C.navy}" font-size="10">${e.v}</text></g>`;
+    s += `<text x="${tx}" y="${e.y + 3.5}" fill="${C.navy}">${esc(e.p.name)}</text><text class="num" x="${W - 2}" y="${e.y + 3.5}" text-anchor="end" fill="${e.p.out ? C.red : C.navy}">${e.v}</text></g>`;
   });
   return s + '</svg>';
 }
@@ -965,7 +996,7 @@ function viewSheet() {
   const s = ui.sheet; if (!s) return '';
   let body = '';
   // De stand onder de naam; plus = wat erbij komt als deze speler past.
-  const stand = (p, plus) => `<small class="tpt"><b>${p.pts}${plus ? ' → ' + (p.pts + plus) : ''}</b> van ${state.limit}</small>`;
+  const stand = (p, plus) => `<small class="tpt"><b>${p.pts}${plus ? ' → ' + (p.pts + plus) : ''}</b> ${p.pts + (plus || 0) === 1 ? 'punt' : 'punten'}</small>`;
   const row = (p, cls, status, act, extra) => `<button class="tog ${cls}" data-act="${act}" data-id="${p.id}" ${extra || ''} style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="tn">${esc(p.name)}${stand(p)}</span><span class="ts">${status}</span></button>`;
 
   if (s.type === 'pass') {
@@ -1107,13 +1138,13 @@ function viewSheet() {
     body = `<h3>Stand en verloop</h3>
       <label class="chartsel"><span class="lab">Diagram</span>
         <span class="selwrap"><select id="chart-style" aria-label="Soort diagram">
-          <option value="lijn" ${cs === 'lijn' ? 'selected' : ''}>Verloop per ronde</option>
-          <option value="staaf" ${cs === 'staaf' ? 'selected' : ''}>Staafdiagram van de stand</option>
-          <option value="cirkel" ${cs === 'cirkel' ? 'selected' : ''}>Cirkeldiagram in een boei</option>
+          <option value="lijn" ${cs === 'lijn' ? 'selected' : ''}>Verloop</option>
+          <option value="staaf" ${cs === 'staaf' ? 'selected' : ''}>Staafdiagram</option>
+          <option value="cirkel" ${cs === 'cirkel' ? 'selected' : ''}>Cirkeldiagram</option>
         </select></span></label>
       ${cs === 'staaf' ? barChart() : cs === 'cirkel' ? pieChart() : chart()}
-      <table><thead><tr><th>Speler</th><th>Punten</th><th>Toep</th><th>Mee</th><th>Winst</th></tr></thead><tbody>
-      ${ranking().map(p => `<tr><td style="--c:${p.color}"><span class="dot"></span>${esc(p.name)}</td><td>${p.pts}</td><td>${p.toeps}</td><td>${meePct(p) == null ? '-' : meePct(p) + '%'}</td><td>${p.wins}</td></tr>`).join('')}
+      <table role="table"><thead role="rowgroup"><tr role="row">${['Speler', 'Punten', 'Toep', 'Mee', 'Winst'].map(k => `<th role="columnheader">${k}</th>`).join('')}</tr></thead><tbody role="rowgroup">
+      ${ranking().map(p => `<tr role="row"><td role="cell" style="--c:${p.color}"><span class="dot"></span>${esc(p.name)}</td>${[p.pts, p.toeps, meePct(p) == null ? '-' : meePct(p) + '%', p.wins].map(x => `<td role="cell">${x}</td>`).join('')}</tr>`).join('')}
       </tbody></table>
       <button class="big" data-act="deel">Deel als afbeelding</button>
       <h2>Logboek</h2>
@@ -1123,7 +1154,7 @@ function viewSheet() {
   if (s.type === 'settings') {
     body = `<h3>Instellingen</h3>
       <h2>Straf</h2>${afKeuze()}
-      ${B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen')}
+      <h2>Andere straffen</h2>${andereStraf()}
       <h2>Spel</h2>
       ${limietKeuze()}
       ${meerRegels()}
@@ -1139,7 +1170,7 @@ function viewSheet() {
       <button class="ghost bad" data-act="new-game">${ui.confirmNew ? 'Tik nog een keer om te stoppen' : 'Stoppen en nieuw spel'}</button>
       <p class="secnote" style="text-align:center;margin-top:0">TOEPer ${VERSION}</p>`;
   }
-  if (s.type === 'meer') body = `<h3>Meer regels</h3>${meerRegels()}${themaRij()}`;
+  if (s.type === 'meer') body = `<h3>Meer regels</h3><h2>Andere straffen</h2>${andereStraf()}<h2>Spel</h2>${meerRegels()}${themaRij()}`;
   if (s.type === 'add') {
     const hi = Math.max(0, ...alive().map(p => p.pts)), max = state.limit - 1, n = Math.max(0, Math.min(max, ui.addPts || 0));
     const busy = state.roundToeps > 0 || state.stake > 1;
@@ -1167,14 +1198,6 @@ function viewSheet() {
       <button class="endopt fin" data-act="end-finish" ${max === 0 ? 'disabled' : ''}><b>Afmaken</b><small>${max === 0 ? 'Nog geen strafpunten.' : `Meeste punten verliest: ${who} (${max}).`}</small></button>
       <button class="endopt del ${ui.confirmDel ? 'sure' : ''}" data-act="end-discard"><b>${ui.confirmDel ? 'Tik nog een keer om te verwijderen' : 'Verwijderen'}</b><small>Telt niet. Namen blijven staan.</small></button>
       <button class="ghost" data-act="close">Verder spelen</button>`;
-  }
-  if (s.type === 'straf') {
-    body = `<h3>Andere straffen</h3>
-      <div class="straflist">${strafEv().map(([k, nm, sub]) => { const x = straf(k);
-        return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
-          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['bak', 'Bak'], ['slok', 'Slokken'], ['spies', SPIES()], ['geen', 'Geen']], k)}</div>
-          ${x.t !== 'geen' ? B.step('straf-n', k, x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : ''}
-        </div>`; }).join('')}</div>`;
   }
   if (s.type === 'changelog') {
     body = `<h3>Nieuw</h3>
@@ -1207,9 +1230,17 @@ function viewSheet() {
         return `<li><span class="meta2"><em class="tag">${x.type === 'idee' ? 'Idee' : 'Bug'}</em><em class="tag ${sx[1]}">${sx[0]}${x.status === 'doorgevoerd' && x.inVersion ? ' in ' + esc(x.inVersion) : ''}</em>${x.name ? esc(x.name) : 'Anoniem'}${x.version ? ' · versie ' + esc(x.version) : ''}</span><p>${esc(x.text || '')}</p>${x.reply ? `<span class="reply">${esc(x.reply)}</span>` : ''}</li>`; }).join('')}</ol>` : ''}`;
   }
   const fresh = ui.fresh ? 'fresh' : '';
-  return `<div class="backdrop" data-act="close"></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"${s.type === 'pass' ? ' data-vast' : ''}><button class="sheet-x" data-act="close" aria-label="${s.type === 'pass' ? 'Klaar' : 'Sluiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${body}</section>`;
+  // Wie past: alleen Spelen of Toep intrekken, een tik ernaast doet niets.
+  const vast = s.type === 'pass';
+  return `<div class="backdrop"${vast ? '' : ' data-act="close"'}></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"${vast ? ' data-vast' : ''}>${vast ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}${body}</section>`;
 }
 
+// Wie af is, met de echte stand: gelijk in één regel, anders per speler. Een uitslag van voor 2.12.0 heeft geen punten.
+function afFeit(b, vroeg) {
+  const n = b.pts || b.names.map(x => (state.players.find(p => p.name === x) || { pts: state.limit }).pts);
+  if (vroeg) return { wat: `Meeste strafpunten: ${n[0]}` };
+  return n.every(x => x === n[0]) ? { wat: `Af met ${pt(n[0])}` } : { wat: 'Af', rest: `<p>${b.names.map((x, i) => `<span class="heel">${esc(x)} ${n[i]}${i < n.length - 1 ? ',' : ''}</span>`).join(' ')}</p>` };
+}
 // De uitslagen: wie drinkt en waarom, in stappen (B.uitslag).
 function viewBak() {
   const b = ui.bakQ[0]; if (!b) return '';
@@ -1220,7 +1251,7 @@ function viewBak() {
   else if (b.why === 'derde') Object.assign(u, { wat: 'Derde keer gepast', straf: strafVerb('derde', m) });
   else if (b.why === 'ks') Object.assign(u, { wat: 'Kleine speler', straf: strafVerb('ks', m), rest: `<p>${b.rest}</p>` });
   else if (b.why === 'wint') Object.assign(u, { goud: true, wat: 'Laatste over', straf: 'wint', act: 'bak-skip' });
-  else Object.assign(u, { wat: o && o.early ? 'Meeste strafpunten' : `${state.limit} strafpunten`, straf: strafOn('af') ? strafVerb('af', m) : o && o.early ? (m ? 'verliezen' : 'verliest') : m ? 'zijn af' : 'is af' });
+  else Object.assign(u, afFeit(b, o && o.early), { straf: strafOn('af') ? strafVerb('af', m) : o && o.early ? (m ? 'verliezen' : 'verliest') : m ? 'zijn af' : 'is af' });
   if (o && ui.bakQ.length === 1) u.knop = 'Eindstand';
   return B.uitslag(u);
 }
@@ -1228,7 +1259,7 @@ function viewBak() {
 function render() {
   B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
   const bak = ui.bakQ[0], over = state.screen === 'over' && !bak; // achter de laatste uitslagen staat het spel nog
-  if (ui.fx === 'toep') ui.van = (Math.random() < .5 ? -1 : 1) * Math.round(B.rnd(150, 290)); // elke toep draait anders
+  if (ui.fx === 'toep') ui.draait = performance.now() + 1800, ui.van = (Math.random() < .5 ? -1 : 1) * Math.round(B.rnd(150, 290)); // elke toep draait anders
   B.zet($app, state.screen === 'setup' ? viewSetup() : over ? viewOver() : viewGame(), state.screen === 'setup' ? (ui.stap === 2 ? 'om' : 'setup') : over ? 'over' : 'game');
   if (ui.fresh) delete $layer.dataset.scherm;
   B.zet($layer, viewSheet() + viewBak(), (ui.sheet ? ui.sheet.type : '') + (bak ? 'bak' + bak.id : ''));
@@ -1565,7 +1596,7 @@ const acts = {
   'start'() { B.audio(); startGame(); sfx.knock(); buzz(40); ui.fx = 'round'; },
   'undo'() { doUndo(); },
   'sheet'(el) { if (el.dataset.v === 'feedback') ui.fbState = ''; ui.confirmDel = false; if (el.dataset.v === 'add') setTimeout(() => { const f = document.getElementById('add-name'); if (f) f.focus(); }, 320); openSheet({ type: el.dataset.v, sel: [] }); ui.confirmNew = false; },
-  'close'() { if (ui.sheet && ui.sheet.type === 'pass') confirmPass(); else ui.sheet = null; },
+  'close'() { ui.sheet = null; },
   'pick-toeper'() { if (active().length < 2) return false; openSheet({ type:'pick' }); doof(350); },
   'player'(el) { openSheet({ type:'player', id: el.dataset.id }); },
   'toep'(el) { ui.sheet = null; toep(el.dataset.id); },
@@ -1575,7 +1606,7 @@ const acts = {
     sfx.tick();
   },
   'confirm-pass'() { confirmPass(); },
-  'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); say('Toep ingetrokken.'); },
+  'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; ui.draait = 0; sfx.tick(); say('Toep ingetrokken.'); },
   'end-finish'() { endFinish(); },
   'deelt'(el) { state.deelt = el.dataset.v === 'klok' ? 'klok' : 'winnaar'; sfx.tick(); },
   'straf-t'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); const v = el.dataset.v; state.straf[k] = { t: v, n: strafN(straf(k), v) || 1 }; sfx.tick(); },

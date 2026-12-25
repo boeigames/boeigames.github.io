@@ -113,10 +113,11 @@ body.shake #app{animation:shake .42s}
 .embleem{position:relative;display:block;width:var(--maat,120px);height:var(--maat,120px)}
 .embleem>span{position:absolute;inset:0}
 .embleem .voor{clip-path:inset(50% 0 0)}
-.embleem svg{display:block;width:100%;height:100%;margin:0;overflow:visible;rotate:none;animation:deinen 6s ease-in-out infinite}
+.embleem svg{display:block;width:100%;height:100%;margin:0;overflow:visible;rotate:none;animation:uitdeinen 9s ease-in-out forwards}
 .embleem .vracht svg{animation-name:vracht}
-@keyframes deinen{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-@keyframes vracht{0%,100%{transform:translateY(1.5%) rotate(2.5deg)}50%{transform:translateY(-2%) rotate(-2.5deg)}}
+/* Een boei deint even en komt dan tot rust. B.dein in kit.js zet hem weer in beweging bij een aanraking of een beurtwissel. */
+@keyframes uitdeinen{12%{transform:rotate(-7deg)}30%{transform:rotate(6deg)}48%{transform:rotate(-4.5deg)}65%{transform:rotate(3deg)}81%{transform:rotate(-1.5deg)}100%{transform:rotate(0)}}
+@keyframes vracht{12%{transform:translateY(1.5%) rotate(2.5deg)}30%{transform:translateY(-2%) rotate(-2.5deg)}48%{transform:translateY(1%) rotate(1.6deg)}65%{transform:translateY(-1%) rotate(-1deg)}81%{transform:translateY(.4%) rotate(.5deg)}100%{transform:none}}
 .cover .wm{font-size:clamp(46px,15vw,64px);line-height:1}
 .cover p{color:var(--mut);font-size:14.5px;max-width:30ch;margin-top:4px}
 .block{display:flex;flex-direction:column;gap:12px}
@@ -145,16 +146,6 @@ body.shake #app{animation:shake .42s}
 .names .erbij button{display:flex;align-items:center;gap:8px;padding:11px 14px 11px 10px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font-weight:600}
 .names .erbij button[disabled]{opacity:.35}
 .x:active{background:var(--panel)}
-.eleven{position:relative;display:flex;align-items:baseline;justify-content:center;gap:12px;width:100%;padding:16px 16px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);overflow:hidden;transition:transform .15s}
-.eleven b{font-family:var(--mono);font-weight:700;font-size:48px;line-height:.9}
-.eleven span{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
-.eleven:active{transform:scale(.98)}
-.eleven.on{border-color:transparent;color:#fff;background:linear-gradient(100deg,#ff3b3b,#ff9a1f,#ffe23b,#3bd16f,#2fa8ff,#7b5cff,#e24bff,#ff3b3b) 0 0/300% 100%;animation:rainbow 3s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.55) inset,0 8px 28px rgba(180,90,255,.45)}
-.eleven.on b{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 18px rgba(255,255,255,.6)}
-.eleven.on span{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
-.eleven.on::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -150% 0/200% 100% no-repeat;animation:shine 2.4s ease-in-out infinite;pointer-events:none}
-@keyframes rainbow{to{background-position:300% 0}}
-@keyframes shine{to{background-position:250% 0}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{min-width:52px;padding:10px 12px 8px;border-radius:4px;border:1px solid var(--rule);font-family:var(--mono);font-weight:700;font-size:17px;background:var(--panel)}
 .chip.on{background:var(--btn);color:var(--btn-fg);border-color:var(--btn)}
@@ -184,15 +175,14 @@ body.shake #app{animation:shake .42s}
 .fields dd.mono{font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:0}
 .fields dd.sm{font-size:17px;color:var(--mut)}
 .buoy{position:relative;flex:none;width:150px;height:150px;border-radius:50%;filter:drop-shadow(0 0 calc(var(--glow) * 1px) rgba(200,162,90,.75)) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-.buoy svg{position:absolute;inset:0;width:100%;height:100%;animation:drift 9s ease-in-out infinite}
-@keyframes drift{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.buoy svg{position:absolute;inset:0;width:100%;height:100%;animation:uitdeinen 9s ease-in-out forwards}
 .buoy .hole{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1px;color:var(--num)}
 .buoy .lbl{font-size:7.5px;font-weight:600;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:var(--gold)}
 .buoy .num{font-family:var(--mono);font-weight:700;font-size:50px;line-height:.86}
 .buoy:active{transform:scale(.96)}
-.buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1)}
+.buoy.punch svg{animation:whirl .7s cubic-bezier(.2,1.2,.4,1),uitdeinen 9s .7s ease-in-out forwards}
 .buoy.punch .num{animation:flip .45s cubic-bezier(.2,1.6,.4,1)}
-@keyframes whirl{0%{transform:rotate(-200deg) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-7deg)}}
+@keyframes whirl{0%{transform:rotate(-200deg) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:none}}
 @keyframes flip{0%{transform:translateY(-24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
 @keyframes punch{0%{transform:scale(.8)}55%{transform:scale(1.05)}100%{transform:none}}
 .ripple{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold);pointer-events:none;animation:ripple .9s ease-out forwards}
@@ -271,7 +261,7 @@ body.reorder .list{touch-action:none}
 .ghost.ic2{display:flex;align-items:center;justify-content:center;gap:8px}
 .ghost.ic2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .p-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.p-name{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow-wrap:break-word;line-height:1.15}
+.p-name{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow-wrap:anywhere;line-height:1.15}
 .tag{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:3px 6px 2px;border-radius:2px;border:1px solid var(--rule);color:var(--lab);white-space:nowrap}
 .tag.warn{background:var(--red);border-color:var(--red);color:var(--cream)}
 .tag.dim{color:var(--mut)}
@@ -322,7 +312,7 @@ body.reorder .list{touch-action:none}
 .bottom{padding:10px 14px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:linear-gradient(to top,var(--navy) 62%,transparent)}
 .hint{text-align:center;font-size:12.5px;color:var(--mut)}
 p,small,.sub,.hint,.lead,.sh-t small,.must,.rules p,.bak p,.log li,.award span,.hall .txt{text-wrap:pretty}
-.cover p,.roast,.rijm span,#toast,h1,h2,h3{text-wrap:balance}
+.cover p,.rijm span,#toast,h1,h2,h3{text-wrap:balance}
 .fbtype{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
 .fbtype button{padding:12px 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .fbtype button.on{background:var(--btn);color:var(--btn-fg)}
@@ -482,7 +472,6 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .kl li.k .bar i{background:var(--danger)}
 .kl li.k .kl-s b{color:var(--danger)}
 .kl li.none{opacity:.55}
-.roast{font-family:var(--display);font-style:italic;font-weight:600;font-size:21px;line-height:1.2;color:var(--danger);text-align:center;text-wrap:balance;padding:2px 8px}
 
 /* ---------- einde spel ---------- */
 .over{padding:calc(28px + var(--e) + env(safe-area-inset-top)) 20px 32px;gap:20px}
@@ -596,7 +585,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 :root[data-skin="neutral"] #toast{box-shadow:0 8px 20px rgba(0,0,0,.35);border-radius:10px}
 :root[data-skin="neutral"] .cover{border:0;outline:0;align-items:flex-start;text-align:left;padding:8px 0;margin:0}
 :root[data-skin="neutral"] .cover :is(.club,.short,.embleem){display:none}
-:root[data-skin="neutral"] :is(.roast,.rijm,.hall q,#toast.loud){font-style:normal}
+:root[data-skin="neutral"] :is(.rijm,.hall q,#toast.loud){font-style:normal}
 :root[data-skin="neutral"] .kroon{color:var(--cream)}
 :root[data-skin="neutral"] .tog2{width:172px}
 :root[data-skin="neutral"] .verlies .rijm{font-size:17px}
@@ -731,6 +720,7 @@ html:not([data-skin="mexico"]) .f1 i{width:219%;border-radius:0;background:var(-
 .left b{font-family:var(--mono);font-weight:700;font-size:44px;line-height:1;color:var(--danger)}
 .left b.zero{color:var(--ok)}
 .chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-size:13.5px;font-weight:600} /* op het smalste scherm nog 11 */
 @media (prefers-reduced-motion:reduce){.dz,.read b.pop{animation:none!important;transition:none!important}}
 .set.col{flex-direction:column;align-items:stretch;gap:8px}
 .set.col>span{font-weight:600}
@@ -747,7 +737,6 @@ a.big{display:block;text-align:center;text-decoration:none}
 /* Dobbelspellen: gelijke marges en knoppen */
 .sheet h3 + .rank li:first-child{border-top:0}
 .step button:disabled{opacity:.35}
-.dz.idle{opacity:.5}
 
 .award .lab{letter-spacing:.14em}
 @media (max-width:380px){
@@ -973,20 +962,11 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .sheet .set.col{padding-block:0}
 .glas .groep>.secnote{min-height:0;margin:-4px 0 0;padding-bottom:14px;border:0;font-size:13px;color:var(--zacht)}
 
-/* melden: rood getint, zo zie je dat het spel nog bèta is */
-.glas .alpha{min-height:52px;padding:0 16px;border:0;border-radius:26px;background:rgb(140 34 39 / .34);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3);font-family:var(--ui)}
-.glas .alpha span{font-size:15px;color:var(--zacht)}
-.glas .alpha b{font-size:15px;color:var(--gold)}
-.glas .alpha .tag{background:var(--rood-diep);color:#fff}
+/* melden: een regel tekst, zodat er maar één knop roept */
+.glas .alpha{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;font-family:var(--ui)}
+.glas .alpha :is(span,b){font-size:15px;font-weight:400;color:var(--zacht)}
+.glas .alpha b{font-weight:600}
 
-/* limiet (TOEPer): de elf blijft de grote knop */
-.glas .groep.limiet{gap:10px;padding:10px}
-.glas .limiet>*{min-height:0;padding:0;border:0}
-.glas .eleven{align-items:center;gap:10px;min-height:64px;border:0;border-radius:16px;background:var(--vulling)}
-.glas .eleven b{font-family:var(--display);font-weight:700;font-size:44px;line-height:1}
-.glas .eleven span{font:600 15px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--zacht)}
-.glas .eleven.on{background:linear-gradient(100deg,#ff3b3b,#ff9a1f,#ffe23b,#3bd16f,#2fa8ff,#7b5cff,#e24bff,#ff3b3b) 0 0/300% 100%}
-.glas .eleven.on span{color:#fff}
 .glas .chips{gap:8px;flex-wrap:nowrap}
 .glas .chip{flex:1;min-width:44px;min-height:44px;padding:0;border:0;border-radius:999px;background:var(--vulling);font-family:var(--ui);font-size:17px;font-weight:500}
 .glas .chip.on{background:var(--gold);color:var(--ink);font-weight:600}
@@ -1042,11 +1022,9 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .rank .s{font-family:var(--ui);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .glas .over .awards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .glas .award{gap:4px;padding:14px 16px 15px;border:0;border-radius:22px;background:var(--vlak);box-shadow:inset 0 0 0 .5px var(--lijn)}
-.glas .award b{font-size:calc(22px*min(1,11.5/var(--w,1)));font-weight:600;letter-spacing:.01em;text-transform:none}
+.glas .award b{font-weight:600;letter-spacing:.01em;text-transform:none}
 .glas .award span{font-size:13px;color:var(--zacht)}
 .glas .award:last-child:nth-child(odd){grid-column:1/-1}
-@media (max-width:389px){.glas .award b{font-size:calc(22px*min(1,10/var(--w,1)))}}
-@media (max-width:340px){.glas .award b{font-size:calc(22px*min(1,8.5/var(--w,1)))}}
 .glas .verlies{gap:4px;padding:18px 20px 20px}
 .glas .verlies p{color:var(--zacht)}
 .glas .verlies .rijm{padding-left:14px;border-color:var(--rood-licht);font-size:19px}
@@ -1076,6 +1054,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 @keyframes zak{to{transform:translate(-50%,115%)}}
 @keyframes krimp{to{transform:scale(.95)}}
 .sheet{overscroll-behavior:none}
+#blad-kop{outline:0} /* krijgt de focus voor de schermlezer, is geen knop */
 .glas .sheet h3{letter-spacing:.02em;text-transform:none;font-size:30px;font-weight:600}
 .glas .sheet-x{top:15px;right:15px;width:44px;height:44px;border:0;border-radius:999px;background:rgb(255 255 255 / .08);color:var(--cream)}
 .glas .sheet :is(.tog,.boer,.ghost){border-radius:16px}
@@ -1201,12 +1180,14 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .kl .kl-s b{font-size:20px;font-weight:600}
 .glas :is(.kl .kl-n,.ord .who){font-size:17px;font-weight:500}
 .glas :is(.ord .ord-n,.bars .br,.sheet .rank .pos){font-weight:500;color:var(--mut)}
-.glas .mv{border:0;border-radius:999px;background:rgb(255 255 255 / .08)}
+.glas .mv{border:0;border-radius:999px;background:rgb(255 255 255 / .08);transition:transform .3s,background-color .15s}
+.glas .mv:not(:disabled):active{transform:scale(1.1);background:rgb(255 255 255 / .22)}
 .glas .endopt{border:0;border-radius:20px;background:var(--vlak);padding:16px 18px}
 .glas .endopt b{font-size:17px;font-weight:600}
 .glas .endopt small{font-size:14px}
 .glas .endopt.del.sure{background:var(--rood-diep)}
 .glas .chartsel select{padding:12px 36px 12px 14px;border:0;border-radius:14px;background:rgb(255 255 255 / .08);font-size:15px}
+.chartsel select:active{background:color-mix(in srgb,var(--fg) 20%,transparent)}
 .glas .selwrap::after{border-color:var(--mut)}
 .glas .fb :is(input,textarea){border:0;border-radius:14px;background:var(--vlak)}
 .glas .sheet :is(input,textarea)::placeholder{color:var(--mut);opacity:.8}
@@ -1294,6 +1275,16 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 :root .dg .buoy .num{font-size:var(--t48)}
 :root .buoy .num,:root .read b{font-size:var(--t60)}
 :root .over .rank .s{font-size:var(--t30)}
+/* begin- en eindscherm, op het woordmerk na */
+:root :is(.setup,.over) :is(.tag,.award .lab){font-size:var(--t12)}
+:root :is(.setup,.over) :is(h2,.kop button,small,.secnote,.alpha span,.alpha b,.award span,.verlies p,.cover p,.hero .lab,.seg button,.ver,.ver button){font-size:var(--t15)}
+:root .over :is(.lead,.rank .n){font-size:var(--t17)}
+:root .over :is(.rank .av,.verlies .rijm,.award b){font-size:var(--t22);overflow-wrap:anywhere}
+:root .over .award b.lang{font-size:var(--t17)}
+:root .over h1{font-size:var(--t48);overflow-wrap:anywhere}
+:root .over h1.lang{font-size:var(--t30)}
+:root .over .kroonboei b{font-size:var(--t60)}
+@media (max-width:340px){:root :is(.setup,.over) .seg button{font-size:var(--t12)}}
 :root .shame .stamp{letter-spacing:0}
 /* buiten het glas zijn dit gespatieerde kapitalen: een maat kleiner, anders past de voet niet */
 :root:not(.glas) :is(.fields .lab,.strip .lab,.bottom :is(.ghost,.wasbtn,.endbtn),.addrow button){font-size:var(--t12)}
@@ -1323,8 +1314,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .step button{width:44px;height:44px}
 :is(.pstep.sm,.deal .pstep) button{height:44px}
 .ver button{min-height:44px}
-.tog2::after,.set>button.sw::before,.top .ic::after{content:"";position:absolute;inset:-4px 0}
-.set>button.sw::before{inset:-7px 0}
+.tog2::after,.top .ic::after{content:"";position:absolute;inset:-4px 0}
 .top .ic{position:relative}
 .top .ic::after{inset:0}
 @media (max-width:349px){.top .ic::after{inset:-2px}}
@@ -1332,7 +1322,7 @@ button.set{width:100%;min-height:44px;color:inherit;text-align:left}
 button.set span{flex:1;min-width:0}
 
 :where(button,a,[role=button]):where(:not(:disabled,.dz)):active{opacity:.65}
-:is(.ic,.hubpill,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop,.rij,.erbij button,.p-main,.shame,.tog,.act,.mv,.tel button,.tegel,.seg button,.fbtype button,.tog2,.set,.chip,.keuze,.pstep button,.step button,.sheet-x,.alpha,.eleven):active{opacity:1}
+:is(.ic,.hubpill,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop,.rij,.erbij button,.p-main,.shame,.tog,.act,.mv,.tel button,.tegel,.seg button,.fbtype button,.tog2,.set,.chip,.keuze,.pstep button,.step button,.sheet-x,.alpha):active{opacity:1}
 .top .ic[disabled]:active{opacity:.3}
 :is(.seg,.fbtype) button:not(.on):active{background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg)}
 :is(.seg,.fbtype) button.on:active{background:rgb(255 255 255 / .22)}
@@ -1350,7 +1340,6 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 .chip.on:active{background:color-mix(in srgb,var(--btn),#fff 25%)}
 .sheet-x:active{transform:scale(1.1);background:color-mix(in srgb,var(--fg) 18%,transparent)}
 .alpha:active{transform:scale(1.015);background:color-mix(in srgb,var(--fg) 14%,transparent)}
-.glas .alpha:active{background:rgb(163 48 58 / .5)}
 @media (prefers-reduced-motion:reduce){
   :is(button,a,[role=button],.tog2::before,.p):not(.dz):active,.p:has(.p-main:active),.tog2:active::before,button.set:active>.sw::after{transform:none!important;scale:none!important}
   .tog2.r:active::before{transform:translateX(100%)!important}
@@ -1389,11 +1378,12 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 
 /* ---------- de uitslag (B.uitslag in kit.js) ----------
    In stappen: wat er gebeurde, stilte, de naam (.4s), de straf (.8s), de rest. De tijden horen bij NAAM_NA en verder in kit.js. */
-.bakwrap:has(>.onthul){grid-template-columns:minmax(0,1fr);padding:16px}
+.bakwrap:has(>.onthul){grid-template-columns:minmax(0,1fr);align-items:safe center;overflow-y:auto;overscroll-behavior:none;padding:48px 16px 16px} /* bij veel namen schuift het blad; boven blijft er plek voor het stempel */
 :root .onthul{gap:12px;padding:28px 22px 22px}
 :root .onthul .lab{padding-right:100px;font-size:var(--t15);line-height:1.3}
 :root .onthul h2{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;outline:0;font-family:var(--display);font-weight:600;letter-spacing:0;text-transform:none;color:var(--fg);text-wrap:balance}
-.u-naam{font-size:var(--t48);line-height:1}
+.u-naam{font-size:var(--t48);line-height:1;overflow-wrap:anywhere}
+.u-naam span{display:inline-block;max-width:100%}
 .u-straf{font-size:var(--t30);line-height:1.1}
 :root .onthul .u-rest{display:flex;flex-direction:column;gap:12px;font-size:var(--t17)}
 :root .onthul .u-rest p{margin:0;font-size:var(--t17);color:var(--mut)}
@@ -1404,7 +1394,7 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 .onthul :is(.u-rest,.big){animation:gz-zicht .2s ease-out 1s backwards}
 @keyframes onthul{from{opacity:0;transform:scale(1.3)}}
 .onthul[data-klaar] *{animation:none!important}
-@media (max-width:349px){.bakwrap:has(>.onthul){padding:8px}:root .onthul{padding-inline:16px}}
+@media (max-width:349px){.bakwrap:has(>.onthul){padding:44px 8px 8px}:root .onthul{padding-inline:16px}}
 
 /* zonder WebGL of met het glas uit: matglas */
 :is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}

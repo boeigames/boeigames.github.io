@@ -19,7 +19,6 @@ const OUD = ['#c8a25a', '#c0504d', '#3f9a8f', '#5a8fd6', '#b07cc6', '#d98c3a', '
   '', '#c8524a', '#3f9a94', '#5b8fd0', '#e08a5f', '#8fa04e', '#9a85cf', '#d67aa5']; // tweede regel: TOEPer
 B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.COLORS[OUD.indexOf(c) % 10] : c);
 // De kop op een uitslag (.bak): zo groot dat je hem aan de overkant van de tafel leest.
-B.kop = t => document.documentElement.classList.contains('glas') ? Math.round(B.fs(t, 52, 8) * (t.length > 30 ? .8 : 1)) : B.fs(t, 34, 8.5);
 B.rnd = (a, b) => a + Math.random() * (b - a);
 // Wat er gedronken wordt, overal in dezelfde woorden: "een bak", "2 bakken", "een spies", "een slok", "3 slokken".
 // Een spies is een fles met een rietje erin. Buiten het BOEI-thema heet hij een rietadt.
@@ -39,6 +38,9 @@ function buoySvg(skin) {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
 }
 B.buoySvg = buoySvg;
+// Een boei deint even en komt tot rust (uitdeinen in boei.css). Ligt hij stil, dan zet een aanraking of een beurtwissel hem weer aan.
+B.dein = () => document.querySelectorAll('.buoy svg,.embleem svg').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'finished') a.play(); }));
+document.addEventListener('pointerdown', B.dein, { passive: true });
 /* De kant met één oog is een boei (idee van Julius), behalve in de Mexico-skin: daar blijft het een rood oog.
    oog1 is de binnenkant van de boei (200 bij 200), om in een andere svg te zetten. De CSS-steen krijgt hem als --oog1. */
 B.boeiOog = () => document.documentElement.dataset.skin !== 'mexico';
@@ -110,7 +112,9 @@ B.zet = (el, html, scherm) => {
     l.kijker = new MutationObserver(l.kijk); l.kijker.observe(el, { childList: true, characterData: true, attributes: true, subtree: true });
     el.addEventListener('input', () => { l.html = null; });
   }
+  if (el.id === 'layer') html = metKop(html);
   l.kijk(l.kijker.takeRecords());
+  const beurt = el.querySelector('.turnhead'), wie = beurt && beurt.dataset.id;
   if (el.dataset.scherm !== scherm) {
     if (el.id === 'app') B.wakker(scherm === 'game');
     if (el.id === 'layer') blad(el, () => { el.innerHTML = html; }); else el.innerHTML = html;
@@ -118,6 +122,7 @@ B.zet = (el, html, scherm) => {
     const kop = el.dataset.van && el.querySelector('[data-kop]'); if (kop) kop.focus({ preventScroll: true });
   }
   else if (l.html !== html || el.querySelector(OPNIEUW)) { const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content); }
+  if (wie) { const nu = el.querySelector('.turnhead'); if (nu && nu.dataset.id !== wie) B.dein(); }
   if (el.id === 'layer') onthul(el);
   l.html = html; l.kijker.takeRecords();
 };
@@ -125,6 +130,23 @@ B.zet = (el, html, scherm) => {
    daarvoor even naar .weg: het spel zelf is dan al verder, je hoeft er niet op te wachten. */
 const stil = matchMedia('(prefers-reduced-motion: reduce)');
 let weg = null;
+// De titel van een menu is ook zijn naam, en krijgt de focus als het opengaat. Bij sluiten gaat de focus terug naar de knop.
+const metKop = html => /class="sheet /.test(html) && !/aria-labelledby/.test(html) && html.includes('<h3')
+  ? html.replace('role="dialog"', 'role="dialog" aria-labelledby="blad-kop"').replace('<h3', '<h3 id="blad-kop" tabindex="-1"') : html;
+let tik = null, stond0 = '', terug = null; // de laatste knop, wat er toen aan melding stond, en waar de focus heen gaat na sluiten
+document.addEventListener('click', e => { tik = e.target.closest('button,a,[role=button]'); const t = document.getElementById('toast'); stond0 = t && t.classList.contains('show') ? t.textContent : ''; }, true);
+function naarKop(was, nu) {
+  const menu = nu && nu.matches('.sheet');
+  if (!was) terug = menu ? (tik && tik.isConnected ? tik : document.activeElement) : null;
+  if (nu) { const kop = menu && nu.querySelector('#blad-kop'); if (kop && !nu.contains(document.activeElement)) kop.focus({ preventScroll: true }); return; }
+  if (was && terug && terug.isConnected && !terug.disabled && document.activeElement === document.body) terug.focus({ preventScroll: true });
+  terug = null;
+}
+// Een melding van voor deze tik gaat weg als er een menu opengaat; een nieuwe zoekt opnieuw een plek.
+function ruimMelding() {
+  const t = document.getElementById('toast'); if (!t || !t.classList.contains('show')) return;
+  if (stond0 && t.textContent === stond0) t.className = ''; else if (B.say.zet) requestAnimationFrame(B.say.zet);
+}
 function blad(el, vul) {
   const was = el.querySelector('.sheet,.bak'), top = was && was.scrollTop;
   if (weg) { weg.remove(); weg = null; }
@@ -132,6 +154,8 @@ function blad(el, vul) {
   if (was) oud.forEach(k => k.remove());
   vul();
   const nu = el.querySelector('.sheet,.bak');
+  if (nu) ruimMelding();
+  naarKop(was, nu);
   el.classList.toggle('door', !!(was && nu)); // van het ene blad naar het andere: de achtergrond blijft staan
   if (!was || nu || stil.matches) return;
   const w = weg = document.createElement('div');
@@ -251,9 +275,9 @@ B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span cl
 B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
-B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`);
+B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 class="${chunk(o.naam) > 13 || o.naam.length > 34 ? 'lang' : ''}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`);
 B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
-B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="--w:${chunk(a[1])}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
+B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b class="${chunk(a[1]) > 11 ? 'lang' : ''}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 /* Uitslag delen als afbeelding. eind onthoudt wat op het eindscherm staat; beeld.js tekent het.
    Zet B.deelRij() op het eindscherm, B.deelBlad() in het menu 'deel' en ...B.deelActs(...) bij de acts.
    o = { wm: ['MEXX', 'er'], open(): menu openen, teken(): scherm opnieuw, tekst(): optioneel, maak(beeld): optioneel eigen canvas }. */
@@ -297,16 +321,15 @@ B.pstats = tiles => `<div class="pstats">${tiles.map(([l, v, w]) => `<div class=
 B.pstep = (act, id, val, label) => `<div class="pstep"><button class="dn" data-act="${act}" data-id="${id}" data-d="-1" ${val ? '' : 'disabled'} aria-label="1 eraf">&minus;1</button><output>${val}<small>${label}</small></output><button class="up" data-act="${act}" data-id="${id}" data-d="1" aria-label="1 erbij">+1</button></div>`;
 B.chart = (hist, players) => {
   if (hist.length < 2) return '';
-  const W = 320, H = 150, L = 24, R = 84, T = 8, Bt = 18, mx = Math.max(1, ...hist.map(h => Math.max(0, ...Object.values(h))));
+  const W = 320, H = Math.max(150, players.length * 23 + 24), L = 28, R = 56, T = 12, Bt = 12, mx = Math.max(1, ...hist.map(h => Math.max(0, ...Object.values(h))));
   const x = i => L + (W - L - R) * i / (hist.length - 1), y = v => T + (H - T - Bt) * (1 - v / mx);
-  const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4}" class="num" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`).join('');
+  const grid = [...new Set([0, Math.round(mx / 2), mx])].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".14"/><text x="${L - 6}" y="${y(v) + 4.5}" class="num" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`).join('');
   const lines = players.map(p => `<polyline style="--c:${p.color}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${hist.map((h, i) => x(i) + ',' + y(h[p.id] || 0)).join(' ')}"/>`).join('');
-  // Namen aan het eind van de lijnen; ze schuiven uit elkaar als ze botsen.
+  // Aan het eind van elke lijn de munt van de speler, zoals in de stand erboven, met zijn getal. Ze schuiven uit elkaar als ze botsen.
   const last = hist[hist.length - 1], ends = players.map(p => ({ p, v: last[p.id] || 0 })).map(o => Object.assign(o, { ly: y(o.v) })).sort((a, b) => a.ly - b.ly);
-  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 12) ends[i].ly = ends[i - 1].ly + 12;
-  for (let i = ends.length - 1, max = H - 4; i >= 0; i--, max -= 12) { if (ends[i].ly <= max) break; ends[i].ly = max; }
-  const nm = n => n.length > 9 ? n.slice(0, 8) + '…' : n;
-  const labels = ends.map(e => `<circle cx="${x(hist.length - 1)}" cy="${y(e.v)}" r="3.5" style="--c:${e.p.color}" fill="var(--c2)"/><text x="${W - R + 8}" y="${e.ly + 3.5}" font-size="11" font-weight="600" fill="currentColor">${B.esc(nm(e.p.name))} <tspan class="num" opacity=".6">${e.v}</tspan></text>`).join('');
+  for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 23) ends[i].ly = ends[i - 1].ly + 23;
+  for (let i = ends.length - 1, max = H - 12; i >= 0; i--, max -= 23) { if (ends[i].ly <= max) break; ends[i].ly = max; }
+  const labels = ends.map(e => `<g style="--c:${e.p.color}"><path d="M${W - R} ${y(e.v)}L${W - R + 10} ${e.ly}" stroke="var(--c2)" stroke-width="1.5"/><circle cx="${W - R + 20}" cy="${e.ly}" r="10.5" fill="var(--c)"/><text x="${W - R + 20}" y="${e.ly + 4.7}" text-anchor="middle" fill="#f4efe2">${B.esc(B.ini(e.p.name))}</text></g><text class="num" x="${W}" y="${e.ly + 4.7}" text-anchor="end" fill="currentColor">${e.v}</text>`).join('');
   return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop">${grid}${lines}${labels}</svg></div>`;
 };
 
@@ -327,19 +350,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
    gebeurde, een korte stilte, dan de naam, dan de straf, en als laatste de rest met de knop. Dat duurt 1,2 seconde; een tik
    slaat het over zonder de knop te raken. Geluid, trilling, focus en de maat van de naam regelt onthul, zodra B.zet hem neerzet. */
 B.uitslag = o => {
-  const naam = B.andList([].concat(o.naam).map(vast));
-  return `<div class="bakwrap"><section class="bak paper onthul ${o.goud ? 'arm' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="u-wat" data-id="${B.esc(o.id == null ? naam : o.id)}">
+  // Elke naam blijft bij elkaar op een regel als dat past. Een heel lang woord mag alleen in het midden breken.
+  const heel = n => vast(n.replace(/[^\s-]{13,}/g, w => w.slice(0, Math.ceil(w.length / 2)) + '\u00ad' + w.slice(Math.ceil(w.length / 2))));
+  const wie = [].concat(o.naam), naam = wie.map((n, i) => `<span>${heel(n)}${i < wie.length - 2 ? ',' : i === wie.length - 2 ? ' en' : ''}</span>`).join(' ');
+  return `<div class="bakwrap"><section class="bak paper onthul ${o.goud ? 'arm' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="u-wat" data-id="${B.esc(o.id == null ? wie.join() : o.id)}">
   ${o.stempel ? `<span class="stamp" aria-hidden="true">${o.stempel}</span>` : ''}<span class="lab" id="u-wat">${o.wat}</span>
   <h2 tabindex="-1"><span class="u-naam">${naam}</span> <span class="u-straf">${o.straf}</span></h2>
   ${o.rest ? `<div class="u-rest">${o.rest}</div>` : ''}<button class="big" data-act="${o.act || 'over-ok'}">${o.knop || 'Volgende ronde'}</button></section></div>`;
 };
 const NAAM_NA = 400, STRAF_NA = 800, KLAAR_NA = 1200; // ms, gelijk aan de vertragingen bij .onthul in boei.css
 let ont = null, vroeg = false;
-// De naam zo groot als kan: 60 als hij kort is, anders 48. Alleen een woord dat dan nog niet past, krimpt tot het heel blijft.
+// De naam op 60 als hij kort is en op een regel past, anders 48 en over zoveel regels als nodig. De straf op 48 als dat in twee
+// regels past, anders 30.
 function pasNaam(u) {
-  const n = u.querySelector('.u-naam'), t = n.textContent.length;
-  for (const m of t > 30 ? [30] : t > 9 ? [48] : [60, 48]) { n.style.fontSize = `var(--t${m})`; if (n.scrollWidth <= n.clientWidth) return; }
-  n.style.fontSize = Math.floor(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth / n.scrollWidth) + 'px';
+  const n = u.querySelector('.u-naam'), s = u.querySelector('.u-straf'), regels = (e, m) => { e.style.fontSize = `var(--t${m})`; return Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); };
+  if (n.textContent.length > 9 || regels(n, 60) > 1) regels(n, 48);
+  if (regels(s, 48) > 2 || s.scrollWidth > s.clientWidth) regels(s, 30);
 }
 function onthul(el) {
   const u = el.querySelector('.onthul');
@@ -385,7 +411,7 @@ function vrijePlek(el) {
 }
 B.say = (t, ms, loud) => {
   const el = document.getElementById('toast'); el.textContent = t; el.className = loud ? 'loud' : '';
-  const zet = () => { el.style.bottom = 'auto'; el.style.top = vrijePlek(el) + 'px'; };
+  const zet = B.say.zet = () => { el.style.bottom = 'auto'; el.style.top = vrijePlek(el) + 'px'; };
   zet(); requestAnimationFrame(zet); // het scherm wordt vaak pas na de melding getekend
   el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600);
 };
@@ -507,7 +533,7 @@ B.burst = host => {
    zolang er nog geen formulierlink is, gaat het via WhatsApp. */
 B.FEEDBACK_URL = 'https://tally.so/r/xVQM8v';
 B.fb = { type: 'Bug', text: '' };
-// Een rustige rij onder aan het begin- en eindscherm; in het spel (kort) een klein knopje onderin.
+// Een regel tekst onder aan het begin- en eindscherm; in het spel (kort) een klein knopje onderin.
 B.alpha = kort => `<button class="${kort ? 'endbtn melden' : 'alpha'}" data-act="sheet" data-v="melden" aria-label="Bèta. Bug of idee melden."><em class="tag">Bèta</em>${kort ? 'Melden' : '<span>Bug of idee</span><b>Melden</b>'}</button>`;
 // De app meldt zich aan met naam, versie en context. Zo staat de echte link al in de knop vóór de tik:
 // sommige telefoon-webviews lezen de link voordat de klik-code draait.
