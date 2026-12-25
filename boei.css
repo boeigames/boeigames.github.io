@@ -139,7 +139,7 @@ body.shake #app{animation:shake .42s}
 .names{list-style:none;display:flex;flex-direction:column;gap:8px}
 .names li{display:flex;gap:10px;align-items:center}
 .names input,.field input{flex:1;min-width:0;padding:13px 14px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);font-weight:600}
-.names input::placeholder,.field input::placeholder{color:var(--mut);font-weight:400;opacity:.8}
+.names input::placeholder,.field input::placeholder{color:var(--mut);font-weight:400;opacity:1}
 .x{flex:none;width:40px;height:40px;border-radius:4px;color:var(--mut);display:grid;place-items:center}
 .x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .x[disabled]{opacity:.25}
@@ -942,7 +942,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .groep>*{min-height:52px;padding:0 16px;font-size:17px}
 .glas :is(.names,.over .rank) li+li::before{content:"";position:absolute;left:60px;right:0;top:0;border-top:.5px solid var(--lijn)}
 .glas .names input{align-self:stretch;min-height:52px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;font-size:17px;font-weight:400;text-overflow:ellipsis}
-.glas .names input::placeholder{color:rgb(244 239 226 / .5);opacity:1}
+.glas .names input:not(:placeholder-shown){font-weight:600}
+.glas .names input::placeholder{color:rgb(176 188 208)}
 .glas .names li:focus-within{background:rgb(255 255 255 / .05)}
 .glas .x{width:44px;height:44px;border-radius:999px;color:var(--zacht)}
 .glas .x svg{width:14px;height:14px}
@@ -1190,7 +1191,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .chartsel select:active{background:color-mix(in srgb,var(--fg) 20%,transparent)}
 .glas .selwrap::after{border-color:var(--mut)}
 .glas .fb :is(input,textarea){border:0;border-radius:14px;background:var(--vlak)}
-.glas .sheet :is(input,textarea)::placeholder{color:var(--mut);opacity:.8}
+.glas .sheet :is(input,textarea)::placeholder{color:var(--mut);opacity:1}
 .glas .sheet .rank .n{font-size:17px;font-weight:500}
 .glas .sheet .rank .s{font-size:20px;font-weight:600}
 .glas .sheet .rank li:last-child{border-bottom:0}
@@ -1356,9 +1357,15 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 .keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:116px;padding:14px 16px;border-radius:22px;background:var(--vlak,var(--panel));box-shadow:inset 0 0 0 .5px var(--lijn,var(--rule));color:var(--fg);text-align:left;transition:transform .3s,background-color .2s,box-shadow .2s}
 .keuze>svg{width:40px;height:40px;margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .keuze b{margin-top:8px;font-size:var(--t22);font-weight:600;line-height:1.15}
-.keuze:last-child:nth-child(odd){grid-column:1/-1;min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center} /* alleen op een rij: plat, met het beeld links */
-.keuze:last-child:nth-child(odd)>svg{grid-row:1/3;margin:0}
-.keuze:last-child:nth-child(odd) b{margin-top:0}
+.keuze.plat{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center} /* alleen op een rij: plat, met het beeld links */
+.keuze.plat>svg{grid-row:1/3;margin:0}
+.keuze.plat b{margin-top:0}
+/* wat bij de gekozen tegel hoort, zoals het aantal: eronder, met een lijn eraan vast */
+.bij{position:relative;grid-column:1/-1}
+.bij::before{content:'';position:absolute;left:calc(25% - 2px);top:-8px;width:2px;height:8px;background:var(--btn)}
+.bij.rechts::before{left:calc(75% + 2px)}.bij.plat::before{left:35px}
+:root .bij .groep{box-shadow:inset 0 0 0 1.5px var(--btn)}
+:root:not(.glas) .bij .groep{padding:6px 12px;border-radius:14px}
 .keuze .bier{fill:var(--gold);stroke:none}
 .keuze small::first-letter{text-transform:uppercase}
 .keuze small{font-size:var(--t15);line-height:1.3;color:var(--zacht,var(--mut))}

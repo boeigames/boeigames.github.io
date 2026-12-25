@@ -93,9 +93,14 @@ function pasAan(o, n) {
 function kinderen(o, n) {
   const volgende = c => { while (c && c.nodeType === 1 && c.matches(EIGEN)) c = c.nextSibling; return c; };
   let c = volgende(o.firstChild);
-  for (const k of [...n.childNodes]) {
+  const nieuw = [...n.childNodes];
+  for (const [i, k] of nieuw.entries()) {
     if (!c) { o.appendChild(k); continue; }
-    const na = volgende(c.nextSibling);
+    let na = volgende(c.nextSibling);
+    if (k.nodeType === 1 && !zelfde(c, k)) { // er is er een tussen gekomen of tussenuit: de buren blijven dan staan, met hun focus
+      if (nieuw[i + 1] && zelfde(c, nieuw[i + 1])) { c.before(k); continue; }
+      if (na && zelfde(na, k)) { c.remove(); c = na; na = volgende(c.nextSibling); }
+    }
     if (zelfde(c, k)) pasAan(c, k); else c.replaceWith(k);
     c = na;
   }
@@ -258,16 +263,18 @@ B.om = o => `<main class="setup om schuif"><button class="hubpill" data-act="ter
   ${o.extra || o.meer != null ? `<div class="groep">${o.extra || ''}${o.meer != null ? B.rij('data-act="sheet" data-v="meer"', I.set, 'Meer regels', o.meer) : ''}</div>` : ''}
   </main><footer class="gaan"><p class="afspraak" role="status">${o.regel}</p><button class="big" data-act="start">${o.knop || 'Spelen'}</button></footer>`;
 /* De strafkeuze: tegels die als keuzerondjes werken. opts: [waarde, titel, uitleg, icoon]. o.k: data-k, o.label: naam voor de
-   schermlezer, o.onder: rijen die bij de gekozen straf horen, zoals B.step voor het aantal slokken. */
+   schermlezer, o.onder: rijen die bij de gekozen tegel horen, zoals B.step voor het aantal slokken. Ze staan direct onder de rij van die
+   tegel en zitten er met een lijn aan vast. */
 B.straf = (act, cur, opts, o = {}) => {
-  const is = v => String(v) === String(cur), geen = !opts.some(x => is(x[0]));
-  return `<section class="straf"><div class="keuzes" role="radiogroup" aria-label="${o.label || 'Straf'}">${opts.map(([v, t, u, ic], i) => `<button class="keuze ${is(v) ? 'on' : ''}" role="radio" aria-checked="${is(v)}" tabindex="${is(v) || (geen && !i) ? 0 : -1}" data-act="${act}" data-v="${v}"${o.k ? ` data-k="${o.k}"` : ''}>${ic || ''}<b>${t}</b>${u ? `<small>${u}</small>` : ''}<i class="vink">${I.vink}</i></button>`).join('')}</div>${o.onder ? `<div class="groep">${o.onder}</div>` : ''}</section>`;
+  const is = v => String(v) === String(cur), nu = opts.findIndex(x => is(x[0])), geen = nu < 0, eind = opts.length - 1, plat = i => i === eind && !(i % 2);
+  const bij = o.onder ? `<div class="bij ${plat(nu) ? 'plat' : nu % 2 ? 'rechts' : ''}"><div class="groep">${o.onder}</div></div>` : '';
+  return `<section class="straf"><div class="keuzes" role="radiogroup" aria-label="${o.label || 'Straf'}">${opts.map(([v, t, u, ic], i) => `<button class="keuze ${is(v) ? 'on' : ''} ${plat(i) ? 'plat' : ''}" role="radio" aria-checked="${is(v)}" tabindex="${is(v) || (geen && !i) ? 0 : -1}" data-act="${act}" data-v="${v}"${o.k ? ` data-k="${o.k}"` : ''}>${ic || ''}<b>${t}</b>${u ? `<small>${u}</small>` : ''}<i class="vink">${I.vink}</i></button>${i === (geen ? eind : Math.min(nu | 1, eind)) ? bij : ''}`).join('')}</div></section>`;
 };
 // Pijltjes lopen door de tegels, zoals bij keuzerondjes hoort.
 document.addEventListener('keydown', e => {
   const r = e.target.closest('[role=radio]'), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!r || !d) return;
   e.preventDefault();
-  const a = [...r.parentNode.children], n = a[(a.indexOf(r) + d + a.length) % a.length]; n.focus(); n.click();
+  const a = [...r.parentNode.children].filter(x => x.matches('[role=radio]')), n = a[(a.indexOf(r) + d + a.length) % a.length]; n.focus(); n.click();
 });
 /* De boei draagt het spel: wat erin zit (vracht, getekend in hetzelfde vlak van 200 bij 200) steekt door de ring heen.
    Daarom ligt de ring er twee keer: helemaal achter de vracht, en de onderste helft ervoor. */
@@ -309,8 +316,10 @@ B.deelActs = o => {
     'deel-tekst'() { try { navigator.clipboard.writeText(tekst()).then(() => B.say('Uitslag gekopieerd.'), () => B.say(nee)); } catch (e) { B.say(nee); } return false; }
   };
 };
-// Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal.
-B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
+// Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal. De schermlezer krijgt alles: naam, labels, getal, regel.
+const kaal = (h, tussen) => String(h == null ? '' : h).replace(/<\/em>/g, tussen).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s*·\s*/g, ', ').replace(/\s+/g, ' ').trim();
+const kaart = (p, o) => [[B.esc(p.name), ...kaal(o.tags, '|').split('|').map(t => t.trim()).filter(Boolean)].join(', '), /\d/.test(o.num) ? `${kaal(o.num)} ${kaal(o.unit)}`.trim() : '', kaal(o.sub), 'Open speler'].filter(Boolean).join('. ') + '.';
+B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${kaart(p, o)}">
   <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
   <span class="p-pts"><b>${o.num}</b><small>${o.unit || ''}</small></span></button></li>`;
 // Wie er is en wat die moet doen. rechts: wat er naast mag staan; past het niet naast de naam, dan komt het eronder.

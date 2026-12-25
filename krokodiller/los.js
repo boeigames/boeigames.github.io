@@ -33,7 +33,7 @@ export async function createCroc(canvas, opts = {}) {
   });
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(type, e => {
     if (type === 'pointerdown') canvas.setPointerCapture(e.pointerId);
-    const r = canvas.getBoundingClientRect(); w.postMessage({ doe: 'vinger', type, x: e.clientX - r.left, y: e.clientY - r.top, soort: e.pointerType });
+    const r = canvas.getBoundingClientRect(); w.postMessage({ doe: 'vinger', type, x: e.clientX - r.left, y: e.clientY - r.top, id: e.pointerId, soort: e.pointerType });
   });
   new ResizeObserver(() => { const r = canvas.getBoundingClientRect(); w.postMessage({ doe: 'maat', width: r.width, height: r.height }); }).observe(canvas);
   document.addEventListener('visibilitychange', () => w.postMessage({ doe: 'zicht', hidden: document.hidden }));

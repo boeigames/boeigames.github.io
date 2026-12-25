@@ -207,9 +207,11 @@ export async function createCroc(canvas, opts = {}) {
     }
   }
 
-  // Wijst aan welke tand je vast hebt: hij hangt erboven, want je vinger ligt op de tand zelf.
-  const wijzer = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.17, 24), phys(0xd6ae62, { roughness: 0.3 }));
-  wijzer.rotation.x = Math.PI; wijzer.visible = false; toothGroup.add(wijzer);
+  // Wijst aan welke tand je vast hebt: een pijl op de tong, want je vinger ligt op de tand zelf.
+  const pijl = new THREE.Shape([[-0.085, 0], [0.085, 0], [0, 0.16]].map(p => new THREE.Vector2(...p)));
+  const wijzer = new THREE.Mesh(new THREE.ShapeGeometry(pijl).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd6ae62, side: THREE.DoubleSide, depthTest: false, transparent: true, toneMapped: false }));
+  wijzer.renderOrder = 9; wijzer.visible = wijzer.castShadow = false; toothGroup.add(wijzer);
+  const wit = M.tooth.color.clone(), goud = new THREE.Color(0xd6a23c);
 
   /* ---------- kop (scharniert achteraan) ---------- */
   const head = new THREE.Group(); head.position.copy(HINGE); root.add(head);
@@ -413,7 +415,7 @@ export async function createCroc(canvas, opts = {}) {
   /* ---------- camera en slepen ---------- */
   // Twee standpunten: op het voorblad de hele krokodil schuin, in het spel van voren op de bek, zodat elke tand zo groot is als kan.
   // fov: van dichtbij of met een lange lens. vul: de verhouding van het kader waarop de afstand klopt; is het smaller, dan verder weg.
-  const FRAMES = { cover: { yaw: 0.62, pitch: 0.46, dist: 8.3, t: [0.0, 0.2, -0.25], fov: 30, vul: 1.15 }, game: { yaw: 0.08, pitch: 0.82, dist: 9.5, t: [0, 0.46, 0.24], fov: 16, vul: 0.886 } };
+  const FRAMES = { cover: { yaw: 0.62, pitch: 0.46, dist: 8.3, t: [0.0, 0.2, -0.25], fov: 30, vul: 1.15 }, game: { yaw: 0.08, pitch: 0.82, dist: 9.5, t: [0, 0.44, 0.24], fov: 16, vul: 0.886 } };
   const target = new THREE.Vector3(), view = { idle: 0 };
   let W = 1, H = 1, frame = '';
   function kader(f) { if (f === frame) return; frame = f; const F = FRAMES[f]; view.yaw = view.yaw0 = F.yaw; view.pitch = view.pitch0 = F.pitch; view.dist = F.dist; view.vul = F.vul; target.set(...F.t); camera.fov = F.fov; camera.updateProjectionMatrix(); }
@@ -442,14 +444,14 @@ export async function createCroc(canvas, opts = {}) {
 
   function setPressed(list) {
     pressed.clear(); (list || []).forEach(i => pressed.add(i));
-    teeth.forEach(t => { t.target = pressed.has(t.i) ? -0.16 : 0; t.y.x = t.target; t.y.v = 0; });
+    teeth.forEach(t => { t.target = pressed.has(t.i) ? -0.21 : 0; t.y.x = t.target; t.y.v = 0; });
   }
   function setClosed(c) { closed = c; jawCfg.target = c ? 0 : OPEN; jaw.x = jawCfg.target; jaw.v = 0; }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function press(i, bite, onSnap) {
     const t = teeth[i]; if (!t || pressed.has(i)) return;
-    pressed.add(i); t.target = -0.16; t.y.v = -2.6; t.glow = 1;
+    pressed.add(i); t.target = -0.21; t.y.v = -2.6; t.glow = 1;
     lookAt = t; setTimeout(() => { if (lookAt === t) lookAt = null; }, 900);
     if (!bite) {
       if (rustig) return;
@@ -493,40 +495,64 @@ export async function createCroc(canvas, opts = {}) {
     for (const t of open) {
       const v = t.m.localToWorld(new THREE.Vector3(0, t.h / 2, 0)).project(camera);
       const px = (v.x + 1) / 2 * r.width, py = (1 - v.y) / 2 * r.height, d = Math.hypot(px - (ev.clientX - r.left), py - (ev.clientY - r.top));
-      const reach = hits.has(t.i) ? Infinity : Math.max(28, tussen() * loep.z * 0.8);
+      const reach = hits.has(t.i) ? Infinity : 40;
       if (d < bd && d < reach) { bd = d; best = t.i; }
     }
     return best;
   }
-  // Afstand op het scherm tussen de twee voorste tanden, zonder vergroting.
+  // Midden op een tand die al in is: dubbel getikt. Dan niet de buurtand pakken, want die is voor de volgende speler.
+  function opIngedrukt(e) {
+    const r = canvas.getBoundingClientRect(), max = Math.min(18, tussen() * loep.z * 0.45);
+    return teeth.some(t => pressed.has(t.i) && [t.h - t.y.x, t.h].some(y => { // waar hij stond en waar hij nu is
+      const v = t.g.localToWorld(new THREE.Vector3(0, y, 0)).project(camera); return Math.hypot((v.x + 1) / 2 * r.width - e.clientX + r.left, (1 - v.y) / 2 * r.height - e.clientY + r.top) < max;
+    }));
+  }
+  // Kleinste afstand op het scherm tussen twee buren als ze omhoog staan, zonder vergroting.
   function tussen() {
-    const k = teeth.length >> 1; if (k < 1) return 44;
-    const [a, b] = [teeth[k - 1], teeth[k]].map(t => t.g.localToWorld(new THREE.Vector3(0, t.h, 0)).project(camera));
-    return Math.hypot((a.x - b.x) * W, (a.y - b.y) * H) / 2 / loep.z;
+    const p = teeth.map(t => t.g.localToWorld(new THREE.Vector3(0, t.h - t.y.x, 0)).project(camera));
+    return Math.min(...p.slice(1).map((a, i) => Math.hypot((a.x - p[i].x) * W, (a.y - p[i].y) * H))) / 2 / loep.z;
   }
-  // Vinger neer op een tand: hij zakt een stukje en wordt aangewezen. Schuiven wisselt van tand, loslaten drukt hem in, wegschuiven
-  // van de tanden annuleert. Wie even blijft liggen krijgt de tanden groter, minstens 48 uit elkaar. Vinger neer naast de tanden: draaien.
-  let vast = -1;
+  // Tikken en aanwijzen tegelijk, zonder schakelaar. Vinger neer: de dichtstbijzijnde tand zakt een stukje en wordt goud. Een tik drukt
+  // die tand in, ook als de vinger een beetje verschuift. Na HOUD ms, of voorbij SCHUIF px, begint het aanwijzen: pijl en vergroting,
+  // schuiven wisselt van tand, loslaten kiest en wegschuiven annuleert. Vinger neer naast de tanden: draaien.
+  const HOUD = 200, SCHUIF = 10;
+  let vast = -1, down = null;
   function pak(i) {
-    if (i === vast) return; const oud = teeth[vast]; vast = i;
+    if (i === vast) return false; const oud = teeth[vast]; vast = i;
     if (oud && !pressed.has(oud.i)) oud.target = 0;
-    const t = teeth[i]; wijzer.visible = !!t; if (!t) return;
-    t.target = -0.07; wijzer.position.set(t.g.position.x, LIP + t.h + 0.36, t.g.position.z);
-    if (down.tanden) opts.onWijs && opts.onWijs(i);
+    const t = teeth[i]; wijzer.visible = !!t && !!down.wijst; if (!t) return false;
+    t.target = -0.07; const { x, z } = t.g.position, l = Math.hypot(x, z - 0.2); // van het midden van de bek naar de tand
+    wijzer.position.set(x - x / l * 0.35, LIP + t.h * 0.6, z - (z - 0.2) / l * 0.35); wijzer.rotation.y = Math.atan2(x, z - 0.2);
+    return true;
   }
+  const wijs = () => { down.wijst = true; wijzer.visible = vast >= 0; loep.doel = down.loep; };
   const los = () => { pak(-1); loep.doel = 1; down = null; };
-  let down = null;
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false, t: performance.now() }; const i = closed || tension ? -1 : pick(e); if (i >= 0) { pak(i); down.tanden = true; const r = canvas.getBoundingClientRect(); if (loep.z < 1.01) { loep.x = e.clientX - r.left; loep.y = e.clientY - r.top; } } canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); });
+  const kies = () => { const i = vast; los(); if (i >= 0 && !closed && opts.onTooth) opts.onTooth(i); };
+  canvas.addEventListener('pointerdown', e => {
+    const i = closed || tension ? -1 : pick(e);
+    if (down) { // tweede vinger terwijl de eerste er nog op staat: twee snelle tikken achter elkaar, de eerste telt gewoon
+      if (i < 0 || !down.tanden || down.wijst) return;
+      kies();
+    }
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, t: performance.now() };
+    if (i >= 0) {
+      down.tanden = true; down.loep = THREE.MathUtils.clamp(48 / tussen(), 1, 1.5); if (!opIngedrukt(e)) pak(i);
+      const r = canvas.getBoundingClientRect(); if (loep.z < 1.01) { loep.x = e.clientX - r.left; loep.y = e.clientY - r.top; }
+    }
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  });
   canvas.addEventListener('pointermove', e => {
-    if (down && down.tanden) pak(pick(e));
-    else if (down) {
+    if (down && e.pointerId !== down.id) return;
+    if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (Math.hypot(dx, dy) > 8) down.moved = true;
-      if (down.moved) { view.yaw = THREE.MathUtils.clamp(down.yaw - dx * 0.008, -1.1, 1.1); view.pitch = THREE.MathUtils.clamp(down.pitch + dy * 0.006, 0.18, 1.05); view.idle = 0; }
+      if (Math.hypot(dx, dy) > SCHUIF + 0.5) down.moved = true; // half pixel speling voor afronding
+      if (!down.moved) return;
+      if (down.tanden) { if (!down.wijst) wijs(); if (pak(pick(e)) && opts.onWijs) opts.onWijs(vast); return; }
+      view.yaw = THREE.MathUtils.clamp(down.yaw - dx * 0.008, -1.1, 1.1); view.pitch = THREE.MathUtils.clamp(down.pitch + dy * 0.006, 0.18, 1.05); view.idle = 0;
     } else if (e.pointerType === 'mouse') { hover = closed ? -1 : pick(e); canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab'; }
   });
-  canvas.addEventListener('pointerup', () => { const i = vast; los(); if (i >= 0 && !closed && opts.onTooth) opts.onTooth(i); });
-  canvas.addEventListener('pointercancel', los);
+  canvas.addEventListener('pointerup', e => { if (down && e.pointerId === down.id) kies(); });
+  canvas.addEventListener('pointercancel', e => { if (down && e.pointerId === down.id) los(); });
   canvas.addEventListener('pointerleave', () => { hover = -1; });
 
   /* ---------- animatielus ---------- */
@@ -570,7 +596,7 @@ export async function createCroc(canvas, opts = {}) {
       tt.g.position.y = LIP + tt.y.x;
       const hl = tt.i === vast ? 1 : (!closed && hover === tt.i && !pressed.has(tt.i)) ? 0.35 : 0;
       tt.glow = Math.max(hl, tt.glow - dt * 2.2);
-      tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.6; zetTand(tt);
+      tt.m.material.color.lerpColors(wit, goud, tt.glow); tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.3; zetTand(tt);
     });
     // ogen: knipperen, kijken
     if (!rustig) blinkT -= dt;
@@ -587,9 +613,9 @@ export async function createCroc(canvas, opts = {}) {
       // naar lokale ruimte van de pivot
       e.pivot.getWorldQuaternion(tmpQ).invert();
       dummy.quaternion.premultiply(tmpQ);
-      e.look.quaternion.slerp(dummy.quaternion, 1 - Math.pow(0.0008, dt));
+      e.look.quaternion.slerp(dummy.quaternion, rustig ? 1 : 1 - Math.pow(0.0008, dt));
     });
-    if (down && down.tanden && performance.now() - down.t > 90) loep.doel = THREE.MathUtils.clamp(48 / tussen(), 1, 2.4);
+    if (down && down.tanden && !down.wijst && performance.now() - down.t >= HOUD) wijs();
     loep.z += (loep.doel - loep.z) * (rustig ? 1 : 1 - Math.pow(0.000001, dt)); if (Math.abs(loep.z - loep.doel) < 0.002) loep.z = loep.doel;
     // camera: zakt na slepen terug, en schudt bij een hap
     if (!down) { view.idle += dt; if (view.idle > 2.5) { view.yaw += (view.yaw0 - view.yaw) * (1 - Math.pow(0.2, dt)); view.pitch += (view.pitch0 - view.pitch) * (1 - Math.pow(0.2, dt)); } }

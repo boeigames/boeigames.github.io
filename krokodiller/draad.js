@@ -16,7 +16,7 @@ const doe = {
     zeg({ klaar: true });
   },
   maat(d) { maat.width = d.width; maat.height = d.height; kijkers.forEach(f => f()); },
-  vinger(d) { doek.dispatchEvent(Object.assign(new Event(d.type), { clientX: d.x, clientY: d.y, pointerType: d.soort })); },
+  vinger(d) { doek.dispatchEvent(Object.assign(new Event(d.type), { clientX: d.x, clientY: d.y, pointerId: d.id, pointerType: d.soort })); },
   zicht(d) { document.hidden = d.hidden; document.dispatchEvent(new Event('visibilitychange')); },
   async roep(d) { const uit = await croc[d.naam](...d.args, ...(d.naam === 'press' ? [() => zeg({ snap: d.nr })] : [])); zeg({ af: d.nr, uit }); }
 };

@@ -21,7 +21,7 @@
 .glas .cover .wm{margin-top:0;font-size:clamp(36px,12vw,52px);letter-spacing:.015em}
 .crocslot{position:relative;width:100%;height:clamp(300px,52vh,480px)}
 /* hij staat dicht op de rand van zijn vak: daar vervaagt hij in de golven */
-.dg .crocslot canvas{-webkit-mask-image:linear-gradient(#0000,#000 20px,#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#0000,#000 20px,#000 calc(100% - 20px),#0000)}
+.dg .crocslot canvas{-webkit-mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000)}
 .cover .crocslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
 #croc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
 .crocwait{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t15);color:var(--mut)}
@@ -29,7 +29,9 @@
 .crocslot.fail{height:auto;min-height:0;padding:14px 0 0}.crocslot.fail .crocwait{position:static}
 /* ronde en kans op een regel: de ruimte is voor de krokodil */
 .dg .strip div{display:flex;align-items:baseline;justify-content:center;gap:10px}
-.dg .strip dd{margin:0}
+.dg .strip dd{margin:0;white-space:nowrap}
+@media (max-width:349px){.dg .strip div{gap:8px}:root .dg .strip.strip dd{font-size:var(--t22)}}
+@media (max-height:620px){.dg .crocslot{height:50vh}}
 /* De tanden als knoppen: te zien als de 3D niet werkt of als je met een toetsenbord speelt, en altijd voor de schermlezer. */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;padding:0 16px}
 .tgrid button{height:48px;border-radius:14px 14px 22px 22px;background:var(--cream);color:var(--ink);font-size:var(--t17);font-weight:600}
@@ -57,7 +59,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.8.0';
 const CHANGELOG = [
-  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Vinger neer wijst een tand aan, schuiven kiest een andere, loslaten drukt hem in, wegschuiven annuleert. Vasthouden vergroot.', 'De stand verandert pas als de kaak dicht is.', ' Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Tikken drukt een tand in. Vasthouden vergroot en wijst aan: schuiven kiest een andere, loslaten drukt in, wegschuiven annuleert.', 'De stand verandert pas als de kaak dicht is.', ' Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.7.3', d: '25 dec 2026', items: ['De krokodil staat er eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.7.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.7.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -185,7 +187,7 @@ const gebeten = () => { const p = cur(); ui.over = { id: p.id, name: p.name, n: 
 
 /* ---------- weergave ---------- */
 const strafKeuze = () => B.straf('straf', R().straf, [['bak', 'Een bak', 'Per beet', B.ICON.bak], ['slok', 'Slokken', R().slok + ' per beet', B.ICON.slok], ['spies', 'Een spies', 'Fles met rietje, per beet', B.ICON.spies]],
-  { onder: metSlok() ? B.step('rstep', 'slok', 'Aantal', R().slok, 1, 10) : '' });
+  { onder: metSlok() ? B.step('rstep', 'slok', 'Slokken per beet', R().slok, 1, 10) : '' });
 const slot = () => `<div class="crocslot${crocFail ? ' fail' : ''}" id="slot"><span class="crocwait">${crocFail ? '3D laadt niet. Gebruik de knoppen.' : 'Laden'}</span></div>`;
 
 function viewSetup() {
@@ -270,7 +272,7 @@ function viewSheet() {
       <p>${rules.beurt === 'een' ? 'Om de beurt druk je <b>één tand</b> van de krokodil omlaag. Tik erop.' : rules.beurt === 'vrij' ? 'Om de beurt druk je <b>zoveel tanden als je wilt</b> van de krokodil omlaag, op één na. Tik erop, en geef dan de beurt door.' : 'Om de beurt druk je tanden van de krokodil omlaag, <b>minstens zoveel</b> als je voorganger. Geef dan de beurt door.'}</p>
       <p>Eén tand is fout. Raak je die, dan klapt de kaak dicht: wie gebeten is, <b>${strafTxt()}</b>.</p>
       <p>Daarna gaan alle tanden weer omhoog en is een andere tand fout. ${rules.begint === 'gebeten' ? 'Wie gebeten is, begint.' : 'De volgende begint.'}</p>
-      <p>Tik op een tand. Of houd vast en schuif naar een andere: loslaten drukt hem in, wegschuiven annuleert. Sleep over zijn kop om hem te draaien.</p></div>`;
+      <p>Tik op een tand. Vasthouden kan ook: schuif naar een andere, loslaten drukt hem in, wegschuiven annuleert. Sleep over zijn kop om hem te draaien.</p></div>`;
   }
   if (s.t === 'settings') {
     body = `<h3>Instellingen</h3>
@@ -294,9 +296,11 @@ function viewSheet() {
       <button class="ghost bad" data-act="end-del">${ui.confirmDel ? 'Tik nog een keer om te verwijderen' : 'Verwijderen'}</button>`;
   return B.sheet(body);
 }
+// Wie na de beet begint. Zonder gebetene, of als die eruit is, de volgende.
+const begint = p => R().begint === 'gebeten' && p && !p.out ? state.players.indexOf(p) : nextFrom(p ? state.players.indexOf(p) : state.turn);
 function viewOver() {
   const o = ui.over; if (!o) return '';
-  return B.uitslag({ id: state.round, stempel: `Ronde<br>${state.round}`, wat: 'Gebeten', naam: o.name, straf: strafTxt(), rest: `<p>Tand ${o.n} van ${state.N}</p>` });
+  return B.uitslag({ id: state.round, stempel: `Ronde<br>${state.round}`, wat: 'Gebeten', naam: o.name, straf: strafTxt(), rest: `<p>Tand ${o.n} van ${state.N}</p>`, knop: `Volgende: ${esc(state.players[begint(byId(o.id))].name)}` });
 }
 
 function render() {
@@ -336,8 +340,7 @@ const acts = {
   'over-ok'() {
     const bitten = ui.over && byId(ui.over.id); ui.over = null;
     state.hist.push(snap()); state.round++;
-    const bi = bitten ? state.players.indexOf(bitten) : state.turn;
-    state.turn = R().begint === 'gebeten' && bitten && !bitten.out ? bi : nextFrom(bi);
+    state.turn = begint(bitten);
     const n0 = state.N; newRound();
     if (croc) { if (state.N !== n0) { croc.setTeeth(state.N); croc.setClosed(true); } croc.reset(); }
   },
@@ -365,7 +368,7 @@ const acts = {
   new() { pushUndo(); state = Object.assign(blank(), keepSet()); ui.stap = 1; syncCroc(); }
 };
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled || ui.busy) return; // de beet duurt een seconde, dan komt de uitslag
   const f = acts[el.dataset.act]; if (!f) return;
   if (f(el, e) === false) return;
   render();
