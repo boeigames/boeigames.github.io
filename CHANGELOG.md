@@ -6,8 +6,19 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - Het scherm blijft aan zolang er een spel bezig is, tot tien minuten zonder aanraking (`B.wakker`). Voorheen alleen in Kiezer.
 - Menu's en dialogen komen in elk spel met een veer omhoog en gaan langs dezelfde weg weg. Alleen TOEPer had dat, en alleen bij het openen. Het spel wacht er niet op: het oude blad verhuist even naar `.weg`.
 - Een menu veeg je naar beneden dicht. Niet bij "wie past" in TOEPer: sluiten bevestigt daar de keuze.
-- De uitslag (wie drinkt) staat in letters van 52 in plaats van 34 (`B.kop`), het stempel ligt half over de rand.
-- Dobbelspellen, Krokodiller en BOXer: bij een nieuwe beurt keert de munt om en schuift de naam binnen.
+- Starten gaat in twee stappen: eerst de spelers (`B.wie`), dan de straf (`B.om`, `B.straf`). Een bak, slokken of een spies staan in elk spel als kaart op dezelfde plek. 30er houdt zijn eigen telling: onder de 30 slokken, precies 30 een bak of een spies.
+- Nieuwe straf in elk spel: een spies (fles met een rietje). Buiten het BOEI-thema heet hij een rietadt.
+- De uitslag is één onderdeel voor alle spellen (`B.uitslag`): eerst de aanleiding, dan de naam in letters van 48 tot 60, dan de straf. Een tik slaat de opbouw over.
+- Kop met de speler aan de beurt (`B.beurt`), cijferstrook (`B.strook`), namen husselen en de knop Melden zijn overal gelijk.
+- De uitslag delen als afbeelding kan in elk spel met een eindscherm (`B.deelActs`, tekenwerk in `beeld.js`, laadt pas bij gebruik). Op de telefoon opent het deelmenu.
+- Een speelscherm gebruikt zeven lettermaten: 12, 15, 17, 22, 30, 48 en 60. Knoppen zijn minstens 44 hoog.
+- Teksten korter en zakelijk. Geen nieuwe grapjes; de rijmpjes en de kleine speler in TOEPer blijven.
+- 30er: nieuwe regel "zes gelijk", standaard uit. Zijn alle zes stenen hetzelfde, dan geldt gewoon de eigen uitslag en krijgt de rest ook een straf: slokken, een bak of een spies.
+- Mexxer: een maximum aan slokken, standaard geen.
+- TOEPer: straf ook in slokken. Een dubbele tik op TOEP telt als één.
+- Kiezer: opent binnen drie uur weer op het water, daarna begint hij weer bij de keuze en de straf.
+- Fix: Kiezer toonde `${telw(VINGERS)}` in de uitleg, Krokodiller "1 slokken", ongedaan maken na een uitslag in 30er liep vast, en een tik op de stenen deed niets in Safari.
+- Dobbelspellen, Krokodiller en BOXer: bij een nieuwe beurt schuift de naam binnen.
 - Landende stenen klinken nooit twee keer precies hetzelfde.
 - Startscherm: een tegel zegt "Verder in ronde 4" als er nog een spel openstaat, de intro speelt één keer per sessie, en onder elk spel staat waar het om gaat. Van en naar een spel vloeit het scherm over.
 - Fix: "1 tanden" op het eindscherm van Krokodiller. Kruisjes in menu's zijn 44 bij 44.
