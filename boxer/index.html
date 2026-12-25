@@ -78,7 +78,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.4.0';
 const CHANGELOG = [
-  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi staat onder de doos, tussen de ronde en wat er open staat.', 'Tik je naast een klepje, dan pakt de app het dichtstbijzijnde dat om kan.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi staat onder de doos, tussen de ronde en wat er open staat.', 'Tik je naast een klepje, dan pakt de app het dichtstbijzijnde dat om kan.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
   { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
@@ -284,7 +284,7 @@ addEventListener('click', e => { if (!overslaan && !ui.tel) return; overslaan = 
 /* ---------- weergave ---------- */
 const PIJL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
 const MAX = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 0]; // hooguit zoveel slokken, 0: geen maximum
-const maxStep = () => B.step('rstep', 'max', 'Max slokken', R().max || 99, 1, 99, R().max || 'Geen');
+const maxStep = () => B.step('rstep', 'max', 'Maximum', R().max || 99, 1, 99, R().max || 'Geen');
 const strafKeuze = () => B.straf('rule', R().straf, [['bak', 'Een bak', 'Voor de hoogste', B.ICON.bak], ['over', 'Slokken', 'Wat over is', B.ICON.slok], ['spies', 'Een spies', 'Fles met rietje, voor de hoogste', B.ICON.spies]],
   { k: 'straf', onder: perOver() ? maxStep() : '' });
 const uitSw = () => doosKapot ? '' : B.sw('rsw', 'uit', `Steen uit de doos: ${B.drank(soort(), 1)}`, R().uit, 'Als je te hard veegt');
@@ -365,6 +365,7 @@ function viewEnd() {
     ${B.awards(awards())}
     <div class="groep">
       ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.deelRij()}
       ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
       ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
@@ -421,6 +422,7 @@ function viewSheet() {
   }
   if (s.t === 'meer') body = `<h3>Meer regels</h3>${meerRegels()}`;
   if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'deel') return B.sheet(B.deelBlad());
   if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
   if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
       <button class="big" data-act="end-finish">Afmaken</button>
@@ -463,6 +465,7 @@ const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rul
 const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, open ${state.t.open.join('') || 'niets'}, worp ${state.t.worp ? state.t.worp.join('+') : 'geen'}` : state.screen;
 B.fbInit('BOXer', VERSION, fbCtx);
 const acts = {
+  ...B.deelActs({ wm: ['BOX', 'er'], open() { ui.sheet = { t: 'deel' }; }, teken: () => render() }),
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, 'BOXer', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
   'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },
