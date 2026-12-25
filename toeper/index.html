@@ -18,7 +18,6 @@
 <link rel="stylesheet" href="../boei.css">
 <style>
 /* straf (stap 2): iets lager, zodat alles op één scherm past */
-.om .keuze:not(:last-child:nth-child(odd)){min-height:132px}
 .keuze:last-child:nth-child(odd){padding-block:12px 14px}
 .keuze:last-child b{margin-top:0}
 .keuze:last-child .vink{top:12px}
@@ -33,13 +32,17 @@
 /* zonder glas: raakvlak 44, rood dat wit draagt, geen letters onder 12 */
 :root:not(.glas) :is(.hubpill,[data-act=terug],.ghost,.tog2 button){min-height:44px}
 :root:not(.glas) .kop button{margin:-14px -12px;padding:14px 12px}
-:root:not(.glas) .tag.warn{background:#b8342a;border-color:#b8342a}
+:root:not(.glas) :is(.tag.warn,.klop:not([disabled])){background:#b8342a;border-color:#b8342a}
 :root:not(.glas) :is(.tog .ts,.newc,.pstats span,.sheet h2,.sheet .lab,.sheet th,.over .lab){font-size:var(--t12);letter-spacing:.06em}
 :root:not(.glas) .p:has(.p-main:active){transform:scale(.985)}
 :root:not(.glas) .over .award .lab{font-size:var(--t12);letter-spacing:.04em}
 :root:not(.glas) .over .award b{letter-spacing:-.01em;text-transform:none}
 :root:not(.glas) .sheet h3{text-transform:none}
 @media (max-width:360px){:root:not(.glas) .armrow .av{display:none}:root:not(.glas) .shame .sh-t b.lang{font-size:var(--t15);letter-spacing:-.04em}}
+:root:not(.glas) .p .tag{letter-spacing:.04em}
+:root:not(.glas) .straflist .seg button{letter-spacing:0;text-transform:none}
+:root:not(.glas) .over .hall b{letter-spacing:-.03em;text-transform:none}
+@media (max-width:360px){:root:not(.glas) .turnhead b{font-size:var(--t22)}:root:not(.glas) .over .hall.hall b{font-size:var(--t17)}}
 :root:not(.glas) .sheet small{font-size:var(--t12);letter-spacing:0}
 :root:not(.glas) .pstats{grid-template-columns:repeat(3,1fr)}
 :root:not(.glas) .turnhead b{letter-spacing:-.03em}
@@ -65,6 +68,17 @@
 .p-pts{position:relative}
 .p-pts b.new{animation:erbij .45s cubic-bezier(.2,1.7,.4,1) var(--d) backwards}
 @keyframes erbij{0%{transform:scale(1.7);opacity:0}}
+/* toepen is één tik: de rode knop in de rij */
+:root .list .klop{align-self:stretch;width:64px;min-height:44px;padding:0;font-size:var(--t15)}
+:root .list .klop[disabled]{font-family:var(--ui);font-size:var(--t15);font-weight:700;letter-spacing:.06em;opacity:.6}
+:root .list .out .klop{visibility:hidden}
+@media (max-width:379px){
+  :root .list .p{gap:6px}
+  :root .list .p-main{gap:8px;padding-left:2px}
+  .list .av{width:30px;height:30px;font-size:var(--t15)!important}
+  :root .list .klop{width:56px}
+  .p-name .lang{font-size:var(--t15);letter-spacing:-.02em}
+}
 /* wat erbij kwam staat even op de plek van "van 15" */
 .p-pts .plus{position:absolute;right:0;bottom:-3px;font-style:normal;font-size:var(--t15);font-weight:700;color:var(--danger);opacity:0;animation:plus 2s ease-out var(--d)}
 .p-pts .plus~small{animation:plusweg 2s ease-out var(--d)}
@@ -88,6 +102,10 @@
 /* namen in de volgorde aan tafel blijven heel */
 .sheet .ord .who{padding-inline:0;font-size:var(--t15)}
 @media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog .ts{align-self:flex-end;padding-bottom:3px}}
+/* vier straffen, twee bij twee */
+:root .om .keuze.keuze.keuze{min-height:116px;padding:14px 16px}
+.om .keuze.keuze>svg{width:40px;height:40px}
+@media (max-width:360px){.om .keuze.keuze b{margin-top:4px;font-size:var(--t17)}:root .over .hall b{font-size:var(--t22)}}
 /* eindscherm */
 .glas .hall.paper{--mut:#9eabc2;background:rgb(140 34 39 / .3);color:var(--cream);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
 .glas .hall .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-6px}
@@ -109,8 +127,8 @@
   :root .stage .shame.paper{min-height:126px}
   .stage .stamp{width:62px;height:62px}
   :root .list .p-main{min-height:44px}
-  .om .keuze.keuze:not(:last-child:nth-child(odd)){min-height:104px}
-  .om .keuze>svg{width:32px;height:32px}
+  :root .om .keuze.keuze.keuze{min-height:92px;padding:12px}
+  .om .keuze.keuze>svg{width:32px;height:32px}
 }
 @media (prefers-reduced-motion:reduce){.buoy:active{transform:none;opacity:.65}}
 </style>
@@ -133,7 +151,8 @@ const VERSION = '2.12.0';
 const CHANGELOG = [
   { v: '2.12.0', d: '25 dec 2026', items: [
     'Starten gaat in twee stappen: eerst de spelers, dan de straf.',
-    'De boei is de toepknop: tik erop en kies wie toept. De losse knoppen per speler zijn weg.',
+    'Toepen kan ook met de boei: tik erop en kies wie toept.',
+    'Een dubbele tik telt als één toep.',
     'Bovenaan staat groot wie deelt en wie uitkomt.',
     'Punten, deler en kleine speler staan elk op één plek. De turfjes staan in het spelersmenu.',
     'De straf komt groot in beeld: eerst de naam, dan de straf. Een tik slaat de opbouw over.',
@@ -141,7 +160,7 @@ const CHANGELOG = [
     'Herladen tijdens een toep houdt de keuze wie past vast.',
     'Grotere letters en knoppen, beter contrast, en geluid in drie niveaus.',
     'Kortere, zakelijke teksten.',
-    'Een spies heeft een eigen tegel bij de straf: een fles met een rietje.',
+    'Slokken als straf, 1 tot 10. Bak, slokken, spies en geen staan als tegels naast elkaar.',
     'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.',
     'Wie je hier invult, staat klaar in de andere spellen. En andersom.',
     'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'
@@ -261,14 +280,14 @@ function blank() {
   return { screen:'setup', names:['',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
     sound:true, buzz:true, round:1, stake:1, dealer:null, lastToeper:null, roundToeps:0, log:[], history:[], over:null, seq:1 };
 }
-// Penalty per event: t is 'geen', 'bak' or 'spies', n how many.
+// Penalty per event: t is 'geen', 'bak', 'slok' or 'spies', n how many.
 function defaultStraf() { return { af: { t: 'bak', n: 1 }, derde: { t: 'bak', n: 1 }, elf: { t: 'bak', n: 1 }, ks: { t: 'geen', n: 1 } }; }
 const STRAF_EVENTS = [
   ['derde', 'Derde keer passen', 'Na twee rondes passen moet je mee. Bij geen straf kun je dan niet passen.'],
   ['elf', 'Precies 11 punten', 'Wie op precies 11 uitkomt'],
   ['ks', 'Kleine speler', 'Wie het minst vaak meeging, aan het eind']
 ];
-const newPlayer = (id, name, color) => ({ id, name, color, pts:0, out:false, folded:false, toeps:0, folds:0, wins:0, was:0, boers:0, mee:0, faced:0, streak:0, bakken:0, spiesen:0 });
+const newPlayer = (id, name, color) => ({ id, name, color, pts:0, out:false, folded:false, toeps:0, folds:0, wins:0, was:0, boers:0, mee:0, faced:0, streak:0, bakken:0, spiesen:0, slokken:0 });
 
 /* ---------- helpers ---------- */
 const pt = n => n + (n === 1 ? ' punt' : ' punten');
@@ -288,16 +307,20 @@ function kleineSpeler() {
   return t[0];
 }
 const straf = k => (state.straf && state.straf[k]) || defaultStraf()[k];
+const strafMax = t => t === 'slok' ? 10 : 5;
+// Het aantal bij een andere soort: slokken beginnen bij 3, terug van slokken is het er weer één.
+const strafN = (x, t) => x.t === t ? x.n : t === 'slok' ? 3 : x.t === 'slok' ? 1 : x.n;
 const strafOn = k => straf(k).t !== 'geen';
 // Buiten het BOEI-thema heet een spies een rietadt.
 const SPIES = () => prefs.skin === 'neutral' ? 'Rietadt' : 'Spies';
 const strafTxt = k => { const x = straf(k); return x.t === 'geen' ? 'geen straf' : B.drank(x.t, x.n); };
 // 'drinkt een bak', 'drinken 2 bakken', 'doet een spies'
 const strafVerb = (k, m) => { const x = straf(k); return x.t === 'geen' ? (m ? 'krijgen' : 'krijgt') + ' geen straf' : B.drinkt(x.t, x.n, m); };
-function giveStraf(p, k) { const x = straf(k); if (x.t === 'bak') p.bakken = (p.bakken || 0) + x.n; else if (x.t === 'spies') p.spiesen = (p.spiesen || 0) + x.n; }
+const STRAF_VELD = { bak: 'bakken', slok: 'slokken', spies: 'spiesen' };
+function giveStraf(p, k) { const x = straf(k), v = STRAF_VELD[x.t]; if (v) p[v] = (p[v] || 0) + x.n; }
 // All penalties of a player over the whole game: those during play plus the ones at the end (out or lost, kleine speler).
 function strafTotaal(p) {
-  const tot = { bak: p.bakken || 0, spies: p.spiesen || 0 }, o = state.over;
+  const tot = { bak: p.bakken || 0, slok: p.slokken || 0, spies: p.spiesen || 0 }, o = state.over;
   const add = k => { const x = straf(k); if (x.t !== 'geen') tot[x.t] += x.n; };
   if (o) {
     const lost = o.mode === 'last' ? p.id !== o.winner : (o.losers || []).includes(p.id) || p.out;
@@ -341,7 +364,12 @@ const RIJM = [
   ['geen', (n, m, L) => [`${({ 10: 'Tien', 11: 'Elf', 12: 'Twaalf', 15: 'Vijftien', 20: 'Twintig', 21: 'Eenentwintig', 25: 'Vijfentwintig' })[L] || L} streepjes op een rij,`, `voor ${n} is de pret voorbij.`, 'Geen excuus en geen tegenspraak:', 'de turflijst spreekt, en dat is de zaak.']],
   ['geen', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'alleen een turflijst die niet meer verdwijnt.']],
   ['geen', (n, m) => ['Het schip is vergaan, de boei bleef drijven,', `maar ${n} ${m ? 'moeten' : 'moet'} aan tafel blijven.`, 'Niet om te toepen, die tijd is voorbij:', 'de rest kijkt toe, en lacht erbij.']],
-  ['geen', (n, m) => ['De kaarten zijn op, de stand is bekend,', `${n} ${m ? 'zijn' : 'is'} vanavond niet echt een talent.`, 'Geen schande, geen drama, geen zielig gedoe:', 'volgende ronde weer, en proost erop toe.']]
+  ['geen', (n, m) => ['De kaarten zijn op, de stand is bekend,', `${n} ${m ? 'zijn' : 'is'} vanavond niet echt een talent.`, 'Geen schande, geen drama, geen zielig gedoe:', 'volgende ronde weer, en proost erop toe.']],
+  // achteraan: opgeslagen spellen onthouden hun rijmpje op plek in deze lijst
+  ['slok', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'de slokken zijn geteld, zo gaat het hier echt.']],
+  ['slok', (n, m) => ['Klop klop, wie zit er in de knel?', `${n}, en dat zien we wel.`, 'De turflijst vol, het spel gedaan,', `nu ${m ? 'komen jullie' : 'kom je'} er met slokken aan.`]],
+  ['slok', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus slok voor slok, tot de straf verdwijnt.']],
+  ['slok', (n, m) => ['De spanning steeg, de inzet ook,', `tot ${n} ${m ? 'opgingen' : 'opging'} in rook.`, 'De kaarten op, de punten vol,', 'en slokken horen bij die rol.']]
 ];
 // A rhyme that fits the penalty for being out and did not come up in the last games.
 function pickRijm() {
@@ -571,9 +599,13 @@ function toep(id) {
   ui.fx = 'toep'; sfx.knock(cost); const b = Math.min(70, 25 + 10 * cost); buzz([b, 70, b]); shake();
   // Eerst even de boei zien draaien, dan pas de vraag wie past.
   ui.straks = { type:'pass', toeper:id, cost, sel:[], counts:first };
+  doof(700);
   clearTimeout(ui.klok);
   if (reduced) pasNu(); else ui.klok = setTimeout(() => { if (pasNu()) render(); }, 340);
 }
+// Een dubbele tik raakt zo niet het menu dat er net onder verschijnt.
+let doofTot = 0;
+function doof(ms) { doofTot = performance.now() + ms; }
 function pasNu() { clearTimeout(ui.klok); const s = ui.straks; ui.straks = null; if (s) openSheet(s); return !!s; }
 function confirmPass() {
   const s = ui.sheet; if (!s || s.type !== 'pass') return;
@@ -707,13 +739,14 @@ function ranking() {
 }
 function awards() {
   const best = k => { const m = Math.max(...state.players.map(p => p[k] || 0)); return m > 0 ? { v: m, names: andList(state.players.filter(p => (p[k] || 0) === m).map(p => p.name)) } : null; };
-  const tot = {}; state.players.forEach(p => { const x = strafTotaal(p); tot[p.id] = x; p._bak = x.bak; p._spies = x.spies; });
-  const out = [], t = best('toeps'), w = best('wins'), b = best('boers'), k = best('_bak'), sp = best('_spies');
-  state.players.forEach(p => { delete p._bak; delete p._spies; });
+  const tot = {}; state.players.forEach(p => { const x = strafTotaal(p); tot[p.id] = x; p._bak = x.bak; p._slok = x.slok; p._spies = x.spies; });
+  const out = [], t = best('toeps'), w = best('wins'), b = best('boers'), k = best('_bak'), sl = best('_slok'), sp = best('_spies');
+  state.players.forEach(p => { delete p._bak; delete p._slok; delete p._spies; });
   if (w) out.push(['Kapitein', w.names, w.v + (w.v === 1 ? ' ronde' : ' rondes') + ' gewonnen']);
   if (t) out.push(['Toepkoning', t.names, t.v + ' keer getoept']);
   if (b) out.push(['Boerenkoning', b.names, b.v + ' keer met een boer']);
   if (k) out.push(['Bakkentrekker', k.names, B.drank('bak', k.v) + (k.names.includes(' en ') ? ' elk' : '')]);
+  if (sl) out.push(['Meeste slokken', sl.names, B.drank('slok', sl.v) + (sl.names.includes(' en ') ? ' elk' : '')]);
   if (sp) out.push([SPIES() + 'koning', sp.names, B.drank('spies', sp.v) + (sp.names.includes(' en ') ? ' elk' : '')]);
   return out;
 }
@@ -733,6 +766,7 @@ function headline() {
 /* ---------- render ---------- */
 function openSheet(s) { ui.sheet = s; ui.fresh = true; }
 const IC = {
+  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>',
   deel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>'
 };
 const hoofd = s => s[0].toUpperCase() + s.slice(1);
@@ -757,11 +791,11 @@ function tally(p) {
 // Straf voor wie af is, in stap 2 en in de instellingen.
 function afKeuze() {
   const x = straf('af');
-  return B.straf('straf-t', x.t, [['bak', hoofd(B.drank('bak', x.n)), 'Voor wie af is', B.ICON.bak], ['spies', hoofd(B.drank('spies', x.n)), 'Fles met rietje', B.ICON.spies], ['geen', 'Geen straf']],
-    { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', 'Aantal', x.n, 1, 5) : '' });
+  return B.straf('straf-t', x.t, [['bak', hoofd(B.drank('bak', strafN(x, 'bak'))), 'Voor wie af is', B.ICON.bak], ['slok', 'Slokken', strafN(x, 'slok') + ' voor wie af is', B.ICON.slok], ['spies', hoofd(B.drank('spies', strafN(x, 'spies'))), 'Fles met rietje', B.ICON.spies], ['geen', 'Geen straf', '', IC.geen]],
+    { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : '' });
 }
 const strafEv = () => STRAF_EVENTS.filter(e => e[0] !== 'elf' || (prefs.skin !== 'neutral' && state.limit > 11));
-const anderRij = () => B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen', strafEv().map(([k, nm]) => `<span class="heel">${nm}: ${strafOn(k) ? strafTxt(k) : 'geen'}</span>`).join(', '));
+const anderRij = () => B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen', strafEv().map(([k, nm]) => `<span class="heel">${nm}: ${strafOn(k) ? strafTxt(k) : 'geen'}`).join(',</span> ') + '</span>');
 function limietKeuze() {
   const v = [10, 11, 15, 20]; if (!v.includes(state.limit)) v.push(state.limit);
   return `<div class="set col"><span>Af bij hoeveel strafpunten</span>${B.seg('limit', state.limit, v.sort((a, b) => a - b).map(n => [n, n]))}</div>`;
@@ -818,9 +852,10 @@ function viewGame() {
     return `<li class="p ${ui.moved === p.id ? 'moved' : ''} ${p.folded ? 'folded' : ''} ${p.out ? 'out' : ''} ${pov ? 'pover' : ''}" data-pid="${p.id}" style="--c:${p.color}">
       <button class="p-main" data-act="player" data-id="${p.id}" aria-label="${esc(p.name)}, ${pt(p.pts)} van ${state.limit}${p.out ? ', af' : p.folded ? ', gepast' : ''}. Open speler.">
         <span class="av">${esc(ini(p.name))}</span>
-        <span class="p-info"><span class="p-name">${esc(p.name)}${tags}</span></span>
+        <span class="p-info"><span class="p-name"><span${lang(p.name)}>${esc(p.name)}</span>${tags}</span></span>
         <span class="p-pts" style="--d:${plus ? (.25 + .09 * rij++).toFixed(2) : 0}s">${plus > 0 ? `<i class="plus new" aria-hidden="true">+${plus}</i>` : ''}<b${plus ? ' class="new"' : ''}>${p.pts}</b><small>van ${state.limit}</small></span>
       </button>
+      <button class="klop" data-act="toep" data-id="${p.id}" ${canToep(p) === 'ok' ? '' : 'disabled'} aria-label="${esc(p.name)} toept">TOEP</button>
     </li>`; }).join('')}
   ${state.players.length < MAXP ? '<li class="addrow"><button data-act="sheet" data-v="add"><span>+</span><i class="cap">Speler toevoegen</i></button></li>' : ''}
   </ul>
@@ -1158,8 +1193,8 @@ function viewSheet() {
     body = `<h3>Andere straffen</h3>
       <div class="straflist">${strafEv().map(([k, nm, sub]) => { const x = straf(k);
         return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
-          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['bak', 'Bak'], ['spies', SPIES()], ['geen', 'Geen']], k)}</div>
-          ${x.t !== 'geen' ? B.step('straf-n', k, 'Aantal', x.n, 1, 5) : ''}
+          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['bak', 'Bak'], ['slok', 'Slokken'], ['spies', SPIES()], ['geen', 'Geen']], k)}</div>
+          ${x.t !== 'geen' ? B.step('straf-n', k, x.t === 'slok' ? 'Slokken' : 'Aantal', x.n, 1, strafMax(x.t)) : ''}
         </div>`; }).join('')}</div>`;
   }
   if (s.type === 'changelog') {
@@ -1594,7 +1629,7 @@ const acts = {
   'undo'() { doUndo(); },
   'sheet'(el) { if (el.dataset.v === 'feedback') ui.fbState = ''; ui.confirmDel = false; if (el.dataset.v === 'add') setTimeout(() => { const f = document.getElementById('add-name'); if (f) f.focus(); }, 320); openSheet({ type: el.dataset.v, sel: [] }); ui.confirmNew = false; },
   'close'() { if (ui.sheet && ui.sheet.type === 'pass') confirmPass(); else ui.sheet = null; },
-  'pick-toeper'() { if (active().length < 2) return false; openSheet({ type:'pick' }); },
+  'pick-toeper'() { if (active().length < 2) return false; openSheet({ type:'pick' }); doof(350); },
   'player'(el) { openSheet({ type:'player', id: el.dataset.id }); },
   'toep'(el) { ui.sheet = null; toep(el.dataset.id); },
   'tog-pass'(el) {
@@ -1606,8 +1641,8 @@ const acts = {
   'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); say('Toep ingetrokken.'); },
   'end-finish'() { endFinish(); },
   'deelt'(el) { state.deelt = el.dataset.v === 'klok' ? 'klok' : 'winnaar'; sfx.tick(); },
-  'straf-t'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); state.straf[k] = { t: ['geen', 'bak', 'spies'].includes(el.dataset.v) ? el.dataset.v : 'bak', n: straf(k).n || 1 }; sfx.tick(); },
-  'straf-n'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); const x = straf(k); state.straf[k] = { t: x.t, n: Math.max(1, Math.min(5, x.n + (+el.dataset.d))) }; sfx.tick(); },
+  'straf-t'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); const v = el.dataset.v; state.straf[k] = { t: v, n: strafN(straf(k), v) || 1 }; sfx.tick(); },
+  'straf-n'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); const x = straf(k); state.straf[k] = { t: x.t, n: Math.max(1, Math.min(strafMax(x.t), x.n + (+el.dataset.d))) }; sfx.tick(); },
   'add-pts'(el) { const max = state.limit - 1; ui.addPts = el.dataset.v != null ? +el.dataset.v : (ui.addPts || 0) + (+el.dataset.d); ui.addPts = Math.max(0, Math.min(max, ui.addPts)); sfx.tick(); },
   'add-go'() {
     const nm = (document.getElementById('add-name') || {}).value || '';
@@ -1746,7 +1781,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('.list .p-m
 
 document.addEventListener('click', e => {
   if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); return; }
-  if (pasNu()) { render(); return; } // tikken tijdens het draaien van de boei: meteen door
+  if (performance.now() < doofTot) { e.preventDefault(); return; }
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const fn = acts[el.dataset.act]; if (!fn) return;
   if (fn(el, e) !== false) render();
