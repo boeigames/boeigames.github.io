@@ -92,6 +92,7 @@ main{flex:2 0 auto}
 .tegel.wip{cursor:default}
 .tegel.wip .ico{opacity:.45}
 .tegel.wip .tx{opacity:.8}
+@media (max-width:349px){.tegel.wip .ico{width:48px;height:48px;margin:20px 0 0 -4px}}
 .tegel.wip .ico{filter:grayscale(.35) drop-shadow(0 5px 9px rgb(2 8 20 / .3))}
 .tegel.wip:active{transform:scale(.97)}
 .tegel.wip:active .ico{opacity:.75}
@@ -224,12 +225,15 @@ main{flex:2 0 auto}
 </div>
 
 <script>
+const tast = { sound: true, buzz: true }; // staat geluid of trillen in een van de spellen uit, dan hier ook
 // Staat er in een spel nog een potje open, dan zegt de tegel dat. Zijn het er meer, dan wint het spel dat je het laatst opende.
 {
   const open = [];
   for (const [map, sleutel] of [['toeper', 'toepen-turfbord-v1'], ['mexxer', 'boei-mexxen-v1'], ['30er', 'boei-31er-v1'], ['krokodiller', 'boei-bijter-v1'], ['boxer', 'boei-boxer-v1'], ['kiezer', 'boei-kiezer-v1']]) {
     try {
-      const d = JSON.parse(localStorage.getItem(sleutel)), s = d && (d.state || d); if (!s || s.screen !== (map === 'kiezer' ? 'spel' : 'game')) continue;
+      const d = JSON.parse(localStorage.getItem(sleutel)), s = d && (d.state || d); if (!s) continue;
+      for (const k in tast) if (s[k] === false) tast[k] = false;
+      if (s.screen !== (map === 'kiezer' ? 'spel' : 'game')) continue;
       const a = document.querySelector(`a[href^="${map}/"]`), u = a.querySelector('.uitleg'); u.textContent = map === 'kiezer' ? 'Verder met ' + s.keuze : 'Verder in ronde ' + s.round; u.classList.add('verder'); open.push([map, a]);
     } catch (e) {}
   }
@@ -240,7 +244,8 @@ main{flex:2 0 auto}
 }
 </script>
 <script src="kit.js"></script>
-<script>BOEI.sea.start(); // meteen golven, niet wachten op het glas</script>
+<script>BOEI.sea.start(); // meteen golven, niet wachten op het glas
+Object.assign(BOEI.prefs, tast);</script>
 <script type="module">
 import { startGlas } from './glaslaag.js';
 import './zeeglas.js'; import './vendor/liquidglass/liquid-glass.js'; // glaslaag.js haalt deze ook, zo komen ze tegelijk binnen
@@ -249,6 +254,12 @@ startGlas();
 // De boei in het logo schommelt uit. Raak je het scherm aan, dan begint hij opnieuw.
 const schommel = document.querySelector('.buoy').getAnimations().find(a => a.animationName === 'swing');
 if (schommel) addEventListener('pointerdown', () => { if (schommel.playState === 'finished') schommel.play(); });
+
+// Een spel kiezen hoor en voel je: een houten tik, per tegel een eigen toon. In de maak: twee doffe tikken.
+document.querySelectorAll('.tegel').forEach((el, i) => el.addEventListener('click', () => {
+  const wip = el.classList.contains('wip'), B = BOEI; B.buzz(wip ? [12, 60, 12] : 10);
+  B.sfx.tik(B.rnd(.3, .45), (wip ? 420 : 900 + 160 * i) * B.rnd(.95, 1.05)); if (wip) setTimeout(() => B.sfx.tik(.25, 380), 110);
+}));
 
 // Kinger is nog in de maak: schudt nee.
 for (const el of document.querySelectorAll('.tegel.wip')) {

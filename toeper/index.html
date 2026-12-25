@@ -60,7 +60,7 @@
 @keyframes toept{0%{transform:rotate(var(--van)) scale(.8);animation-timing-function:cubic-bezier(.2,.8,.4,1)}30%{transform:rotate(14deg) scale(1.08)}50%{transform:rotate(-12deg)}68%{transform:rotate(7deg)}84%{transform:rotate(-3deg)}100%{transform:none}}
 :root .stage .shame.paper{position:relative;flex:1;min-width:0;min-height:142px;margin:0;padding:12px 14px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px}
 .stage .stamp{width:68px;height:68px}
-.shame.empty .stamp{opacity:.8}
+.shame.empty .stamp{opacity:1}
 .stage .sh-t{flex:none;width:100%}
 .stage .sh-go{position:absolute;right:12px;top:14px}
 .shame .sh-t b.lang{font-size:var(--t17)}
@@ -86,7 +86,7 @@
 /* gepast of af: gedimd met kleur, zodat naam en punten leesbaar blijven */
 .p:is(.folded,.out){opacity:1}
 .p:is(.folded,.out) :is(.p-name,.p-pts b){color:var(--mut)}
-.p:is(.folded,.out) .av{opacity:.45}
+.p:is(.folded,.out) .av{opacity:.62}
 .sheet .turven{justify-content:center;gap:8px 14px}
 .sheet .turf{height:24px;gap:5.5px}
 /* indrukken in een menu */
@@ -107,7 +107,6 @@
 .onthul .u-naam span{display:block}
 /* de cijfers bij Stand en verloop */
 .sheet :is(th,td){padding-inline:3px}
-.sheet td:first-child{white-space:nowrap}
 /* smal: de naam krijgt een eigen regel boven de cijfers */
 @media (max-width:374px){.sheet table,.sheet :is(thead,tbody){display:block}.sheet tr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}.sheet tr:last-child{border:0}.sheet tr>*{border:0}.sheet tr>:first-child{grid-column:1/-1;padding-bottom:0}.sheet th:first-child{display:none}}
 /* grafieken: letters van 12 en ruimte voor een naam van 16 letters */
@@ -141,7 +140,7 @@
   :root .om .keuze.keuze.keuze{min-height:92px;padding:12px}
   .om .keuze.keuze>svg{width:32px;height:32px}
 }
-@media (prefers-reduced-motion:reduce){.buoy:active{transform:none;opacity:.65}}
+@media (prefers-reduced-motion:reduce){.buoy:active{transform:none;opacity:.65}.p-pts .plus{opacity:1}}
 </style>
 </head>
 <body>
@@ -351,7 +350,7 @@ const armOpen = () => !!(state.arm && state.arm.open && state.screen === 'game')
 function meld(why, names, extra) { if (!names.length) return; document.getElementById('toast').className = ''; ui.bakQ.push(Object.assign({ id: ++ui.nr, why, names, ronde: state.round }, extra)); }
 const meldAf = ps => meld('af', ps.map(p => p.name), { pts: ps.map(p => p.pts) });
 const RIJM = [
-  ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'een bak voor de verliezer, zo gaat het hier echt.']],
+  ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', `een bak voor de ${m ? 'verliezers' : 'verliezer'}, zo gaat het hier echt.`]],
   ['bak', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus pak maar een pils die in een keer verdwijnt.']],
   ['bak', (n, m) => [`${n} zat${m ? 'en' : ''} aan tafel met goede moed,`, 'maar toepen, dat gaat niet vanzelf goed.', 'De turflijst is vol, de boot is gezonken,', `nu wordt er een bak door ${m ? 'jullie' : 'jou'} leeggedronken.`]],
   ['spies', (n, m) => [m ? `Er waren eens toepers, ${n} genaamd,` : `Er was eens een toeper, ${n} genaamd,`, `die werd${m ? 'en' : ''} aan tafel flink beschaamd.`, 'De kaarten vielen steeds verkeerd,', 'dus wordt er nu een spies geserveerd.']],
@@ -384,7 +383,7 @@ const RIJM = [
 ];
 // A rhyme that fits the penalty for being out and did not come up in the last games.
 function pickRijm() {
-  const k = straf('af').t === 'spies' && prefs.skin === 'neutral' ? 'riet' : straf('af').t, pool = RIJM.map((r, i) => r[0] === k ? i : -1).filter(i => i >= 0);
+  const s = straf('af'), k = s.n > 1 && s.t !== 'slok' ? 'geen' : s.t === 'spies' && prefs.skin === 'neutral' ? 'riet' : s.t, pool = RIJM.map((r, i) => r[0] === k ? i : -1).filter(i => i >= 0);
   if (!pool.length) return -1; // bij slokken geen rijmpje
   const fresh = pool.filter(i => !prefs.rijmRecent.includes(i)), from = fresh.length ? fresh : pool;
   const i = from[Math.floor(Math.random() * from.length)];
@@ -826,7 +825,7 @@ const meerRegels = () => `<div class="set col"><span>Einde</span>${B.seg('mode',
 const themaRij = () => `<div class="set"><span>Thema</span>${B.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema Neutraal')}</div>`;
 const viewSetup = () => ui.stap === 1
   ? B.wie(B.cover(WM, 'TOEPer', B.embleem(VRACHT)), state.names, MAXP, `<p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Nieuw</button> · <button data-act="sheet" data-v="feedback">Melden</button></p>`)
-  : B.om({ straf: afKeuze(), extra: limietKeuze(), meer: meerKort(),
+  : B.om({ straf: afKeuze(), meer: meerKort(),
     regel: `Tot ${state.limit} strafpunten. <span class="heel">Wie af is, ${strafOn('af') ? strafVerb('af').replace(/ /, ' <b>') : 'krijgt <b>geen straf'}</b>.</span>` });
 
 /* ---------- speelscherm ----------
@@ -858,7 +857,7 @@ function viewGame() {
     const tags = [
       p.out ? '<em class="tag dim">af</em>' : '',
       p.folded && !p.out ? '<em class="tag dim">gepast</em>' : '',
-      pov ? `<em class="tag warn">${state.armoede ? 'armoede' : 'bijna af'}</em>` : '',
+      pov && !(armOpen() && state.arm.ids.includes(p.id)) ? `<em class="tag warn">${state.armoede ? 'armoede' : 'bijna af'}</em>` : '',
       state.lastToeper === p.id && !p.out ? '<em class="tag">toepte</em>' : ''
     ].join('');
     return `<li class="p ${ui.moved === p.id ? 'moved' : ''} ${p.folded ? 'folded' : ''} ${p.out ? 'out' : ''} ${pov ? 'pover' : ''}" data-pid="${p.id}" style="--c:${p.color}">
@@ -1169,7 +1168,7 @@ function viewSheet() {
       <button class="ghost bad" data-act="new-game">${ui.confirmNew ? 'Tik nog een keer om te stoppen' : 'Stoppen en nieuw spel'}</button>
       <p class="secnote" style="text-align:center;margin-top:0">TOEPer ${VERSION}</p>`;
   }
-  if (s.type === 'meer') body = `<h3>Meer regels</h3><h2>Andere straffen</h2>${andereStraf()}<h2>Spel</h2>${meerRegels()}${themaRij()}`;
+  if (s.type === 'meer') body = `<h3>Meer regels</h3><h2>Spel</h2>${limietKeuze()}${meerRegels()}<h2>Andere straffen</h2>${andereStraf()}<h2>Uiterlijk</h2>${themaRij()}`;
   if (s.type === 'add') {
     const hi = Math.max(0, ...alive().map(p => p.pts)), max = state.limit - 1, n = Math.max(0, Math.min(max, ui.addPts || 0));
     const busy = state.roundToeps > 0 || state.stake > 1;

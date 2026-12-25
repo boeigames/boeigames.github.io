@@ -884,7 +884,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .klop:active{transform:scale(1.07);filter:none;background-color:var(--rood-licht)}
 /* de gloed is een eigen laag die in- en uitfadet: een schaduw zelf laten bewegen tekent elk beeldje opnieuw */
 .glas .p.pover .klop:not([disabled]){position:relative}
-.glas .p.pover .klop:not([disabled])::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 0 22px 3px var(--gloed);opacity:0;animation:gloei 2.4s ease-in-out infinite}
+.glas .p.pover .klop:not([disabled])::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 0 22px 3px var(--gloed);opacity:.5;animation:gloei 2.4s ease-in-out 3}
 @keyframes gloei{50%{opacity:1}}
 .glas .klop[disabled]{background:rgb(255 255 255 / .06);box-shadow:none;border:0;color:var(--mut);font-family:var(--ui);letter-spacing:0;text-indent:0;text-transform:none;font-weight:600;font-size:11px;line-height:1.2}
 
@@ -902,7 +902,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 
 /* gewone knoppen */
 .glas :is(.ghost,.wasbtn,.endbtn){border-radius:999px;font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;text-indent:0;text-transform:none;color:var(--cream)}
-.glas .ghost.bad{color:var(--danger)}
+.glas .ghost.bad{color:#f2aba2}
 .glas :is(.ghost,.wasbtn,.endbtn):active{transform:scale(1.04);background:var(--vul)}
 .glas .addrow button{border-radius:999px;font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--cream)}
 .glas .addrow button span{border:0;background:rgb(255 255 255 / .1)}
