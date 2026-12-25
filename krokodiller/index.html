@@ -237,6 +237,7 @@ function viewEnd() {
     ${B.awards(awards())}
     <div class="groep">
       ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.deelRij()}
       ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
       ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
@@ -287,6 +288,7 @@ function viewSheet() {
   }
   if (s.t === 'meer') body = `<h3>Meer regels</h3>${meerRegels()}`;
   if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'deel') return B.sheet(B.deelBlad());
   if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
   if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
       <button class="big" data-act="end-finish">Afmaken</button>
@@ -311,6 +313,7 @@ const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rul
 const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, ${state.N} tanden, ${state.pressed.length} gedrukt` : state.screen;
 B.fbInit('Krokodiller', VERSION, fbCtx);
 const acts = {
+  ...B.deelActs({ wm: ['KROKODILL', 'er'], open() { ui.sheet = { t: 'deel' }; }, teken: () => render() }),
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, 'Krokodiller', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
   'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },

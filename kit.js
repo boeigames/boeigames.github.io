@@ -57,6 +57,7 @@ const I = B.ICON = {
   stats: '<svg viewBox="0 0 24 24"><path d="M4 5v14h16"/><path d="m8 15 4-5 3 3 5-7"/></svg>',
   set: '<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  deel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>',
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
   door: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
@@ -249,9 +250,40 @@ B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span cl
 B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
-B.held = o => `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`;
-B.stand = rijen => `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`;
-B.awards = aw => aw.length ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="--w:${chunk(a[1])}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
+B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 style="--w:${Math.max(chunk(o.naam), o.naam.length / 2)}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`);
+B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
+B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b style="--w:${chunk(a[1])}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
+/* Uitslag delen als afbeelding. eind onthoudt wat op het eindscherm staat; beeld.js tekent het.
+   Zet B.deelRij() op het eindscherm, B.deelBlad() in het menu 'deel' en ...B.deelActs(...) bij de acts.
+   o = { wm: ['MEXX', 'er'], open(): menu openen, teken(): scherm opnieuw, tekst(): optioneel, maak(beeld): optioneel eigen canvas }. */
+const eind = {}; let prent = {};
+B.deelRij = () => B.rij('data-act="deel"', I.deel, 'Deel als afbeelding');
+B.deelBlad = () => `<h3>Uitslag als <em>afbeelding</em></h3>
+  ${prent.url ? `<img class="shot" src="${prent.url}" width="${prent.b}" height="${prent.h}" alt="Uitslag met de winnaar, de stand en de titels">
+    <button class="big" data-act="deel-nu">${prent.kan ? 'Delen' : 'Opslaan'}</button>
+    <div class="grid2"><button class="ghost" data-act="deel-beeld">Kopieer afbeelding</button><button class="ghost" data-act="deel-tekst">Kopieer tekst</button></div>` : `<div class="shot-wait">${prent.mis ? 'Tekenen lukt hier niet.' : 'Laden'}</div>`}`;
+B.deelActs = o => {
+  const naam = o.wm.join(''), nee = 'Kopiëren lukt hier niet.';
+  const tekst = o.tekst || (() => [`${naam}, ${eind.held.lead}`, ...eind.rijen.map(([p, n], i) => `${i + 1}. ${p.name}: ${n}`)].join('\n'));
+  return {
+    deel() {
+      if (prent.url) URL.revokeObjectURL(prent.url);
+      const deze = prent = {}; o.open();
+      import(new URL('beeld.js', kitSrc).href).then(async m => {
+        await m.klaar(); const c = o.maak ? o.maak(m) : m.uitslag({ wm: o.wm, ...eind });
+        const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], naam.toLowerCase() + '-uitslag.png', { type: 'image/png' });
+        Object.assign(deze, { blob, file, url: URL.createObjectURL(blob), b: c.width, h: c.height, kan: !!(navigator.canShare && navigator.canShare({ files: [file] })) });
+      }).catch(e => { deze.mis = true; console.warn('Uitslag niet getekend', e); }).then(() => { if (prent === deze) o.teken(); });
+    },
+    'deel-nu'() {
+      if (prent.kan) navigator.share({ files: [prent.file] }).catch(e => { if (e.name !== 'AbortError') B.say('Delen lukt hier niet.'); });
+      else Object.assign(document.createElement('a'), { href: prent.url, download: prent.file.name }).click();
+      return false;
+    },
+    'deel-beeld'() { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': prent.blob })]).then(() => B.say('Afbeelding gekopieerd.'), () => B.say(nee)); } catch (e) { B.say(nee); } return false; },
+    'deel-tekst'() { try { navigator.clipboard.writeText(tekst()).then(() => B.say('Uitslag gekopieerd.'), () => B.say(nee)); } catch (e) { B.say(nee); } return false; }
+  };
+};
 // Spelerskaart: avatar, naam met labels, een regel eronder, rechts het getal.
 B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
   <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>

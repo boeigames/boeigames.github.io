@@ -48,7 +48,7 @@
 .stage .turnhead .av{display:none}
 :root .rank .tag{font-size:var(--t12)}
 /* de stenen: tik of veeg */
-.dstage{transition:translate .35s cubic-bezier(.2,1.3,.4,1)}
+.dstage{transition:translate .35s cubic-bezier(.2,1.3,.4,1);-webkit-user-select:none;user-select:none}
 .dstage[data-veeg]{touch-action:none;cursor:pointer}
 .dz{transition:transform .15s,scale .15s}
 .dstage[data-veeg]:active .dz{scale:.93}
@@ -406,6 +406,7 @@ function viewEnd() {
     ${B.awards(awards())}
     <div class="groep">
       ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.deelRij()}
       ${B.rij('data-act="new"', B.ICON.spelers, 'Andere spelers')}
       ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
@@ -487,6 +488,7 @@ function viewSheet() {
       <p class="secnote" style="text-align:center;margin-top:0">Mexxer ${VERSION}</p>`;
   }
   if (s.t === 'melden') return B.sheet(B.meldBody());
+  if (s.t === 'deel') return B.sheet(B.deelBlad());
   if (s.t === 'changelog') body = `<h3>Nieuw</h3><ul class="log">${CHANGELOG.map(c => `<li><span class="r">${c.v}</span>${c.items.map(esc).join(' ')}</li>`).join('')}</ul>`;
   if (s.t === 'end') body = `<h3>Spel beëindigen</h3>
       <button class="big" data-act="end-finish">Afmaken</button>
@@ -531,6 +533,7 @@ const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, regels ${st
 B.fbInit('Mexxer', VERSION, fbCtx);
 function nieuweInzet(zet) { pushUndo(); const oud = inzet(); zet(); if (state.r) state.r.stake = Math.max(1, state.r.stake + inzet() - oud); }
 const acts = {
+  ...B.deelActs({ wm: ['MEXX', 'er'], open() { ui.sheet = { t: 'deel' }; }, teken: () => render() }),
   'fb-type'(el) { B.fb.type = el.dataset.v; },
   'fb-send'(el, e) { if (!B.fbSend(el, 'Mexxer', VERSION, fbCtx())) { e.preventDefault(); return false; } setTimeout(() => { ui.sheet = null; render(); }, 400); return false; },
   'add-name'() { state.names.push(''); setTimeout(() => { B.naar(document.getElementById('name-' + (state.names.length - 1))); }); },

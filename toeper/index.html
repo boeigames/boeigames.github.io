@@ -265,7 +265,7 @@ const CHANGELOG = [
 ];
 const TH = () => prefs.skin === 'neutral'
   ? { navy:'#16181c', cream:'#fafaf8', gold:'#c9ccd3', goldDark:'#6c6f76', red:'#c0392b', mut:'#6c6f76', grid:'rgba(22,24,28,.12)', rule:'rgba(22,24,28,.22)' }
-  : { navy:'#14233f', cream:'#f4efe2', gold:'#c8a25a', goldDark:'#9a7b3a', red:'#8f2a2b', mut:'#7b7260', grid:'rgba(20,35,63,.12)', rule:'rgba(154,123,58,.5)' };
+  : { navy:'#14233f', cream:'#f4efe2', gold:'#c8a25a', goldDark:'#7d6128', red:'#8f2a2b', mut:'#7b7260', grid:'rgba(20,35,63,.12)', rule:'rgba(154,123,58,.5)' };
 const KEY = 'toepen-turfbord-v1';
 const MAXP = 8;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -274,7 +274,7 @@ const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 
 let state, undo = [];
-const ui = { stap: 1, sheet: null, straks: null, nr: 0, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, shot: null, dl: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
+const ui = { stap: 1, sheet: null, straks: null, nr: 0, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
 
 function blank() {
   return { screen:'setup', names:['',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
@@ -762,8 +762,7 @@ function headline() {
 /* ---------- render ---------- */
 function openSheet(s) { ui.sheet = s; ui.fresh = true; }
 const IC = {
-  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>',
-  deel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>'
+  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>'
 };
 const hoofd = s => s[0].toUpperCase() + s.slice(1);
 
@@ -882,7 +881,7 @@ function viewOver() {
     ${B.awards(awards())}
     <div class="groep">
       ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
-      ${B.rij('data-act="export"', IC.deel, 'Deel als afbeelding')}
+      ${B.deelRij()}
       ${B.rij('data-act="new-game"', B.ICON.spelers, 'Andere spelers')}
       ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
@@ -1123,20 +1122,11 @@ function viewSheet() {
       <table><thead><tr><th>Speler</th><th>Punten</th><th>Toep</th><th>Mee</th><th>Winst</th></tr></thead><tbody>
       ${ranking().map(p => `<tr><td style="--c:${p.color}"><span class="dot"></span>${esc(p.name)}</td><td>${p.pts}</td><td>${p.toeps}</td><td>${meePct(p) == null ? '-' : meePct(p) + '%'}</td><td>${p.wins}</td></tr>`).join('')}
       </tbody></table>
-      <button class="big" data-act="export">Deel als afbeelding</button>
+      <button class="big" data-act="deel">Deel als afbeelding</button>
       <h2>Logboek</h2>
       <ol class="log">${state.log.slice(0, 60).map(l => `<li><span class="r">R${l.r}</span>${l.t}</li>`).join('')}</ol>`;
   }
-  if (s.type === 'export') {
-    const sh = ui.shot;
-    body = `<h3>Uitslag als <em>afbeelding</em></h3>
-      ${sh && sh.url ? `<img class="shot" src="${sh.url}" alt="Samenvatting met stand, verloop en kleine speler klassement">` : `<div class="shot-wait">${sh && sh.failed ? 'Tekenen lukt hier niet.' : 'Laden'}</div>`}
-      ${sh && sh.url ? `<div class="opts">
-        ${ui.dl ? '<button class="big" data-act="save-img">Opslaan of delen</button>' : ''}
-        <div class="grid2"><button class="ghost" data-act="copy-img">Kopieer afbeelding</button><button class="ghost" data-act="copy">Kopieer als tekst</button></div>
-      </div>
-      <p class="sub" style="margin:0">Of houd de afbeelding ingedrukt.</p>` : ''}`;
-  }
+  if (s.type === 'deel') body = B.deelBlad();
   if (s.type === 'settings') {
     body = `<h3>Instellingen</h3>
       <h2>Straf</h2>${afKeuze()}
@@ -1288,41 +1278,7 @@ function fbListen(db) {
 }
 
 /* ---------- summary image ---------- */
-// Canvas negeert font-feature-settings: daarom een kopie van Cormorant met rechte cijfers (lnum) als eigen familie.
-let liningP = null;
-function liningFont() {
-  if (liningP) return liningP;
-  liningP = (async () => {
-    try {
-      const css = await (await fetch('../fonts/cg-lining.css')).text();
-      const jobs = css.split('@font-face').slice(1).map(b => {
-        const src = (b.match(/src:\s*([^;]+);/) || [])[1]; if (!src) return null;
-        const ur = (b.match(/unicode-range:\s*([^;]+);/) || [])[1];
-        const f = new FontFace('CG Lining', src, { weight: (b.match(/font-weight:\s*(\d+)/) || [, '600'])[1], style: (b.match(/font-style:\s*(\w+)/) || [, 'normal'])[1], unicodeRange: ur || 'U+0-10FFFF', featureSettings: '"lnum" 1' });
-        document.fonts.add(f); return f.load().catch(() => null);
-      }).filter(Boolean);
-      await Promise.all(jobs);
-    } catch (e) {}
-  })();
-  return liningP;
-}
-let buoyImg = null;
-function buoyImage() {
-  if (buoyImg) return Promise.resolve();
-  return new Promise(res => {
-    try {
-      const svg = buoySvg('boei').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" ');
-      const im = new Image(); im.onload = () => { buoyImg = im; res(); }; im.onerror = () => res();
-      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    } catch (e) { res(); }
-  });
-}
-function loadFonts() {
-  const want = ['700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '700 40px "Courier Prime"', '400 40px "Courier Prime"', '600 40px Inter', '400 40px Inter', '700 40px Inter'];
-  try {
-    return Promise.race([Promise.all(want.map(f => document.fonts.load(f)).concat(liningFont(), buoyImage())), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-  } catch (e) { return Promise.resolve(); }
-}
+let buoyImg = null; // de boei uit beeld.js
 function drawSummary(opt) {
   opt = opt || {}; const E = opt.gap || 0; let nGap = 0; const gap = b => { nGap++; return b + E; };
   const C = TH(), boei = prefs.skin !== 'neutral';
@@ -1351,8 +1307,8 @@ function drawSummary(opt) {
   const rule = (yy, x0, x1, col, lw) => { g.strokeStyle = col || C.rule; g.lineWidth = lw || 2; g.beginPath(); g.moveTo(x0 == null ? PAD : x0, yy); g.lineTo(x1 == null ? W - PAD : x1, yy); g.stroke(); };
   // Optische hoogte van hoofdletters/cijfers in een font, gemeten in plaats van geschat.
   const capOf = f => { g.font = f; return g.measureText('HXEB').actualBoundingBoxAscent; };
-  const label = (txt, yy, x, align) => { g.font = '600 21px ' + F.b; g.fillStyle = C.goldDark; return spaced(txt.toUpperCase(), x == null ? PAD : x, yy, 6, align); };
-  // De boei in de afbeelding is dezelfde SVG als in de app (buoySvg), vooraf ingeladen door loadFonts.
+  const label = (txt, yy, x, align) => { g.font = '600 26px ' + F.b; g.fillStyle = C.goldDark; g.textAlign = align || 'left'; g.fillText(txt, x == null ? PAD : x, yy); };
+  // De boei in de afbeelding is dezelfde SVG als in de app (buoySvg), vooraf ingeladen door beeld.js.
   const buoy = (cx, cy, R) => { if (!buoyImg) return; const sz = R * 200 / 94; g.drawImage(buoyImg, cx - sz / 2, cy - sz / 2, sz, sz); };
   const stamp = (cx, cy, R, rot) => {
     g.save(); g.translate(cx, cy); g.rotate(rot);
@@ -1400,17 +1356,17 @@ function drawSummary(opt) {
   // headline and rhyme
   y += gap(56); label(h.kick, y);
   g.font = F.dh + ' ' + (boei ? 76 : 68) + 'px ' + F.d; g.fillStyle = C.navy; g.textAlign = 'left';
-  const headTxt = (h.em ? h.em + ' ' + h.rest : h.title).toUpperCase();
+  const headTxt = h.em ? h.em + ' ' + h.rest : h.title;
   wrap(headTxt, IN).forEach(line => { y += 82; g.fillText(line, PAD, y); });
   if (h.lead) { y += 52; g.font = '400 30px ' + F.b; g.fillStyle = C.mut; g.fillText(h.lead, PAD, y); }
   const wn = winners(), wIds = wn.map(p => p.id);
   if (wn.length && state.over.mode !== 'last') {
     y += gap(56); const top = y - 30;
-    const nm = andList(wn.map(p => p.name)).toUpperCase();
+    const nm = andList(wn.map(p => p.name));
     const fz = shrink(nm, IN - 160, F.dw, 60, F.d, 30), nf = F.dw + ' ' + fz + 'px ' + F.d, sf = '400 26px ' + F.b;
     g.font = nf; const lines = wrap(nm, IN - 160);
     // Blok van kapitaalhoogte label tot basislijn onderregel, met gelijke ruimte boven en onder.
-    const lc = capOf('600 21px ' + F.b), nc = capOf(nf), sc = capOf(sf), G1 = 20, G2 = 18, step = fz + 8, PV = 36;
+    const lc = capOf('600 26px ' + F.b), nc = capOf(nf), sc = capOf(sf), G1 = 20, G2 = 18, step = fz + 8, PV = 36;
     const blockH = lc + G1 + nc + (lines.length - 1) * step + G2 + sc, boxH = blockH + PV * 2;
     g.globalAlpha = .16; g.fillStyle = C.gold; g.fillRect(PAD, top, IN, boxH); g.globalAlpha = 1;
     g.strokeStyle = C.gold; g.lineWidth = 3; g.strokeRect(PAD, top, IN, boxH);
@@ -1530,14 +1486,14 @@ function drawSummary(opt) {
 
   // awards
   if (aw.length) {
-    y += gap(64); label('Eretitels', y); y += 22; rule(y);
+    y += gap(64); label('Titels', y); y += 22; rule(y);
     const per = aw.length === 4 ? 2 : Math.min(3, aw.length), colW = IN / per;
     for (let row = 0; row * per < aw.length; row++) {
       let rowH = 0;
       aw.slice(row * per, row * per + per).forEach((a, i) => {
         const x = PAD + i * colW; let yy = y + 48;
-        g.font = '600 18px ' + F.b; g.fillStyle = C.goldDark; spaced(a[0].toUpperCase(), x, yy, 5, 'left');
-        const nm = a[1].toUpperCase(), fz = shrink(nm, colW - 30, F.dw, boei ? 42 : 36, F.d, 30);
+        g.font = '600 25px ' + F.b; g.fillStyle = C.goldDark; g.textAlign = 'left'; g.fillText(a[0], x, yy);
+        const nm = a[1], fz = shrink(nm, colW - 30, F.dw, boei ? 42 : 36, F.d, 30);
         g.fillStyle = C.navy; g.textAlign = 'left';
         wrap(nm, colW - 30).forEach(l => { yy += fz + 8; g.fillText(l, x, yy); });
         yy += 36; g.font = '400 23px ' + F.b; g.fillStyle = C.mut; g.fillText(a[2], x, yy);
@@ -1581,14 +1537,6 @@ function summaryImage() {
   const grow = state.history.length >= 2 ? Math.min(160, extra * .4) : 0; extra -= grow;
   const g = Math.min(110, extra / Math.max(1, first.gaps));
   return drawSummary({ gap: g, chartH: 300 + grow, minH: TARGET });
-}
-function buildShot() {
-  if (ui.shot && ui.shot.url) { try { URL.revokeObjectURL(ui.shot.url); } catch (e) {} }
-  ui.shot = {};
-  return loadFonts().then(() => new Promise(res => {
-    try { summaryImage().toBlob(b => { if (b) ui.shot = { blob: b, url: URL.createObjectURL(b) }; else ui.shot = { failed: true }; res(); }, 'image/png'); }
-    catch (e) { ui.shot = { failed: true }; res(); }
-  }));
 }
 function resultText() {
   const lines = ['TOEPer, uitslag na ' + state.round + ' rondes (tot ' + state.limit + ')'];
@@ -1693,29 +1641,7 @@ const acts = {
     state.screen = 'setup'; ui.stap = 1; state.over = null; undo = [];
   },
   'rematch'() { rematch(); sfx.knock(); ui.fx = 'round'; },
-  'export'() {
-    openSheet({ type:'export' });
-    buildShot().then(() => { if (ui.sheet && ui.sheet.type === 'export') render(); });
-  },
-  'save-img'() {
-    if (!ui.dl || !ui.shot || !ui.shot.blob) return false;
-    ui.dl.save({ filename: 'toeper-uitslag.png', data: ui.shot.blob }).then(
-      () => say('Afbeelding opgeslagen.'),
-      e => say(e && e.code === 'declined' ? 'Niet opgeslagen.' : 'Opslaan lukt hier niet. Houd de afbeelding ingedrukt.'));
-    return false;
-  },
-  'copy-img'() {
-    try {
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': ui.shot.blob })]).then(() => say('Afbeelding gekopieerd.'), () => say('Kopiëren lukt hier niet. Houd de afbeelding ingedrukt.'));
-    } catch (e) { say('Kopiëren lukt hier niet. Houd de afbeelding ingedrukt.'); }
-    return false;
-  },
-  'copy'() {
-    try {
-      navigator.clipboard.writeText(resultText()).then(() => say('Uitslag gekopieerd.'), () => say('Kopiëren lukt hier niet.'));
-    } catch (e) { say('Kopiëren lukt hier niet.'); }
-    return false;
-  }
+  ...B.deelActs({ wm: ['TOEP', 'er'], open() { openSheet({ type: 'deel' }); }, teken: () => render(), tekst: resultText, maak(m) { buoyImg = m.boei; return summaryImage(); } })
 };
 
 /* ---------- hold a player and drag him to his seat ---------- */
@@ -1872,7 +1798,6 @@ function applySkin() {
 }
 
 /* ---------- boot ---------- */
-setTimeout(liningFont, 2500);
 function start(data) {
   let saved = data && data.state ? data : null;
   if (!saved) { try { saved = JSON.parse(B.kleuren(localStorage.getItem(KEY)) || 'null'); } catch (e) { saved = null; } }
@@ -1898,7 +1823,6 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ state, undo: undo.slice(-20), pre
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 try {
   if (cl && typeof cl.use === 'function') {
-    cl.use('downloads').then(d => { ui.dl = d || null; if (ui.sheet && ui.sheet.type === 'export') render(); }, () => {});
     cl.use('db').then(db => { if (!db) return; ui.db = db; fbListen(db); }, () => {});
   }
 } catch (e) {}
