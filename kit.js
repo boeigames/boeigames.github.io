@@ -21,6 +21,9 @@ B.kleuren = txt => txt && txt.replace(/#[0-9a-f]{6}/g, c => OUD.includes(c) ? B.
 // De kop op een uitslag (.bak): zo groot dat je hem aan de overkant van de tafel leest.
 B.kop = t => document.documentElement.classList.contains('glas') ? Math.round(B.fs(t, 52, 8) * (t.length > 30 ? .8 : 1)) : B.fs(t, 34, 8.5);
 B.rnd = (a, b) => a + Math.random() * (b - a);
+// Wat er gedronken wordt, overal in dezelfde woorden: "een bak", "2 bakken", "een slok", "3 slokken".
+B.drank = (soort, n) => soort === 'bak' ? (n === 1 ? 'een bak' : n + ' bakken') : n === 1 ? 'een slok' : n + ' slokken';
+const vast = n => B.esc(String(n).replace(/Speler (?=\d)/g, 'Speler\u00a0')); // Speler 2 blijft op één regel
 
 /* ---------- de boei ---------- */
 function buoySvg(skin) {
@@ -56,6 +59,9 @@ const I = B.ICON = {
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.5 7 3.5 3.5"/></svg>',
   spelers: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.1 2.2 6.5 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.6c2 .8 3.2 2.7 3.5 5.4"/></svg>',
+  vink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  bak: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.2 10h14.6l-1.3 17H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M7.8 10h15.4"/></svg>',
+  slok: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M9 20.5h13l-.6 6.5H9.5z"/><path d="M7.5 6h16l-1.8 21.5h-12.4z"/><path d="M8.8 20.5h13.4"/></svg>',
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>'
 };
 /* Zet html neer in el. Is het nog hetzelfde scherm, dan passen we alleen aan wat anders is: de rest blijft gewoon staan,
@@ -70,7 +76,7 @@ const zelfde = (o, n) => o.nodeType === n.nodeType && (n.nodeType !== 1 || (soor
 function pasAan(o, n) {
   if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
   if (n.nodeName === 'svg' && o.isEqualNode(n)) return; // iconen en boeien: veel knopen, zelden anders
-  for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && a.name !== 'data-lens') o.removeAttribute(a.name);
+  for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && a.name !== 'data-lens' && a.name !== 'data-klaar') o.removeAttribute(a.name);
   for (const a of n.attributes) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
   kinderen(o, n);
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.nodeName) && o.value !== n.value) o.value = n.value;
@@ -101,9 +107,11 @@ B.zet = (el, html, scherm) => {
   if (el.dataset.scherm !== scherm) {
     if (el.id === 'app') B.wakker(scherm === 'game');
     if (el.id === 'layer') blad(el, () => { el.innerHTML = html; }); else el.innerHTML = html;
-    el.dataset.scherm = scherm;
+    el.dataset.van = el.dataset.scherm || ''; el.dataset.scherm = scherm; // van: waar je vandaan komt, voor de overgang tussen stap 1 en 2
+    const kop = el.dataset.van && el.querySelector('[data-kop]'); if (kop) kop.focus({ preventScroll: true });
   }
   else if (l.html !== html || el.querySelector(OPNIEUW)) { const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content); }
+  if (el.id === 'layer') onthul(el);
   l.html = html; l.kijker.takeRecords();
 };
 /* Menu's en dialogen komen omhoog (.fresh in boei.css) en gaan langs dezelfde weg weer weg. Het oude blad verhuist
@@ -174,11 +182,12 @@ document.addEventListener('click', licht);
 const GROEP = 'boei-namen';
 const bewaarGroep = namen => { namen = namen.map(n => n.trim()).filter(n => n && !/^Speler \d+$/.test(n)); if (namen.length) try { localStorage.setItem(GROEP, JSON.stringify(namen)); } catch (e) {} };
 B.groep = (eigen, max) => { try { const g = JSON.parse(localStorage.getItem(GROEP)); if (Array.isArray(g) && g.length) { g.length = Math.min(g.length, max || 10); while (g.length < 2) g.push(''); return g.map(String); } } catch (e) {} return eigen; };
-document.addEventListener('click', e => { if (e.target.closest('[data-act=start]')) bewaarGroep([...document.querySelectorAll('.names input')].map(i => i.value)); }, true);
+document.addEventListener('click', e => { if (e.target.closest('[data-act=start],[data-act=volgende]')) bewaarGroep([...document.querySelectorAll('.names input')].map(i => i.value)); }, true);
 
 B.hubBtn = () => `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}</a>`;
 B.hubPill = () => `<a class="hubpill" href="../index.html" aria-label="Terug naar BOEI Games">${I.back}<span>BOEI Games</span></a>`;
-B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm">${wm}</span>
+// Een lang woordmerk (KROKODILLer) krijgt een kleinere maat, zodat de knoppen 44 blijven.
+B.top = (wm, canUndo) => `<header class="top">${B.hubBtn()}<span class="wm${wm.replace(/<[^>]*>/g, '').length > 8 ? ' lang' : ''}">${wm}</span>
   <button class="ic" data-act="undo" aria-label="Laatste actie terugdraaien" ${canUndo ? '' : 'disabled'}>${I.undo}</button>
   <button class="ic" data-act="sheet" data-v="stand" aria-label="Stand en verloop">${I.stats}</button>
   <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
@@ -188,15 +197,47 @@ const stond = {};
 const duim = (k, n, i) => { const v = k in stond ? stond[k] : i; stond[k] = i; return `--n:${n};--i:${i};--v:${v}`; };
 B.seg = (act, cur, opts, k) => `<div class="seg" style="${duim(act + (k || ''), opts.length, opts.findIndex(o => String(o[0]) === String(cur)))}">${opts.map(([v, t]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${v}"${k ? ` data-k="${k}"` : ''} aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</div>`;
 B.tog2 = (act, cur, a, b, la, lb, aria) => `<button class="tog2 ${cur === b ? 'r' : ''}" style="${duim(act, 2, +(cur === b))}" data-act="${act}" data-v="${cur === a ? b : a}" role="switch" aria-checked="${cur === b}" aria-label="${aria}"><span class="${cur === a ? 'on' : ''}">${la}</span><span class="${cur === b ? 'on' : ''}">${lb}</span></button>`;
-B.sw = (act, k, label, on, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${k}" aria-label="${label}"></button></div>`;
+// De hele rij is de schakelaar.
+B.sw = (act, k, label, on, sub) => `<button class="set" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${k}"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><i class="sw"></i></button>`;
 // Stepper: min, getal, plus.
 B.step = (act, k, label, val, min, max, show) => `<div class="set"><span>${label}</span><div class="step"><button data-act="${act}" data-k="${k}" data-d="-1" ${val <= min ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${show != null ? show : val}</output><button data-act="${act}" data-k="${k}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="Meer">+</button></div></div>`;
 // Rij in een lijst waar je op tikt: icoon, tekst (met eventueel een regel eronder), pijltje.
 B.rij = (attrs, icoon, label, sub) => `<button class="rij" ${attrs}>${icoon}<span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${I.door}</button>`;
 B.sheet = (body, closable) => `<div class="backdrop" data-act="${closable === false ? 'none' : 'close'}"></div><section class="sheet paper fresh" role="dialog" aria-modal="true">${closable === false ? '' : `<button class="sheet-x" data-act="close" aria-label="Sluiten">${I.x}</button>`}${body}</section>`;
-B.names = (names, max) => `<section class="block"><h2>Wie spelen er mee?</h2>
+// hussel: met de knop Husselen erbij (data-act="hussel", zie B.hussel).
+B.names = (names, max, hussel) => `<section class="block">${hussel ? '<div class="kop"><h2>Spelers</h2><button data-act="hussel" aria-label="Namen husselen">Husselen</button></div>' : '<h2>Spelers</h2>'}
   <ol class="names">${names.map((nm, i) => `<li><span class="av" style="--c:${B.COLORS[i % B.COLORS.length]}">${i + 1}</span><input id="name-${i}" data-i="${i}" value="${B.esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}"><button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${names.length <= 2 ? 'disabled' : ''}>${I.x}</button></li>`).join('')}
     <li class="erbij"><button data-act="add-name" ${names.length >= (max || 10) ? 'disabled' : ''}>${I.plus}<span>Speler erbij</span></button></li></ol></section>`;
+// Zet de namen in een willekeurige volgorde. Na het tekenen schuift elke naam van zijn oude plek naar zijn nieuwe.
+B.hussel = namen => {
+  const plek = namen.map((_, i) => i);
+  for (let i = namen.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [namen[i], namen[j]] = [namen[j], namen[i]]; [plek[i], plek[j]] = [plek[j], plek[i]]; }
+  B.sfx.tick();
+  if (!stil.matches) requestAnimationFrame(() => document.querySelectorAll('.names input').forEach((e, i) => e.animate([{ transform: `translateY(${(plek[i] - i) * e.closest('li').offsetHeight}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.15,.4,1)' })));
+};
+/* ---------- starten in twee stappen ----------
+   Stap 1, de spelers: B.wie(voorblad, namen, max, onder). Knop "Volgende" (data-act="volgende"), daar bewaren we de groep.
+   Stap 2, de straf: B.om({ straf, extra, meer, regel, knop }). Terug is data-act="terug", spelen data-act="start".
+   Geef de stappen bij B.zet elk een eigen naam ('setup' en 'om'), dan schuiven ze langs dezelfde weg heen en terug. */
+B.wie = (voorblad, namen, max, onder) => `<main class="setup schuif">${B.hubPill()}${voorblad}${B.names(namen, max, true)}${onder == null ? B.alpha() : onder}</main>
+  <footer class="gaan"><button class="big" data-act="volgende">Volgende</button></footer>`;
+B.om = o => `<main class="setup om schuif"><button class="hubpill" data-act="terug" aria-label="Terug naar de spelers">${I.back}<span>Spelers</span></button>
+  <h1 class="omkop" data-kop tabindex="-1">Straf</h1>
+  ${o.straf}
+  ${o.extra || o.meer != null ? `<div class="groep">${o.extra || ''}${o.meer != null ? B.rij('data-act="sheet" data-v="meer"', I.set, 'Meer regels', o.meer) : ''}</div>` : ''}
+  </main><footer class="gaan"><p class="afspraak" role="status">${o.regel}</p><button class="big" data-act="start">${o.knop || 'Spelen'}</button></footer>`;
+/* De strafkeuze: tegels die als keuzerondjes werken. opts: [waarde, titel, uitleg, icoon]. o.k: data-k, o.label: naam voor de
+   schermlezer, o.onder: rijen die bij de gekozen straf horen, zoals B.step voor het aantal slokken. */
+B.straf = (act, cur, opts, o = {}) => {
+  const is = v => String(v) === String(cur), geen = !opts.some(x => is(x[0]));
+  return `<section class="straf"><div class="keuzes" role="radiogroup" aria-label="${o.label || 'Straf'}">${opts.map(([v, t, u, ic], i) => `<button class="keuze ${is(v) ? 'on' : ''}" role="radio" aria-checked="${is(v)}" tabindex="${is(v) || (geen && !i) ? 0 : -1}" data-act="${act}" data-v="${v}"${o.k ? ` data-k="${o.k}"` : ''}>${ic || ''}<b>${t}</b>${u ? `<small>${u}</small>` : ''}<i class="vink">${I.vink}</i></button>`).join('')}</div>${o.onder ? `<div class="groep">${o.onder}</div>` : ''}</section>`;
+};
+// Pijltjes lopen door de tegels, zoals bij keuzerondjes hoort.
+document.addEventListener('keydown', e => {
+  const r = e.target.closest('[role=radio]'), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!r || !d) return;
+  e.preventDefault();
+  const a = [...r.parentNode.children], n = a[(a.indexOf(r) + d + a.length) % a.length]; n.focus(); n.click();
+});
 /* De boei draagt het spel: wat erin zit (vracht, getekend in hetzelfde vlak van 200 bij 200) steekt door de ring heen.
    Daarom ligt de ring er twee keer: helemaal achter de vracht, en de onderste helft ervoor. */
 B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span class="ring">${ring || buoySvg()}</span>${vracht ? `<span class="vracht"><svg viewBox="0 0 200 200">${vracht}</svg></span><span class="ring voor">${ring || buoySvg()}</span>` : ''}</span>`;
@@ -210,6 +251,10 @@ B.awards = aw => aw.length ? `<section class="block"><h2>Titels</h2><div class="
 B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${B.esc(p.name)}. Open speler.">
   <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
   <span class="p-pts"><b>${o.num}</b><small>${o.unit || ''}</small></span></button></li>`;
+// Wie er is en wat die moet doen. rechts: wat er naast mag staan; past het niet naast de naam, dan komt het eronder.
+B.beurt = (p, doet, rechts) => `<div class="turnhead" data-id="${p.id}" style="--c:${p.color}"><span class="av">${B.esc(B.ini(p.name))}</span><div><b>${vast(p.name)}</b><small>${doet}</small></div>${rechts || ''}</div>`;
+// Getallen naast elkaar: [label, waarde, klasse]. Klasse heet: rood, voor als het spannend wordt.
+B.strook = rijen => `<dl class="strip">${rijen.map(([l, w, k]) => `<div><dt class="lab">${l}</dt><dd class="${k || ''}">${w}</dd></div>`).join('')}</dl>`;
 B.pstats = tiles => `<div class="pstats">${tiles.map(([l, v, w]) => `<div class="${w ? 'warn' : ''}"><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
 B.pstep = (act, id, val, label) => `<div class="pstep"><button class="dn" data-act="${act}" data-id="${id}" data-d="-1" ${val ? '' : 'disabled'} aria-label="1 eraf">&minus;1</button><output>${val}<small>${label}</small></output><button class="up" data-act="${act}" data-id="${id}" data-d="1" aria-label="1 erbij">+1</button></div>`;
 B.chart = (hist, players) => {
@@ -239,8 +284,73 @@ B.naamKop = (p, bezig) => `<h3 class="naamkop" style="--c:${p.color}"><span clas
 B.naamVeld = () => { const el = document.getElementById('rename'); if (el) { el.focus(); el.select(); } };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'rename') e.target.nextElementSibling.click(); });
 
-/* ---------- toast, geluid, trillen ---------- */
-B.say = (t, ms, loud) => { const el = document.getElementById('toast'); el.textContent = t; el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600); };
+/* ---------- de uitslag ----------
+   B.uitslag({ id, wat, naam, straf, rest, stempel, goud, knop, act }) geeft de dialoog voor #layer. In stappen: eerst wat er
+   gebeurde, een korte stilte, dan de naam, dan de straf, en als laatste de rest met de knop. Dat duurt 1,2 seconde; een tik
+   slaat het over zonder de knop te raken. Geluid, trilling, focus en de maat van de naam regelt onthul, zodra B.zet hem neerzet. */
+B.uitslag = o => {
+  const naam = B.andList([].concat(o.naam).map(vast));
+  return `<div class="bakwrap"><section class="bak paper onthul ${o.goud ? 'arm' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="u-wat" data-id="${B.esc(o.id == null ? naam : o.id)}">
+  ${o.stempel ? `<span class="stamp" aria-hidden="true">${o.stempel}</span>` : ''}<span class="lab" id="u-wat">${o.wat}</span>
+  <h2 tabindex="-1"><span class="u-naam">${naam}</span> <span class="u-straf">${o.straf}</span></h2>
+  ${o.rest ? `<div class="u-rest">${o.rest}</div>` : ''}<button class="big" data-act="${o.act || 'over-ok'}">${o.knop || 'Volgende ronde'}</button></section></div>`;
+};
+const NAAM_NA = 400, STRAF_NA = 800, KLAAR_NA = 1200; // ms, gelijk aan de vertragingen bij .onthul in boei.css
+let ont = null, vroeg = false;
+// De naam zo groot als kan: 60 als hij kort is, anders 48. Alleen een woord dat dan nog niet past, krimpt tot het heel blijft.
+function pasNaam(u) {
+  const n = u.querySelector('.u-naam'), t = n.textContent.length;
+  for (const m of t > 30 ? [30] : t > 9 ? [48] : [60, 48]) { n.style.fontSize = `var(--t${m})`; if (n.scrollWidth <= n.clientWidth) return; }
+  n.style.fontSize = Math.floor(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth / n.scrollWidth) + 'px';
+}
+function onthul(el) {
+  const u = el.querySelector('.onthul');
+  if (u && ont && ont.u === u) return pasNaam(u);
+  if (ont) { clearTimeout(ont.t1); clearTimeout(ont.t2); clearTimeout(ont.t3); }
+  if (!u) { const van = ont && ont.van; ont = null; if (van && van.isConnected && document.activeElement === document.body) van.focus({ preventScroll: true }); return; }
+  const goud = u.classList.contains('arm'), van = ont ? ont.van : document.activeElement;
+  ont = { u, van, bezig: !stil.matches, straf: () => { ont.straf = () => {}; B.sfx.uitslag(goud); B.buzz(goud ? [30, 60, 30, 60, 60] : [90, 50, 220]); } };
+  pasNaam(u); document.fonts.ready.then(() => { if (u.isConnected) pasNaam(u); });
+  u.querySelector('h2').focus({ preventScroll: true });
+  if (stil.matches) { u.dataset.klaar = ''; ont.straf(); return; }
+  ont.t1 = setTimeout(() => { B.sfx.naam(); B.buzz(25); }, NAAM_NA);
+  ont.t2 = setTimeout(() => ont.straf(), STRAF_NA);
+  ont.t3 = setTimeout(onthuld, KLAAR_NA);
+}
+function onthuld() { clearTimeout(ont.t1); clearTimeout(ont.t2); clearTimeout(ont.t3); ont.bezig = false; ont.u.dataset.klaar = ''; ont.straf(); }
+document.addEventListener('pointerdown', () => { vroeg = !!(ont && ont.bezig); }, true); // begon de tik tijdens de opbouw, dan telt hij niet voor de knop
+document.addEventListener('click', e => {
+  const over = ont && (ont.bezig || vroeg); vroeg = false; if (!over) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (ont.bezig) onthuld();
+}, true);
+
+/* ---------- melding, geluid, trillen ----------
+   De melding zoekt zelf een plek waar hij geen knop, naam of stand afdekt: van boven naar beneden de eerste vrije strook, en
+   is die er niet, dan waar hij het minst bedekt. Ligt er een menu open, dan komt hij daar vlak boven. */
+const BEZET = 'button,a,input,select,textarea,[data-act]:not(.dstage,.dz),.p,.wm,.turnhead,.strip,.lees,.fields,.read,.tray,.buoy';
+function vrijePlek(el) {
+  const blad = document.querySelector('#layer :is(.sheet,.bak)'), eerste = document.querySelector('#app :is(.top .ic,.hubpill)');
+  const h = el.offsetHeight, b = el.offsetWidth, l = (innerWidth - b) / 2, boven = blad ? blad.getBoundingClientRect().top - h - 8 : 0;
+  if (boven >= 8) return boven;
+  const vakken = [...document.querySelectorAll((blad ? '#layer' : '#app') + ' :is(' + BEZET + ',h2)')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const doeken = blad ? [] : [...document.querySelectorAll('#app canvas:not(.glasvlak),#app :is(.dstage,.dz)')].map(e => e.getBoundingClientRect()); // over het voorwerp mag, maar liever niet
+  const van = eerste ? Math.max(8, eerste.getBoundingClientRect().top) : 12;
+  let plek = van, min = Infinity;
+  for (let y = van; y <= innerHeight - h - 16 && min; y += 4) {
+    const dekt = r => Math.max(0, Math.min(l + b, r.right) - Math.max(l, r.left)) * Math.max(0, Math.min(y + h + 4, r.bottom) - Math.max(y - 4, r.top));
+    let som = 0;
+    for (const r of vakken) som += dekt(r);
+    for (const r of doeken) som += dekt(r) / 5;
+    if (som < min) { min = som; plek = y; }
+  }
+  return plek;
+}
+B.say = (t, ms, loud) => {
+  const el = document.getElementById('toast'); el.textContent = t; el.className = loud ? 'loud' : '';
+  const zet = () => { el.style.bottom = 'auto'; el.style.top = vrijePlek(el) + 'px'; };
+  zet(); requestAnimationFrame(zet); // het scherm wordt vaak pas na de melding getekend
+  el.className = 'show' + (loud ? ' loud' : ''); clearTimeout(B.say.t); B.say.t = setTimeout(() => el.className = '', ms || 2600);
+};
 B.buzz = p => { if (!B.prefs.buzz) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 let ac = null, nb = null;
 B.audio = () => { if (!B.prefs.sound) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } };
@@ -254,15 +364,27 @@ function clackAt(t, vol, f) {
   g2.gain.setValueAtTime(vol * .7, T); g2.gain.exponentialRampToValueAtTime(.001, T + .1); o.connect(g2); g2.connect(a.destination); o.start(T); o.stop(T + .11);
 }
 function toneAt(t, f, d, vol, type) { const a = B.audio(); if (!a) return; const T = a.currentTime + t, o = a.createOscillator(), g = a.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + .02); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + d + .02); }
+/* Drie niveaus: bediening zacht (tick), het spel zelf midden (rattle, land, tik), uitslagen het luidst (de rest).
+   Alles varieert een beetje in toon en sterkte: nooit twee keer precies dezelfde tik. */
+const om = (f, d) => f * B.rnd(1 - d, 1 + d);
+const reeks = (tonen, stap, duur, vol, type) => { const v = om(1, .025); tonen.forEach((f, i) => toneAt(i * stap, f * v, duur, vol, type)); };
+// Een toon die van f naar g glijdt.
+function glij(t, f, g, d, vol, type) { const a = B.audio(); if (!a) return; const T = a.currentTime + t, o = a.createOscillator(), v = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); o.frequency.exponentialRampToValueAtTime(g, T + d); v.gain.setValueAtTime(.0001, T); v.gain.exponentialRampToValueAtTime(vol, T + .012); v.gain.exponentialRampToValueAtTime(.001, T + d + .05); o.connect(v); v.connect(a.destination); o.start(T); o.stop(T + d + .07); }
+B.glij = glij;
 B.sfx = {
-  rattle() { for (let i = 0; i < 9; i++) clackAt(i * .035 + Math.random() * .02, .12 + Math.random() * .1, 2200 + Math.random() * 1800); },
-  land(big) { clackAt(0, (big ? .55 : .3) * B.rnd(.85, 1.1), 1900 * B.rnd(.86, 1.16)); }, // nooit twee keer precies dezelfde tik
-  tik(kracht, hoogte) { clackAt(0, .03 + .42 * kracht, hoogte); }, // één botsing: kracht 0..1, hoogte in Hz (vilt laag, hout midden, steen hoog)
-  tick() { toneAt(0, 660 * B.rnd(.97, 1.03), .12, .12, 'sine'); },
-  dbl() { toneAt(0, 784, .25, .14); toneAt(.1, 1175, .35, .14); },
-  mex() { [523, 659, 784, 1047].forEach((f, i) => toneAt(i * .11, f, .45, .16)); toneAt(.44, 1568, .7, .1, 'sine'); },
-  womp() { const a = B.audio(); if (!a) return; const T = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, T); o.frequency.exponentialRampToValueAtTime(70, T + .5); g.gain.setValueAtTime(.12, T); g.gain.exponentialRampToValueAtTime(.001, T + .55); o.connect(g); g.connect(a.destination); o.start(T); o.stop(T + .56); },
-  lose() { [392, 330, 262].forEach((f, i) => toneAt(i * .16, f, .3, .12)); }
+  rattle() { for (let i = 0; i < 9; i++) clackAt(i * .035 + Math.random() * .02, .1 + Math.random() * .08, 2200 + Math.random() * 1800); },
+  land(big) { clackAt(0, (big ? .42 : .24) * B.rnd(.85, 1.1), 1900 * B.rnd(.86, 1.16)); },
+  tik(kracht, hoogte) { clackAt(0, .03 + .36 * kracht, hoogte); }, // één botsing: kracht 0..1, hoogte in Hz (vilt laag, hout midden, steen hoog)
+  tick() { toneAt(0, om(660, .04), .12, om(.07, .15), 'sine'); },
+  dbl() { reeks([784, 1175], .1, .35, .34); },
+  mex() { reeks([523, 659, 784, 1047], .11, .45, .34); toneAt(.44, 1568, .7, .2, 'sine'); },
+  womp() { const v = om(1, .04); glij(0, 220 * v, 70 * v, .5, .3, 'sawtooth'); glij(0, 110 * v, 45 * v, .5, .4); },
+  lose() { reeks([392, 330, 262], .16, .3, .38); },
+  naam() { glij(0, om(150, .05), 70, .16, .4); },
+  uitslag(goed) { // de klap bij de straf, of een fanfare als het goed nieuws is
+    if (goed) { reeks([523, 659, 784, 1047], .08, .55, .52); toneAt(.32, 1568, .6, .25, 'sine'); return; }
+    const v = om(1, .04); glij(0, 240 * v, 60 * v, .4, .55); clackAt(0, .5, 1200 * v); reeks([392, 311, 262], .12, .45, .42);
+  }
 };
 
 /* ---------- schudden om te gooien ----------
@@ -348,7 +470,7 @@ B.burst = host => {
 B.FEEDBACK_URL = 'https://tally.so/r/xVQM8v';
 B.fb = { type: 'Bug', text: '' };
 // Een rustige rij onder aan het begin- en eindscherm; in het spel (kort) een klein knopje onderin.
-B.alpha = kort => `<button class="${kort ? 'endbtn melden' : 'alpha'}" data-act="sheet" data-v="melden" aria-label="Bèta. Iets kapot of een idee? Melden."><em class="tag">Bèta</em>${kort ? 'Melden' : '<span>Iets kapot of een idee?</span><b>Melden</b>'}</button>`;
+B.alpha = kort => `<button class="${kort ? 'endbtn melden' : 'alpha'}" data-act="sheet" data-v="melden" aria-label="Bèta. Bug of idee melden."><em class="tag">Bèta</em>${kort ? 'Melden' : '<span>Bug of idee</span><b>Melden</b>'}</button>`;
 // De app meldt zich aan met naam, versie en context. Zo staat de echte link al in de knop vóór de tik:
 // sommige telefoon-webviews lezen de link voordat de klik-code draait.
 B.fbApp = { app: '', version: '', ctx: () => '' };
@@ -362,13 +484,13 @@ B.fbUrl = () => {
 };
 B.meldBody = () => `<h3>Melden</h3>
   ${B.seg('fb-type', B.fb.type, [['Bug', 'Bug'], ['Idee', 'Idee']])}
-  <textarea id="fb-text" rows="4" maxlength="600" placeholder="${B.fb.type === 'Bug' ? 'Wat ging er mis?' : 'Wat moet erin?'}" aria-label="Beschrijving">${B.esc(B.fb.text)}</textarea>
+  <textarea id="fb-text" rows="4" maxlength="600" placeholder="${B.fb.type === 'Bug' ? 'Beschrijf de bug' : 'Beschrijf het idee'}" aria-label="Beschrijving">${B.esc(B.fb.text)}</textarea>
   <a class="big" id="fb-go" data-act="fb-send" href="${B.esc(B.fbUrl())}" target="_blank" rel="noopener">Versturen</a>
   <p class="secnote">${/tally\.so/.test(B.FEEDBACK_URL) ? 'Opent het formulier, al ingevuld. Tik op versturen.' : B.FEEDBACK_URL ? 'De tekst wordt gekopieerd. Plak hem in het formulier en verstuur.' : 'Opent WhatsApp: stuur het naar Tjomme.'}</p>`;
 B.fbLine = (app, version, ctx) => `[${B.fb.type} · ${app} ${version}] ${B.fb.text.trim()}${ctx ? ' (' + ctx + ')' : ''}`;
 // Aanroepen vanuit de klik op de knop zelf: kopieert de tekst en zet de link, de browser opent hem.
 B.fbSend = (el, app, version, ctx) => {
-  if (!B.fb.text.trim()) { B.say('Schrijf eerst wat je wilt melden.'); return false; }
+  if (!B.fb.text.trim()) { B.say('Vul eerst een beschrijving in.'); return false; }
   const line = B.fbLine(app, version, ctx);
   B.fbApp = { app, version, ctx: () => ctx || '' };
   el.href = B.fbUrl();

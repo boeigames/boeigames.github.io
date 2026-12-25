@@ -88,6 +88,29 @@ export function steenmaker(renderer, klaar, vlakken = FACE) {
   };
 }
 
+/* ---------- vegen ----------
+   Een veeg over de stenen gooit ze. Een spel zet data-veeg op .dstage zolang er iets te gooien valt; de stenen schuiven dan
+   mee met de vinger, en bij loslaten krijgt .dstage het bericht 'veeg'. Zonder data-veeg scrolt een veeg gewoon de pagina. */
+const stil = matchMedia('(prefers-reduced-motion: reduce)');
+let vinger = null, geveegd = -1e4;
+document.addEventListener('pointerdown', e => {
+  const tafel = e.isPrimary && e.target.closest('.dstage[data-veeg]');
+  vinger = tafel ? { tafel, x: e.clientX, y: e.clientY, ver: 0 } : null;
+});
+document.addEventListener('pointermove', e => {
+  if (!vinger || !e.isPrimary) return;
+  const x = e.clientX - vinger.x, y = e.clientY - vinger.y; vinger.ver = Math.max(vinger.ver, Math.hypot(x, y));
+  if (vinger.ver < 10 || stil.matches) return;
+  vinger.tafel.style.transition = 'none'; vinger.tafel.style.translate = `${x * .35}px ${y * .35}px`;
+});
+const los = e => {
+  const v = vinger; vinger = null; if (!v || v.ver < 10) return;
+  v.tafel.style.transition = v.tafel.style.translate = ''; geveegd = e.timeStamp; // na een veeg telt de klik eronder niet
+  if (e.type === 'pointerup' && Math.hypot(e.clientX - v.x, e.clientY - v.y) > 32 && v.tafel.isConnected) v.tafel.dispatchEvent(new CustomEvent('veeg', { bubbles: true }));
+};
+for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, los);
+document.addEventListener('click', e => { if (e.timeStamp - geveegd < 300 && e.detail && e.target.closest('.dstage')) e.stopImmediatePropagation(); }, true);
+
 // Even lucht tussen twee stukken werk, zodat tikken en scrollen doorgaan terwijl de stenen klaargezet worden.
 const lucht = () => new Promise(r => setTimeout(r));
 
@@ -128,8 +151,7 @@ async function zetKlaar() {
   let boeiKlaar; const boei = new Promise(r => { boeiKlaar = r; });
   const makeDie = steenmaker(renderer, boeiKlaar);
   const dice = [];
-  // transparent: three bakt in de shader of een steen doorzichtig mag worden, en voor de worp is hij dat (idle).
-  const getDie = i => { while (dice.length <= i) { const g = makeDie(); g.children[0].material.transparent = true; scene.add(g); dice.push(g); } return dice[i]; };
+  const getDie = i => { while (dice.length <= i) { const g = makeDie(); scene.add(g); dice.push(g); } return dice[i]; };
   const eerste = getDie(0).children;
   await lucht();
   await shaders(eerste, scene);
@@ -189,8 +211,6 @@ async function zetKlaar() {
       g.matrixWorldNeedsUpdate = true;
       const on = z.classList.contains('sel') || z.classList.contains('kept') || z.classList.contains('hit');
       g.children[1].visible = on;
-      const idle = z.classList.contains('idle') ? 0.5 : 1;
-      g.children.forEach((c, k) => { if (!c.material) return; c.material.opacity = idle; if (k === 0) c.material.transparent = idle < 1; });
     });
     renderer.render(scene, camera);
   }

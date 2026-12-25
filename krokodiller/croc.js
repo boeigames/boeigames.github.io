@@ -350,7 +350,7 @@ export async function createCroc(canvas, opts = {}) {
   await adem();
   /* ---------- de boei, om zijn middel op het water ---------- */
   const buoyG = new THREE.TorusGeometry(RING.R, RING.r, 36, 160);
-  { const pos = buoyG.attributes.position, col = [], red = new THREE.Color(0xc8282f), wht = new THREE.Color(0xf6f2ea);
+  { const pos = buoyG.attributes.position, col = [], red = new THREE.Color(0x8c2227), wht = new THREE.Color(0xf6f2ea);
     for (let i = 0; i < pos.count; i++) { const a = Math.atan2(pos.getY(i), pos.getX(i)) + Math.PI; const seg = Math.floor(a / (Math.PI / 4)) % 2; const c = seg ? red : wht; col.push(c.r, c.g, c.b); }
     buoyG.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
   buoyG.rotateX(Math.PI / 2);
@@ -408,6 +408,7 @@ export async function createCroc(canvas, opts = {}) {
   const target = new THREE.Vector3(...FRAMES.game.t);
   const view = { yaw: 0.34, pitch: 0.62, dist: 6.15, yaw0: 0.34, pitch0: 0.62, drag: false, idle: 0 };
   let W = 1, H = 1, frame = 'game';
+  const rustig = !!opts.rustig; // minder beweging: hij ligt stil, alleen tanden en kaak bewegen
   function placeCamera(shake) {
     const asp = W / H, d = view.dist * Math.max(1, 1.15 / asp);
     camera.position.set(target.x + d * Math.cos(view.pitch) * Math.sin(view.yaw), target.y + d * Math.sin(view.pitch), target.z + d * Math.cos(view.pitch) * Math.cos(view.yaw));
@@ -438,23 +439,24 @@ export async function createCroc(canvas, opts = {}) {
     pressed.add(i); t.target = -0.16; t.y.v = -2.6; t.glow = 1;
     lookAt = t; setTimeout(() => { if (lookAt === t) lookAt = null; }, 900);
     if (!bite) {
+      if (rustig) return;
       // Spanning: de kaak trilt even mee, soms schrikt hij een beetje.
       jaw.v -= 0.9 + Math.random() * 0.6;
       if (Math.random() < 0.25) eyes.forEach(e => { e.lidX.v -= 8; });
       return;
     }
     tension = 1; eyes.forEach(e => { e.lidX.x = 1.25; e.lidX.v = 4; });
-    await wait(240);
+    await wait(420); // even inhouden, het geluid loopt intussen op (zie tap in index.html)
     // HAP: harde veer naar dicht, met een tik over het nulpunt.
     closed = true; tension = 0;
     Object.assign(jawCfg, { target: -0.035, k: 1400, c: 26 }); jaw.v = 9;
     await wait(85);
-    shakeAmt = 1; onSnap && onSnap();
+    onSnap && onSnap();
     // plons: de krokodil duikt even, een golf loopt van de bek weg
-    bob.v += 1.6; tailKick = 0.35; for (let k = 0; k < 4; k++) ripple(SRC[0], clockT + k * 0.12, 1.6 - k * 0.25, 1.3, 2.4);
+    if (!rustig) { shakeAmt = 1; bob.v += 1.6; tailKick = 0.35; for (let k = 0; k < 4; k++) ripple(SRC[0], clockT + k * 0.12, 1.6 - k * 0.25, 1.3, 2.4); }
     await wait(260);
     Object.assign(jawCfg, { target: 0, k: 300, c: 22 });
-    await wait(500);
+    await wait(200);
   }
   async function reset() {
     closed = false; pressed.clear();
@@ -483,20 +485,22 @@ export async function createCroc(canvas, opts = {}) {
     }
     return best;
   }
+  // Een tand zakt al een stukje zodra je hem raakt. Sleep je door, dan veert hij terug; laat je los, dan gaat hij om.
+  const half = (i, aan) => { const t = teeth[i]; if (t && !pressed.has(i)) { t.target = aan ? -0.07 : 0; if (aan) t.glow = 1; } };
   let down = null;
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false }; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false, tand: closed || tension ? -1 : pick(e) }; half(down.tand, true); canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (!down.moved && Math.hypot(dx, dy) > 8) down.moved = true;
+      if (!down.moved && Math.hypot(dx, dy) > 8) { down.moved = true; half(down.tand, false); }
       if (down.moved) { view.yaw = THREE.MathUtils.clamp(down.yaw - dx * 0.008, -1.1, 1.1); view.pitch = THREE.MathUtils.clamp(down.pitch + dy * 0.006, 0.18, 1.05); view.idle = 0; }
     } else if (e.pointerType === 'mouse') { hover = closed ? -1 : pick(e); canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab'; }
   });
   canvas.addEventListener('pointerup', e => {
-    if (down && !down.moved && !closed) { const i = pick(e); if (i >= 0 && opts.onTooth) opts.onTooth(i); }
+    if (down && !down.moved) { half(down.tand, false); if (down.tand >= 0 && !closed && opts.onTooth) opts.onTooth(down.tand); }
     down = null;
   });
-  canvas.addEventListener('pointercancel', () => { down = null; });
+  canvas.addEventListener('pointercancel', () => { if (down) half(down.tand, false); down = null; });
   canvas.addEventListener('pointerleave', () => { hover = -1; });
 
   /* ---------- animatielus ---------- */
@@ -507,11 +511,11 @@ export async function createCroc(canvas, opts = {}) {
     raf = requestAnimationFrame(tick);
     // Drijft hij alleen wat, dan is om het andere beeldje genoeg. Gebeurt er iets, dan elk beeldje.
     om = !om; if (om && !down && !tension && !shakeAmt && Math.abs(jaw.v) < 0.1 && tailKick <= 0 && teeth.every(tt => Math.abs(tt.y.v) < 0.05)) return;
-    const dt = Math.min(clock.getDelta(), 1 / 20), t = clock.elapsedTime;
+    const dt = Math.min(clock.getDelta(), 1 / 20), t = rustig ? 0 : clock.elapsedTime;
     const sub = 6, h = dt / sub;
     // kaak
     const idle = closed ? 0 : 0.018 * Math.sin(t * 1.7) + 0.008 * Math.sin(t * 4.3);
-    const trem = tension ? (Math.random() - 0.5) * 0.05 : 0;
+    const trem = tension && !rustig ? (Math.random() - 0.5) * 0.05 : 0;
     for (let k = 0; k < sub; k++) spring(jaw, jawCfg.target + idle + trem, jawCfg.k, jawCfg.c, h);
     head.rotation.x = -jaw.x;
     // ademen
@@ -543,9 +547,9 @@ export async function createCroc(canvas, opts = {}) {
       tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.6; zetTand(tt);
     });
     // ogen: knipperen, kijken
-    blinkT -= dt;
+    if (!rustig) blinkT -= dt;
     if (blinkT < 0) { blinkT = 2.5 + Math.random() * 4; eyes.forEach(e => { e.lidX.v -= 22; }); }
-    const lookTarget = lookAt ? lookAt.g.getWorldPosition(tmpV) : camera.position;
+    const lookTarget = lookAt && !rustig ? lookAt.g.getWorldPosition(tmpV) : camera.position;
     eyes.forEach(e => {
       const open = tension ? 1.3 : closed ? 0.7 : e.lidOpen;
       for (let k = 0; k < sub; k++) spring(e.lidX, open, 180, 14, h);

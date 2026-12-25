@@ -16,6 +16,83 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="../pwa.js" defer></script>
 <link rel="stylesheet" href="../boei.css">
+<style>
+/* straf (stap 2): iets lager, zodat alles op één scherm past */
+.om .keuze:not(:last-child:nth-child(odd)){min-height:132px}
+.keuze:last-child:nth-child(odd){padding-block:12px 14px}
+.keuze:last-child b{margin-top:0}
+.keuze:last-child .vink{top:12px}
+/* De ronde staat rechts naast de naam van de deler */
+:root #app>.turnhead{position:relative;padding-top:10px}
+.ronde{position:absolute;right:16px;top:18px;font-size:var(--t15);color:var(--mut)}
+@media (max-width:349px){.ronde{display:none}}
+.heel{display:inline-block}
+/* buiten het glas zijn namen in kapitalen te breed */
+:root:not(.glas) :is(.turnhead b,.shame .sh-t b){letter-spacing:0;text-transform:none}
+:root:not(.glas) .top .ic.hubback{width:44px}
+/* De boei is de toepknop, met de inzet erin. Ernaast de kleine speler, of armoede. */
+:root .stage{align-items:center;gap:16px;padding:12px 16px 14px}
+.buoy{width:150px;height:150px;transition:transform .5s var(--speels)}
+.buoy:active{transform:translateY(5px) scale(.94);transition-duration:.08s}
+.buoy .hole{gap:2px}
+.buoy .lbl{letter-spacing:0;line-height:1;text-transform:none}
+:root .buoy .num{padding:0;font-size:var(--t48);line-height:.72}
+.buoy .toep{font:800 var(--t15)/1 var(--ui);letter-spacing:.06em;margin-right:-.06em;color:var(--cream)}
+.buoy.toept svg{animation:toept .8s cubic-bezier(.2,1.2,.4,1)}
+@keyframes toept{0%{transform:rotate(var(--van)) scale(.8)}60%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-7deg)}}
+:root .stage .shame.paper{position:relative;flex:1;min-width:0;min-height:142px;margin:0;padding:12px 14px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px}
+.stage .stamp{width:68px;height:68px}
+.shame.empty .stamp{opacity:.8}
+.stage .sh-t{flex:none;width:100%}
+.stage .sh-go{position:absolute;right:12px;top:14px}
+.shame .sh-t b.lang{font-size:var(--t17)}
+/* spelerskaart: naam en punten */
+:root .list .p-main{min-height:50px}
+.p-pts{position:relative}
+.p-pts b.new{animation:erbij .45s cubic-bezier(.2,1.7,.4,1) var(--d) backwards}
+@keyframes erbij{0%{transform:scale(1.7);opacity:0}}
+/* wat erbij kwam staat even op de plek van "van 15" */
+.p-pts .plus{position:absolute;right:0;bottom:-3px;font-style:normal;font-size:var(--t15);font-weight:700;color:var(--danger);opacity:0;animation:plus 2s ease-out var(--d)}
+.p-pts .plus~small{animation:plusweg 2s ease-out var(--d)}
+@keyframes plus{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes plusweg{0%,85%{opacity:0}100%{opacity:1}}
+/* gepast of af: gedimd met kleur, zodat naam en punten leesbaar blijven */
+.p:is(.folded,.out){opacity:1}
+.p:is(.folded,.out) :is(.p-name,.p-pts b){color:var(--mut)}
+.p:is(.folded,.out) .av{opacity:.45}
+.sheet .turven{justify-content:center;gap:8px 14px}
+.sheet .turf{height:24px;gap:5.5px}
+/* indrukken in een menu */
+.glas .sheet :is(.tog,.boer:not(.on),.endopt:not(.sure),.act,.newc):active{background:rgb(255 255 255 / .16);filter:none}
+.glas .sheet :is(.boer.on,.endopt.sure):active{background:var(--rood-licht)}
+.sheet .boer,.sheet .endopt,.sheet .newc{transition:transform .3s,background-color .15s}
+.sheet :is(.boer,.endopt,.newc,.tog):active{transform:scale(.985)}
+/* namen in de lijst bij armoede blijven heel */
+.tog .tn{overflow-wrap:break-word}
+.armrow .tog .ts{align-self:flex-end;padding-bottom:3px}
+/* eindscherm */
+.glas .hall.paper{--mut:#9eabc2;background:rgb(140 34 39 / .3);color:var(--cream);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3)}
+.glas .hall .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-6px}
+.hall .stamp{width:84px;height:84px;font-size:var(--t12);letter-spacing:0}
+.hall .lab,.hall b,.hall .txt{padding-right:92px}
+:root .hall b{font-size:var(--t30);line-height:1.1}
+.rijm span{display:block;padding-left:1em;text-indent:-1em;text-wrap:wrap}
+.rijm.lang{font-size:var(--t17)!important}
+@media (max-width:349px){.rijm.lang{font-size:var(--t15)!important}}
+@media (max-width:379px){:root .stage{gap:12px}:root .stage .shame.paper{padding:10px 12px}}
+@media (max-height:660px){
+  :root .stage{padding-block:8px 10px}
+  .buoy{width:130px;height:130px}
+  .buoy .hole{gap:1px}
+  .buoy .toep{font-size:var(--t12)}
+  :root .stage .shame.paper{min-height:126px}
+  .stage .stamp{width:62px;height:62px}
+  :root .list .p-main{min-height:44px}
+  .om .keuze.keuze:not(:last-child:nth-child(odd)){min-height:104px}
+  .om .keuze>svg{width:32px;height:32px}
+}
+@media (prefers-reduced-motion:reduce){.buoy:active{transform:none;opacity:.65}}
+</style>
 </head>
 <body>
 <canvas id="sea" aria-hidden="true"></canvas>
@@ -28,12 +105,25 @@
 <script>
 (() => {
 'use strict';
-const COLORS = window.BOEI.COLORS;
+const B = window.BOEI, COLORS = B.COLORS, esc = B.esc, andList = B.andList, ini = B.ini, say = B.say, buzz = B.buzz;
 let prefs = { skin: 'boei', seen: '', chart: 'lijn', rijmRecent: [] };
 // Bump VERSION and add an entry on top of CHANGELOG with every release.
 const VERSION = '2.12.0';
 const CHANGELOG = [
-  { v: '2.12.0', d: '25 dec 2026', items: ['Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '2.12.0', d: '25 dec 2026', items: [
+    'Starten gaat in twee stappen: eerst de spelers, dan de straf.',
+    'De boei is de toepknop: tik erop en kies wie toept. De losse knoppen per speler zijn weg.',
+    'Bovenaan staat groot wie deelt en wie uitkomt.',
+    'Punten, deler en kleine speler staan elk op één plek. De turfjes staan in het spelersmenu.',
+    'De straf komt groot in beeld: eerst de naam, dan wat hij drinkt. Een tik slaat de opbouw over.',
+    'Tot één over: wie af gaat, ziet zijn straf meteen.',
+    'Herladen tijdens een toep houdt de keuze wie past vast.',
+    'Grotere letters en knoppen, beter contrast, en geluid in drie niveaus.',
+    'Kortere, zakelijke teksten.',
+    'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.',
+    'Wie je hier invult, staat klaar in de andere spellen. En andersom.',
+    'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'
+  ] },
   { v: '2.11.1', d: '25 dec 2026', items: ['Soepeler: de spelerslijst schuift zonder haperen, menu\'s openen sneller en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '2.11.0', d: '24 dec 2026', items: ['De stand staat duidelijk bij de namen als je kiest wie toept, past, meegaat of wint. Wie past, ziet waar hij op uitkomt. Idee van Julius.', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).', '"De was klopte" is nu "De was is vuil". Idee van Julius.'] },
   { v: '2.10.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },
@@ -141,10 +231,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
-const $toast = document.getElementById('toast');
 
 let state, undo = [];
-const ui = { sheet: null, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, shot: null, dl: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
+const ui = { stap: 1, sheet: null, straks: null, nr: 0, fresh: false, fx: null, shown: {}, confirmNew: false, moved: null, shot: null, dl: null, bakQ: [], db: null, fb: { type: 'bug', text: '', name: '' }, fbList: null, fbState: '' };
 
 function blank() {
   return { screen:'setup', names:['',''], players:[], limit:15, endMode:'first', armoede:true, armNieuw:true, noDouble:true, boerDubbel:true, wasKnop:true, deelt:'winnaar', arm:null, straf: defaultStraf(),
@@ -153,22 +242,18 @@ function blank() {
 // Penalty per event: t is 'geen', 'bak' or 'spies', n how many.
 function defaultStraf() { return { af: { t: 'bak', n: 1 }, derde: { t: 'bak', n: 1 }, elf: { t: 'bak', n: 1 }, ks: { t: 'geen', n: 1 } }; }
 const STRAF_EVENTS = [
-  ['af', 'Af', 'Wie af is of verliest'],
-  ['derde', 'Toch passen als je mee moet', 'Na twee rondes passen moet je mee. Bij geen straf kun je niet passen.'],
-  ['elf', 'Precies 11 punten', 'BOEI-regel'],
-  ['ks', 'Kleine speler van de avond', 'Aan het eind van het potje']
+  ['derde', 'Derde keer passen', 'Na twee rondes passen moet je mee. Bij geen straf kun je dan niet passen.'],
+  ['elf', 'Precies 11 punten', 'Wie op precies 11 uitkomt'],
+  ['ks', 'Kleine speler', 'Wie het minst vaak meeging, aan het eind']
 ];
 const newPlayer = (id, name, color) => ({ id, name, color, pts:0, out:false, folded:false, toeps:0, folds:0, wins:0, was:0, boers:0, mee:0, faced:0, streak:0, bakken:0, spiesen:0 });
 
 /* ---------- helpers ---------- */
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pt = n => n + (n === 1 ? ' punt' : ' punten');
 const byId = id => state.players.find(p => p.id === id);
 const alive = () => state.players.filter(p => !p.out);
 const active = () => state.players.filter(p => !p.out && !p.folded);
 const isPover = p => !p.out && p.pts === state.limit - 1;
-const ini = window.BOEI.ini;
-const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1] : (a[0] || '');
 // Doing a toep yourself counts as going along: it adds to both your 'mee' and your total.
 const meeN = p => (p.mee || 0) + (p.toeps || 0);
 const totN = p => (p.faced || 0) + (p.toeps || 0);
@@ -180,41 +265,22 @@ function kleineSpeler() {
   t.sort((a, b) => (meeN(a) / totN(a) - meeN(b) / totN(b)) || ((totN(b) - meeN(b)) - (totN(a) - meeN(a))));
   return t[0];
 }
-const SHAME = [
-  n => `${n} past. Kleine speler alarm.`,
-  n => `${n} durft weer niet.`,
-  n => `${n} bestelt zeker een 0.0.`,
-  n => `Man overboord: ${n}.`,
-  n => `${n} blijft liever in de haven.`,
-  n => `${n} speelt op safe. Saai.`,
-  n => `Applaus voor ${n}. Grapje.`,
-  n => `Gooi ${n} even een reddingsboei toe.`,
-  n => `${n} heeft de kaarten maar even vast.`,
-  n => `${n} laat het liever aan de groten over.`
-];
-const ROAST = [
-  n => `${n} blijft liever in de haven.`,
-  n => `Bij een toep is ${n} sneller weg dan het bier.`,
-  n => `${n}: groot glas, kleine speler.`,
-  n => `${n} toept alleen in z'n dromen.`,
-  n => `Zwembandjes voor ${n}, graag.`
-];
-const roastFor = ks => ROAST[(totN(ks) - meeN(ks)) % ROAST.length](ks.name);
 const straf = k => (state.straf && state.straf[k]) || defaultStraf()[k];
 const strafOn = k => straf(k).t !== 'geen';
 // Buiten het BOEI-thema heet een spies een rietadt.
 const SP = () => prefs.skin === 'neutral' ? { een: 'een rietadt', mv: 'rietadtjes', S: 'Rietadt' } : { een: 'een spies', mv: 'spiesen', S: 'Spies' };
 // 'een bak', '2 bakken', 'een spies', '3 spiesen'
-const strafTxt = k => { const x = straf(k); if (x.t === 'geen') return 'geen straf'; return x.n === 1 ? (x.t === 'bak' ? 'een bak' : SP().een) : x.n + ' ' + (x.t === 'bak' ? 'bakken' : SP().mv); };
-// 'trekt een bak', 'trekken 2 bakken', 'doet een spies'
-const strafVerb = (k, m) => { const x = straf(k); const one = x.n === 1; return x.t === 'bak' ? `${m ? 'trekken' : 'trekt'} ${one ? 'een bak' : x.n + ' bakken'}` : `${m ? 'doen' : 'doet'} ${one ? SP().een : x.n + ' ' + SP().mv}`; };
+const drank = (t, n) => t === 'bak' ? B.drank('bak', n) : n === 1 ? SP().een : n + ' ' + SP().mv;
+const strafTxt = k => { const x = straf(k); return x.t === 'geen' ? 'geen straf' : drank(x.t, x.n); };
+// 'drinkt een bak', 'drinken 2 bakken', 'doet een spies'
+const strafVerb = (k, m) => (straf(k).t === 'bak' ? (m ? 'drinken ' : 'drinkt ') : m ? 'doen ' : 'doet ') + strafTxt(k);
 function giveStraf(p, k) { const x = straf(k); if (x.t === 'bak') p.bakken = (p.bakken || 0) + x.n; else if (x.t === 'spies') p.spiesen = (p.spiesen || 0) + x.n; }
 // All penalties of a player over the whole game: those during play plus the ones at the end (out or lost, kleine speler).
 function strafTotaal(p) {
   const tot = { bak: p.bakken || 0, spies: p.spiesen || 0 }, o = state.over;
   const add = k => { const x = straf(k); if (x.t !== 'geen') tot[x.t] += x.n; };
   if (o) {
-    const lost = o.mode === 'last' ? p.id !== o.winner : (o.losers || []).includes(p.id);
+    const lost = o.mode === 'last' ? p.id !== o.winner : (o.losers || []).includes(p.id) || p.out;
     if (lost) add('af');
     const ks = kleineSpeler(); if (ks && ks.id === p.id) add('ks');
   }
@@ -223,7 +289,8 @@ function strafTotaal(p) {
 const mustMee = p => (p.streak || 0) >= 2;
 const elfOn = () => strafOn('elf') && prefs.skin !== 'neutral' && state.limit > 11;
 const armOpen = () => !!(state.arm && state.arm.open && state.screen === 'game');
-function queueBak(names, why) { if (names.length) { ui.bakQ.push({ names, why }); clearTimeout(toast.t); $toast.className = ''; sfx.bak(); buzz([300, 100, 300, 100, 500]); } }
+// Een uitslag klaarzetten; ze komen een voor een in beeld (viewBak).
+function meld(why, names, extra) { if (names.length) ui.bakQ.push(Object.assign({ id: ++ui.nr, why, names, ronde: state.round }, extra)); }
 const RIJM = [
   ['bak', (n, m) => ['Wie toept er zo hard en verliest toch het spel?', `Dat ${m ? 'zijn' : 'is'} ${n}, dat weten we wel.`, 'De streepjes zijn vol, de strijd is beslecht,', 'een bak voor de verliezer, zo gaat het hier echt.']],
   ['bak', (n, m) => ['Rozen zijn rood, de boei is rond,', `${n} ging${m ? 'en' : ''} vanavond roemloos naar de grond.`, 'Geen tien in de hand, geen boer op het eind,', 'dus pak maar een pils die in een keer verdwijnt.']],
@@ -270,56 +337,24 @@ function rijm() {
     : state.players.filter(p => p.out).sort((a, b) => (a.outAt || 0) - (b.outAt || 0)).slice(0, 1);
   if (!t.length) return null;
   const r = RIJM[(o.rijm || 0) % RIJM.length];
-  return r[1](andList(t.map(p => p.name)), t.length > 1, state.limit);
+  return r[1](andList(t.map(p => p.name.replace(/ /g, '\u00a0'))), t.length > 1, state.limit); // een naam blijft op één regel
 }
-// Names are shown in full: the type shrinks to the longest unbreakable part of the name instead of cutting it off.
-const chunk = name => Math.max(1, ...String(name).split(/[\s-]+/).map(w => w.length));
-const fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(name)));
-
-function buoySvg(skin) {
-  if ((skin || prefs.skin) === 'neutral') return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#f3f3f1" stroke-width="9"/><circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/></svg>';
-  const R = 94, r = 54, G = '#fcc023';
-  const P = (rad, deg) => { const a = deg * Math.PI / 180; return (100 + rad * Math.cos(a)).toFixed(2) + ' ' + (100 + rad * Math.sin(a)).toFixed(2); };
-  const red = [45, 135, 225, 315].map(m => `<path d="M${P(R, m - 22.5)} A${R} ${R} 0 0 1 ${P(R, m + 22.5)} L${P(r, m + 22.5)} A${r} ${r} 0 0 0 ${P(r, m - 22.5)}Z" fill="#8c2227"/>`).join('');
-  const div = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => `<path d="M${P(r, d)} L${P(R, d)}" stroke="${G}" stroke-width="2.2"/>`).join('');
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${(R + r) / 2}" fill="none" stroke="#f3f2f3" stroke-width="${R - r}"/>${red}${div}<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G}" stroke-width="2.4"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${G}" stroke-width="2.4"/></svg>`;
-}
-const WM = '<span class="druk">TOEP</span><i>er</i>', kit = window.BOEI;
+const buoySvg = B.buoySvg;
+const WM = '<span class="druk">TOEP</span><i>er</i>';
 // Op het voorblad: twee kaarten in de boei, een rug en de harten tien.
 const HART = 'M0 6.4C-1.4 5.2-8.4.4-8.4-4.2c0-3 2.4-5 4.8-5 1.7 0 2.9.9 3.6 2.2.7-1.3 1.9-2.2 3.6-2.2 2.4 0 4.8 2 4.8 5C8.4.4 1.4 5.2 0 6.4z';
 const hoek = `<text x="-27" y="-40" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="20" letter-spacing="-1">10</text><path transform="translate(-27 -27) scale(.62)" d="${HART}"/>`;
 const VRACHT = '<g transform="translate(99 85) scale(1.04) translate(-99 -76)"><g transform="translate(84 70) rotate(-15)"><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#1d3358" stroke="#e3be6e" stroke-width="1.2"/><rect x="-33" y="-53" width="66" height="106" rx="6" fill="none" stroke="#e3be6e" stroke-width="1.6"/><circle r="15" fill="none" stroke="#e3be6e" stroke-width="5"/></g>'
   + `<g transform="translate(110 72) rotate(10)"><rect x="-41" y="-57" width="78" height="118" rx="10" fill="#0a1424" opacity=".3"/><rect x="-39" y="-59" width="78" height="118" rx="10" fill="#f7f2e6"/><g fill="#b3222c">${hoek}<g transform="rotate(180)">${hoek}</g><path transform="translate(0 2) scale(2.3)" d="${HART}"/></g></g></g>`;
-// Binnen BOEI Games staat TOEPer in de map toeper/: dan is er overal een weg terug naar het startscherm.
-const HUB = /\/toeper\//.test(location.pathname);
-const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
-const hubBtn = () => HUB ? `<a class="ic hubback" href="../index.html" aria-label="Terug naar BOEI Games">${BACK}</a>` : '';
-const hubPill = () => HUB ? `<a class="hubpill" href="../index.html">${BACK}<span>BOEI Games</span></a>` : '';
-
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-30), prefs })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ state, undo: undo.slice(-30), prefs, open: { bak: ui.bakQ, pas: ui.straks || (ui.sheet && ui.sheet.type === 'pass' ? ui.sheet : null) } })); } catch (e) {}
 }
 function pushUndo() { undo.push(JSON.stringify(state)); if (undo.length > 60) undo.shift(); }
 function log(t) { state.log.unshift({ r: state.round, t }); if (state.log.length > 200) state.log.pop(); }
 function snap() { const pts = {}; state.players.forEach(p => pts[p.id] = p.pts); state.history.push({ r: state.round, pts }); }
 
-function toast(msg, ms, big) {
-  $toast.textContent = msg; $toast.className = 'show' + (big ? ' loud' : '');
-  clearTimeout(toast.t); toast.t = setTimeout(() => { $toast.className = ''; }, ms || 3000);
-}
-// Tikken gaat door een melding heen, zodat hij nooit een knop blokkeert; hij verdwijnt er wel van.
-document.addEventListener('pointerdown', e => { const r = $toast.getBoundingClientRect(); if ($toast.className && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { clearTimeout(toast.t); $toast.className = ''; } });
-
 /* ---------- sound and buzz ---------- */
-let ac = null;
-function audio() {
-  if (!state.sound) return null;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  } catch (e) { return null; }
-}
+const audio = B.audio, om = (x, d) => x * B.rnd(1 - d, 1 + d); // om: elke keer net iets anders
 /* Sounds, all made on the spot: knocks on a wooden table, a ship's bell, a foghorn,
    bubbles and a bottle being opened. Nothing electronic-sounding. */
 let noiseBuf = null;
@@ -333,20 +368,20 @@ function noiseSrc(a) {
 }
 function env(a, g, t, peak, attack, len) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); }
 // knuckle on a wooden table: a short filtered tap plus a low body thump
-function knockAt(at, pitch) {
-  const a = audio(); if (!a) return;
+function knockAt(at, pitch, vol = 1) {
+  const a = audio(); if (!a) return; pitch = om(pitch, .07); vol = om(vol, .1);
   try {
     const t = a.currentTime + at, n = noiseSrc(a), bp = a.createBiquadFilter(), g = a.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 700 * (pitch || 1); bp.Q.value = 2.5;
-    env(a, g, t, .9, .002, .07); n.connect(bp).connect(g).connect(out(a)); n.start(t); n.stop(t + .08);
+    bp.type = 'bandpass'; bp.frequency.value = 700 * pitch; bp.Q.value = 2.5;
+    env(a, g, t, .5 * vol, .002, .07); n.connect(bp).connect(g).connect(out(a)); n.start(t); n.stop(t + .08);
     const o = a.createOscillator(), g2 = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(170 * (pitch || 1), t); o.frequency.exponentialRampToValueAtTime(70, t + .1);
-    env(a, g2, t, .7, .003, .14); o.connect(g2).connect(out(a)); o.start(t); o.stop(t + .16);
+    o.type = 'sine'; o.frequency.setValueAtTime(170 * pitch, t); o.frequency.exponentialRampToValueAtTime(70, t + .1);
+    env(a, g2, t, .42 * vol, .003, .14); o.connect(g2).connect(out(a)); o.start(t); o.stop(t + .16);
   } catch (e) {}
 }
 // ship's bell: a few inharmonic partials with a long ring
 function bellAt(at, f, len, vol) {
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a) return; f = om(f, .02);
   try {
     const t = a.currentTime + at;
     [[1, 1], [2.02, .45], [2.76, .3], [4.07, .16], [5.4, .08]].forEach(([r, v]) => {
@@ -358,11 +393,11 @@ function bellAt(at, f, len, vol) {
 }
 // foghorn: low, slightly wobbly, through a soft filter
 function hornAt(at, f, len) {
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a) return; f = om(f, .04);
   try {
     const t = a.currentTime + at, lp = a.createBiquadFilter(), g = a.createGain();
     lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 3;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .12); g.gain.setValueAtTime(.32, t + len - .25); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .12); g.gain.setValueAtTime(.2, t + len - .25); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     [1, 1.006, 2].forEach((r, i) => {
       const o = a.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth'; o.frequency.setValueAtTime(f * r, t); o.frequency.linearRampToValueAtTime(f * r * .97, t + len);
       const og = a.createGain(); og.gain.value = i === 2 ? .15 : .5; o.connect(og).connect(lp); o.start(t); o.stop(t + len + .05);
@@ -372,7 +407,7 @@ function hornAt(at, f, len) {
 }
 // a bubble rising in a glass of beer
 function bubbleAt(at, f0, f1, len, vol) {
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a) return; const v = om(1, .08); f0 *= v; f1 *= v;
   try {
     const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
@@ -388,20 +423,21 @@ function psstAt(at) {
     env(a, g, t, .45, .006, .32); n.connect(hp).connect(g).connect(out(a)); n.start(t); n.stop(t + .34);
   } catch (e) {}
 }
+// Bediening zacht (tick uit de kit), het spel midden, en de uitslag het luidst: die speelt de kit zelf (B.uitslag).
 const sfx = {
-  knock() { knockAt(0, 1); knockAt(.14, .9); },                    // toep: twee keer op tafel
-  tick() { knockAt(0, 2.2); },                                       // kleine tik op hout
+  tick: B.sfx.tick,
+  druk() { knockAt(0, 1.5, .3); },                                   // de boei indrukken
+  knock(n = 1) { const v = Math.min(1, .65 + n * .1); knockAt(0, 1, v); knockAt(om(.15, .12), .9, v); }, // toep: twee keer op tafel, harder bij een hogere inzet
   fold() { bubbleAt(0, 320, 140, .16, .25); },                       // passen: blub
-  win() { bellAt(0, 784, 1.4, .26); },                               // ronde gewonnen: scheepsbel
-  shame() { hornAt(0, 92, .75); hornAt(.82, 69, 1.25); },            // kleine speler: misthoorn
-  bak() { psstAt(0); [0, 1, 2, 3, 4].forEach(i => bubbleAt(.38 + i * .19, 150, 260, .14, .32)); }, // bak: fles open, klokken
-  alarm() { bellAt(0, 988, .7, .24); bellAt(.3, 988, 1.1, .24); },  // armoede: twee keer de bel
-  over() { bellAt(0, 523, 1.8, .26); bellAt(.45, 392, 2.4, .26); hornAt(.9, 69, 1.1); } // einde: bel, bel, hoorn
+  win() { bellAt(0, 784, 1.4, .22); },                               // ronde gewonnen: scheepsbel
+  turf(n) { for (let i = 0; i < n; i++) knockAt(.3 + i * .09, 2.4, .3); }, // punten erbij, per speler een tik
+  shame() { hornAt(0, 92, .75); },                                   // een andere kleine speler: misthoorn
+  bak() { psstAt(0); [0, 1, 2, 3, 4].forEach(i => bubbleAt(.38 + i * .19, 150, 260, .14, .28)); } // bak: fles open, klokken
 };
-function buzz(pattern) { try { if (state.buzz && navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
 function shake() { if (!reduced) { document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 450); } }
 
 /* ---------- game logic ---------- */
+let afNu = []; // wie net af ging; checkOver maakt er een uitslag van
 function addPts(p, n) {
   const before = p.pts;
   p.pts = Math.max(0, p.pts + n);
@@ -410,9 +446,9 @@ function addPts(p, n) {
   if (elfOn() && before !== 11 && p.pts === 11) {
     giveStraf(p, 'elf');
     log(`<b>${esc(p.name)}</b> staat op precies 11: ${strafTxt('elf')}.`);
-    const q = ui.bakQ.find(b => b.why === 'elf' && !b.shown); if (q) q.names.push(p.name); else queueBak([p.name], 'elf');
+    const q = ui.bakQ.find(b => b.why === 'elf' && !b.shown); if (q) q.names.push(p.name); else meld('elf', [p.name]);
   }
-  if (p.pts >= state.limit && !p.out) { p.out = true; p.outAt = state.seq++; }
+  if (p.pts >= state.limit && !p.out) { p.out = true; p.outAt = state.seq++; afNu.push(p); }
   if (p.pts < state.limit && p.out) { p.out = false; delete p.outAt; }
 }
 function nextAlive(id) {
@@ -440,6 +476,7 @@ function rematch() {
   undo = [];
 }
 function checkOver() {
+  const af = afNu.filter(p => p.out).map(p => p.name); afNu = [];
   let over = null;
   if (state.endMode === 'first') {
     const dead = state.players.filter(p => p.out);
@@ -447,13 +484,19 @@ function checkOver() {
   } else if (alive().length <= 1 && state.players.length > 1) {
     over = { mode:'last', winner: alive()[0] ? alive()[0].id : null };
   }
-  if (!over) return false;
+  if (!over) { meld('af', af); return false; }
   const last = state.history[state.history.length - 1];
   if (!last || last.r !== state.round) snap(); else state.players.forEach(p => last.pts[p.id] = p.pts);
   over.rijm = pickRijm();
-  state.over = over; state.screen = 'over'; ui.sheet = null; ui.fx = 'over';
-  sfx.over(); buzz([80, 60, 80, 60, 240]);
+  klaar(over, af);
   return true;
+}
+// Het spel is uit: eerst de uitslagen, daarna het eindscherm.
+function klaar(over, af) {
+  state.over = over; state.screen = 'over'; ui.sheet = null; ui.fx = 'over';
+  if (over.mode === 'first') meld('af', over.losers.map(id => byId(id).name));
+  else { meld('af', af); if (over.winner) meld('wint', [byId(over.winner).name]); }
+  const ks = kleineSpeler(); if (ks && strafOn('ks')) meld('ks', [ks.name], { rest: meeTxt(ks) });
 }
 function nextRound(winnerId) {
   state.round++; state.stake = 1; state.lastToeper = null; state.roundToeps = 0; state.arm = null;
@@ -470,7 +513,7 @@ function nextRound(winnerId) {
     state.arm = { ids: alive().filter(isPover).map(p => p.id), open: true, nieuw: [] };
     log(`Armoede: <b>${andList(pov.map(p => esc(p.name)))}</b> ${pov.length > 1 ? 'staan' : 'staat'} op ${state.limit - 1}. De ronde start op 2.`);
     ui.fx = 'arm';
-    ui.bakQ.push({ names: pov.map(p => p.name), why: 'arm' }); sfx.alarm(); buzz([120, 80, 120]);
+    meld('arm', pov.map(p => p.name));
   }
 }
 function finishRound(winnerId, auto, boer) {
@@ -483,12 +526,13 @@ function finishRound(winnerId, auto, boer) {
   log(auto
     ? `<b>${esc(w.name)}</b> wint, de rest paste.`
     : boer
-      ? `<b>${esc(w.name)}</b> slaat de laatste slag met een boer! Dubbel: ${losers.map(p => esc(p.name)).join(', ')} +${pts}.`
+      ? `<b>${esc(w.name)}</b> pakt de laatste slag met een boer. Dubbel: ${losers.map(p => esc(p.name)).join(', ')} +${pts}.`
       : `<b>${esc(w.name)}</b> pakt de laatste slag. ${losers.map(p => esc(p.name)).join(', ')} +${pts}.`);
   snap();
-  if (boer) { sfx.knock(); setTimeout(sfx.knock, 260); buzz([60, 50, 60, 50, 120]); shake(); toast('Boer op het laatst: ' + pt(pts) + ' voor de rest', 5000); }
+  if (boer) { sfx.knock(4); buzz([60, 50, 60, 50, 120]); shake(); say('Boer op het laatst: ' + pt(pts) + ' voor de rest.', 5000); }
   if (checkOver()) return;
   if (!boer) { sfx.win(); buzz(40); }
+  sfx.turf(losers.length);
   nextRound(winnerId);
 }
 function canToep(p) {
@@ -504,12 +548,16 @@ function toep(id) {
   state.stake++; state.lastToeper = id; p.toeps++; p.streak = 0; state.roundToeps = (state.roundToeps || 0) + 1;
   if (state.arm) state.arm.open = false;
   log(`<b>${esc(p.name)}</b> toept. Inzet naar ${state.stake}.`);
-  ui.fx = 'toep'; sfx.knock(); buzz([35, 70, 35]); shake();
-  openSheet({ type:'pass', toeper:id, cost, sel:[], counts:first });
+  ui.fx = 'toep'; sfx.knock(cost); const b = Math.min(70, 25 + 10 * cost); buzz([b, 70, b]); shake();
+  // Eerst even de boei zien draaien, dan pas de vraag wie past.
+  ui.straks = { type:'pass', toeper:id, cost, sel:[], counts:first };
+  clearTimeout(ui.klok);
+  if (reduced) pasNu(); else ui.klok = setTimeout(() => { if (pasNu()) render(); }, 340);
 }
+function pasNu() { clearTimeout(ui.klok); const s = ui.straks; ui.straks = null; if (s) openSheet(s); return !!s; }
 function confirmPass() {
   const s = ui.sheet; if (!s || s.type !== 'pass') return;
-  const folders = s.sel.map(byId).filter(Boolean), bak = [];
+  const folders = s.sel.map(byId).filter(Boolean), bak = [], ks = kleineSpeler();
   // Only the first toep of a round counts for the kleine speler klassement and the bak rule.
   if (s.counts) active().filter(p => p.id !== s.toeper).forEach(p => {
     p.faced = (p.faced || 0) + 1;
@@ -523,11 +571,10 @@ function confirmPass() {
     log(`${folders.map(p => `<b>${esc(p.name)}</b>`).join(', ')} past: +${s.cost}.`);
     if (bak.length) {
       log(`${andList(bak.map(p => `<b>${esc(p.name)}</b>`))} paste voor de derde ronde op rij: ${strafTxt('derde')}.`);
-      queueBak(bak.map(p => p.name), 'derde'); ui.fx = 'shame';
-    } else if (s.counts) {
-      toast(SHAME[Math.floor(Math.random() * SHAME.length)](andList(folders.map(p => p.name))), 7000, true);
-      sfx.shame(); buzz([200, 80, 200]); ui.fx = 'shame';
-    } else sfx.fold();
+      meld('derde', bak.map(p => p.name));
+    }
+    sfx.fold(); buzz(60);
+    const nu = kleineSpeler(); if (nu && (!ks || ks.id !== nu.id)) { sfx.shame(); ui.fx = 'shame'; }
   }
   else sfx.tick();
   if (checkOver()) return;
@@ -541,11 +588,8 @@ function armConfirm() {
   folders.forEach(p => { p.folded = true; p.folds++; addPts(p, 1); });
   if (folders.length) { log(`Armoede: ${andList(folders.map(p => `<b>${esc(p.name)}</b>`))} past: +1.`); sfx.fold(); }
   else { log('Armoede: iedereen speelt mee.'); sfx.tick(); }
-  const mee = active(), nieuw = (state.arm.nieuw || []).map(byId).filter(Boolean);
-  const rows = [['Gaat mee', mee.length ? andList(mee.map(p => p.name)) : 'Niemand']];
-  if (folders.length) rows.push(['Past (+1)', andList(folders.map(p => p.name))]);
-  if (nieuw.length) rows.push(['Nieuwe kaarten (+1)', andList(nieuw.map(p => p.name))]);
-  if (mee.length > 1) ui.bakQ.push({ names: [], why: 'armres', rows });
+  const mee = active(), nieuw = (state.arm.nieuw || []).map(byId).filter(Boolean), namen = a => andList(a.map(p => p.name));
+  if (mee.length > 1) say([folders.length ? 'Past: ' + namen(folders) + '.' : 'Iedereen speelt mee.', nieuw.length ? 'Nieuwe kaarten: ' + namen(nieuw) + '.' : ''].join(' ').trim(), 5000);
   if (checkOver()) return;
   const act = active(); if (act.length === 1) finishRound(act[0].id, true);
 }
@@ -564,7 +608,7 @@ function endFinish() {
   if (!last || last.r !== state.round) snap(); else state.players.forEach(p => last.pts[p.id] = p.pts);
   const over = { mode: 'first', losers: los, early: true, rijm: pickRijm() };
   log(`Spel beëindigd. ${andList(los.map(id => `<b>${esc(byId(id).name)}</b>`))} ${los.length > 1 ? 'verliezen' : 'verliest'} met ${pt(max)}.`);
-  state.over = over; state.screen = 'over'; ui.fx = 'over'; sfx.over(); buzz([80, 60, 80, 60, 240]);
+  klaar(over);
 }
 function winRound(id) {
   if (!byId(id)) return;
@@ -588,31 +632,31 @@ function was(id, outcome) {
   if (outcome === 'none' || !checkers.length) log(`<b>${esc(p.name)}</b> meldt vuile was. Niemand controleert.`);
   else if (outcome === 'bluf') {
     addPts(p, checkers.length);
-    log(`${names} ${checkers.length > 1 ? 'controleren' : 'controleert'} de was van <b>${esc(p.name)}</b>: bluf! ${esc(p.name)} +${checkers.length}.`);
-    toast(p.name + ' betrapt op bluf: +' + checkers.length, 5000); sfx.fold(); buzz(120);
+    log(`${names} ${checkers.length > 1 ? 'controleren' : 'controleert'} de was van <b>${esc(p.name)}</b>: bluf. ${esc(p.name)} +${checkers.length}.`);
+    say('Bluf: ' + p.name + ' +' + checkers.length, 5000); sfx.fold(); buzz(120);
   } else if (outcome === 'echt') {
     checkers.forEach(c => addPts(c, 1));
     log(`De was van <b>${esc(p.name)}</b> is vuil. ${names} ${checkers.length > 1 ? 'krijgen elk' : 'krijgt'} +1.`);
-    toast('De was is vuil: ' + andList(checkers.map(c => c.name)) + ' +1', 5000); sfx.fold(); buzz(120);
+    say('De was is vuil: ' + andList(checkers.map(c => c.name)) + ' +1', 5000); sfx.fold(); buzz(120);
   }
   if (checkOver()) return;
   const act = active(); if (act.length === 1) finishRound(act[0].id, true);
 }
 function removePlayer(id) {
-  if (state.players.length <= 2) { toast('Met minder dan twee kun je niet toepen.'); return; }
+  if (state.players.length <= 2) { say('Minstens twee spelers.'); return; }
   pushUndo();
   const p = byId(id);
   if (state.dealer === id) state.dealer = nextAlive(id);
   if (state.lastToeper === id) state.lastToeper = null;
   state.players = state.players.filter(x => x.id !== id);
-  log(`<b>${esc(p.name)}</b> stopt ermee.`);
+  log(`<b>${esc(p.name)}</b> stopt.`);
   ui.sheet = null;
   if (checkOver()) return;
   const act = active(); if (act.length === 1 && alive().length > 1) finishRound(act[0].id, true);
 }
 function addPlayer(name, start) {
   name = name.trim(); if (!name) return false;
-  if (state.players.length >= MAXP) { toast('De tafel zit vol (max ' + MAXP + ').'); return false; }
+  if (state.players.length >= MAXP) { say('Hooguit ' + MAXP + ' spelers.'); return false; }
   pushUndo();
   const used = state.players.map(p => p.color);
   const color = COLORS.find(c => !used.includes(c)) || COLORS[state.players.length % COLORS.length];
@@ -620,14 +664,14 @@ function addPlayer(name, start) {
   np.pts = Math.max(0, Math.min(state.limit - 1, start || 0));
   state.players.push(np);
   if (state.screen === 'game') np.folded = state.roundToeps > 0 || state.stake > 1;
-  log(`<b>${esc(name)}</b> schuift aan${np.pts ? ' met ' + pt(np.pts) : ''}.`);
-  toast(name + ' schuift aan', 2500); ui.moved = np.id;
+  log(`<b>${esc(name)}</b> doet mee${np.pts ? ' met ' + pt(np.pts) : ''}.`);
+  say(name + ' doet mee.'); ui.moved = np.id;
   return true;
 }
 function doUndo() {
   if (!undo.length) return;
-  state = JSON.parse(undo.pop()); ui.sheet = null; ui.bakQ = []; ui.shown = {}; ui.fx = null;
-  toast('Laatste actie teruggedraaid');
+  state = JSON.parse(undo.pop()); ui.sheet = ui.straks = null; ui.bakQ = []; ui.shown = {}; ui.fx = null;
+  say('Teruggedraaid.');
 }
 function setLimit(n) {
   const maxPts = state.screen === 'game' ? Math.max(0, ...alive().map(p => p.pts)) : 0;
@@ -649,8 +693,8 @@ function awards() {
   if (w) out.push(['Kapitein', w.names, w.v + (w.v === 1 ? ' ronde' : ' rondes') + ' gewonnen']);
   if (t) out.push(['Toepkoning', t.names, t.v + ' keer getoept']);
   if (b) out.push(['Boerenkoning', b.names, b.v + ' keer met een boer']);
-  if (k) out.push(['Bakkentrekker', k.names, k.v + (k.v === 1 ? ' bak' : ' bakken') + (k.names.includes(' en ') ? ' elk' : '')]);
-  if (sp) out.push([SP().S + 'koning', sp.names, (sp.v === 1 ? SP().een.replace('een', '1') : sp.v + ' ' + SP().mv) + (sp.names.includes(' en ') ? ' elk' : '')]);
+  if (k) out.push(['Bakkentrekker', k.names, B.drank('bak', k.v) + (k.names.includes(' en ') ? ' elk' : '')]);
+  if (sp) out.push([SP().S + 'koning', sp.names, drank('spies', sp.v) + (sp.names.includes(' en ') ? ' elk' : '')]);
   return out;
 }
 function headline() {
@@ -663,11 +707,18 @@ function headline() {
     return { kick: 'Af na ' + rd, em: andList(names), rest: names.length > 1 ? 'zijn af' : 'is af', lead: strafOn('af') ? 'Straf: ' + strafTxt('af') + (names.length > 1 ? ' elk.' : '.') : '' };
   }
   const w = byId(o.winner);
-  return { kick: 'Laatste aan tafel na ' + rd, em: w ? w.name : 'Niemand', rest: 'wint', lead: strafOn('af') ? 'De rest: ' + strafTxt('af') + ' elk.' : '' };
+  return { kick: 'Laatste over na ' + rd, em: w ? w.name : 'Niemand', rest: 'wint', lead: strafOn('af') ? 'Wie af was: ' + strafTxt('af') + '.' : '' };
 }
 
 /* ---------- render ---------- */
 function openSheet(s) { ui.sheet = s; ui.fresh = true; }
+const IC = {
+  spies: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.5 13h15v12.5h-15z"/><path d="M10.5 4h11l2 4v17l-2 3h-11l-2-3V8z"/><path d="M8.5 8h15"/><path d="m27.5 17.5-7 3.5"/></svg>',
+  riet: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="bier" d="M8.2 13h14.6l-1 14H9.5z"/><path d="M7.5 9h16l-1.8 18.5h-12.4z"/><path d="m14 23 4-19h6"/></svg>',
+  geen: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="m8.5 23.5 15-15"/></svg>',
+  deel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>'
+};
+const hoofd = s => s[0].toUpperCase() + s.slice(1);
 
 function tally(p) {
   const from = ui.shown[p.id] == null ? p.pts : ui.shown[p.id];
@@ -685,93 +736,74 @@ function tally(p) {
   return `<span class="turven" aria-hidden="true">${html}</span>`;
 }
 
-function viewSetup() {
-  const n = state.names.length;
-  return `<main class="setup schuif">${hubPill()}
-    ${kit.cover(WM, 'TOEPer', kit.embleem(VRACHT), 'Scorebord voor toepen.')}
-    <section class="block">
-      <div class="kop"><h2>Wie zit er aan tafel?</h2><button data-act="shuffle-names" aria-label="Stoelen husselen">Husselen</button></div>
-      <ol class="names">${state.names.map((nm, i) => `
-        <li><span class="av" style="--c:${COLORS[i % COLORS.length]}">${i + 1}</span>
-        <input id="name-${i}" data-name="${i}" value="${esc(nm)}" placeholder="Speler ${i + 1}" maxlength="16" autocomplete="off" aria-label="Naam speler ${i + 1}">
-        <button class="x" data-act="rm-name" data-i="${i}" aria-label="Verwijder speler ${i + 1}" ${n <= 2 ? 'disabled' : ''}>${kit.ICON.x}</button></li>`).join('')}
-        <li class="erbij"><button data-act="add-name" ${n >= MAXP ? 'disabled' : ''}>${kit.ICON.plus}<span>Speler erbij</span></button></li>
-      </ol>
-    </section>
-    <section class="block">
-      <h2>Tot hoeveel strafpunten?</h2>
-      <div class="groep limiet">
-        <button class="eleven ${state.limit === 11 ? 'on' : ''}" data-act="limit" data-v="11" aria-pressed="${state.limit === 11}"><b>11</b><span>strafpunten</span></button>
-        <div class="chips">
-          ${[10, 15, 20].map(v => `<button class="chip ${state.limit === v ? 'on' : ''}" data-act="limit" data-v="${v}" aria-pressed="${state.limit === v}">${v}</button>`).join('')}
-          <div class="step"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div>
-        </div>
-      </div>
-    </section>
-    <section class="block">
-      <h2>Spel</h2>
-      <div class="groep">
-        <div class="set col"><span>Wanneer is het klaar?</span>${kit.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}</div>
-        ${kit.rij('data-act="sheet" data-v="straf"', '', 'Straffen', `Af: ${strafTxt('af')} · Derde keer: ${strafTxt('derde')}`)}
-        <div class="set"><span>Thema</span>${kit.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema')}</div>
-      </div>
-    </section>
-    <p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Wat is er nieuw</button> · <button data-act="sheet" data-v="feedback">Bug of idee melden</button></p>
-  </main>
-  <footer class="gaan"><button class="big" data-act="start">Delen maar</button></footer>`;
+/* ---------- begin: de spelers, dan de straf ---------- */
+// Straf voor wie af is, in stap 2 en in de instellingen.
+function afKeuze() {
+  const x = straf('af');
+  return B.straf('straf-t', x.t, [['bak', hoofd(drank('bak', x.n)), 'Voor wie af is', B.ICON.bak], ['spies', hoofd(drank('spies', x.n)), 'Voor wie af is', prefs.skin === 'neutral' ? IC.riet : IC.spies], ['geen', 'Geen straf']],
+    { k: 'af', label: 'Straf voor wie af is', onder: x.t !== 'geen' ? B.step('straf-n', 'af', 'Aantal', x.n, 1, 5) : '' });
 }
+const strafEv = () => STRAF_EVENTS.filter(e => e[0] !== 'elf' || (prefs.skin !== 'neutral' && state.limit > 11));
+const anderRij = () => B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen', strafEv().map(([k, nm]) => `<span class="heel">${nm}: ${strafOn(k) ? strafTxt(k) : 'geen'}</span>`).join(', '));
+function limietKeuze() {
+  const v = [10, 11, 15, 20]; if (!v.includes(state.limit)) v.push(state.limit);
+  return `<div class="set col"><span>Af bij hoeveel strafpunten</span>${B.seg('limit', state.limit, v.sort((a, b) => a - b).map(n => [n, n]))}</div>`;
+}
+const sw = (k, label, sub) => B.sw('switch', k, label, state[k], sub);
+const meerRegels = () => `<div class="set col"><span>Einde</span>${B.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}</div>
+  <div class="set col"><span>Wie deelt</span>${B.seg('deelt', state.deelt === 'klok' ? 'klok' : 'winnaar', [['winnaar', 'Winnaar'], ['klok', 'Met de klok']])}</div>
+  ${B.step('limit-step', 'limit', 'Strafpunten', state.limit, 3, 50)}
+  ${sw('armoede', 'Armoede', 'Op 1 punt onder de limiet: een ronde om 2, die speler mag niet toepen')}
+  ${state.armoede ? sw('armNieuw', 'Nieuwe kaarten bij armoede', 'Voor 1 punt') : ''}
+  ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
+  ${sw('boerDubbel', 'Boer op het laatst is dubbel', 'Laatste slag met een boer: dubbele strafpunten')}
+  ${sw('wasKnop', 'Vuile was', 'Knop op het speelscherm')}`;
+const themaRij = () => `<div class="set"><span>Thema</span>${B.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema Neutraal')}</div>`;
+const viewSetup = () => ui.stap === 1
+  ? B.wie(B.cover(WM, 'TOEPer', B.embleem(VRACHT)), state.names, MAXP, `<p class="ver">TOEPer ${VERSION} · <button data-act="sheet" data-v="changelog">Nieuw</button> · <button data-act="sheet" data-v="feedback">Melden</button></p>`)
+  : B.om({ straf: afKeuze(), extra: limietKeuze() + anderRij(),
+    meer: `${state.endMode === 'last' ? 'Tot één over' : 'Eerste af verliest'}, ${state.armoede ? 'met' : 'zonder'} armoede`,
+    regel: `Tot ${state.limit} strafpunten. <span class="heel">Wie af is, ${strafOn('af') ? strafVerb('af').replace(/ /, ' <b>') : 'krijgt <b>geen straf'}</b>.</span>` });
 
+/* ---------- speelscherm ----------
+   Elk feit staat op één plek: de deler bovenaan, de inzet in de boei, de kleine speler ernaast, de punten op de kaart. */
 function viewGame() {
-  const dealer = byId(state.dealer), fx = ui.fx, ks = kleineSpeler(), lastT = state.lastToeper && byId(state.lastToeper);
+  const dealer = byId(state.dealer) || state.players[0], komt = byId(nextAlive(dealer.id)), fx = ui.fx, ks = kleineSpeler();
   const num = state.stake >= 4 ? '#e99086' : state.stake >= 2 ? 'var(--gold)' : 'var(--cream)';
-  return `
-  <header class="top">
-    ${hubBtn()}<span class="wm">${WM}</span>
-    <button class="ic" data-act="undo" aria-label="Laatste actie terugdraaien" ${undo.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button class="ic" data-act="sheet" data-v="stats" aria-label="Stand en verloop"><svg viewBox="0 0 24 24"><path d="M4 5v14h16"/><path d="m8 15 4-5 3 3 5-7"/></svg></button>
-    <button class="ic" data-act="sheet" data-v="rules" aria-label="Spelregels"><i class="cap">?</i></button>
-    <button class="ic" data-act="sheet" data-v="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
-  </header>
+  const lang = n => Math.max(...n.split(/[\s-]+/).map(w => w.length)) > 10 ? ' class="lang"' : '';
+  const kaart = (v, cls, stempel, naam, sub, aria) => `<button class="shame paper ${cls}" data-act="sheet" data-v="${v}" aria-label="${aria}">
+      <span class="stamp" aria-hidden="true">${stempel}</span>
+      <span class="sh-t"><b${lang(naam)}>${esc(naam)}</b>${sub ? `<small>${sub}</small>` : ''}</span>
+      <span class="sh-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    </button>`;
+  let rij = 0; // de punten verschijnen een voor een
+  return `${B.top(WM, undo.length)}
+  ${B.beurt(dealer, `deelt. ${esc(komt.name)} komt uit`, `<span class="ronde">Ronde ${state.round}</span>`)}
+  <p class="vh" role="status">Ronde ${state.round}. ${esc(dealer.name)} deelt, ${esc(komt.name)} komt uit. Inzet ${state.stake}.</p>
   <section class="stage">
-    <button class="buoy ${fx === 'toep' || fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num}" aria-label="Inzet ${state.stake}. Tik om te toepen.">
+    <button class="buoy ${fx === 'toep' ? 'punch toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
       ${fx === 'toep' ? '<span class="ripple"></span><span class="ripple r2"></span><span class="ripple r3"></span>' : ''}
       ${buoySvg()}
-      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong></span>
+      <span class="hole"><span class="lbl">Inzet</span><strong class="num">${state.stake}</strong><span class="toep">TOEP</span></span>
     </button>
-    <dl class="fields">
-      <div><dt class="lab">Ronde</dt><dd class="mono">${state.round}</dd></div>
-      <div><dt class="lab">Deelt</dt><dd style="font-size:${fs(dealer ? dealer.name : '', 23)}px">${dealer ? esc(dealer.name) : ''}</dd></div>
-      ${lastT ? `<div><dt class="lab">Toepte net</dt><dd class="sm" style="font-size:${fs(lastT.name, 17, 13)}px">${esc(lastT.name)}</dd></div>` : ''}
-    </dl>
+    ${armOpen() ? (() => { const nm = andList(state.arm.ids.map(byId).filter(Boolean).map(p => p.name)); return kaart('arm', 'arm' + (fx === 'arm' ? ' hit' : ''), 'Armoede', nm, 'Kies wie meegaat', `Armoede: ${esc(nm)}. Kies wie meegaat.`); })()
+      : ks ? kaart('kleine', fx === 'shame' ? 'hit' : '', 'Kleine<br>speler', ks.name, `${meeN(ks)} van ${totN(ks)} mee`, `Kleine speler: ${esc(ks.name)}, ${meeTxt(ks)}. Open klassement.`)
+      : kaart('kleine', 'empty', 'Kleine<br>speler', 'Nog niemand', '', 'Kleine speler: nog niemand. Open klassement.')}
   </section>
-  ${armOpen() ? (() => { const ap = state.arm.ids.map(byId).filter(Boolean), nm = andList(ap.map(p => p.name));
-    return `<button class="shame paper arm ${fx === 'arm' ? 'hit' : ''}" data-act="sheet" data-v="arm" aria-label="Armoede: kies wie meegaat">
-    <span class="stamp">Armoede</span>
-    <span class="sh-t"><b style="font-size:${fs(nm, 22, 13)}px">${esc(nm)} op ${state.limit - 1}</b><small>Inzet 2. Eerst vuile was, dan mee of passen.</small></span>
-    <span class="sh-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
-  </button>`; })()
-  : `<button class="shame paper ${ks ? '' : 'empty'} ${fx === 'shame' ? 'hit' : ''}" data-act="sheet" data-v="kleine" aria-label="Kleine speler klassement openen">
-    <span class="stamp">Kleine<br>speler</span>
-    ${ks ? `<span class="sh-t"><b style="font-size:${fs(ks.name, 22, 13)}px">${esc(ks.name)}</b><small>${meeTxt(ks)} (${meePct(ks)}%)</small></span>`
-         : `<span class="sh-t"><b>Nog niemand</b></span>`}
-    <span class="sh-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
-  </button>`}
   <ul class="list">${state.players.map(p => {
-    const ct = canToep(p), pov = isPover(p);
+    const pov = isPover(p), was = ui.shown[p.id] == null ? p.pts : ui.shown[p.id], plus = p.pts - was;
     const tags = [
       p.out ? '<em class="tag dim">af</em>' : '',
       p.folded && !p.out ? '<em class="tag dim">gepast</em>' : '',
-      pov ? `<em class="tag warn">op ${state.limit - 1}</em>` : '',
-      ks && ks.id === p.id ? '<em class="tag warn">kleine speler</em>' : '',
-      p.id === state.dealer && !p.out ? '<em class="tag">deelt</em>' : ''
+      pov ? `<em class="tag warn">${state.armoede ? 'armoede' : 'bijna af'}</em>` : '',
+      state.lastToeper === p.id && !p.out ? '<em class="tag">toepte</em>' : ''
     ].join('');
     return `<li class="p ${ui.moved === p.id ? 'moved' : ''} ${p.folded ? 'folded' : ''} ${p.out ? 'out' : ''} ${pov ? 'pover' : ''}" data-pid="${p.id}" style="--c:${p.color}">
-      <button class="p-main" data-act="player" data-id="${p.id}" aria-label="${esc(p.name)}, ${pt(p.pts)} van ${state.limit}. Open acties.">
+      <button class="p-main" data-act="player" data-id="${p.id}" aria-label="${esc(p.name)}, ${pt(p.pts)} van ${state.limit}${p.out ? ', af' : p.folded ? ', gepast' : ''}. Open speler.">
         <span class="av">${esc(ini(p.name))}</span>
-        <span class="p-info"><span class="p-name">${esc(p.name)}${tags}</span>${tally(p)}</span>
-        <span class="p-pts"><b>${p.pts}</b>/${state.limit}</span>
+        <span class="p-info"><span class="p-name">${esc(p.name)}${tags}</span></span>
+        <span class="p-pts" style="--d:${plus ? (.25 + .09 * rij++).toFixed(2) : 0}s">${plus > 0 ? `<i class="plus new" aria-hidden="true">+${plus}</i>` : ''}<b${plus ? ' class="new"' : ''}>${p.pts}</b><small>van ${state.limit}</small></span>
       </button>
-      <button class="klop" data-act="toep" data-id="${p.id}" ${ct === 'ok' ? '' : 'disabled'} aria-label="${esc(p.name)} toept">${ct === 'ok' || ct === '' ? 'TOEP' : ct}</button>
     </li>`; }).join('')}
   ${state.players.length < MAXP ? '<li class="addrow"><button data-act="sheet" data-v="add"><span>+</span><i class="cap">Speler toevoegen</i></button></li>' : ''}
   </ul>
@@ -779,7 +811,7 @@ function viewGame() {
     <button class="big" data-act="sheet" data-v="winner">Laatste slag is binnen</button>
     <div class="foot2">
       ${state.wasKnop !== false ? `<button class="wasbtn" data-act="sheet" data-v="was-who" ${state.roundToeps > 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg><i class="cap">Vuile was</i></button>` : '<span style="flex:1"></span>'}
-      <button class="endbtn" data-act="sheet" data-v="end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Spel beëindigen</button>
+      <button class="endbtn" data-act="sheet" data-v="end">${B.ICON.flag}Spel beëindigen</button>
     </div>
   </footer>`;
 }
@@ -793,20 +825,21 @@ function winners() {
 }
 function viewOver() {
   const h = headline(), ks = kleineSpeler(), rj = rijm(), wn = winners(), wIds = wn.map(p => p.id), rd = state.round, eerste = state.over.mode !== 'last';
-  return `<main class="over schuif">${hubPill()}
-    ${wn.length ? kit.held({ num: wn[0].pts, lab: wn.length > 1 ? 'Winnaars' : 'Winnaar', naam: andList(wn.map(p => p.name)), lead: `${pt(wn[0].pts)} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` }) : ''}
-    ${rj || eerste || !wn.length ? `<section class="verlies"><span class="lab">${esc(eerste || !wn.length ? h.kick : h.lead ? 'Straf' : 'De rest')}</span>${eerste || !wn.length ? `<b>${esc(h.em)} ${h.rest}</b>` : ''}${h.lead ? `<p>${h.lead}</p>` : ''}${rj ? `<blockquote class="rijm">${rj.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>` : ''}</section>` : ''}
-    ${kit.stand(ranking().map(p => [p, p.pts, wIds.includes(p.id), p.out ? '<em class="tag warn">af</em>' : '', p.out ? 'dead' : '']))}
-    ${ks ? `<section class="hall paper"><span class="stamp">Kleine<br>speler</span><span class="lab">Kleine speler van de avond</span><b style="font-size:${fs(ks.name, 40, 8)}px">${esc(ks.name)}</b><span class="txt">${meeTxt(ks)} (${meePct(ks)}%).${strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''}</span><q>${esc(roastFor(ks))}</q></section>` : ''}
-    ${kit.awards(awards())}
+  return `<main class="over schuif">${B.hubPill()}
+    <p class="vh" data-kop tabindex="-1">${wn.length ? `${esc(andList(wn.map(p => p.name)))} ${wn.length > 1 ? 'winnen' : 'wint'} met ${pt(wn[0].pts)}.` : ''} ${eerste ? `${esc(h.em)} ${h.rest}. ` : ''}${h.lead}</p>
+    ${wn.length ? B.held({ num: wn[0].pts, lab: wn.length > 1 ? 'Winnaars' : 'Winnaar', naam: andList(wn.map(p => p.name)), lead: `${pt(wn[0].pts)} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` }) : ''}
+    ${rj || eerste || !wn.length ? `<section class="verlies"><span class="lab">${esc(eerste || !wn.length ? h.kick : h.lead ? 'Straf' : 'De rest')}</span>${eerste || !wn.length ? `<b>${esc(h.em)} ${h.rest}</b>` : ''}${h.lead ? `<p>${h.lead}</p>` : ''}${rj ? `<blockquote class="rijm${Math.max(...rj.map(l => l.length)) > 44 ? ' lang' : ''}">${rj.map(l => `<span>${esc(l)}</span>`).join('')}</blockquote>` : ''}</section>` : ''}
+    ${B.stand(ranking().map(p => [p, p.pts, wIds.includes(p.id), p.out ? '<em class="tag warn">af</em>' : '', p.out ? 'dead' : '']))}
+    ${ks ? `<section class="hall paper"><span class="stamp" aria-hidden="true">Kleine<br>speler</span><span class="lab">Kleine speler</span><b>${esc(ks.name)}</b><span class="txt">${meeTxt(ks)}.${strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''}</span></section>` : ''}
+    ${B.awards(awards())}
     <div class="groep">
-      ${kit.rij('data-act="rematch"', kit.ICON.flag, 'Revanche')}
-      ${kit.rij('data-act="sheet" data-v="stats"', kit.ICON.stats, 'Verloop')}
-      ${kit.rij('data-act="new-game"', kit.ICON.spelers, 'Andere spelers')}
-      ${kit.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, kit.ICON.undo, 'Ongedaan maken')}
+      ${B.rij('data-act="sheet" data-v="stand"', B.ICON.stats, 'Verloop')}
+      ${B.rij('data-act="export"', IC.deel, 'Deel als afbeelding')}
+      ${B.rij('data-act="new-game"', B.ICON.spelers, 'Andere spelers')}
+      ${B.rij(`data-act="undo" ${undo.length ? '' : 'disabled'}`, B.ICON.undo, 'Ongedaan maken')}
     </div>
   </main>
-  <footer class="gaan"><button class="big" data-act="export">Deel als afbeelding</button></footer>`;
+  <footer class="gaan"><button class="big" data-act="rematch">Revanche</button></footer>`;
 }
 
 function barChart() {
@@ -929,10 +962,10 @@ function viewSheet() {
       <div class="opts">${active().map(p => row(p, 'pick', 'wint', 'win')).join('')}</div>`;
   }
   if (s.type === 'pick') {
-    const can = active().filter(p => canToep(p) === 'ok');
-    body = `<h3>Wie <em>toept</em> er?</h3>
-      <p class="sub">De inzet gaat van ${state.stake} naar ${state.stake + 1}.</p>
-      <div class="opts">${can.length ? can.map(p => row(p, 'pick', 'toept', 'toep')).join('') : '<p class="sub" style="margin:0">Niemand mag nu toepen.</p>'}</div>`;
+    const NEE = { 'net getoept': 'toepte net', armoede: 'armoede' };
+    body = `<h3>Wie <em>toept</em>?</h3>
+      <p class="sub">Inzet van ${state.stake} naar ${state.stake + 1}.</p>
+      <div class="opts">${active().map(p => { const ct = canToep(p); return row(p, 'pick', ct === 'ok' ? 'toept' : NEE[ct] || 'kan niet', 'toep', ct === 'ok' ? '' : 'disabled'); }).join('')}</div>`;
   }
   if (s.type === 'player') {
     const p = byId(s.id); if (!p) return '';
@@ -946,26 +979,18 @@ function viewSheet() {
     };
     const toepWhy = ct === 'ok' ? `Inzet van ${state.stake} naar ${state.stake + 1}` : ct === 'armoede' ? 'Mag niet bij armoede' : ct === 'net getoept' ? 'Toepte net, eerst een ander' : p.out ? 'Is af' : p.folded ? 'Heeft gepast' : 'Kan nu niet';
     const winWhy = p.out ? 'Is af' : p.folded ? 'Heeft gepast' : `Rest krijgt ${pt(state.stake)}`;
-    body = `${kit.naamKop(p, s.naam)}
-      <div class="pstats" style="--c:${p.color}">
-        <div class="${isPover(p) || p.out ? 'warn' : ''}"><span>Punten</span><b>${p.pts}<small>/${state.limit}</small></b><span class="bar" style="--w:${Math.min(100, 100 * p.pts / state.limit)}%"><i></i></span></div>
-        <div><span>Getoept</span><b>${p.toeps}</b></div>
-        <div class="${pc != null && pc < 50 ? 'warn' : ''}"><span>Mee</span><b>${pc == null ? '-' : pc + '<small>%</small>'}</b></div>
-        <div><span>Gewonnen</span><b>${p.wins}</b></div>
-      </div>
-      ${mustMee(p) ? `<p class="must">${esc(p.name)} paste al twee rondes op rij en moet de volgende keer mee.</p>` : ''}
+    body = `${B.naamKop(p, s.naam)}
+      ${B.pstats([['Getoept', p.toeps], ['Mee', pc == null ? '-' : pc + '<small>%</small>', pc != null && pc < 50], ['Gewonnen', p.wins]])}
+      ${mustMee(p) ? `<p class="must">${esc(p.name)} paste twee rondes op rij en moet de volgende keer mee.</p>` : ''}
       <h2>Deze ronde</h2>
       <div class="acts">
         <button class="act toep" data-act="toep" data-id="${p.id}" ${ct === 'ok' ? '' : 'disabled'}><span class="ico">${I.toep}</span><span class="tx"><b>Toept</b><small>${toepWhy}</small></span></button>
         <button class="act win" data-act="win" data-id="${p.id}" ${p.out || p.folded ? 'disabled' : ''}><span class="ico">${I.win}</span><span class="tx"><b>Wint de ronde</b><small>${winWhy}</small></span></button>
         <button class="act was wide" data-act="was-open" data-id="${p.id}" ${p.out ? 'disabled' : ''}><span class="ico">${I.was}</span><span class="tx"><b>Meldt vuile was</b><small>4 plaatjes, of 3 plaatjes en een zeven</small></span></button>
       </div>
-      <h2>Strafpunten corrigeren</h2>
-      <div class="pstep">
-        <button class="dn" data-act="adj" data-id="${p.id}" data-d="-1" ${p.pts === 0 ? 'disabled' : ''} aria-label="1 strafpunt eraf">&minus;1</button>
-        <output>${p.pts}<small>van ${state.limit}</small></output>
-        <button class="up" data-act="adj" data-id="${p.id}" data-d="1" aria-label="1 strafpunt erbij">+1</button>
-      </div>
+      <h2>Strafpunten</h2>
+      ${tally(p)}
+      ${B.pstep('adj', p.id, p.pts, 'van ' + state.limit)}
       <p class="secnote">Alleen voor correcties.</p>
       <div class="adm">
         <h2>Speler</h2>
@@ -990,15 +1015,15 @@ function viewSheet() {
       : `<button class="big" data-act="was" data-id="${p.id}" data-v="none">Niemand controleert</button>`}`;
   }
   if (s.type === 'rules') {
-    body = `<h3>Spiekbriefje</h3>
+    body = `<h3>Regels</h3>
       <div class="rules">
         <div class="cards" aria-label="Kaartvolgorde van hoog naar laag: 10, 9, 8, 7, aas, heer, vrouw, boer">${['10','9','8','7','A','H','V','B'].map(c => `<span><i class="cap">${c}</i></span>`).join('')}</div>
         <p><b>Kaarten.</b> 32 kaarten, zeven tot en met aas. De tien is het hoogst, de boer het laagst. Geen troef.</p>
         <p><b>Delen.</b> Iedereen krijgt vier kaarten. Links van de deler komt uit. ${state.deelt === 'klok' ? 'Het delen gaat met de klok mee.' : 'Wie de ronde wint, deelt de volgende.'}</p>
         <p><b>Spelen.</b> Kleur bekennen is verplicht. De hoogste kaart in de gevraagde kleur pakt de slag en komt daarna uit.</p>
         <p><b>Winnen.</b> Alleen de vierde slag telt. Wie die pakt krijgt niks, de rest krijgt de inzet als strafpunten.</p>
-        <p><b>Toepen.</b> Klop op tafel en roep toep: de inzet gaat 1 omhoog. De anderen gaan mee of passen. Passen kost de inzet van voor de toep. Twee keer achter elkaar toepen mag niet.</p>
-        <p><b>Kleine speler.</b> Wie past bij de eerste toep van een ronde, krijgt een aantekening. Ben je bij de eerste toep meegegaan en pas je bij een latere, dan telt dat niet. Zelf toepen telt als meegaan. Wie het minst vaak meegaat, is de kleine speler van de avond.</p>
+        <p><b>Toepen.</b> Klop op tafel en roep toep. Tik op de boei en kies wie toept: de inzet gaat 1 omhoog. De anderen gaan mee of passen. Passen kost de inzet van voor de toep. Twee keer achter elkaar toepen mag niet.</p>
+        <p><b>Kleine speler.</b> Wie past bij de eerste toep van een ronde, krijgt een aantekening. Ben je bij de eerste toep meegegaan en pas je bij een latere, dan telt dat niet. Zelf toepen telt als meegaan. Wie het minst vaak meegaat, is de kleine speler${strafOn('ks') ? ': ' + strafTxt('ks') : ''}.</p>
         <p><b>Derde keer mee.</b> Twee rondes op rij gepast bij de eerste toep? Dan moet je de derde keer mee.${strafOn('derde') ? ` Toch passen: ${strafTxt('derde')}.` : ''}</p>
         <p><b>Af.</b> Wie af is, krijgt een rijmpje${strafOn('af') ? ' en ' + strafTxt('af') : ''}.</p>
         <p><b>Boer op het laatst.</b> Pak je de laatste slag met een boer, dan krijgt de rest dubbele strafpunten.</p>
@@ -1006,8 +1031,7 @@ function viewSheet() {
         ${elfOn() ? `<p><b>Precies 11.</b> Kom je op precies 11 punten uit: ${strafTxt('elf')}.</p>` : ''}
         <p><b>Vuile was.</b> Vier plaatjes (A, H, V, B), of drie plaatjes en een zeven: je mag je hand inruilen. Iedereen die het niet gelooft mag controleren. Was het bluf, dan krijgt de bluffer 1 strafpunt per controleur. Is de was echt vuil, dan krijgen alle controleurs 1 strafpunt.</p>
         <p><b>Fluiten.</b> Drie tienen in je hand: fluiten. Vier tienen: opstaan.</p>
-        <p class="sub" style="margin:0">Elke tafel speelt het net anders. Zet jullie huisregels bij Instellingen.</p>
-        <button class="ghost" data-act="sheet" data-v="feedback">Klopt er iets niet? Meld het</button>
+        <p class="sub" style="margin:0">Huisregels staan bij Instellingen.</p>
       </div>`;
   }
   if (s.type === 'order') {
@@ -1030,15 +1054,15 @@ function viewSheet() {
     body = `<h3>Kleine speler <em>klassement</em></h3>
       <p class="sub">Hoe vaak ga je mee met een toep. Zelf toepen telt als mee.</p>
       ${tested.length ? `<ol class="kl">${tested.map((p, i) => {
-        const pc = meePct(p), isK = ks && ks.id === p.id, top = i === 0 && pc === 100 && !isK;
+        const pc = meePct(p), isK = ks && ks.id === p.id;
         return `<li class="${isK ? 'k' : ''}" style="--c:${p.color};--pc:${pc}%"><span class="av">${esc(ini(p.name))}</span>
-          <span class="kl-m"><span class="kl-n">${esc(p.name)}${isK ? '<em class="tag warn">kleine speler</em>' : ''}${top ? '<em class="tag">durfal</em>' : ''}</span><span class="bar"><i></i></span></span>
+          <span class="kl-m"><span class="kl-n">${esc(p.name)}${isK ? '<em class="tag warn">kleine speler</em>' : ''}</span><span class="bar"><i></i></span></span>
           <span class="kl-s"><b>${pc}%</b>${meeN(p)} van ${totN(p)}</span></li>`; }).join('')}
-        ${untested.map(p => `<li class="none" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="kl-m"><span class="kl-n">${esc(p.name)}</span><small style="color:var(--mut)">Nog nooit voor de keus gestaan</small></span></li>`).join('')}</ol>`
+        ${untested.map(p => `<li class="none" style="--c:${p.color}"><span class="av">${esc(ini(p.name))}</span><span class="kl-m"><span class="kl-n">${esc(p.name)}</span><small style="color:var(--mut)">Nog geen toep</small></span></li>`).join('')}</ol>`
       : '<p class="sub" style="margin:0">Nog niet getoept.</p>'}
-      ${ks ? `<p class="roast">${esc(roastFor(ks))}</p>` : ''}`;
+      `;
   }
-  if (s.type === 'stats') {
+  if (s.type === 'stand') {
     const cs = prefs.chart;
     body = `<h3>Stand en verloop</h3>
       <label class="chartsel"><span class="lab">Diagram</span>
@@ -1058,7 +1082,7 @@ function viewSheet() {
   if (s.type === 'export') {
     const sh = ui.shot;
     body = `<h3>Uitslag als <em>afbeelding</em></h3>
-      ${sh && sh.url ? `<img class="shot" src="${sh.url}" alt="Samenvatting met stand, verloop en kleine speler klassement">` : `<div class="shot-wait">${sh && sh.failed ? 'Tekenen lukte hier niet.' : 'Bezig met tekenen'}</div>`}
+      ${sh && sh.url ? `<img class="shot" src="${sh.url}" alt="Samenvatting met stand, verloop en kleine speler klassement">` : `<div class="shot-wait">${sh && sh.failed ? 'Tekenen lukt hier niet.' : 'Laden'}</div>`}
       ${sh && sh.url ? `<div class="opts">
         ${ui.dl ? '<button class="big" data-act="save-img">Opslaan of delen</button>' : ''}
         <div class="grid2"><button class="ghost" data-act="copy-img">Kopieer afbeelding</button><button class="ghost" data-act="copy">Kopieer als tekst</button></div>
@@ -1066,33 +1090,30 @@ function viewSheet() {
       <p class="sub" style="margin:0">Of houd de afbeelding ingedrukt.</p>` : ''}`;
   }
   if (s.type === 'settings') {
-    const sw = (k, label, sub) => `<div class="set"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!state[k]}" data-act="switch" data-k="${k}" aria-label="${label}"></button></div>`;
     body = `<h3>Instellingen</h3>
-      <div class="set"><span>Thema</span>${kit.tog2('skin', prefs.skin === 'neutral' ? 'neutral' : 'boei', 'boei', 'neutral', 'BOEI', 'Neutraal', 'Thema')}</div>
-      <div class="grid2"><button class="ghost" data-act="sheet" data-v="order">Volgorde</button><button class="ghost" data-act="sheet" data-v="straf">Straffen</button></div>
-      <div class="set"><span>Limiet<small>Bij dit aantal strafpunten ben je af</small></span>
-        <div class="step" style="margin:0"><button data-act="limit-step" data-d="-1" aria-label="Limiet omlaag">&minus;</button><output id="limit-out">${state.limit}</output><button data-act="limit-step" data-d="1" aria-label="Limiet omhoog">+</button></div></div>
-      ${kit.seg('mode', state.endMode, [['first', 'Eerste af verliest'], ['last', 'Tot één over']])}
-      ${sw('armoede', 'Armoede', 'Op 1 punt onder de limiet: een ronde om 2, die speler mag niet toepen, iedereen mag passen of voor 1 punt nieuwe kaarten nemen')}
-      ${state.armoede ? sw('armNieuw', 'Nieuwe kaarten bij armoede', 'Huisregel: wie meegaat mag voor 1 punt nieuwe kaarten nemen') : ''}
-      ${sw('noDouble', 'Niet twee keer toepen', 'Eerst moet iemand anders toepen')}
-      <div class="set col"><span>Wie deelt</span>${kit.seg('deelt', state.deelt === 'klok' ? 'klok' : 'winnaar', [['winnaar', 'Winnaar'], ['klok', 'Met de klok']])}</div>
-      ${sw('boerDubbel', 'Boer op het laatst is dubbel', 'Laatste slag met een boer: de rest krijgt dubbele strafpunten')}
-      ${sw('wasKnop', 'Vuile was-knop', 'Op het hoofdscherm')}
-      ${sw('sound', 'Geluid', 'Klop op tafel bij elke toep')}
-      ${sw('buzz', 'Trillen', 'Werkt alleen op telefoons die dat toestaan')}
+      <h2>Straf</h2>${afKeuze()}
+      ${B.rij('data-act="sheet" data-v="straf"', B.ICON.bak, 'Andere straffen')}
+      <h2>Spel</h2>
+      ${limietKeuze()}
+      ${meerRegels()}
+      <button class="ghost" data-act="sheet" data-v="order">Volgorde aan tafel</button>
+      <h2>App</h2>
+      ${themaRij()}
+      ${sw('sound', 'Geluid')}
+      ${sw('buzz', 'Trillen')}
       <h2>Speler erbij</h2>
-      <div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Schuift aan</button></div>
-      <h2>Over de app</h2>
-      <div class="grid2"><button class="ghost" data-act="sheet" data-v="feedback">Bug of idee</button><button class="ghost" data-act="sheet" data-v="changelog">Wat is nieuw</button></div>
-      <button class="ghost bad" data-act="new-game">${ui.confirmNew ? 'Zeker weten? Tik nog een keer' : 'Stoppen en nieuw spel'}</button>
-      <p class="ver">TOEPer ${VERSION}</p>`;
+      <div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>
+      <button class="ghost" data-act="sheet" data-v="feedback">Bug of idee melden</button>
+      <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
+      <button class="ghost bad" data-act="new-game">${ui.confirmNew ? 'Tik nog een keer om te stoppen' : 'Stoppen en nieuw spel'}</button>
+      <p class="secnote" style="text-align:center;margin-top:0">TOEPer ${VERSION}</p>`;
   }
+  if (s.type === 'meer') body = `<h3>Meer regels</h3>${meerRegels()}${themaRij()}`;
   if (s.type === 'add') {
     const hi = Math.max(0, ...alive().map(p => p.pts)), max = state.limit - 1, n = Math.max(0, Math.min(max, ui.addPts || 0));
     const busy = state.roundToeps > 0 || state.stake > 1;
     body = `<h3>Speler <em>toevoegen</em></h3>
-      <label class="fb" style="display:flex;flex-direction:column;gap:6px"><span class="lab">Naam</span><input id="add-name" maxlength="16" autocomplete="off" placeholder="Wie schuift er aan?" value="${esc(ui.addName || '')}"></label>
+      <label class="fb" style="display:flex;flex-direction:column;gap:6px"><span class="lab">Naam</span><input id="add-name" maxlength="16" autocomplete="off" placeholder="Naam" value="${esc(ui.addName || '')}"></label>
       <div style="display:flex;flex-direction:column;gap:6px"><span class="lab">Begint met</span>
         <div class="pstep">
           <button class="dn" data-act="add-pts" data-d="-1" ${n === 0 ? 'disabled' : ''} aria-label="1 punt minder">&minus;1</button>
@@ -1104,8 +1125,8 @@ function viewSheet() {
           <button class="${hi && n === Math.min(hi, max) ? 'on' : ''}" data-act="add-pts" data-v="${Math.min(hi, max)}">Hoogste (${Math.min(hi, max)})</button>
         </div></div>
       ${busy ? '<p class="sub" style="margin:0">Doet mee vanaf de volgende ronde.</p>' : ''}
-      <button class="big" data-act="add-go">Schuift aan</button>
-      <p class="sub" style="margin:0">Komt onderaan. Vasthouden en slepen naar zijn plek.</p>`;
+      <button class="big" data-act="add-go">Toevoegen</button>
+      <p class="sub" style="margin:0">Komt onderaan. Houd een speler vast om hem te verslepen.</p>`;
   }
   if (s.type === 'end') {
     const al = alive(), max = Math.max(0, ...al.map(p => p.pts)), los = al.filter(p => p.pts === max);
@@ -1113,20 +1134,19 @@ function viewSheet() {
     body = `<h3>Spel <em>beëindigen</em></h3>
       <p class="sub">Na ${state.round} ${state.round === 1 ? 'ronde' : 'rondes'}.</p>
       <button class="endopt fin" data-act="end-finish" ${max === 0 ? 'disabled' : ''}><b>Afmaken</b><small>${max === 0 ? 'Nog geen strafpunten.' : `Meeste punten verliest: ${who} (${max}).`}</small></button>
-      <button class="endopt del ${ui.confirmDel ? 'sure' : ''}" data-act="end-discard"><b>${ui.confirmDel ? 'Zeker weten? Tik nog een keer' : 'Verwijderen'}</b><small>Telt niet. Namen blijven staan.</small></button>
+      <button class="endopt del ${ui.confirmDel ? 'sure' : ''}" data-act="end-discard"><b>${ui.confirmDel ? 'Tik nog een keer om te verwijderen' : 'Verwijderen'}</b><small>Telt niet. Namen blijven staan.</small></button>
       <button class="ghost" data-act="close">Verder spelen</button>`;
   }
   if (s.type === 'straf') {
-    const ev = STRAF_EVENTS.filter(e => e[0] !== 'elf' || prefs.skin !== 'neutral');
-    body = `<h3>Straffen</h3>
-      <div class="straflist">${ev.map(([k, nm, sub]) => { const x = straf(k);
+    body = `<h3>Andere straffen</h3>
+      <div class="straflist">${strafEv().map(([k, nm, sub]) => { const x = straf(k);
         return `<div class="strafrow"><div class="sh"><b>${nm}</b><small>${sub}</small></div>
-          <div class="fbtype three" role="group" aria-label="Straf bij ${nm}">${['geen', 'bak', 'spies'].map(t => `<button class="${x.t === t ? 'on' : ''}" data-act="straf-t" data-k="${k}" data-v="${t}" aria-pressed="${x.t === t}">${t === 'geen' ? 'Geen' : t === 'bak' ? 'Bak' : SP().S}</button>`).join('')}</div>
-          ${x.t !== 'geen' ? `<div class="pstep sm"><button class="dn" data-act="straf-n" data-k="${k}" data-d="-1" ${x.n <= 1 ? 'disabled' : ''} aria-label="Minder">&minus;</button><output>${strafTxt(k)}</output><button class="up" data-act="straf-n" data-k="${k}" data-d="1" ${x.n >= 5 ? 'disabled' : ''} aria-label="Meer">+</button></div>` : ''}
+          <div role="group" aria-label="Straf bij ${nm}">${B.seg('straf-t', x.t, [['geen', 'Geen'], ['bak', 'Bak'], ['spies', SP().S]], k)}</div>
+          ${x.t !== 'geen' ? B.step('straf-n', k, 'Aantal', x.n, 1, 5) : ''}
         </div>`; }).join('')}</div>`;
   }
   if (s.type === 'changelog') {
-    body = `<h3>Wat is er <em>nieuw</em></h3>
+    body = `<h3>Nieuw</h3>
       <ol class="cl">${CHANGELOG.map(c => `<li class="${c.v === VERSION ? 'now' : ''}"><h4>${c.v}<small>${c.d}</small></h4><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></li>`).join('')}</ol>
       <button class="ghost" data-act="sheet" data-v="feedback">Bug of idee melden</button>`;
   }
@@ -1134,19 +1154,18 @@ function viewSheet() {
     const f = ui.fb, st = ui.fbState, ready = f.text.trim().length >= 3;
     const STATUS = { nieuw: ['Nieuw', ''], geaccepteerd: ['Geaccepteerd', 'ok'], afgewezen: ['Afgewezen', 'no'], doorgevoerd: ['Doorgevoerd', 'ok'] };
     const list = (ui.fbList || []).slice(0, 40);
-    const done = st === 'wa' ? (/tally\.so/.test(FEEDBACK_URL) ? '<p class="fbnote ok" id="fb-done" role="status">Het formulier is geopend, al ingevuld. Tik daar op versturen. Dank je.</p>' : '<p class="fbnote ok" id="fb-done" role="status">WhatsApp is geopend met je melding. Kies de groep of stuur hem naar Tjomme. Dank je.</p>')
-      : st === 'copied' ? '<p class="fbnote ok" id="fb-done" role="status">Gekopieerd. Plak je melding in de groepsapp of stuur hem naar Tjomme. Dank je.</p>'
+    const done = st === 'wa' ? (/tally\.so/.test(FEEDBACK_URL) ? '<p class="fbnote ok" id="fb-done" role="status">Het formulier is geopend, al ingevuld. Tik daar op versturen.</p>' : '<p class="fbnote ok" id="fb-done" role="status">WhatsApp is geopend met je melding. Kies de groep of stuur hem naar Tjomme.</p>')
+      : st === 'copied' ? '<p class="fbnote ok" id="fb-done" role="status">Gekopieerd. Plak je melding in de groepsapp of stuur hem naar Tjomme.</p>'
       : st === 'nocopy' ? `<div class="fbnote" id="fb-done" role="status"><span>Kopiëren lukt hier niet automatisch. Houd de tekst hieronder ingedrukt om hem te kopiëren.</span><pre>${esc(fbText())}</pre></div>`
-      : st === 'ok' ? '<p class="fbnote ok" id="fb-done" role="status">Verstuurd. Dank je.</p>' : '';
-    body = `<h3>Bug of <em>idee</em></h3>
-      <p class="sub">Gaat naar Tjomme.</p>
+      : st === 'ok' ? '<p class="fbnote ok" id="fb-done" role="status">Verstuurd.</p>' : '';
+    body = `<h3>Melden</h3>
       <div class="fb" style="display:flex;flex-direction:column;gap:12px">
         <div class="fbtype" role="group" aria-label="Soort melding">
           <button class="${f.type === 'bug' ? 'on' : ''}" data-act="fb-type" data-v="bug" aria-pressed="${f.type === 'bug'}">Bug</button>
           <button class="${f.type === 'idee' ? 'on' : ''}" data-act="fb-type" data-v="idee" aria-pressed="${f.type === 'idee'}">Idee</button>
         </div>
-        <label><span class="lab">${f.type === 'bug' ? 'Wat ging er mis?' : 'Wat is je idee?'}</span>
-          <textarea id="fb-text" maxlength="1500" placeholder="${f.type === 'bug' ? 'Bijvoorbeeld: bij armoede kreeg Joris een punt te veel.' : 'Bijvoorbeeld: een eretitel voor wie de meeste bakken trekt.'}">${esc(f.text)}</textarea></label>
+        <label><span class="lab">${f.type === 'bug' ? 'Wat gaat er mis?' : 'Wat is het idee?'}</span>
+          <textarea id="fb-text" maxlength="1500" placeholder="${f.type === 'bug' ? 'Beschrijf de bug' : 'Beschrijf het idee'}">${esc(f.text)}</textarea></label>
         <label><span class="lab">Je naam</span><input id="fb-name" maxlength="30" autocomplete="off" placeholder="Mag leeg blijven" value="${esc(f.name)}"></label>
         ${done}
         ${ui.db ? `<button class="big" data-act="fb-send" ${ready ? '' : 'disabled'}>Versturen</button>` : `<a class="big" id="fb-wa" data-act="fb-wa" href="${waLink()}" target="_blank" rel="noopener" aria-disabled="${!ready}">${/tally\.so/.test(FEEDBACK_URL) ? 'Versturen' : 'Stuur via WhatsApp'}</a>`}
@@ -1160,23 +1179,32 @@ function viewSheet() {
   return `<div class="backdrop" data-act="close"></div><section class="sheet paper ${fresh}" role="dialog" aria-modal="true"${s.type === 'pass' ? ' data-vast' : ''}><button class="sheet-x" data-act="close" aria-label="${s.type === 'pass' ? 'Klaar' : 'Sluiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${body}</section>`;
 }
 
+// De uitslagen: wie drinkt en waarom, in stappen (B.uitslag).
 function viewBak() {
   const b = ui.bakQ[0]; if (!b) return '';
   b.shown = true;
-  const m = b.names.length > 1, nm = andList(b.names);
-  if (b.why === 'arm') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><b style="font-size:${kit.kop(nm)}px">${esc(nm)} ${m ? 'staan' : 'staat'} op ${state.limit - 1}</b><p>Inzet 2. Eerst kaarten bekijken.</p><button class="big" data-act="arm-open">Kies wie meegaat</button><button class="ghost" data-act="bak-skip">Later</button></section></div>`;
-  if (b.why === 'armres') return `<div class="bakwrap"><section class="bak paper arm" role="alertdialog" aria-label="Armoede"><span class="stamp">Armoede</span><span class="lab">Armoederonde</span><div class="armres">${b.rows.map(r => `<div><span class="lab">${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div><button class="big" data-act="bak-skip">Spelen</button></section></div>`;
-  const lab = b.why === 'elf' ? 'Precies 11 punten' : 'Derde keer gepast', k = b.why === 'elf' ? 'elf' : 'derde', isB = straf(k).t === 'bak';
-  return `<div class="bakwrap"><section class="bak paper" role="alertdialog" aria-label="Straf"><span class="stamp">${isB ? 'Bak<br>trekken' : SP().S}</span><span class="lab">${lab}</span><b style="font-size:${kit.kop(nm)}px">${esc(nm)} ${strafVerb(k, m)}</b><button class="big" data-act="bak-done">Klaar</button></section></div>`;
+  const m = b.names.length > 1, o = state.over, u = { id: b.id, naam: b.names, stempel: 'Ronde<br>' + b.ronde, knop: 'Verder', act: 'bak-done' };
+  if (b.why === 'arm') Object.assign(u, { stempel: 'Inzet<br>2', wat: 'Armoede', straf: `${m ? 'staan' : 'staat'} op ${state.limit - 1}`, rest: '<p>Eerst kaarten bekijken.</p><button class="ghost" data-act="bak-skip">Later</button>', knop: 'Kies wie meegaat', act: 'arm-open' });
+  else if (b.why === 'elf') Object.assign(u, { wat: 'Precies 11 punten', straf: strafVerb('elf', m) });
+  else if (b.why === 'derde') Object.assign(u, { wat: 'Derde keer gepast', straf: strafVerb('derde', m) });
+  else if (b.why === 'ks') Object.assign(u, { wat: 'Kleine speler', straf: strafVerb('ks', m), rest: `<p>${b.rest}</p>` });
+  else if (b.why === 'wint') Object.assign(u, { goud: true, wat: 'Laatste over', straf: 'wint', act: 'bak-skip' });
+  else Object.assign(u, { wat: o && o.early ? 'Meeste strafpunten' : `${state.limit} strafpunten`, straf: strafOn('af') ? strafVerb('af', m) : o && o.early ? (m ? 'verliezen' : 'verliest') : m ? 'zijn af' : 'is af' });
+  if (o && ui.bakQ.length === 1) u.knop = 'Eindstand';
+  return B.uitslag(u);
 }
 
 function render() {
-  kit.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'over' ? viewOver() : viewGame(), state.screen);
+  B.prefs.sound = state.sound; B.prefs.buzz = state.buzz;
+  const bak = ui.bakQ[0], over = state.screen === 'over' && !bak; // achter de laatste uitslagen staat het spel nog
+  if (ui.fx === 'toep') ui.van = (Math.random() < .5 ? -1 : 1) * Math.round(B.rnd(150, 290)); // elke toep draait anders
+  B.zet($app, state.screen === 'setup' ? viewSetup() : over ? viewOver() : viewGame(), state.screen === 'setup' ? (ui.stap === 2 ? 'om' : 'setup') : over ? 'over' : 'game');
   if (ui.fresh) delete $layer.dataset.scherm;
-  kit.zet($layer, viewSheet() + viewBak(), (ui.sheet ? ui.sheet.type : '') + (ui.bakQ.length ? 'bak' : ''));
-  if (state.screen === 'game') state.players.forEach(p => ui.shown[p.id] = p.pts);
-  if (ui.fx === 'over') confetti();
-  ui.fx = null; ui.fresh = false; ui.moved = null;
+  B.zet($layer, viewSheet() + viewBak(), (ui.sheet ? ui.sheet.type : '') + (bak ? 'bak' + bak.id : ''));
+  if (!over) state.players.forEach(p => ui.shown[p.id] = p.pts);
+  if (ui.fx === 'over' && over) { confetti(); sfx.win(); }
+  if (ui.fx !== 'over' || over) ui.fx = null;
+  ui.fresh = false; ui.moved = null;
   save();
 }
 /* ---------- feedback: stored in the app's shared database, read and answered by Claude ---------- */
@@ -1200,7 +1228,7 @@ function fbSend() {
   const go = () => ui.db.collection('feedback').add(doc);
   go().catch(e => (e && e.code === 'unavailable') ? new Promise(r => setTimeout(r, 400 + Math.random() * 600)).then(go) : Promise.reject(e))
     .then(() => { ui.fbState = 'ok'; ui.fb.text = ''; sfx.win(); if (ui.sheet && ui.sheet.type === 'feedback') { render(); fbShowDone(); } },
-          () => { ui.fbState = ''; ui.db = null; if (ui.sheet && ui.sheet.type === 'feedback') { render(); toast('Versturen lukte niet. Stuur je melding via WhatsApp.', 4000); } });
+          () => { ui.fbState = ''; ui.db = null; if (ui.sheet && ui.sheet.type === 'feedback') { render(); say('Versturen lukt niet. Stuur je melding via WhatsApp.', 4000); } });
 }
 function fbListen(db) {
   try {
@@ -1429,13 +1457,14 @@ function drawSummary(opt) {
       y += 72;
     });
     if (ks) {
-      // Roast and stamp share one band; both are centred on its middle.
+      // Text and stamp share one band; both are centred on its middle.
+      const kop = 'Kleine speler: ' + ks.name;
       const rf = F.it + ' ' + (boei ? 44 : 36) + 'px ' + F.d, sf = '400 26px ' + F.b, SR = 84;
-      g.font = rf; let rw = IN - 240, rl = wrap(roastFor(ks), rw);
+      g.font = rf; let rw = IN - 240, rl = wrap(kop, rw);
       // balance the lines so no single word ends up alone
-      while (rl.length > 1 && rw > 300 && wrap(roastFor(ks), rw - 10).length === rl.length) { rw -= 10; }
-      rl = wrap(roastFor(ks), rw);
-      g.font = sf; const sl = wrap('Kleine speler van de avond: ' + ks.name + '.' + (strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''), IN - 240);
+      while (rl.length > 1 && rw > 300 && wrap(kop, rw - 10).length === rl.length) { rw -= 10; }
+      rl = wrap(kop, rw);
+      g.font = sf; const sl = wrap(hoofd(meeTxt(ks)) + '.' + (strafOn('ks') ? ' Straf: ' + strafTxt('ks') + '.' : ''), IN - 240);
       // Tekstblok gemeten van kapitaalhoogte eerste regel tot basislijn laatste regel, gecentreerd op de stempel.
       const rc = capOf(rf), sc = capOf(sf), G = 54 - sc;
       const textH = rc + (rl.length - 1) * 50 + G + sc + (sl.length - 1) * 38;
@@ -1523,31 +1552,32 @@ function resultText() {
 
 /* ---------- events ---------- */
 const acts = {
-  'add-name'() { if (state.names.length < MAXP) { state.names.push(''); setTimeout(() => window.BOEI.naar(document.getElementById('name-' + (state.names.length - 1)))); } },
+  'add-name'() { if (state.names.length < MAXP) { state.names.push(''); setTimeout(() => B.naar(document.getElementById('name-' + (state.names.length - 1)))); } },
   'rm-name'(el) { if (state.names.length > 2) state.names.splice(+el.dataset.i, 1); },
+  'hussel'() { B.hussel(state.names); },
+  'volgende'() { B.audio(); ui.stap = 2; },
+  'terug'() { ui.stap = 1; },
   'move'(el) {
     const ps = state.players, i = ps.findIndex(p => p.id === el.dataset.id), j = i + (+el.dataset.d);
     if (i < 0 || j < 0 || j >= ps.length) return;
     pushUndo(); [ps[i], ps[j]] = [ps[j], ps[i]]; ui.moved = ps[j].id; sfx.tick();
   },
   'shuffle-seats'() {
-    pushUndo(); const a = state.players;
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    log('Stoelen gehusseld.'); sfx.knock(); toast('Stoelen gehusseld');
+    pushUndo(); B.hussel(state.players);
+    log('Stoelen gehusseld.');
   },
   'set-dealer'(el) {
     const p = byId(el.dataset.id); if (!p || p.out || state.dealer === p.id) return;
     pushUndo(); state.dealer = p.id; log(`<b>${esc(p.name)}</b> deelt nu.`); sfx.tick();
   },
-  'shuffle-names'() { const a = state.names; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } sfx.tick(); },
-  'limit'(el) { const was = state.limit; setLimit(+el.dataset.v); if (state.limit === 11 && was !== 11) { sfx.win(); buzz([30, 40, 30]); confetti(el); } },
+  'limit'(el) { const was = state.limit; setLimit(+el.dataset.v); sfx.tick(); if (state.screen === 'game') checkOver(); else if (state.limit === 11 && was !== 11) { sfx.win(); buzz([30, 40, 30]); confetti(el); } },
   'limit-step'(el) { setLimit(state.limit + (+el.dataset.d)); if (state.screen === 'game') checkOver(); },
   'mode'(el) { state.endMode = el.dataset.v; if (state.screen === 'game') checkOver(); },
-  'start'() { startGame(); sfx.knock(); buzz(40); ui.fx = 'round'; },
+  'start'() { B.audio(); startGame(); sfx.knock(); buzz(40); ui.fx = 'round'; },
   'undo'() { doUndo(); },
   'sheet'(el) { if (el.dataset.v === 'feedback') ui.fbState = ''; ui.confirmDel = false; if (el.dataset.v === 'add') setTimeout(() => { const f = document.getElementById('add-name'); if (f) f.focus(); }, 320); openSheet({ type: el.dataset.v, sel: [] }); ui.confirmNew = false; },
   'close'() { if (ui.sheet && ui.sheet.type === 'pass') confirmPass(); else ui.sheet = null; },
-  'pick-toeper'() { openSheet({ type:'pick' }); },
+  'pick-toeper'() { if (active().length < 2) return false; openSheet({ type:'pick' }); },
   'player'(el) { openSheet({ type:'player', id: el.dataset.id }); },
   'toep'(el) { ui.sheet = null; toep(el.dataset.id); },
   'tog-pass'(el) {
@@ -1556,7 +1586,7 @@ const acts = {
     sfx.tick();
   },
   'confirm-pass'() { confirmPass(); },
-  'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); toast('Toep ingetrokken', 2000); },
+  'toep-cancel'() { if (!ui.sheet || ui.sheet.type !== 'pass' || !ui.sheet.toeper || !undo.length) return false; ui.sheet = null; state = JSON.parse(undo.pop()); ui.shown = {}; sfx.tick(); say('Toep ingetrokken.'); },
   'end-finish'() { endFinish(); },
   'deelt'(el) { state.deelt = el.dataset.v === 'klok' ? 'klok' : 'winnaar'; sfx.tick(); },
   'straf-t'(el) { const k = el.dataset.k; state.straf = Object.assign(defaultStraf(), state.straf); state.straf[k] = { t: ['geen', 'bak', 'spies'].includes(el.dataset.v) ? el.dataset.v : 'bak', n: straf(k).n || 1 }; sfx.tick(); },
@@ -1564,19 +1594,18 @@ const acts = {
   'add-pts'(el) { const max = state.limit - 1; ui.addPts = el.dataset.v != null ? +el.dataset.v : (ui.addPts || 0) + (+el.dataset.d); ui.addPts = Math.max(0, Math.min(max, ui.addPts)); sfx.tick(); },
   'add-go'() {
     const nm = (document.getElementById('add-name') || {}).value || '';
-    if (!nm.trim()) { toast('Vul eerst een naam in.', 2000); const f = document.getElementById('add-name'); if (f) f.focus(); return false; }
+    if (!nm.trim()) { say('Vul eerst een naam in.'); const f = document.getElementById('add-name'); if (f) f.focus(); return false; }
     if (addPlayer(nm, ui.addPts || 0)) { ui.sheet = null; ui.addName = ''; ui.addPts = 0; sfx.knock(); }
   },
   'end-discard'() {
     if (!ui.confirmDel) { ui.confirmDel = true; return; }
     ui.confirmDel = false; ui.sheet = null;
-    state.names = state.players.map(p => p.name); state.screen = 'setup'; state.over = null; state.arm = null; undo = [];
-    toast('Potje verwijderd', 2500);
+    state.names = state.players.map(p => p.name); state.screen = 'setup'; ui.stap = 1; state.over = null; state.arm = null; undo = [];
   },
   'fb-type'(el) { ui.fb.type = el.dataset.v === 'idee' ? 'idee' : 'bug'; },
   'fb-send'() { fbSend(); },
   'fb-wa'(el, e) {
-    if (ui.fb.text.trim().length < 3) { if (e) e.preventDefault(); toast('Schrijf eerst wat er is.', 2500); return false; }
+    if (ui.fb.text.trim().length < 3) { if (e) e.preventDefault(); say('Vul eerst een beschrijving in.'); return false; }
     el.href = waLink(); ui.fbState = 'wa'; setTimeout(() => { render(); fbShowDone(); }, 60); return false;
   },
   'fb-copy'() {
@@ -1585,7 +1614,7 @@ const acts = {
     try { navigator.clipboard.writeText(fbText()).then(() => { ui.fbState = 'copied'; render(); fbShowDone(); }, fail); } catch (e) { fail(); }
     return false;
   },
-  'bak-done'() { ui.bakQ.shift(); sfx.win(); },
+  'bak-done'() { const b = ui.bakQ.shift(); if (strafOn({ elf: 'elf', derde: 'derde', ks: 'ks' }[b.why] || 'af')) sfx.bak(); },
   'bak-skip'() { ui.bakQ.shift(); sfx.tick(); },
   'arm-open'() { ui.bakQ.shift(); openSheet({ type: 'arm', sel: [] }); },
   'arm-confirm'() { armConfirm(); },
@@ -1600,11 +1629,11 @@ const acts = {
   'was-open'(el) { openSheet({ type:'was', id: el.dataset.id, sel: [] }); },
   'tog-was'(el) { const s = ui.sheet, id = el.dataset.id, i = s.sel.indexOf(id); if (i >= 0) s.sel.splice(i, 1); else s.sel.push(id); sfx.tick(); },
   'was'(el) { const back = ui.sheet && ui.sheet.back; was(el.dataset.id, el.dataset.v); if (back === 'arm' && armOpen() && !ui.sheet) openSheet({ type:'arm', sel: ui.armSel || [] }); },
-  'naam'() { ui.sheet.naam = true; render(); kit.naamVeld(); return false; },
+  'naam'() { ui.sheet.naam = true; render(); B.naamVeld(); return false; },
   'rename'(el) {
     const v = document.getElementById('rename').value.trim(), p = byId(el.dataset.id);
     ui.sheet.naam = false;
-    if (v && p && v !== p.name) { pushUndo(); p.name = v; toast('Naam aangepast'); }
+    if (v && p && v !== p.name) { pushUndo(); p.name = v; }
   },
   'remove'(el) { removePlayer(el.dataset.id); },
   'add-player'() { const i = document.getElementById('add-player'); addPlayer(i.value); },
@@ -1613,7 +1642,7 @@ const acts = {
     if (state.screen === 'game' && !ui.confirmNew) { ui.confirmNew = true; return; }
     ui.confirmNew = false; ui.sheet = null;
     state.names = state.players.length ? state.players.map(p => p.name) : state.names;
-    state.screen = 'setup'; state.over = null; undo = [];
+    state.screen = 'setup'; ui.stap = 1; state.over = null; undo = [];
   },
   'rematch'() { rematch(); sfx.knock(); ui.fx = 'round'; },
   'export'() {
@@ -1623,20 +1652,20 @@ const acts = {
   'save-img'() {
     if (!ui.dl || !ui.shot || !ui.shot.blob) return false;
     ui.dl.save({ filename: 'toeper-uitslag.png', data: ui.shot.blob }).then(
-      () => toast('Afbeelding opgeslagen'),
-      e => toast(e && e.code === 'declined' ? 'Niet opgeslagen' : 'Opslaan lukte hier niet. Houd de afbeelding ingedrukt.'));
+      () => say('Afbeelding opgeslagen.'),
+      e => say(e && e.code === 'declined' ? 'Niet opgeslagen.' : 'Opslaan lukt hier niet. Houd de afbeelding ingedrukt.'));
     return false;
   },
   'copy-img'() {
     try {
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': ui.shot.blob })]).then(() => toast('Afbeelding gekopieerd'), () => toast('Kopieren lukte hier niet. Houd de afbeelding ingedrukt.'));
-    } catch (e) { toast('Kopieren lukte hier niet. Houd de afbeelding ingedrukt.'); }
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': ui.shot.blob })]).then(() => say('Afbeelding gekopieerd.'), () => say('Kopiëren lukt hier niet. Houd de afbeelding ingedrukt.'));
+    } catch (e) { say('Kopiëren lukt hier niet. Houd de afbeelding ingedrukt.'); }
     return false;
   },
   'copy'() {
     try {
-      navigator.clipboard.writeText(resultText()).then(() => toast('Uitslag gekopieerd'), () => toast('Kopieren lukte hier niet'));
-    } catch (e) { toast('Kopieren lukte hier niet'); }
+      navigator.clipboard.writeText(resultText()).then(() => say('Uitslag gekopieerd.'), () => say('Kopiëren lukt hier niet.'));
+    } catch (e) { say('Kopiëren lukt hier niet.'); }
     return false;
   }
 };
@@ -1681,7 +1710,8 @@ function dragEnd(commit) {
   render();
 }
 document.addEventListener('pointerdown', e => {
-  if (state.screen !== 'game' || ui.sheet || ui.bakQ.length || e.button > 0) return;
+  if (state.screen !== 'game' || ui.sheet || ui.straks || ui.bakQ.length || e.button > 0) return;
+  if (e.target.closest('.buoy')) { sfx.druk(); buzz(10); }
   const main = e.target.closest('.list .p-main'); if (!main) return;
   const el = main.closest('.p');
   press = { el, x: e.clientX, y: e.clientY, id: e.pointerId, t: setTimeout(dragStart, HOLD_MS) };
@@ -1699,13 +1729,14 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('.list .p-m
 
 document.addEventListener('click', e => {
   if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  if (pasNu()) { render(); return; } // tikken tijdens het draaien van de boei: meteen door
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const fn = acts[el.dataset.act]; if (!fn) return;
   if (fn(el, e) !== false) render();
 });
 document.addEventListener('input', e => {
-  const i = e.target.dataset && e.target.dataset.name;
-  if (i != null) { state.names[+i] = e.target.value; save(); }
+  const i = e.target.dataset && e.target.dataset.i;
+  if (i != null && e.target.closest('.names')) { state.names[+i] = e.target.value; save(); }
   if (e.target.id === 'add-name') ui.addName = e.target.value;
   if (e.target.id === 'fb-text' || e.target.id === 'fb-name') {
     ui.fb[e.target.id === 'fb-text' ? 'text' : 'name'] = e.target.value;
@@ -1721,7 +1752,6 @@ document.addEventListener('change', e => {
   if (e.target.id === 'chart-style') { prefs.chart = ['lijn', 'staaf', 'cirkel'].includes(e.target.value) ? e.target.value : 'lijn'; sfx.tick(); render(); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && ui.sheet) { acts.close(); render(); }
   if (e.key !== 'Enter') return;
   if (e.target.id === 'add-player') { acts['add-player'](); render(); }
   if (e.target.id === 'add-name') { if (acts['add-go']() !== false) render(); }
@@ -1786,7 +1816,7 @@ window.addEventListener('resize', size);
 /* ---------- golven en glas ----------
    De golven komen uit kit.js (B.sea), net als in de andere spellen; die start ook het glas. Ze staan stil zolang er
    een sheet of bak open is. */
-const sea = window.BOEI.sea;
+const sea = B.sea;
 sea.pauseWhen(() => !!ui.sheet || ui.bakQ.length > 0);
 function applySkin() {
   document.documentElement.dataset.skin = prefs.skin === 'neutral' ? 'neutral' : 'boei';
@@ -1797,7 +1827,7 @@ function applySkin() {
 setTimeout(liningFont, 2500);
 function start(data) {
   let saved = data && data.state ? data : null;
-  if (!saved) { try { saved = JSON.parse(window.BOEI.kleuren(localStorage.getItem(KEY)) || 'null'); } catch (e) { saved = null; } }
+  if (!saved) { try { saved = JSON.parse(B.kleuren(localStorage.getItem(KEY)) || 'null'); } catch (e) { saved = null; } }
   state = Object.assign(blank(), saved && saved.state ? saved.state : {}); if (!state.names.some(Boolean)) state.names = ['', ''];
   undo = saved && Array.isArray(saved.undo) ? saved.undo : [];
   if (!state.straf) { state.straf = defaultStraf(); if (state.bakRegel === false) state.straf.derde.t = 'geen'; if (state.elfBak === false) state.straf.elf.t = 'geen'; }
@@ -1809,7 +1839,10 @@ function start(data) {
   if (saved && saved.state && mm(prefs.seen) !== mm(VERSION)) openSheet({ type: 'changelog', sel: [] });
   prefs.seen = VERSION;
   if (state.screen !== 'setup' && !state.players.length) state.screen = 'setup';
-  if (state.screen === 'setup') state.names = window.BOEI.groep(state.names, MAXP);
+  if (state.screen === 'setup') state.names = B.groep(state.names, MAXP);
+  const open = (saved && saved.open) || {};
+  if (state.screen !== 'setup' && Array.isArray(open.bak)) { ui.bakQ = open.bak.filter(b => b && Array.isArray(b.names) && b.names.length); ui.nr = Math.max(0, ...ui.bakQ.map(b => +b.id || 0)); }
+  if (state.screen === 'game' && open.pas && Array.isArray(open.pas.sel)) openSheet(open.pas); // herladen terwijl gevraagd werd wie past
   applySkin(); size(); render();
 }
 const cl = window.claude, hot = cl && cl.hot;

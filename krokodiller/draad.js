@@ -12,7 +12,7 @@ const doe = {
     doek = d.doek; self.devicePixelRatio = d.dpr;
     doek.getBoundingClientRect = () => maat;
     doek.style = { set cursor(v) { if (v !== cursor) zeg({ cursor: cursor = v }); } };
-    croc = await createCroc(doek, { teeth: d.teeth, onTooth: i => zeg({ tand: i }) });
+    croc = await createCroc(doek, { teeth: d.teeth, rustig: d.rustig, onTooth: i => zeg({ tand: i }) });
     zeg({ klaar: true });
   },
   maat(d) { maat.width = d.width; maat.height = d.height; kijkers.forEach(f => f()); },

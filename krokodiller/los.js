@@ -28,7 +28,7 @@ export async function createCroc(canvas, opts = {}) {
       else if (d.af) { open.get(d.af).af(d.uit); open.delete(d.af); }
     };
     const doek = canvas.transferControlToOffscreen();
-    w.postMessage({ doe: 'maak', doek, dpr: window.devicePixelRatio || 1, teeth: opts.teeth }, [doek]);
+    w.postMessage({ doe: 'maak', doek, dpr: window.devicePixelRatio || 1, teeth: opts.teeth, rustig: opts.rustig }, [doek]);
   });
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(type, e => {
     if (type === 'pointerdown') canvas.setPointerCapture(e.pointerId);

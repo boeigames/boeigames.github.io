@@ -584,15 +584,18 @@ export async function createDoos(canvas, opts = {}) {
 
   /* ---------- aanraken ---------- */
   const pix = v => { const r = canvas.getBoundingClientRect(); v.project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
-  // Het dichtstbijzijnde klepje: van de voorrand (dicht) tot de punt (open), met wat ruimte eromheen.
-  function klepBij(cx, cy) {
+  // Het dichtstbijzijnde klepje: van de voorrand (dicht) tot de punt (open), met wat ruimte eromheen. Een klepje is smaller
+  // dan een vinger, dus eerst zoeken we het dichtstbijzijnde waar iets mee kan (magTegel).
+  function klepBij(cx, cy) { return klepIn(cx, cy, 26, opts.magTegel) || klepIn(cx, cy, 34); }
+  function klepIn(cx, cy, straal, mag) {
     let best = null, bd = 1e9;
     for (const k of kleppen) {
+      if (mag && !mag(k.n)) continue;
       const a = pix(d1.set(k.o.position.x, BAK.hoog, -BAK.z)), b = pix(d1.set(k.o.position.x, AS.y + KL * Math.cos(ACHTEROVER), AS.z - KL * Math.sin(ACHTEROVER)));
       if (cy > a.y + 12 || cy < b.y - 16) continue;
       const u = klem((a.y - cy) / (a.y - b.y), 0, 1), d = Math.abs(a.x + (b.x - a.x) * u - cx); if (d < bd) { bd = d; best = k; }
     }
-    return bd < 34 ? best : null;
+    return bd < straal ? best : null;
   }
   let vinger = null;
   const drukLos = () => { if (vinger && vinger.klep) { vinger.klep.drukDoel = 0; wek(); } };
@@ -711,6 +714,7 @@ export async function createDoos(canvas, opts = {}) {
       worp = hand = zwaai = vlieg = null; klaar = 0; spelLigt = [...l]; if (spel && !zelfde) toonLigt(l); wek();
     },
     gooi,
+    tel(n) { const k = kleppen[n - 1]; if (rustig || !k.open) return; k.v = -7; k.wacht = 0; k.rust = false; wek(); },   // een klepje dat meetelt, wipt even op
     forceer(l) { stem = l; },
     get bezig() { return !!(worp || zwaai); },
     get klaar() { return klaar; },

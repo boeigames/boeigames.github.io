@@ -25,6 +25,8 @@
   --display:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'Courier Prime','Courier New',monospace;
+  /* de zeven lettermaten: een speelscherm gebruikt niets anders (zie "lettermaten" onderaan) */
+  --t12:12px;--t15:15px;--t17:17px;--t22:22px;--t30:30px;--t48:48px;--t60:60px;
   color-scheme:dark;
 }
 .paper{
@@ -395,8 +397,8 @@ a.big[aria-disabled="true"]{opacity:.4}
 .set small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 .sw{flex:none;width:52px;height:30px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:transform .2s, background .2s}
-.sw[aria-checked="true"]{background:var(--btn);border-color:var(--btn)}
-.sw[aria-checked="true"]::after{transform:translateX(22px);background:var(--btn-fg)}
+:is(.sw[aria-checked="true"],[aria-checked="true"]>.sw){background:var(--btn);border-color:var(--btn)}
+:is(.sw[aria-checked="true"],[aria-checked="true"]>.sw)::after{transform:translateX(22px);background:var(--btn-fg)}
 .field{display:flex;gap:8px}
 .rules{display:flex;flex-direction:column;gap:13px;font-size:15px}
 .rules p{max-width:62ch}
@@ -528,6 +530,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .award span{font-size:12.5px;color:var(--mut)}
 
 #toast{position:fixed;z-index:20;left:50%;bottom:calc(138px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);padding:10px 16px;border-radius:3px;background:var(--cream);color:#14233f;box-shadow:0 0 0 1px var(--cream), 0 0 0 2.5px var(--red), 0 8px 20px rgba(0,0,0,.35);font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;max-width:88%;text-align:center}
+#toast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #toast.loud{bottom:auto;top:calc(14px + env(safe-area-inset-top));width:max-content;padding:16px 22px;font-family:var(--display);font-style:italic;font-weight:600;font-size:23px;line-height:1.2;text-wrap:balance}
 .rijm{display:flex;flex-direction:column;gap:2px;padding:2px 0 2px 16px;border-left:2px solid var(--gold);font-family:var(--display);font-style:italic;font-weight:600;font-size:20px;line-height:1.3}
@@ -750,7 +753,6 @@ a.big{display:block;text-align:center;text-decoration:none}
   .award .lab{letter-spacing:.1em}
 }
 @media (max-width:380px){[data-skin="mexico"] .big{letter-spacing:.05em}}
-:where(.dg) .top .wm{font-size:clamp(19px,6.2vw,24px);padding-right:6px}
 .deal .n small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--mut)}
 .d3 .dz .cube{visibility:hidden}
 
@@ -901,6 +903,9 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
 .glas .sheet .big:active{background-color:#e0bb72}
 
+/* zolang het glas er nog niet is: dekkend goud, anders is de tekst even niet te lezen */
+.glas .big:not(.hot,[data-lens]){background-color:#cbac76}
+
 /* gewone knoppen */
 .glas :is(.ghost,.wasbtn,.endbtn){border-radius:999px;font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;text-indent:0;text-transform:none;color:var(--cream)}
 .glas .ghost.bad{color:var(--danger)}
@@ -919,7 +924,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas h2,.glas :is(.setup,.over) .lab{font:600 13px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--zacht)}
 .glas .block{gap:8px}
 .glas .block>h2,.glas .kop{padding:0 20px}
-.glas .kop button{min-height:44px;margin:-14px -12px;padding:0 12px;font-family:var(--ui);color:var(--gold)}
+.glas .kop button{min-height:44px;margin:-20px -12px -7px;padding:13px 12px 0;font-family:var(--ui);color:var(--gold)}
 
 /* hero: boei, wordmark, en van het paspoort alleen nog het gouden lijntje met de rode ruit */
 .glas .cover{--maat:clamp(128px,20vh,176px);gap:0;margin:-12px 0 0;padding:0;border:0;outline:0}
@@ -970,8 +975,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .alpha{min-height:52px;padding:0 16px;border:0;border-radius:26px;background:rgb(140 34 39 / .34);box-shadow:inset 0 0 0 .5px rgb(255 190 180 / .3);font-family:var(--ui)}
 .glas .alpha span{font-size:15px;color:var(--zacht)}
 .glas .alpha b{font-size:15px;color:var(--gold)}
-.glas .melden{--vul:rgb(140 34 39 / .42)}
-.glas :is(.alpha,.melden) .tag{background:var(--rood-diep);color:#fff}
+.glas .alpha .tag{background:var(--rood-diep);color:#fff}
 
 /* limiet (TOEPer): de elf blijft de grote knop */
 .glas .groep.limiet{gap:10px;padding:10px}
@@ -993,11 +997,10 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
   transform:translateX(calc(var(--i)*100%));animation:duim var(--veer-tijd) var(--veer);transition:none}
 @keyframes duim{from{transform:translateX(calc(var(--v)*100%))}}
 .glas .fbtype{padding:2px}
-.glas :is(.seg,.fbtype) button{position:relative;min-height:40px;padding:0 2px;border-radius:999px;font-family:var(--ui);font-size:15px;font-weight:500;letter-spacing:0;text-indent:0;text-transform:none;color:var(--zacht)}
+.glas :is(.seg,.fbtype) button{position:relative;min-height:44px;padding:0 2px;border-radius:999px;font-family:var(--ui);font-size:15px;font-weight:500;letter-spacing:0;text-indent:0;text-transform:none;color:var(--zacht)}
 .glas :is(.seg,.fbtype) button.on{background:none;color:var(--ink);font-weight:600}
 .glas .fbtype button.on{background:var(--gold)}
 .glas .tog2{width:164px;height:36px;font:500 15px/1 var(--ui)}
-.glas .tog2::after{content:"";position:absolute;inset:-4px 0}
 .glas .tog2 span{padding:0;line-height:32px;color:var(--zacht);opacity:1}
 .glas .tog2 span.on{color:var(--ink);font-weight:600}
 
@@ -1012,10 +1015,10 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .pstep output small{letter-spacing:0;text-transform:none;font-size:12px}
 .glas .sw{width:51px;height:31px;border:0;background:rgb(120 120 128 / .36)}
 .glas .sw::after{top:2px;left:2px;width:27px;height:27px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .25);transition:transform .45s var(--veer)}
-.glas .sw[aria-checked="true"]{background:var(--gold)}
-.glas .sw[aria-checked="true"]::after{transform:translateX(20px);background:#fff}
+.glas :is(.sw[aria-checked="true"],[aria-checked="true"]>.sw){background:var(--gold)}
+.glas :is(.sw[aria-checked="true"],[aria-checked="true"]>.sw)::after{transform:translateX(20px);background:#fff}
 .glas .ver{font-size:13px;line-height:1.5;color:var(--zacht)}
-.glas .ver button{font-size:13px;color:var(--cream);text-decoration:none}
+.glas .ver button{min-width:44px;min-height:44px;padding:0 4px;font-size:13px;color:var(--cream);text-decoration:none}
 
 /* smalle schermen: woorden in de keuzebalk heel houden */
 @media (max-width:389px){.glas :is(.seg,.fbtype) button{font-size:14px}}
@@ -1100,19 +1103,18 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 /* naast de boei: naam links, waarde rechts, haarlijn ertussen */
 .glas .fields{gap:0}
 .glas .fields div{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:0 10px;min-height:42px;padding:6px 0;border-color:var(--lijn)}
-.glas .fields .lab{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--gold)}
+.glas .fields .lab{font-weight:500;letter-spacing:0;text-transform:none;color:var(--gold)}
 .glas .fields dd{margin-left:auto;font-weight:700;letter-spacing:.01em;text-transform:none;text-align:right}
-.glas .fields dd.mono{font-size:19px;font-weight:600}
-.glas .fields dd.sm{color:var(--fg);font-size:19px}
-.glas .buoy .lbl{margin:0;font-size:11.5px;letter-spacing:0;text-transform:none;color:rgb(244 239 226 / .72)}
-.glas .buoy .num{font-family:var(--display);font-size:56px;line-height:.8;padding-bottom:4px}
-.glas .dg .buoy .num{font-size:46px}
+.glas .fields dd.mono{font-weight:600}
+.glas .fields dd.sm{color:var(--fg)}
+.glas .buoy .lbl{margin:0;letter-spacing:0;text-transform:none;color:rgb(244 239 226 / .72)}
+.glas .buoy .num{font-family:var(--display);line-height:.8;padding-bottom:4px}
 
 /* wie is er */
 .glas .turnhead{gap:12px;padding-top:6px}
-.glas .turnhead .av{width:44px;height:44px;font-size:26px}
-.glas .turnhead b{display:block;font-size:calc(clamp(24px,8vw,32px) * var(--k,1));letter-spacing:.01em;text-transform:none}
-.glas .turnhead small{margin-top:3px;font-size:14px}
+.glas .turnhead .av{width:44px;height:44px}
+.glas .turnhead b{display:block;letter-spacing:.01em;text-transform:none}
+.glas .turnhead small{margin-top:3px}
 /* de volgende speler: de munt keert om, de naam schuift binnen (data-id: B.zet zet hem dan vers neer) */
 .glas .turnhead .av{animation:munt .5s cubic-bezier(.2,1.3,.4,1)}
 .glas .turnhead .av+div{animation:gz-zicht .25s ease-out,binnen .45s cubic-bezier(.2,1.15,.4,1)}
@@ -1120,40 +1122,37 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 @keyframes binnen{from{transform:translateX(16px)}}
 
 /* stenen en worp */
-.glas .read b{font-family:var(--display);font-size:60px;line-height:.9}
+.glas .read b{font-family:var(--display);line-height:.9}
 .glas .read b.mex{letter-spacing:.02em;text-indent:0;text-transform:none}
-.glas .read small{font-size:14px}
-.glas .chip2{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1}
-.glas .dz.kept::before{content:"Ligt";font-size:13px;font-weight:600;letter-spacing:0;text-indent:0;text-transform:none}
+.glas .chip2{padding:5px 10px;border-radius:999px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1}
+.glas .dz.kept::before{content:"Ligt";font-weight:600;letter-spacing:0;text-indent:0;text-transform:none}
 .glas .tray{min-height:48px;margin-bottom:10px;padding:8px 16px 8px 10px;border:0;border-radius:18px;background:var(--vlak)}
-.glas .tray span{padding-left:6px;font-size:14px}
-.glas .tray b{font-size:20px;font-weight:600}
+.glas .tray span{padding-left:6px}
+.glas .tray b{font-weight:600}
 .glas .ogrid{padding-bottom:12px}
 .glas .o{border:0;border-radius:16px;background:var(--vlak)}
-.glas .o b{font-size:20px;font-weight:600}
-.glas .o small{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+.glas .o b{font-weight:600}
+.glas .o small{font-weight:600;letter-spacing:0;text-transform:none}
 .glas .o.dbl{box-shadow:inset 0 0 0 1px rgb(232 200 140 / .5)}
 .glas .o.mex{background:var(--gold);color:var(--ink)}
-.glas .o.mex b{font-size:28px;font-weight:700;letter-spacing:.02em;text-indent:0;text-transform:none}
+.glas .o.mex b{font-weight:700;letter-spacing:.02em;text-indent:0;text-transform:none}
 
 /* drie getallen naast elkaar */
 .glas .strip{border:0;margin-top:10px;margin-bottom:8px}
 .glas .strip div{padding:2px 4px}
 .glas .strip div+div{border-color:var(--lijn)}
-.glas .strip .lab{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--gold)}
-.glas .strip dd{margin-top:3px;font-size:20px;font-weight:600;line-height:1.2;color:var(--fg)}
+.glas .strip .lab{font-weight:500;letter-spacing:0;text-transform:none;color:var(--gold)}
+.glas .strip dd{margin-top:3px;font-weight:600;line-height:1.2;color:var(--fg)}
 
 /* op de spelerskaart */
 .glas .p-main{gap:12px;padding-left:7px}
 .glas .p-info{gap:5px}
-.glas .p-name{font-size:17px}
-.glas .p .sub{font-family:var(--ui);font-size:14px;line-height:1.25}
+.glas .p .sub{font-family:var(--ui);line-height:1.25}
 .glas .p .sub b{font-weight:600}
-.glas .p-pts{padding-right:6px;font-size:12px}
-.glas .p-pts b{font-size:26px;font-weight:600;line-height:1}
-.glas .p-pts small{margin-top:2px;font-family:var(--ui);font-size:12px;letter-spacing:0;text-transform:none}
+.glas .p-pts{padding-right:6px}
+.glas .p-pts b{font-weight:600;line-height:1}
+.glas .p-pts small{margin-top:2px;font-family:var(--ui);letter-spacing:0;text-transform:none}
 .glas .shame .sh-t b{letter-spacing:.01em;text-transform:none}
-.glas .shame .sh-t small{font-size:14px}
 
 /* in een onderblad: kopjes, getallen en rijen als rustige vlakken */
 .glas .sheet h3 em{font-style:italic;color:var(--gold)}
@@ -1259,14 +1258,16 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 :root .top{gap:8px;padding-inline:16px;padding-bottom:0}
 :root .top .wm{margin-left:4px}
 :root .top .ic{flex:none}
-@media (max-width:389px){:root .top{gap:6px}:root .top .ic.ic{width:40px;height:40px}}
-@media (max-width:349px){:root .top{gap:4px}:root .top .ic.ic{width:36px;height:36px}:root .top .wm{margin-left:2px;padding-right:0;font-size:18px}}
+@media (max-width:399px){:root .top{gap:6px}:root .top .wm{margin-left:2px;padding-right:0;letter-spacing:.06em}}
+@media (max-width:379px){:root .top{gap:4px}}
+@media (max-width:349px){:root .top .ic.ic{width:40px;height:40px}:root .top .wm{letter-spacing:.02em}}
 :root .stage{gap:20px;padding:16px}
 :root .shame{margin:0 16px 2px}
 :root .list{gap:8px;padding-inline:16px}
 :root .bottom{gap:8px;padding:8px 16px max(16px,env(safe-area-inset-bottom))}
 :root .foot2{gap:8px}
 :root .foot2 button{min-height:44px;padding-inline:14px}
+@media (max-width:349px){:root .foot2 button{padding-inline:10px;gap:6px}:root:not(.glas) .foot2 button{letter-spacing:0}}
 :root .spel{gap:16px}
 :root .spel .stage,:root .turnhead{padding-block:0}
 :root .turnhead{padding-inline:16px}
@@ -1278,8 +1279,141 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 :root .ogrid{gap:8px;padding:0 16px}
 :root .spel .list{padding-block:0 8px}
 
+/* ---------- lettermaten ----------
+   Een speelscherm gebruikt alleen --t12 tot --t60 (boven in dit bestand), in elk thema. 12 bijschrift, 15 uitleg, 17 tekst en
+   bediening, 22 getal in een rij, 30 naam en stand, 48 en 60 wat je aan de overkant van de tafel moet lezen. */
+:root :is(.buoy .lbl,.p-pts,.p-pts small,.p .tag,.foot2 .tag,.chip2,.dz.kept::before,.o small,.shame .stamp,.klop[disabled]){font-size:var(--t12)}
+:root .dz.kept::before{font-size:var(--t12)}
+:root :is(.fields .lab,.strip .lab,.p .sub,.shame .sh-t small,.read small,.tray span,.bottom .hint,.klop:not([disabled]),.hubpill,.bottom :is(.ghost,.wasbtn,.endbtn),.addrow button){font-size:var(--t15)}
+:root :is(.p-name,.turnhead small,.tel em,.bottom .big,.addrow button span){font-size:var(--t17)}
+:root :is(.top .wm,.top .ic,.fields dd,.p .av,.tray b,.o b,.shame .sh-t b){font-size:var(--t22)}
+:root :is(.turnhead b,.turnhead .av,.strip dd,.p-pts b,.o.mex b){font-size:var(--t30)}
+:root .dg .buoy .num{font-size:var(--t48)}
+:root .buoy .num,:root .read b{font-size:var(--t60)}
+:root .over .rank .s{font-size:var(--t30)}
+:root .shame .stamp{letter-spacing:0}
+/* buiten het glas zijn dit gespatieerde kapitalen: een maat kleiner, anders past de voet niet */
+:root:not(.glas) :is(.fields .lab,.strip .lab,.bottom :is(.ghost,.wasbtn,.endbtn),.addrow button){font-size:var(--t12)}
+/* een lang woordmerk in de bovenbalk (B.top): de knoppen blijven 44. Op het smalste scherm is er geen plek, dan alleen voor de schermlezer */
+:root .top .wm.lang{font-size:var(--t15);letter-spacing:0}
+@media (max-width:379px){:root .top .wm.lang{font-size:var(--t12)}}
+@media (max-width:349px){:root .top .wm:not(.lang){font-size:var(--t17)}:root .top .wm.lang{width:1px;overflow:hidden;opacity:0}}
+
+/* alleen voor de schermlezer */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* een naam breekt nooit midden in een woord: past wat ernaast staat niet meer, dan gaat dat naar de volgende regel */
+:root .turnhead{flex-wrap:wrap}
+:root .turnhead .av+div{flex:1 1 min-content}
+:root .turnhead b{overflow-wrap:break-word}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
+.strip div+div{border-left:1px solid var(--rule)}
+.strip dd{font-family:var(--mono);font-weight:700;line-height:1.2}
+.strip dd.heet{color:var(--danger)}
+
+/* ---------- raakvlakken en indrukken ----------
+   Alles waar je op drukt is minstens 44 bij 44, zo nodig met een onzichtbare rand die niets anders raakt. En alles reageert
+   zodra je drukt: glas zwelt op, een vlak licht op. Wat zelf niets regelt, dimt. */
+.x,.sheet-x,.mv{width:44px;height:44px}
+.chip,.seg button,.fbtype button{min-height:44px}
+.step button{width:44px;height:44px}
+:is(.pstep.sm,.deal .pstep) button{height:44px}
+.ver button{min-height:44px}
+.tog2::after,.set>button.sw::before,.top .ic::after{content:"";position:absolute;inset:-4px 0}
+.set>button.sw::before{inset:-7px 0}
+.top .ic{position:relative}
+.top .ic::after{inset:0}
+@media (max-width:349px){.top .ic::after{inset:-2px}}
+button.set{width:100%;min-height:44px;color:inherit;text-align:left}
+button.set span{flex:1;min-width:0}
+
+:where(button,a,[role=button]):where(:not(:disabled,.dz)):active{opacity:.65}
+:is(.ic,.hubpill,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop,.rij,.erbij button,.p-main,.shame,.tog,.act,.mv,.tel button,.tegel,.seg button,.fbtype button,.tog2,.set,.chip,.keuze,.pstep button,.step button,.sheet-x,.alpha,.eleven):active{opacity:1}
+.top .ic[disabled]:active{opacity:.3}
+:is(.seg,.fbtype) button:not(.on):active{background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg)}
+:is(.seg,.fbtype) button.on:active{background:rgb(255 255 255 / .22)}
+.tog2:active{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.tog2::before{scale:1;transition:transform .18s,scale .3s}
+.tog2:active::before{scale:.93}
+.set{border-radius:14px}
+.groep>.set{border-radius:0}
+button.set:active{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.sheet button.set:active{box-shadow:0 0 0 8px color-mix(in srgb,var(--fg) 7%,transparent)}
+button.set:active>.sw::after,.sw:active::after{scale:1.12}
+:is(.chip,.pstep button,.step button):active{background:color-mix(in srgb,var(--fg) 20%,transparent)}
+.chip,.pstep button,.sheet-x,.alpha{transition:transform .3s,background-color .15s}
+:is(.chip,.pstep button):active{transform:scale(1.05)}
+.chip.on:active{background:color-mix(in srgb,var(--btn),#fff 25%)}
+.sheet-x:active{transform:scale(1.1);background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.alpha:active{transform:scale(1.015);background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.glas .alpha:active{background:rgb(163 48 58 / .5)}
+@media (prefers-reduced-motion:reduce){
+  :is(button,a,[role=button],.tog2::before,.p):not(.dz):active,.p:has(.p-main:active),.tog2:active::before,button.set:active>.sw::after{transform:none!important;scale:none!important}
+  .tog2.r:active::before{transform:translateX(100%)!important}
+  .glas .tog2:active::before{transform:translateX(calc(var(--i)*100%))!important}
+  .sw:is([aria-checked="true"]>*):active::after{transform:none}
+  :is(button,a,[role=button]):not(:disabled,.dz):active{opacity:.65!important}
+}
+
+/* ---------- starten: stap 2, de straf (B.om en B.straf in kit.js) ---------- */
+.om .hubpill{margin-right:auto}
+.omkop{outline:0;font-family:var(--display);font-weight:600;font-size:var(--t48);line-height:1;text-wrap:balance}
+.straf{display:flex;flex-direction:column;gap:8px}
+.keuzes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px;border-radius:22px;background:var(--vlak,var(--panel));box-shadow:inset 0 0 0 .5px var(--lijn,var(--rule));color:var(--fg);text-align:left;transition:transform .3s,background-color .2s,box-shadow .2s}
+.keuze:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
+@media (min-height:740px){.om .keuze:not(:last-child:nth-child(odd)){min-height:168px}.om .keuze>svg{width:56px;height:56px}}
+.keuze>svg{width:40px;height:40px;margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.keuze .bier{fill:var(--gold);stroke:none}
+.keuze b{margin-top:8px;font-size:var(--t22);font-weight:600;line-height:1.15}
+.keuze small::first-letter{text-transform:uppercase}
+.keuze small{font-size:var(--t15);line-height:1.3;color:var(--zacht,var(--mut))}
+.keuze .vink{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 35%,transparent)}
+.keuze .vink svg{width:18px;height:18px;fill:none;stroke:var(--btn-fg);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.keuze.on{background:color-mix(in srgb,var(--btn) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--btn)}
+.keuze.on .vink{background:var(--btn);box-shadow:none}
+.keuze.on .vink svg{opacity:1}
+.keuze:active{transform:scale(.97);background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.gaan .afspraak{padding-bottom:10px;font-size:var(--t17);line-height:1.3;text-align:center;text-wrap:balance}
+/* stap 2 schuift van rechts binnen, terug komt stap 1 van links */
+.om>*{animation:stap-in .4s cubic-bezier(.2,1,.3,1)}
+#app[data-van="om"]>.setup>*{animation:stap-terug .4s cubic-bezier(.2,1,.3,1)!important;animation-delay:0s!important}
+#app[data-van="om"]>.setup .binnen~*{animation-delay:0s!important}
+@keyframes stap-in{from{transform:translateX(40px);opacity:0}}
+@keyframes stap-terug{from{transform:translateX(-40px);opacity:0}}
+
+/* ---------- de uitslag (B.uitslag in kit.js) ----------
+   In stappen: wat er gebeurde, stilte, de naam (.4s), de straf (.8s), de rest. De tijden horen bij NAAM_NA en verder in kit.js. */
+.bakwrap:has(>.onthul){grid-template-columns:minmax(0,1fr);padding:16px}
+:root .onthul{gap:12px;padding:28px 22px 22px}
+:root .onthul .lab{padding-right:100px;font-size:var(--t15);line-height:1.3}
+:root .onthul h2{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;outline:0;font-family:var(--display);font-weight:600;letter-spacing:0;text-transform:none;color:var(--fg);text-wrap:balance}
+.u-naam{font-size:var(--t48);line-height:1}
+.u-straf{font-size:var(--t30);line-height:1.1}
+:root .onthul .u-rest{display:flex;flex-direction:column;gap:12px;font-size:var(--t17)}
+:root .onthul .u-rest p{margin:0;font-size:var(--t17);color:var(--mut)}
+:root .onthul .stamp{font-size:var(--t15);letter-spacing:0}
+.onthul .big{margin-top:8px}
+.u-naam{transform-origin:0 60%;animation:onthul .32s cubic-bezier(.2,1.3,.4,1) .4s backwards}
+.u-straf{transform-origin:0 60%;animation:onthul .32s cubic-bezier(.2,1.3,.4,1) .8s backwards}
+.onthul :is(.u-rest,.big){animation:gz-zicht .2s ease-out 1s backwards}
+@keyframes onthul{from{opacity:0;transform:scale(1.3)}}
+.onthul[data-klaar] *{animation:none!important}
+@media (max-width:349px){.bakwrap:has(>.onthul){padding:8px}:root .onthul{padding-inline:16px}}
+
 /* zonder WebGL of met het glas uit: matglas */
 :is(.geen-webgl,.zonder-glas).glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);background-color:rgb(255 255 255 / .06)}
 
 @media (prefers-reduced-motion:reduce){.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.big,.klop){transition:none}.glas .sheet.fresh,.glas .bak,.glas .turnhead :is(.av,.av+div),.glas .p.pover .klop:not([disabled])::after{animation:none}}
-@media (prefers-contrast:more){.glas :is(.names,.groep,.over .rank,.alpha,.verlies,.award){background:rgb(23 40 68);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5)}.glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.big){--rand:rgb(255 255 255 / .85)}.glas .p{background:rgb(23 40 68 / .94)}}
+/* meer contrast: dichte vlakken, een duidelijke rand en heldere tekst. De vulling gaat via --vul: die tekent het glas zelf mee */
+@media (prefers-contrast:more){
+  :root{--mut:#d3dcec;--rule:rgb(255 255 255 / .6)}
+  .glas{--zacht:#f4efe2;--vlak:rgb(12 24 46);--lijn:rgb(255 255 255 / .6);--vul:rgb(12 24 46 / .96);--rand:rgb(255 255 255 / .85)}
+  .glas :is(.sheet,.bak).paper{--mut:#d3dcec;--rule:rgb(255 255 255 / .5);background:rgb(16 30 56)}
+  .glas :is(.names,.groep,.over .rank,.alpha,.verlies,.award,.keuze:not(.on),.seg,.tog2){background:rgb(12 24 46);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .6)}
+  .glas :is(.top .ic,.hubpill,.p,.ghost,.wasbtn,.endbtn,.addrow button,.shame.paper){--rand:rgb(255 255 255 / .85);background:var(--vul);box-shadow:inset 0 0 0 1.5px var(--rand)}
+  .glas .p.now{--rand:#ffd98a;background:rgb(58 48 28);box-shadow:inset 0 0 0 2.5px var(--rand)}
+  .glas .big:not(.hot){--rand:#fff;background-color:#d6ae62;box-shadow:inset 0 0 0 1.5px var(--rand)}
+  .glas .top .ic[disabled]{opacity:.55}
+  :root:not(.glas) :is(.p,.ghost,.wasbtn,.endbtn,.top .ic,.addrow button,.seg,.tog2,.step button){border-color:currentColor}
+}
