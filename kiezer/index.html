@@ -48,7 +48,7 @@
 .touw .lijn{stroke:var(--k);stroke-width:6}
 .touw .slag{stroke:#f4efe2;stroke-width:6;stroke-dasharray:2 13}
 .touw.ligt path{animation:none;opacity:1}
-.touw g{transition:opacity .4s}.touw g.vaag{opacity:.22}
+.touw g{transition:opacity .4s}.touw g.vaag{opacity:.22}.touw g.los{opacity:0}
 @keyframes touw{to{opacity:1}}
 /* een boei: het nulpunt ligt onder de vinger, alles eromheen */
 .kb{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;transition:translate .5s cubic-bezier(.3,1,.4,1)}
@@ -380,7 +380,7 @@ function touwen(meteen) {
       let bocht = 0, mis = raakt(0); for (let c = 20; mis && c <= 320; c += 20) for (const k of [c, -c]) { const n = raakt(k); if (n < mis) { mis = n; bocht = k; } }
       const zak = bocht ? 0 : 18;
       return `M${a.x + ex * s} ${a.y + ey * s}Q${(a.x + b.x) / 2 - ey * bocht} ${(a.y + b.y) / 2 + ex * bocht + zak} ${b.x - ex * s} ${b.y - ey * s}`; }).join('');
-    return `<g style="--k:${g[0].nu.hex}" class="${groepen[i][0].el.classList.contains('vaag') ? 'vaag' : ''}">${['onder', 'lijn', 'slag'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`;
+    return `<g style="--k:${g[0].nu.hex}" class="${groepen[i][0].el.classList.contains('vaag') ? 'vaag' : ''}${g.some(b => b.el.classList.contains('onder')) ? ' los' : ''}">${['onder', 'lijn', 'slag'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`;
   }).join('');
   $water.insertAdjacentHTML('afterbegin', `<svg class="touw ${meteen ? 'ligt' : ''}" aria-hidden="true">${lijn}</svg>`);
 }
@@ -499,7 +499,7 @@ function plaats() {
     if (dof && botst([dx, dy])) { b.el.classList.add('onder'); continue; } // nergens plek: een gedimde boei gaat onder in plaats van op een ander
     duw(b, b.dx + dx, b.dy + dy);
   }
-  if (k < 1 || zicht.some(b => b.dx || b.dy)) touwen(rustig || !u.bezig);
+  if (k < 1 || zicht.some(b => b.dx || b.dy || b.el.classList.contains('onder'))) touwen(rustig || !u.bezig);
   Object.assign(u, { x, y, vorm: `--n:var(--t${f.a});--st:var(--t${f.b});width:${f.w}px`, strook: f.strook, dekt: u.plat && over > 0 });
   render();
 }
