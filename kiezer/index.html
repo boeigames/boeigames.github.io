@@ -380,7 +380,7 @@ function touwen(meteen) {
       let bocht = 0, mis = raakt(0); for (let c = 20; mis && c <= 320; c += 20) for (const k of [c, -c]) { const n = raakt(k); if (n < mis) { mis = n; bocht = k; } }
       const zak = bocht ? 0 : 18;
       return `M${a.x + ex * s} ${a.y + ey * s}Q${(a.x + b.x) / 2 - ey * bocht} ${(a.y + b.y) / 2 + ex * bocht + zak} ${b.x - ex * s} ${b.y - ey * s}`; }).join('');
-    return `<g style="--k:${g[0].nu.hex}" class="${groepen[i][0].el.classList.contains('vaag') ? 'vaag' : ''}${g.some(b => b.el.classList.contains('onder')) ? ' los' : ''}">${['onder', 'lijn', 'slag'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`;
+    return `<g style="--k:${g[0].nu.hex}" class="${groepen[i][0].el.classList.contains('vaag') ? 'vaag' : ''}${groepen[i].some(b => b.el.classList.contains('onder')) ? ' los' : ''}">${['onder', 'lijn', 'slag'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`;
   }).join('');
   $water.insertAdjacentHTML('afterbegin', `<svg class="touw ${meteen ? 'ligt' : ''}" aria-hidden="true">${lijn}</svg>`);
 }
@@ -469,7 +469,7 @@ function plaats() {
   for (const p of $water.querySelectorAll('.touw:not(.uit) .lijn')) { const l = p.getTotalLength(); for (let i = 0; i <= 16 && l; i++) punten.push(p.getPointAtLength(l * i / 16)); }
   const y0 = offY() + v.top;
   // Een gekozen boei of een nummer onder de knoppen drijft het veld in.
-  for (const b of zicht) { const y = b.y - y0; duw(b, 0, b.nr || b.g != null || (u.op && u.op.includes(b)) ? Math.max(36, Math.min(v.height - 36, y)) - y : 0); }
+  for (const b of zicht) { const y = b.y - y0; b.el.classList.remove('onder'); duw(b, 0, b.nr || b.g != null || (u.op && u.op.includes(b)) ? Math.max(36, Math.min(v.height - 36, y)) - y : 0); }
   const zacht = punten.map(p => [p.x, p.y - y0, 10]), vaag = zicht.filter(b => b.el.classList.contains('vaag')).map(b => [b.x, b.y - y0, m / 2]);
   const hard = k => zicht.filter(b => !b.el.classList.contains('vaag')).flatMap(b => {
     const x = b.x + b.dx - v.left, y = b.y + b.dy - y0, op = u.op && u.op.includes(b);
@@ -494,7 +494,7 @@ function plaats() {
     const bij = (i, teken) => Math.max(...mijn.map(q => teken * q[i] + q[2])), mx = b.x + b.dx - v.left, my = b.y + b.dy - y0; // hoe ver de boei met zijn nummer reikt
     const kan = [[x - bij(0, 1), 0], [rechts + bij(0, -1), 0], [0, y - bij(1, 1)], [0, beneden + bij(1, -1)]].filter(([a, c]) => mx + a > 24 && mx + a < v.width - 24 && my + c > 24 && my + c < v.height - 24);
     if (!kan.length) { if (!dof) over++; continue; }
-    const botst = ([a, c]) => zicht.some(o => o !== b && Math.hypot(b.x + b.dx + a - o.x - o.dx, b.y + b.dy + c - o.y - o.dy) < m * k) ? 1e4 : 0; // liever niet op een andere boei
+    const botst = ([a, c]) => zicht.some(o => o !== b && !o.el.classList.contains('onder') && Math.hypot(b.x + b.dx + a - o.x - o.dx, b.y + b.dy + c - o.y - o.dy) < m * k) ? 1e4 : 0; // liever niet op een andere boei
     const [dx, dy] = kan.sort((p, q) => Math.hypot(...p) + botst(p) - Math.hypot(...q) - botst(q))[0];
     if (dof && botst([dx, dy])) { b.el.classList.add('onder'); continue; } // nergens plek: een gedimde boei gaat onder in plaats van op een ander
     duw(b, b.dx + dx, b.dy + dy);
