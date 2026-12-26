@@ -461,8 +461,8 @@ B.sfx = {
 };
 
 /* ---------- schudden om te gooien ----------
-   De iPhone vraagt om toestemming en onthoudt die niet als de app dicht gaat. Daar staat schudden dus uit tot iemand
-   het aanzet; elders staat het aan. De keuze geldt voor alle spellen (B.schudt, B.schudSw).
+   Staat standaard aan. De keuze geldt voor alle spellen (B.schudt, B.schudSw). De iPhone vraagt om toestemming en onthoudt
+   een ja niet als de app dicht gaat; een nee onthouden wij, dan gaat schudden overal uit en komt de vraag niet terug.
    B.schudAan(gooi) moet vanuit een tik komen, anders mag de vraag niet.
    Schudden is drie keer heen en weer, met minstens 80 ms ertussen: een telefoon die op tafel wordt gelegd telt dus niet. */
 let schudF = null, piek = null, pieken = 0, piekT = 0, rustT = 0;
@@ -477,7 +477,7 @@ function beweging(e) {
 B.kanSchudden = 'DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches;
 const vraagt = B.kanSchudden && !!DeviceMotionEvent.requestPermission;
 let schudNee = false;
-B.schudt = () => { if (!B.kanSchudden) return false; try { const k = localStorage.getItem('boei-schud'); return k ? k === '1' : !vraagt; } catch (e) { return !vraagt; } };
+B.schudt = () => { if (!B.kanSchudden) return false; try { return localStorage.getItem('boei-schud') !== '0'; } catch (e) { return true; } };
 const zetSchud = aan => { try { localStorage.setItem('boei-schud', aan ? '1' : '0'); } catch (e) {} };
 B.schudOm = () => { schudNee = false; zetSchud(!B.schudt()); };
 B.schudSw = () => B.kanSchudden ? B.sw('schudsw', 'schud', 'Schudden om te gooien', B.schudt(), schudNee ? 'De telefoon geeft geen toestemming' : vraagt ? 'De iPhone vraagt hiervoor om toestemming' : '') : '';
