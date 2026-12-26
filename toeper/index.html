@@ -99,7 +99,7 @@
 .tog .tpt{white-space:nowrap}
 .armrow .tog .ts{align-self:flex-end;padding-bottom:3px}
 /* namen in de volgorde aan tafel blijven heel */
-.sheet .ord .who{padding-inline:0;font-size:var(--t15)}
+.sheet .ord .who{padding-inline:0;font-size:var(--t15);min-height:44px}
 @media (max-width:360px){.sheet .ord .av{display:none}.sheet .ord li{gap:4px;padding-left:6px}.sheet .tog{position:relative}.sheet .tog .ts{position:absolute;right:12px;bottom:12px}}
 /* vier straffen, twee bij twee */
 @media (max-width:360px){.om .keuze.keuze b{margin-top:4px;font-size:var(--t17)}:root .over .hall b{font-size:var(--t22)}}
@@ -177,7 +177,7 @@ const CHANGELOG = [
     'Slokken als straf, 1 tot 10. Bak, slokken, spies en geen staan als tegels naast elkaar.',
     'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.',
     'Wie je hier invult, staat klaar in de andere spellen. En andersom.',
-    'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De limiet staat bovenaan bij Meer regels.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.'
+    'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De limiet staat bovenaan bij Meer regels.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Bovenaan staat wie uitkomt. De deler staat bij zijn naam in de lijst.'
   ] },
   { v: '2.11.1', d: '25 dec 2026', items: ['Soepeler: de spelerslijst schuift zonder haperen, menu\'s openen sneller en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '2.11.0', d: '24 dec 2026', items: ['De stand staat duidelijk bij de namen als je kiest wie toept, past, meegaat of wint. Wie past, ziet waar hij op uitkomt. Idee van Julius.', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).', '"De was klopte" is nu "De was is vuil". Idee van Julius.'] },
@@ -829,7 +829,7 @@ const viewSetup = () => ui.stap === 1
     regel: `Tot ${state.limit} strafpunten. <span class="heel">Wie af is, ${strafOn('af') ? strafVerb('af').replace(/ /, ' <b>') : 'krijgt <b>geen straf'}</b>.</span>` });
 
 /* ---------- speelscherm ----------
-   Elk feit staat op één plek: de deler bovenaan, de inzet in de boei, de kleine speler ernaast, de punten op de kaart. */
+   Elk feit staat op één plek: wie uitkomt bovenaan, de deler bij zijn naam in de lijst, de inzet in de boei, de kleine speler ernaast, de punten op de kaart. */
 function viewGame() {
   const dealer = byId(state.dealer) || state.players[0], komt = byId(nextAlive(dealer.id)), fx = ui.fx, ks = kleineSpeler();
   const num = state.stake >= 4 ? '#e99086' : state.stake >= 2 ? 'var(--gold)' : 'var(--cream)';
@@ -841,7 +841,7 @@ function viewGame() {
     </button>`;
   let rij = 0; // de punten verschijnen een voor een
   return `${B.top(WM, undo.length)}
-  ${B.beurt(dealer, `deelt. ${esc(komt.name)} komt uit<span class="tot">. Tot ${state.limit}</span>`, `<span class="ronde">Ronde ${state.round}<br>Tot ${state.limit}</span>`)}
+  ${B.beurt(komt, `komt uit<span class="tot">. Tot ${state.limit}</span>`, `<span class="ronde">Ronde ${state.round}<br>Tot ${state.limit}</span>`)}
   <p class="vh" role="status">Ronde ${state.round}. ${esc(dealer.name)} deelt, ${esc(komt.name)} komt uit. Inzet ${state.stake}. Tot ${state.limit} punten.</p>
   <section class="stage">
     <button class="buoy ${fx === 'toep' || performance.now() < ui.draait ? 'toept' : fx === 'round' ? 'punch' : ''}" data-act="pick-toeper" style="--glow:${(state.stake - 1) * 9};--num:${num};--van:${ui.van || 0}deg" aria-label="Toep. Inzet ${state.stake}.">
@@ -856,6 +856,7 @@ function viewGame() {
     const pov = isPover(p), was = ui.shown[p.id] == null ? p.pts : ui.shown[p.id], plus = p.pts - was;
     const tags = [
       p.out ? '<em class="tag dim">af</em>' : '',
+      p === dealer && !p.out ? '<em class="tag dim">deelt</em>' : '',
       p.folded && !p.out ? '<em class="tag dim">gepast</em>' : '',
       pov && !(armOpen() && state.arm.ids.includes(p.id)) ? `<em class="tag warn">${state.armoede ? 'armoede' : 'bijna af'}</em>` : '',
       state.lastToeper === p.id && !p.out ? '<em class="tag">toepte</em>' : ''
@@ -1310,7 +1311,7 @@ function drawSummary(opt) {
   const g = cv.getContext('2d');
   const sans = 'Inter, system-ui, sans-serif';
   const F = boei
-    ? { d: '"CG Lining", "Cormorant Garamond", Georgia, serif', b: sans, m: '"Courier Prime", "Courier New", monospace', dw: '700', dh: '600', it: 'italic 600' }
+    ? { d: '"CG Lining", "Cormorant Garamond", Georgia, serif', b: sans, m: sans, dw: '700', dh: '600', it: 'italic 600' }
     : { d: sans, b: sans, m: sans, dw: '800', dh: '800', it: '600' };
   let y = 0;
   const spaced = (txt, x, yy, sp, align) => {
@@ -1562,7 +1563,7 @@ function summaryImage() {
   return drawSummary({ gap: g, chartH: 300 + grow, minH: TARGET });
 }
 function resultText() {
-  const lines = ['TOEPer, uitslag na ' + state.round + ' rondes (tot ' + state.limit + ')'];
+  const lines = ['TOEPer, uitslag na ' + state.round + (state.round === 1 ? ' ronde' : ' rondes') + ' (tot ' + state.limit + ')'];
   ranking().forEach((p, i) => lines.push((i + 1) + '. ' + p.name + ': ' + p.pts + (p.out ? ' (af)' : '')));
   const ks = kleineSpeler();
   if (ks) lines.push('', 'Kleine speler: ' + ks.name + ', ' + meeTxt(ks) + ' (' + meePct(ks) + '%)');

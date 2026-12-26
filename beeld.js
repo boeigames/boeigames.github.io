@@ -21,7 +21,7 @@ const laadBoei = () => new Promise(res => {
 });
 let laden = null;
 export const klaar = () => laden = laden || Promise.race([
-  Promise.all(['700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '700 40px "Courier Prime"', '400 40px "Courier Prime"', '600 40px Inter', '400 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)).concat(rechteCijfers(), laadBoei())),
+  Promise.all(['700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"', '600 40px Inter', '400 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)).concat(rechteCijfers(), laadBoei())),
   new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
 export function uitslag(o) {

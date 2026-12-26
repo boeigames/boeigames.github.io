@@ -175,7 +175,7 @@ body.shake #app{animation:shake .42s}
 .fields dd.mono{font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:0}
 .fields dd.sm{font-size:17px;color:var(--mut)}
 .buoy{position:relative;flex:none;width:150px;height:150px;border-radius:50%;filter:drop-shadow(0 0 calc(var(--glow) * 1px) rgba(200,162,90,.75)) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
-.buoy svg{position:absolute;inset:0;width:100%;height:100%;animation:uitdeinen 9s ease-in-out forwards}
+.buoy svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:uitdeinen 9s ease-in-out forwards}
 .buoy .hole{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1px;color:var(--num)}
 .buoy .lbl{font-size:7.5px;font-weight:600;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:var(--gold)}
 .buoy .num{font-family:var(--mono);font-weight:700;font-size:50px;line-height:.86}
@@ -469,7 +469,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .kl .kl-n{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600;overflow-wrap:break-word}
 .kl .bar{height:6px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .kl .bar i{display:block;height:100%;width:var(--pc);background:var(--fg);transition:width .6s}
-.kl .kl-s{flex:none;text-align:right;font-family:var(--mono);font-size:var(--t12);color:var(--mut)}
+.kl .kl-s{flex:none;min-width:60px;text-align:right;font-family:var(--mono);font-size:var(--t12);color:var(--mut)}
 .kl .kl-s b{display:block;font-weight:700;font-size:21px;line-height:1;color:var(--fg)}
 .kl li.k{border-color:var(--danger);background:rgba(143,42,43,.08);box-shadow:inset 3px 0 0 var(--danger)}
 .kl li.k .bar i{background:var(--danger)}
@@ -574,7 +574,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 :root[data-skin="neutral"]{--navy:#16181c;--navy-2:#1f2227;--cream:#f3f3f1;--gold:#c9ccd3;--red:#d9483b;--ink:#16181c;--card:#202328;--mut:#9a9da6;--rule:rgba(255,255,255,.16);--danger:#f08377;--ok:#8fd3a5;--btn:#f3f3f1;--btn-fg:#16181c;--display:'Inter',system-ui,-apple-system,sans-serif;--mono:'Inter',system-ui,-apple-system,sans-serif}
 :root[data-skin="neutral"] body{font-variant-numeric:lining-nums tabular-nums}
 :root[data-skin="neutral"] .av{font-size:16px}
-:root[data-skin="neutral"] .paper{--fg:#16181c;--mut:#6c6f76;--lab:#6c6f76;--rule:rgba(22,24,28,.16);--panel:rgba(22,24,28,.04);--danger:#c0392b;--ok:#23794a;--btn:#16181c;--btn-fg:#f3f3f1;--red:#c0392b;--cream:#fafaf8;background:#fafaf8}
+:root[data-skin="neutral"] .paper{--fg:#16181c;--mut:#54575e;--lab:#54575e;--rule:rgba(22,24,28,.16);--panel:rgba(22,24,28,.04);--danger:#c0392b;--ok:#23794a;--btn:#16181c;--btn-fg:#f3f3f1;--red:#c0392b;--cream:#fafaf8;background:#fafaf8}
 :root[data-skin="neutral"] #sea{display:none}
 :root[data-skin="neutral"] .tag{font-size:var(--t12);letter-spacing:.02em;text-transform:none}
 :root[data-skin="neutral"] .tag.warn{background:#c0392b;border-color:#c0392b}
@@ -893,6 +893,8 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
   --rand:rgb(255 236 190 / .7);box-shadow:inset 0 0 0 .5px var(--rand),var(--schaduw);transition:transform var(--veer-tijd) var(--veer),background-color .2s}
 .glas .big:active{transform:scale(1.03);filter:none;background-color:rgb(255 240 200 / .14)}
 .glas a.big{display:flex;align-items:center;justify-content:center}
+/* kan nog niet: geen goud, wel te lezen */
+.glas .big.big[disabled]{opacity:1;background:rgb(255 255 255 / .1);color:rgb(244 239 226 / .8);--rand:rgb(255 255 255 / .22);box-shadow:inset 0 0 0 .5px var(--rand)}
 .glas .big.hot{background:var(--rood-diep);color:#fff;--rand:rgb(255 200 190 / .35)}
 .glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
 .glas .sheet .big:active{background-color:#e0bb72}
@@ -1078,7 +1080,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .shame .stamp{background:none;color:#e99086;border-color:#e99086;box-shadow:none;outline:1px solid rgb(233 144 134 / .45);outline-offset:-6px;font-size:9px;letter-spacing:.06em}
 .glas .shame .sh-go{color:var(--mut)}
 .glas .shame.arm{--rand:rgb(232 200 140 / .7);animation:none;box-shadow:inset 0 0 0 .5px var(--rand),0 0 24px rgb(214 172 92 / .3)}
-.glas .shame.arm .stamp{color:var(--gold);border-color:var(--gold);outline-color:rgb(214 172 92 / .45);font-size:8.5px}
+.glas .shame.arm .stamp{color:var(--gold);border-color:var(--gold);outline-color:rgb(214 172 92 / .45)}
 
 /* ---------- in het spel: alles rond het glas ----------
    Inhoud is geen glas maar rustige tekst en vlakken. Letters van het systeem met cijfers van gelijke breedte, gewone
@@ -1180,6 +1182,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas :is(.ord,.kl) li{border:0;border-radius:18px;background:var(--vlak)}
 .glas .kl li.k{background:rgb(233 144 134 / .12);box-shadow:inset 0 0 0 1px var(--danger)}
 .glas .kl .bar,.glas .kl .bar i{border-radius:999px}
+.glas .kl li.k .kl-s b{color:#f2aba2}
 .glas .kl .kl-s{font-size:13px}
 .glas .kl .kl-s b{font-size:20px;font-weight:600}
 .glas :is(.kl .kl-n,.ord .who){font-size:17px;font-weight:500}
@@ -1294,6 +1297,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 :root:not(.glas) :is(.fields .lab,.strip .lab,.bottom :is(.ghost,.wasbtn,.endbtn),.addrow button){font-size:var(--t12)}
 /* een lang woordmerk in de bovenbalk (B.top): de knoppen blijven 44. Op het smalste scherm is er geen plek, dan alleen voor de schermlezer */
 :root .top .wm i{font-size:inherit}
+.glas .top .wm{color:var(--cream)}.glas .top .wm i{color:var(--gold)} /* zelfde verdeling als op het voorblad */
 :root .top .wm.lang{font-size:var(--t15);letter-spacing:0}
 @media (max-width:379px){:root .top .wm.lang{font-size:var(--t12)}}
 @media (max-width:349px){:root .top .wm:not(.lang){font-size:var(--t17)}:root .top .wm.lang{width:1px;overflow:hidden;opacity:0}}

@@ -65,8 +65,8 @@ main{flex:2 0 auto}
 .chip{position:absolute;top:14px;right:14px;min-width:0;min-height:0;padding:5px 9px;border:0;border-radius:999px;font-family:var(--ui);font-size:var(--t12);font-weight:600;line-height:1;color:var(--cream)}
 .breed .chip{position:static;margin-left:auto}
 .chip.beta{background:rgb(255 255 255 / .1)}
-.pijl{flex:none;margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
-.pijl svg{width:16px;height:16px;fill:none;stroke:var(--cream);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.pijl{flex:none;margin-left:auto;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.pijl svg{width:20px;height:20px;fill:none;stroke:var(--cream);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 
 /* iconen: kleine illustraties op het glas, met een eigen beweging bij indrukken. De viewBox begint waar de tekening begint,
    zo staat elk icoon recht boven zijn naam */
@@ -76,23 +76,24 @@ main{flex:2 0 auto}
 .tegel:active .ico .beweeg{transition-duration:.4s;transition-timing-function:var(--veer)}
 .ico .achter{transform-origin:50% 100%}
 .ico .voor{transform-origin:50% 100%}
-.tegel:active .ico .achter{transform:rotate(-9deg)}
-.tegel:active .ico .voor{transform:rotate(9deg) translateY(-2px)}
+.tegel:active .ico .achter{transform:rotate(calc(-9deg*var(--z,1)))}
+.tegel:active .ico .voor{transform:rotate(calc(9deg*var(--z,1))) translateY(-2px)}
 .ico .steen1,.ico .steen2{transform-origin:50% 50%}
-.tegel:active .ico .steen1{transform:rotate(-24deg) translate(-2px,-3px)}
-.tegel:active .ico .steen2{transform:rotate(30deg) translate(2px,-4px)}
+.tegel:active .ico .steen1{transform:rotate(calc(-24deg*var(--z,1))) translate(-2px,-3px)}
+.tegel:active .ico .steen2{transform:rotate(calc(30deg*var(--z,1))) translate(2px,-4px)}
 .ico .klep{transform-origin:50% 100%}
-.tegel:active .ico .klep{transform:scaleY(.42)}
+.tegel:active .ico .klep{transform:scaleY(calc(1 - .58*var(--z,1)))}
 .ico .munt{transform-origin:50% 50%}
-.tegel:active .ico .munt{transform:translateY(-4px) rotate(-10deg) scale(1.08)}
+.tegel:active .ico .munt{transform:translateY(-4px) rotate(calc(-10deg*var(--z,1))) scale(1.08)}
 .ico .kaak{transform-origin:50% 100%}
-.tegel:active .ico .kaak{transform:translateY(-5px) rotate(-4deg)}
+.tegel:active .ico .kaak{transform:translateY(calc(-5px*var(--z,1))) rotate(-4deg)}
 
 /* in de maak: zichtbaar, rustiger, niet te openen */
 .tegel.wip{cursor:default}
 .tegel.wip .ico{opacity:.45}
 .tegel.wip .tx{opacity:.8}
-@media (max-width:349px){.tegel.wip .ico{width:48px;height:48px;margin:20px 0 0 -4px}}
+@media (max-width:349px){.tegel:not(.breed) .uitleg{min-height:26px} /* een of twee regels: de namen naast elkaar blijven op een lijn */
+.tegel.wip .ico{width:48px;height:48px;margin:20px 0 0 -4px}}
 .tegel.wip .ico{filter:grayscale(.35) drop-shadow(0 5px 9px rgb(2 8 20 / .3))}
 .tegel.wip:active{transform:scale(.97)}
 .tegel.wip:active .ico{opacity:.75}
@@ -255,11 +256,15 @@ startGlas();
 const schommel = document.querySelector('.buoy').getAnimations().find(a => a.animationName === 'swing');
 if (schommel) addEventListener('pointerdown', () => { if (schommel.playState === 'finished') schommel.play(); });
 
-// Een spel kiezen hoor en voel je: een houten tik, per tegel een eigen toon. In de maak: twee doffe tikken.
+// Een spel kiezen hoor en voel je: een houten tik, per tegel een eigen toon en elke keer net anders (--z: hoe ver het icoon
+// beweegt). Een open spel hervatten klinkt voller: twee tikken na elkaar. In de maak: twee doffe tikken.
 document.querySelectorAll('.tegel').forEach((el, i) => el.addEventListener('click', () => {
-  const wip = el.classList.contains('wip'), B = BOEI; B.buzz(wip ? [12, 60, 12] : 10);
-  B.sfx.tik(B.rnd(.3, .45), (wip ? 420 : 900 + 160 * i) * B.rnd(.95, 1.05)); if (wip) setTimeout(() => B.sfx.tik(.25, 380), 110);
+  const B = BOEI, r = B.rnd, toon = 900 + 160 * i;
+  if (el.classList.contains('wip')) { B.buzz([12, 60, 12]); B.sfx.tik(r(.3, .45), 420 * r(.95, 1.05)); setTimeout(() => B.sfx.tik(.25, 380), 110); }
+  else if (el.classList.contains('wint')) { B.buzz([14, 50, Math.round(r(22, 30))]); B.sfx.tik(r(.5, .6), toon * .6 * r(.95, 1.05)); setTimeout(() => B.sfx.tik(r(.9, 1), toon * .9), 80); }
+  else { B.buzz(Math.round(r(8, 14))); B.sfx.tik(r(.3, .45), toon * r(.95, 1.05)); }
 }));
+document.querySelector('.spellen').addEventListener('pointerdown', e => { const t = e.target.closest('.tegel'); if (t) t.style.setProperty('--z', BOEI.rnd(.7, 1.3).toFixed(2)); });
 
 // Kinger is nog in de maak: schudt nee.
 for (const el of document.querySelectorAll('.tegel.wip')) {

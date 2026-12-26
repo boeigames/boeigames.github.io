@@ -45,6 +45,9 @@
 .dg .stage .turnhead{gap:6px 10px}
 .dg .stage .turnhead .av{width:32px;height:32px;font-size:var(--t17)}
 @media (max-width:349px),(max-height:660px){.dg .stage .turnhead .av{display:none}.dg .stage .buoy{width:92px;height:92px}.dg .stage .buoy .hole{gap:0}.dg .stage .buoy .num.num{font-size:var(--t30);line-height:1}}
+/* laag scherm: label en getal naast elkaar, dan blijven ronde en worp boven de knop */
+@media (max-height:660px){.dg .strip div{display:flex;align-items:baseline;justify-content:center;gap:10px}:root .dg .strip dd{margin:0;font-size:var(--t22);white-space:nowrap}:root .dg .strip.strip{margin-top:0}:root .dstage{padding:20px 0 4px}:root .read{min-height:64px}}
+.dg .p-main{min-height:62px} /* ook zonder tweede regel even hoog */
 :root .rank .tag{font-size:var(--t12)}
 :root .over .rank li{padding-block:8px}
 /* stukjes naast elkaar met een punt ertussen; op een nieuwe regel valt de punt buiten beeld */
@@ -314,7 +317,7 @@ const strafKeuze = () => B.straf('straf', tegel(), [['bak', R().inzetBak === 1 ?
   { onder: zonderInzet() ? '' : B.step('rstep', inzetK(), 'Inzet', inzet(), 1, 10) });
 
 // Op het voorblad: Mex, de hoogste worp, in de boei. De een is een boei, net als op de stenen.
-const VRACHT = `<g transform="translate(72 62) rotate(-13)"><rect x="-31" y="-17" width="62" height="62" rx="14.88" fill="#0a1424" opacity=".3"/><rect x="-31" y="-24" width="62" height="62" rx="14.88" fill="#c9bc9a"/><rect x="-31" y="-31" width="62" height="62" rx="14.88" fill="#f7f2e6"/><circle cx="-14" cy="-14" r="6.6" fill="#172844"/><circle cx="14" cy="14" r="6.6" fill="#172844"/></g><g transform="translate(117 113) rotate(13)"><rect x="-27" y="-14" width="54" height="54" rx="13" fill="#0a1424" opacity=".3"/><rect x="-27" y="-20" width="54" height="54" rx="13" fill="#c9bc9a"/><rect x="-27" y="-27" width="54" height="54" rx="13" fill="#f7f2e6"/>${B.buoySvg('boei').replace('<svg ', '<svg x="-17" y="-17" width="34" height="34" ')}</g>`;
+const VRACHT = () => `<g transform="translate(72 62) rotate(-13)"><rect x="-31" y="-17" width="62" height="62" rx="14.88" fill="#0a1424" opacity=".3"/><rect x="-31" y="-24" width="62" height="62" rx="14.88" fill="#c9bc9a"/><rect x="-31" y="-31" width="62" height="62" rx="14.88" fill="#f7f2e6"/><circle cx="-14" cy="-14" r="6.6" fill="#172844"/><circle cx="14" cy="14" r="6.6" fill="#172844"/></g><g transform="translate(117 113) rotate(13)"><rect x="-27" y="-14" width="54" height="54" rx="13" fill="#0a1424" opacity=".3"/><rect x="-27" y="-20" width="54" height="54" rx="13" fill="#c9bc9a"/><rect x="-27" y="-27" width="54" height="54" rx="13" fill="#f7f2e6"/>${B.boeiOog() ? B.buoySvg('boei').replace('<svg ', '<svg x="-17" y="-17" width="34" height="34" ') : '<circle r="8.5" fill="#ce1126"/>'}</g>`;
 
 // Onder 'Meer regels': de regelset en wat er anders is dan standaard. De straf zelf staat er al boven.
 const ANDERS = {
@@ -329,7 +332,7 @@ function afwijkend() {
 }
 
 function viewSetup() {
-  if (ui.stap === 1) return B.wie(B.cover(WM, 'Mexxer', B.embleem(VRACHT)), state.names);
+  if (ui.stap === 1) return B.wie(B.cover(WM, 'Mexxer', B.embleem(VRACHT())), state.names);
   return B.om({
     straf: strafKeuze(),
     meer: afwijkend(),
@@ -346,12 +349,12 @@ function opdracht() {
   const r = state.r, d = r.d, c = d.last, low = laagste();
   if (state.mode === 'eigen') return r.dubbel ? 'gelijk laagste, kies je nieuwe worp' : 'kies je worp';
   if (rolt()) return 'gooit';
-  if (!c) return !state.geveegd ? 'tik of veeg over de stenen' : r.dubbel ? 'gelijk laagste' : low == null ? 'gooi de stenen' : `de laagste is ${label(r.ids.slice(0, r.i).map(id => r.res[id].c).find(x => rank(x) === low))}`;
+  if (!c) return !state.geveegd ? 'tik of veeg over de stenen' : r.dubbel ? 'gelijk laagste' : low == null ? 'begint de ronde' : `de laagste is ${label(r.ids.slice(0, r.i).map(id => r.res[id].c).find(x => rank(x) === low))}`;
   if (geen31(c)) return geen() ? '31 telt niet' : `geef ${bij(1)} weg`;
-  if (isMex(c)) return zonderInzet() ? 'de hoogste worp' : hooguit(r.stake + 1) === hooguit(r.stake) ? 'de inzet staat op het maximum' : R().mexPlus ? `inzet ${R().mexPlus * (r.dubbel && R().mexDubbelOver ? 2 : 1)} erbij` : 'de hoogste worp';
+  if (isMex(c)) return zonderInzet() ? 'de hoogste worp' : hooguit(r.stake + 1) === hooguit(r.stake) ? 'de inzet staat op het maximum' : R().mexPlus ? `de inzet gaat ${R().mexPlus * (r.dubbel && R().mexDubbelOver ? 2 : 1)} omhoog` : 'de hoogste worp';
   const nu = low == null ? '' : rank(c) < low ? 'nu de laagste' : rank(c) === low ? 'gelijk met de laagste' : 'niet de laagste';
   if (canStop()) return 'stoppen mag';
-  return [canRoll(d) && d.free ? 'gratis worp' : '', nu].filter(Boolean).join(', ') || (canRoll(d) ? 'gooi nog een keer' : 'dit blijft staan');
+  return [canRoll(d) && d.free ? 'gratis worp' : '', nu].filter(Boolean).join(', ') || (canRoll(d) ? 'stoppen mag nog niet' : 'dit blijft staan');
 }
 function viewDice() {
   const r = state.r, d = r.d, c = d.last, rolling = rolt();
@@ -400,7 +403,7 @@ function viewGame() {
   <ul class="list">${state.players.map(q => {
     const i = r.ids.indexOf(q.id), res = r.res[q.id];
     const tags = (q.id === r.ids[0] && r.i ? '<em class="tag">opzetter</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '') + (q.id === state.honderd && ridder() ? `<em class="tag win">${HN()}</em>` : '');
-    const sub = rijtje([res ? `Gooide <b>${label(res.c)}</b>` : i > r.i ? 'Nog gooien' : '', ...ook(q)]) || '&nbsp;', n = q[veld()];
+    const sub = rijtje([res ? `Gooide <b>${label(res.c)}</b>` : i > r.i ? 'Nog gooien' : '', ...ook(q)]), n = q[veld()];
     return B.prow(q, { tags, sub, num: n, unit: geen() ? 'verloren' : eenh(n) }); }).join('')}</ul>
   </main>
   <footer class="bottom">${app ? diceActs() : ''}
@@ -433,7 +436,7 @@ const volgorde = (a, b) => { const x = telling(a), y = telling(b); return x[0] -
 function viewEnd() {
   const k = veld(), ps = state.players.slice().sort(volgorde), min = ps[0][k], rd = state.round - 1, wint = p => !volgorde(p, ps[0]);
   return `<main class="over schuif">${B.hubPill()}
-    ${!rd ? B.held({ num: 0, lab: 'Niet uitgespeeld', naam: 'Geen winnaar', lead: 'Geen ronde afgemaakt' }) : B.held({ num: min, lab: geen() ? 'Minste rondes verloren' : 'Minste ' + eenh(2), naam: andList(ps.filter(wint).map(p => p.name)), lead: `${geen() ? min + ' verloren' : andList([`${min} ${eenh(min)}`, ...ook(ps[0])])} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })}
+    ${!rd ? B.held({ num: 0, lab: 'Geen ronde afgemaakt', naam: 'Geen winnaar', lead: '', leeg: true }) : B.held({ num: min, lab: geen() ? 'Minste rondes verloren' : 'Minste ' + eenh(2), naam: andList(ps.filter(wint).map(p => p.name)), lead: `${geen() ? min + ' verloren' : andList([`${min} ${eenh(min)}`, ...ook(ps[0])])} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })}
     ${B.stand(ps.map(p => [p, p[k], rd && wint(p), tags(p)]))}
     ${B.awards(awards())}
     <div class="groep">

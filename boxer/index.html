@@ -36,7 +36,7 @@
 .doosslot.kapot .dooswacht{position:static}
 .cover .doosslot.kapot{margin-bottom:20px}
 /* eerste keer: hoe je gooit */
-.veeg{position:absolute;left:50%;top:46%;width:56px;height:56px;margin-left:-28px;pointer-events:none;filter:drop-shadow(0 2px 5px rgb(2 8 20 / .6));animation:veeg 1.6s var(--veer) 3}
+.veeg{position:absolute;left:50%;top:46%;width:56px;height:56px;margin-left:-28px;pointer-events:none;filter:drop-shadow(0 2px 5px rgb(2 8 20 / .6));animation:veeg 1.6s var(--veer) 3 forwards}
 .veeg svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @keyframes veeg{0%{transform:translateY(18px);opacity:0}25%{opacity:1}80%,100%{transform:translateY(-18px);opacity:0}}
 /* de knop komt erbij als er te gooien is: hij schuift over de onderkant van de lijst, de rest blijft staan */
@@ -81,7 +81,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.4.0';
 const CHANGELOG = [
-  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'Zonder straf spelen kan ook: dan tellen alleen de punten.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi is een brede knop onderaan, net als in Mexxer.', 'Schuif langs de klepjes om te kiezen: het klepje onder je vinger staat er groot boven. Loslaten klapt het om, wegslepen niet.', 'Rechts in de rij staat het totaal. Eronder wat er deze ronde bij kwam.', 'Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.', 'Herladen tijdens het rollen geeft geen nieuwe worp meer.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Schudden om te gooien aan- of uitzetten geldt voor alle spellen. Weiger je de toestemming op de iPhone, dan vraagt de app het niet opnieuw.'] },
+  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'Zonder straf spelen kan ook: dan tellen alleen de punten.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi is een brede knop onderaan, net als in Mexxer.', 'Schuif langs de klepjes om te kiezen: het klepje onder je vinger staat er groot boven. Loslaten klapt het om, wegslepen niet.', 'Rechts in de rij staat het totaal. Eronder wat er deze ronde bij kwam.', 'Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.', 'Herladen tijdens het rollen geeft geen nieuwe worp meer.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Schudden om te gooien aan- of uitzetten geldt voor alle spellen. Weiger je de toestemming op de iPhone, dan vraagt de app het niet opnieuw.', 'Het grote cijfer bij het vasthouden staat niet meer over de naam.'] },
   { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
@@ -252,7 +252,10 @@ const $wijs = document.getElementById('wijs'), kanOm = n => !!state.t && !state.
 function wijs(k) {
   const toon = !!k && !ui.tel && !dicht() && (kanOm(k.n) || !magGooien()); $wijs.className = toon ? kanOm(k.n) ? 'aan' : 'aan niet' : '';
   if (!toon) return;
-  $wijs.textContent = k.n; $wijs.style.transform = `translate(${Math.min(innerWidth - 40, Math.max(40, k.x))}px,${k.y}px)`;
+  // Komt hij tot in de kop, dan wijkt hij uit tot naast de naam en de opdracht.
+  let x = k.x; const kop = $app.querySelector('.turnhead'), l = document.createRange();
+  if (k.y - 84 < kop.getBoundingClientRect().bottom) for (const e of kop.querySelectorAll('b,small')) { l.selectNodeContents(e); x = Math.max(x, l.getBoundingClientRect().right + 40); }
+  $wijs.textContent = k.n; $wijs.style.transform = `translate(${Math.min(innerWidth - 40, Math.max(40, x))}px,${k.y}px)`;
   if (!k.eerst) { buzz(5); sfx.tik(.04, klepToon(k.n)); }
 }
 import('./doos.js').then(m => m.createDoos(cv, {
@@ -339,7 +342,7 @@ function opdracht() {
   if (dicht()) return 'doos dicht';
   if (vast()) return 'kan niet';
   if (klem()) return 'zet een klepje terug';
-  if (nog()) return state.t.om.length ? 'klap de rest om' : state.t.open.length === 1 ? 'klap het laatste klepje om' : `klap de worp om${R().klep === 'vrij' || nog() < 3 ? '' : nog() > 9 ? ', 2 klepjes' : ', 1 of 2 klepjes'}`;
+  if (nog()) return state.t.om.length ? 'klap de rest om' : state.t.open.length === 1 ? 'klap het laatste klepje om' : R().klep === 'vrij' || nog() < 3 ? 'klap de worp om' : `klap ${nog() > 9 ? '2' : '1 of 2'} klepjes om`;
   if (kiesSteen()) return 'gooi met één of twee stenen';
   return state.t.nw ? 'gooi opnieuw' : doosKapot ? 'gooi de stenen' : 'veeg de stenen in de doos';
 }
@@ -395,7 +398,7 @@ function viewEnd() {
   const ps = state.players.slice().sort((a, b) => a.out - b.out || a.tot - b.tot), min = ps[0].tot, rd = rondes(), wint = p => rd > 0 && !p.out && p.tot === min;
   return `<main class="over schuif">${B.hubPill()}
     ${rd ? B.held({ num: min, lab: 'Minste punten', naam: andList(ps.filter(wint).map(p => p.name)), lead: `${min} ${punt(min)} na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })
-      : B.held({ num: 0, lab: 'Niet uitgespeeld', naam: 'Geen winnaar', lead: 'Geen ronde afgemaakt' })}
+      : B.held({ num: 0, lab: 'Geen ronde afgemaakt', naam: 'Geen winnaar', lead: '', leeg: true })}
     ${B.stand(ps.map(p => [p, p.tot, wint(p), p.out ? '<em class="tag dim">gestopt</em>' : '']))}
     ${B.awards(awards())}
     <div class="groep">

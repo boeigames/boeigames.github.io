@@ -21,7 +21,7 @@
 .glas .cover .wm{margin-top:0;font-size:clamp(36px,12vw,52px);letter-spacing:.015em}
 .crocslot{position:relative;width:100%;height:clamp(300px,52vh,480px)}
 /* het beeld loopt boven en onder een stukje door buiten zijn vak en vervaagt daar, zodat kop en kaak niet afgesneden zijn */
-.dg .crocslot #croc{top:-34px;bottom:auto;height:calc(100% + 58px);--m:linear-gradient(#0000,#000 16px,#000 calc(100% - 44px),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.dg .crocslot #croc{top:-25px;bottom:auto;height:calc(100% + 49px);--m:linear-gradient(#0000,#000 8px,#000 calc(100% - 44px),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}
 .cover .crocslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
 #croc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
 .crocwait{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t15);color:var(--mut)}
@@ -235,7 +235,7 @@ function awards() {
 function viewEnd() {
   const ps = state.players.slice().sort((a, b) => a.bites - b.bites), min = ps[0].bites, rd = state.round - 1;
   return `<main class="over schuif">${B.hubPill()}
-    ${!rd ? B.held({ num: 0, lab: 'Niet uitgespeeld', naam: 'Geen winnaar', lead: 'Geen ronde afgemaakt' }) : B.held({ num: min, lab: 'Minst gebeten', naam: andList(ps.filter(p => p.bites === min).map(p => p.name)), lead: `${min}× gebeten na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })}
+    ${!rd ? B.held({ num: 0, lab: 'Geen ronde afgemaakt', naam: 'Geen winnaar', lead: '', leeg: true }) : B.held({ num: min, lab: 'Minst gebeten', naam: andList(ps.filter(p => p.bites === min).map(p => p.name)), lead: `${min}× gebeten na ${rd} ${rd === 1 ? 'ronde' : 'rondes'}` })}
     ${B.stand(ps.map(p => [p, p.bites, rd && p.bites === min]))}
     ${B.awards(awards())}
     <div class="groep">

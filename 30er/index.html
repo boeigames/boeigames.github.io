@@ -27,6 +27,7 @@
 .dg .stage .turnhead{gap:6px 10px}
 .dg .stage .turnhead .av{width:32px;height:32px;font-size:var(--t17)}
 @media (max-width:349px),(max-height:660px){.dg .stage .turnhead .av{display:none}.dg .stage .buoy{width:92px;height:92px}.dg .stage .buoy .hole{gap:0}.dg .stage .buoy .num.num{font-size:var(--t30);line-height:1}}
+@media (max-width:349px){:root .dg .strip dd{font-size:var(--t22);white-space:nowrap}}
 :root .rank .tag{font-size:var(--t12)}
 :root .over .rank li{padding-block:8px}
 /* stukjes naast elkaar met een punt ertussen; op een nieuwe regel valt de punt buiten beeld */
@@ -77,7 +78,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.11.0';
 const CHANGELOG = [
-  { v: '0.11.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe regel, standaard uit: zes gelijk, de rest drinkt. Een bak, slokken of een spies.', 'Precies 30 is een bak, een spies of niets.', 'Spelen zonder straf: de slokken zijn dan strafpunten, en precies 30 en zes gelijk geven niets extra.', 'Gooien kan ook door op de stenen te tikken of erover te vegen, ook bij het sparen.', 'Na de zesde steen telt de app zichtbaar op. Daarna komt de uitslag, eerst de naam en dan de straf. Een tik slaat het over. De knop noemt wie er daarna gooit.', 'De boei telt mee met wat je kiest. Er staat bij wat je nog kunt worden, en wanneer je duikt of spaart.', 'Bij gelijke slokken wint wie de minste bakken en spiesen heeft.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: ongedaan maken na een uitslag gaat terug naar voor de laatste worp en loopt niet meer vast.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De munt van de speler staat bij de naam.', 'Tijdens het optellen blijft de lijst op de oude stand.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Schudden om te gooien aan- of uitzetten geldt voor alle spellen. Weiger je de toestemming op de iPhone, dan vraagt de app het niet opnieuw.'] },
+  { v: '0.11.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe regel, standaard uit: zes gelijk, de rest drinkt. Een bak, slokken of een spies.', 'Precies 30 is een bak, een spies of niets.', 'Spelen zonder straf: de slokken zijn dan strafpunten, en precies 30 en zes gelijk geven niets extra.', 'Gooien kan ook door op de stenen te tikken of erover te vegen, ook bij het sparen.', 'Na de zesde steen telt de app zichtbaar op. Daarna komt de uitslag, eerst de naam en dan de straf. Een tik slaat het over. De knop noemt wie er daarna gooit.', 'De boei telt mee met wat je kiest. Er staat bij wat je nog kunt worden, en wanneer je duikt of spaart.', 'Bij gelijke slokken wint wie de minste bakken en spiesen heeft.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: ongedaan maken na een uitslag gaat terug naar voor de laatste worp en loopt niet meer vast.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De munt van de speler staat bij de naam.', 'Tijdens het optellen blijft de lijst op de oude stand.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Schudden om te gooien aan- of uitzetten geldt voor alle spellen. Weiger je de toestemming op de iPhone, dan vraagt de app het niet opnieuw.', 'Na het uitdelen zie je groot wie hoeveel krijgt.'] },
   { v: '0.10.3', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.10.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.10.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -146,7 +147,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const geen = () => R().geen, zesAan = () => R().zes && !geen();
 const slok = n => geen() ? (n === 1 ? 'punt' : 'punten') : n === 1 ? 'slok' : 'slokken'; // wat p.dr telt
 const veel = n => geen() ? (n === 1 ? 'een punt' : n + ' punten') : B.drank('slok', n);
-const drinkt = n => geen() ? `krijgt ${n ? veel(n) : 'geen punten'}` : n ? B.drinkt('slok', n) : 'drinkt niets';
+const drinkt = (n, mv) => geen() ? `${mv ? 'krijgen elk' : 'krijgt'} ${n ? veel(n) : 'geen punten'}` : mv ? `drinken elk ${veel(n)}` : n ? B.drinkt('slok', n) : 'drinkt niets'; // mv: meer mensen
 const EEN = ['', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes'], MEER = ['', 'enen', 'tweeën', 'drieën', 'vieren', 'vijven', 'zessen'];
 const zesN = () => R().zesStraf === 'slok' ? R().zesSlok : 1, zesStraf = () => B.drinkt(R().zesStraf, zesN());
 const soort = () => geen() ? 'Punten' : 'Slokken';
@@ -219,10 +220,12 @@ function telKlaar() {
   render();
 }
 function dealDone(gifts) {
-  const p = cur(), t = state.t, parts = [];
+  const p = cur(), t = state.t, parts = []; ui.voor = state.players.map(q => ({ ...q }));
   Object.entries(gifts).forEach(([id, n]) => { if (n > 0) { byId(id).dr += n; parts.push(byId(id).name + ' ' + n); } });
   p.ge += t.sp.total; log(`${p.name} deelt ${t.sp.total} uit${parts.length ? ': ' + parts.join(', ') : ''}.`);
-  ui.sheet = null; if (parts.length) say((geen() ? 'Punten: ' : 'Slokken: ') + parts.join(', ') + '.', 4500); nextPlayer();
+  ui.sheet = null; if (!parts.length) return nextPlayer();
+  const n = new Set(Object.values(gifts).filter(x => x > 0));
+  ui.over = { t: 'uit', van: p.name, tot: t.sp.total, wie: Object.keys(gifts).filter(id => gifts[id] > 0).map(id => byId(id).name), n: Object.values(gifts).filter(x => x > 0), elk: n.size === 1, r: state.round, id: 'd' + p.beurten + p.id };
 }
 
 /* ---------- gooien in de app ---------- */
@@ -343,7 +346,7 @@ function opdracht() {
   if (t.phase === 'spare') {
     if (eigen) return `tik elke ${EEN[sp.v]} aan`;
     if (spaarKlaar()) return `geen ${MEER[sp.v]} meer`;
-    return !sp.n ? `door tot er geen ${EEN[sp.v]} valt` : sp.left === 6 ? 'alles raak' : `${sp.last} raak`;
+    return !sp.n ? `gooi door tot er geen ${sp.v} valt` : sp.left === 6 ? 'alles raak' : `${sp.last} raak`;
   }
   if (eigen) return !ui.own.length ? 'tik je zes stenen aan' : ui.own.length < 6 ? `nog ${ui.own.length === 5 ? 'een steen' : 6 - ui.own.length + ' stenen'}` : 'tik een steen weg als hij niet klopt';
   if (!t.dice.length) return state.geveegd ? `sparen is uitdelen, duiken ${geen() ? 'geeft geen punten' : 'is niets drinken'}` : 'tik of veeg over de stenen';
@@ -367,7 +370,7 @@ function viewGame() {
   </section>
   <p class="vh" role="status">${tel || rolling ? '' : `${esc(p.name)}: ${!eigen && !spare && t.dice.length && !t.sel.some(Boolean) ? t.dice.map(v => EEN[v]).join(', ') + ', ' : ''}${opdracht()}. ${spare ? soort() : 'Score'} ${num}.`}</p>
   ${tel ? viewTel() + '<div class="tray"></div>' : eigen ? viewEigen() : spare ? viewSpare() : viewThrow()}
-  ${B.strook(spare ? [['Ronde', state.round], ['Elke ' + EEN[t.sp.v], veel(t.sp.v)]] : [['Ronde', state.round], ['Duiken', `6-${laag}`], ['Sparen', R().doel < 36 ? `${R().doel}-36` : '36']])}
+  ${B.strook(spare ? [['Ronde', state.round], ['Per steen', veel(t.sp.v)]] : [['Ronde', state.round], ['Duiken', `6-${laag}`], ['Sparen', R().doel < 36 ? `${R().doel}-36` : '36']])}
   <ul class="list">${((tel || ui.over) && ui.voor || state.players).map(q => B.prow(q, { tags: q.out ? '<em class="tag dim">gestopt</em>' : '', sub: rijtje([...ook(q), q.ge > 0 && `${q.ge} uitgedeeld`, q.best ? `beste <b>${q.best}</b>` : '']), num: q.dr, unit: slok(q.dr) })).join('')}</ul>
   </main>
   <footer class="bottom">${tel ? '<button class="big" data-act="skip">Snel</button>' : eigen ? eigenActs() : spare ? spareActs() : throwActs()}
@@ -393,7 +396,7 @@ const volgorde = (a, b) => a.dr - b.dr || (geen() ? 0 : a.bakken + a.spies - b.b
 function viewEnd() {
   const ps = state.players.slice().sort(volgorde), wint = p => !volgorde(p, ps[0]), min = ps[0].dr, bt = sum(ps.map(p => p.beurten));
   return `<main class="over schuif">${B.hubPill()}
-    ${!bt ? B.held({ num: 0, lab: 'Niet uitgespeeld', naam: 'Geen winnaar', lead: 'Geen beurt afgemaakt' }) : B.held({ num: min, lab: geen() ? 'Minste strafpunten' : 'Minste slokken', naam: andList(ps.filter(wint).map(p => p.name)), lead: `${andList([`${min} ${slok(min)}`, ...ook(ps[0])])} na ${bt} ${bt === 1 ? 'beurt' : 'beurten'}` })}
+    ${!bt ? B.held({ num: 0, lab: 'Geen beurt afgemaakt', naam: 'Geen winnaar', lead: '', leeg: true }) : B.held({ num: min, lab: geen() ? 'Minste strafpunten' : 'Minste slokken', naam: andList(ps.filter(wint).map(p => p.name)), lead: `${andList([`${min} ${slok(min)}`, ...ook(ps[0])])} na ${bt} ${bt === 1 ? 'beurt' : 'beurten'}` })}
     ${B.stand(ps.map(p => [p, p.dr, bt && wint(p), tags(p)]))}
     ${B.awards(awards())}
     <div class="groep">
@@ -484,6 +487,10 @@ function viewSheet() {
 function viewOver() {
   const o = ui.over; if (!o || ui.tel) return '';
   const u = (wat, naam, straf, rest, goud) => B.uitslag({ id: o.id || state.log.length, stempel: `Ronde<br>${o.r || state.round}`, wat, naam, straf, rest, goud, knop: o.t === 'hoog' ? 'Sparen' : `Volgende: ${esc(alive()[(state.cur + 1) % alive().length].name).replace(/ /g, '&nbsp;')}` });
+  if (o.t === 'uit') { // iedereen evenveel: een keer noemen, anders het aantal achter elke naam
+    const m = o.wie.length > 1, straf = o.elk ? drinkt(o.n[0], m) : slok(o.n[0] + 1);
+    return u(`${esc(o.van)} deelt ${o.tot} uit`, o.elk ? o.wie : o.wie.map((w, i) => w + ' ' + o.n[i]), straf);
+  }
   const zelf = o.t === 'bak' ? B.drinkt(o.soort || 'bak', 1) : o.t === 'mis' && o.pen ? drinkt(o.pen) : ''; // wat de gooier drinkt
   const duik = o.dive && o.duik, vol = duik ? (o.s - o.duik) * o.factor : o.basis - o.s; // zonder maximum
   const waarom = o.t !== 'mis' || !o.pen || !(duik || o.basis) ? '' : (duik ? `${o.s - o.duik} boven de ${o.duik}, ×${o.factor}` : `${vol} onder de ${o.basis}`) + (vol > o.pen ? `, maximum ${o.pen}` : '');

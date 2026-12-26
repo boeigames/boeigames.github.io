@@ -282,7 +282,7 @@ B.embleem = (vracht, ring) => `<span class="embleem" aria-hidden="true"><span cl
 B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="club">BOEI</span><span class="short"></span>${art == null ? B.embleem() : art}<h1 class="wm" aria-label="${wmLabel}">${wm}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
-B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 class="${chunk(o.naam) > 13 || o.naam.length > 34 ? 'lang' : ''}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`);
+B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b>${o.leeg ? '' : `<span class="kroon">${I.crown}</span>`}</span><span class="lab">${o.lab}</span><h1 class="${chunk(o.naam) > 13 || o.naam.length > 34 ? 'lang' : ''}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1>${o.lead ? `<p class="lead">${o.lead}</p>` : ''}</header>`);
 B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${won ? 1 : i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
 B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b class="${chunk(a[1]) > 11 ? 'lang' : ''}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 /* Uitslag delen als afbeelding. eind onthoudt wat op het eindscherm staat; beeld.js tekent het.
@@ -655,7 +655,7 @@ void main() {
   }
   // Dezelfde tekenaar als tekst, voor een worker: new Function(golven.bron)() geeft golven terug.
   golven.bron = `const VERT=${JSON.stringify(VERT)},FRAG=${JSON.stringify(FRAG)};return ${golven}`;
-  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, wek, pauseWhen: f => { paused = f; }, opStap: f => { stappen.push(f); } };
+  const S = { W: 0, H: 0, dpr: 1, t: 0, vaart: 1, golven, start, stop, wek, pauseWhen: f => { paused = f; }, opStap: f => { stappen.push(f); } };
   const stappen = []; // opStap(f): f(t) na elke stap van de golven, voor wie meeloopt (het glas)
   let on = false, klok = 0, paused = () => false;
   let tijd = performance.now(), vorig = 0, vaart = 1, raak = 0; // tijd van de golven zelf: loopt trager en staat stil als niemand iets doet
@@ -688,7 +688,7 @@ void main() {
   function loop() {
     const nu = performance.now(), dt = Math.min(100, nu - vorig); vorig = nu; klok = setTimeout(loop, 48);
     if (document.hidden || paused()) return;
-    vaart = Math.max(0, Math.min(1, vaart + (nu - raak < 20000 ? dt / 800 : -dt / 5000)));
+    vaart = Math.max(0, Math.min(1, vaart + (nu - raak < 20000 ? dt / 800 : -dt / 5000))); S.vaart = vaart;
     tijd += dt * vaart * vaart * (3 - 2 * vaart); draw(tijd);
     if (!vaart) { clearTimeout(klok); klok = 0; }
   }
@@ -707,7 +707,7 @@ B.sea = SeaBg;
 const GLAS_KAART = {
   '.top .ic': 'rond',
   '.p, .shame': 'kaart',
-  '.big:not(.hot)': 'goud',
+  '.big:not(.hot,[disabled])': 'goud',
   '.hubpill, .ghost, .wasbtn, .endbtn, .addrow button': 'knop',
 };
 const html = document.documentElement, kitSrc = document.currentScript && document.currentScript.src;

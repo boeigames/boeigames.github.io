@@ -39,8 +39,16 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - TOEPer: de limiet staat bovenaan bij Meer regels.
 - Kiezer: touwen lopen om andere boeien heen, en de uitslag ontwijkt ook de boeien die niet gekozen zijn.
 - Gedeelde winst: wie gelijk bovenaan staat, staat op plek 1.
+- TOEPer: bovenaan staat wie uitkomt. De deler staat met een label bij zijn naam in de lijst.
+- 30er: na het uitdelen komt dezelfde uitslag als na een misser, met per speler hoeveel. Voorheen stond het alleen in een melding.
+- Een knop die nog niet kan is glas in plaats van flets goud, zodat de tekst te lezen blijft.
+- Kiezer: het deinen en de kringen komen met de golven tot rust. Touwen van een team dat niet gekozen is dimmen mee, en nummers krimpen mee met de boei.
+- BOXer: het grote cijfer bij het vasthouden wijkt uit voor de naam.
+- Niet uitgespeeld: geen kroon meer bij "Geen winnaar".
+- Mexxer op een laag scherm: ronde en worp blijven boven de knop staan. In het Mexico-thema heeft de steen op het voorblad ook een rood oog.
+- Het woordmerk heeft in het spel dezelfde kleuren als op het voorblad.
 - Schudden om te gooien is één keuze voor alle spellen (`B.schudt`, `B.schudSw`), standaard aan. Weiger je de toestemming op de iPhone, dan gaat het overal uit en komt de vraag niet terug.
-- Startscherm: een tegel geeft een tik en een korte trilling, tenzij geluid of trilling in een spel uit staat.
+- Startscherm: een tegel geeft een tik en een korte trilling, en een open spel hervatten klinkt voller, tenzij geluid of trilling in een spel uit staat.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
 - Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).
