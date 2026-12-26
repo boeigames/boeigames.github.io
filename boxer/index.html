@@ -81,7 +81,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.4.0';
 const CHANGELOG = [
-  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'Zonder straf spelen kan ook: dan tellen alleen de punten.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi is een brede knop onderaan, net als in Mexxer.', 'Schuif langs de klepjes om te kiezen: het klepje onder je vinger staat er groot boven. Loslaten klapt het om, wegslepen niet.', 'Rechts in de rij staat het totaal. Eronder wat er deze ronde bij kwam.', 'Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.', 'Herladen tijdens het rollen geeft geen nieuwe worp meer.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.'] },
+  { v: '0.4.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: de hoogste van de ronde doet een spies. Een steen uit de doos en doos dicht kosten dan ook een spies.', 'Zonder straf spelen kan ook: dan tellen alleen de punten.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'Kan je worp niet, dan telt de app de open klepjes een voor een op.', 'Gooi is een brede knop onderaan, net als in Mexxer.', 'Schuif langs de klepjes om te kiezen: het klepje onder je vinger staat er groot boven. Loslaten klapt het om, wegslepen niet.', 'Rechts in de rij staat het totaal. Eronder wat er deze ronde bij kwam.', 'Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.', 'Herladen tijdens het rollen geeft geen nieuwe worp meer.', 'Klepjes hebben een naam voor de schermlezer en werken met een toetsenbord.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Op de iPhone staat schudden om te gooien standaard uit, zodat hij niet steeds om toestemming vraagt. Aanzetten kan bij Instellingen en geldt voor alle spellen.'] },
   { v: '0.3.2', d: '25 dec 2026', items: ['De doos staat er veel eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.3.1', d: '25 dec 2026', items: ['Vliegt er een steen uit de doos, dan gooi je daarna gewoon weer met twee. Alleen die ene worp telt met één steen.'] },
   { v: '0.3.0', d: '25 dec 2026', items: ['Veeg je te hard, dan vliegt er een steen uit de doos: een bak. De steen in de doos telt, en de rest van je beurt gooi je met één steen. Uit te zetten.', 'Hooguit twee klepjes per worp is nu standaard. Bij Instellingen kun je het nog omzetten.', 'Naam wijzigen gaat bovenaan het spelersmenu: tik op de naam.'] },
@@ -92,7 +92,7 @@ const KEY = 'boei-boxer-v1';
 const WM = '<span class="druk">BOX</span><i>er</i>';
 const DEF = () => ({ steen: 'dicht', klep: 'twee', straf: 'over', max: 0, uit: true });
 // over: de dialoog die open staat. Zit in het spel zelf, dan komt hij na herladen en ongedaan maken vanzelf goed terug.
-const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, schud: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '', rv: 0, rol: null }); // rol: de worp die nu rolt, voor als de app herlaadt
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), sound: true, buzz: true, geveegd: false, round: 1, start: 0, turn: 0, t: null, pt: {}, over: null, log: [], hist: [], seq: 0, seen: '', rv: 0, rol: null }); // rol: de worp die nu rolt, voor als de app herlaadt
 let state = blank(), undo = [];
 // stap: 1 spelers, 2 straf. tel: de open klepjes worden opgeteld (i: hoeveel al, som: tot nu toe).
 const ui = { stap: 1, sheet: null, rolt: false, force: null, tel: null };
@@ -448,7 +448,7 @@ function viewSheet() {
       <h2>App</h2>
       ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
       ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
-      ${B.kanSchudden ? B.sw('gsw', 'schud', 'Schudden om te gooien', state.schud) : ''}
+      ${B.schudSw()}
       ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
       <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
       <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
@@ -488,15 +488,14 @@ function render() {
 }
 
 /* ---------- schudden: gooien zonder vegen ---------- */
-const schudden = () => state.schud && B.kanSchudden;
 function schud() {
-  if (!schudden() || state.screen !== 'game' || ui.sheet || state.over || ui.rolt) return;
+  if (!B.schudt() || state.screen !== 'game' || ui.sheet || state.over || ui.rolt) return;
   if (magGooien()) { buzz(30); gooi(); } else if (nog() && !vast()) say('Klap eerst de worp om.');
 }
-const geenSchud = () => { state.schud = false; say('Schudden staat uit: geen toestemming.', 4000); render(); };
+const geenSchud = () => { say('Schudden staat uit: geen toestemming.', 4000); render(); };
 
 /* ---------- acties ---------- */
-const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, sound: state.sound, buzz: state.buzz, schud: state.schud, geveegd: state.geveegd, seen: state.seen, rv: state.rv });
+const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, sound: state.sound, buzz: state.buzz, geveegd: state.geveegd, seen: state.seen, rv: state.rv });
 const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, open ${state.t.open.join('') || 'niets'}, worp ${state.t.worp ? state.t.worp.join('+') : 'geen'}` : state.screen;
 B.fbInit('BOXer', VERSION, fbCtx);
 const acts = {
@@ -531,6 +530,7 @@ const acts = {
   rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
   rsw(el) { pushUndo(); R()[el.dataset.k] = !R()[el.dataset.k]; },
   rstep(el) { pushUndo(); const nu = R().max || 99, m = MAX.map(n => n || 99); R().max = (+el.dataset.d > 0 ? m.find(n => n > nu) : m.reverse().find(n => n < nu)) % 99; },
+  schudsw() { B.schudOm(); },
   gsw(el) { state[el.dataset.k] = !state[el.dataset.k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (el.dataset.k === 'sound' && state.sound) sfx.tick(); if (el.dataset.k === 'buzz') buzz(40); },
   'add-player'() {
     const inp = document.getElementById('add-player'), name = inp && inp.value.trim(); if (!name) return;
@@ -546,7 +546,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled || ui.rolt) return; // de stenen rollen: even wachten
   const f = acts[el.dataset.act]; if (!f) return;
   const niets = f(el, e) === false;
-  if (state.screen === 'game' && schudden()) B.schudAan(schud, geenSchud);
+  if (state.screen === 'game') B.schudAan(schud, geenSchud);
   if (!niets) render();
 });
 // Een veeg mag ook onder de doos beginnen, op de rij met de getallen: de doos neemt de vinger dan over.

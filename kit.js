@@ -461,7 +461,9 @@ B.sfx = {
 };
 
 /* ---------- schudden om te gooien ----------
-   B.schudAan(gooi, nee) moet vanuit een tik komen: de iPhone vraagt dan eerst toestemming (nee: die is geweigerd).
+   De iPhone vraagt om toestemming en onthoudt die niet als de app dicht gaat. Daar staat schudden dus uit tot iemand
+   het aanzet; elders staat het aan. De keuze geldt voor alle spellen (B.schudt, B.schudSw).
+   B.schudAan(gooi) moet vanuit een tik komen, anders mag de vraag niet.
    Schudden is drie keer heen en weer, met minstens 80 ms ertussen: een telefoon die op tafel wordt gelegd telt dus niet. */
 let schudF = null, piek = null, pieken = 0, piekT = 0, rustT = 0;
 function beweging(e) {
@@ -473,11 +475,17 @@ function beweging(e) {
   if (++pieken >= 3) { pieken = 0; piek = null; rustT = t + 1200; schudF(); }
 }
 B.kanSchudden = 'DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches;
+const vraagt = B.kanSchudden && !!DeviceMotionEvent.requestPermission;
+let schudNee = false;
+B.schudt = () => { if (!B.kanSchudden) return false; try { const k = localStorage.getItem('boei-schud'); return k ? k === '1' : !vraagt; } catch (e) { return !vraagt; } };
+const zetSchud = aan => { try { localStorage.setItem('boei-schud', aan ? '1' : '0'); } catch (e) {} };
+B.schudOm = () => { schudNee = false; zetSchud(!B.schudt()); };
+B.schudSw = () => B.kanSchudden ? B.sw('schudsw', 'schud', 'Schudden om te gooien', B.schudt(), schudNee ? 'De telefoon geeft geen toestemming' : vraagt ? 'De iPhone vraagt hiervoor om toestemming' : '') : '';
 B.schudAan = (gooi, nee) => {
-  if (!B.kanSchudden || schudF) return;
+  if (!B.schudt() || schudF) return;
   const D = DeviceMotionEvent;
   const aan = () => { if (!schudF) addEventListener('devicemotion', beweging); schudF = gooi; };
-  if (!D.requestPermission) aan(); else D.requestPermission().then(a => a === 'granted' ? aan() : nee(), () => {});
+  if (!D.requestPermission) aan(); else D.requestPermission().then(a => { if (a === 'granted') return aan(); schudNee = true; zetSchud(false); nee(); }, () => {});
 };
 
 /* ---------- 2D-steen (klein) ---------- */

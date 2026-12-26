@@ -39,6 +39,7 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - TOEPer: de limiet staat bovenaan bij Meer regels.
 - Kiezer: touwen lopen om andere boeien heen, en de uitslag ontwijkt ook de boeien die niet gekozen zijn.
 - Gedeelde winst: wie gelijk bovenaan staat, staat op plek 1.
+- Schudden om te gooien staat op de iPhone standaard uit, dus de vraag om toestemming komt alleen nog als je het zelf aanzet. De keuze geldt voor alle spellen (`B.schudt`, `B.schudSw`).
 - Startscherm: een tegel geeft een tik en een korte trilling, tenzij geluid of trilling in een spel uit staat.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)

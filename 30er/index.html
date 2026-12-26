@@ -77,7 +77,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.11.0';
 const CHANGELOG = [
-  { v: '0.11.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe regel, standaard uit: zes gelijk, de rest drinkt. Een bak, slokken of een spies.', 'Precies 30 is een bak, een spies of niets.', 'Spelen zonder straf: de slokken zijn dan strafpunten, en precies 30 en zes gelijk geven niets extra.', 'Gooien kan ook door op de stenen te tikken of erover te vegen, ook bij het sparen.', 'Na de zesde steen telt de app zichtbaar op. Daarna komt de uitslag, eerst de naam en dan de straf. Een tik slaat het over. De knop noemt wie er daarna gooit.', 'De boei telt mee met wat je kiest. Er staat bij wat je nog kunt worden, en wanneer je duikt of spaart.', 'Bij gelijke slokken wint wie de minste bakken en spiesen heeft.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: ongedaan maken na een uitslag gaat terug naar voor de laatste worp en loopt niet meer vast.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De munt van de speler staat bij de naam.', 'Tijdens het optellen blijft de lijst op de oude stand.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.'] },
+  { v: '0.11.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe regel, standaard uit: zes gelijk, de rest drinkt. Een bak, slokken of een spies.', 'Precies 30 is een bak, een spies of niets.', 'Spelen zonder straf: de slokken zijn dan strafpunten, en precies 30 en zes gelijk geven niets extra.', 'Gooien kan ook door op de stenen te tikken of erover te vegen, ook bij het sparen.', 'Na de zesde steen telt de app zichtbaar op. Daarna komt de uitslag, eerst de naam en dan de straf. Een tik slaat het over. De knop noemt wie er daarna gooit.', 'De boei telt mee met wat je kiest. Er staat bij wat je nog kunt worden, en wanneer je duikt of spaart.', 'Bij gelijke slokken wint wie de minste bakken en spiesen heeft.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: ongedaan maken na een uitslag gaat terug naar voor de laatste worp en loopt niet meer vast.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De munt van de speler staat bij de naam.', 'Tijdens het optellen blijft de lijst op de oude stand.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.', 'Op de iPhone staat schudden om te gooien standaard uit, zodat hij niet steeds om toestemming vraagt. Aanzetten kan bij Instellingen en geldt voor alle spellen.'] },
   { v: '0.10.3', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.10.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.10.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -110,7 +110,7 @@ const VRACHT = steen(126, 72, 12, 50, [[-.25, -.25], [.25, -.25], [0, 0], [-.25,
 // dertigBak: precies 30 is een straf op zich, dertig: welke (bak of spies).
 // geen: spelen zonder straf. De slokken zijn dan strafpunten; dertigBak en zes doen niets.
 const DEF = () => ({ zes: false, zesStraf: 'slok', zesSlok: 3, doel: 31, duik: 10, tienTelt: true, factor: 2, max: 10, verplicht: true, start: 'waarde', basis: 30, dertigBak: true, dertig: 'bak', geen: false, eenGetal: true });
-const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), mode: 'app', sound: true, buzz: true, schud: true, cur: 0, round: 1, t: null, log: [], hist: [], seq: 0, seen: '', geveegd: false });
+const blank = () => ({ screen: 'setup', names: ['', ''], players: [], rules: DEF(), mode: 'app', sound: true, buzz: true, cur: 0, round: 1, t: null, log: [], hist: [], seq: 0, seen: '', geveegd: false });
 let state = blank(), undo = [];
 const ui = { stap: 1, tel: null, sheet: null, over: null, roll: null, fresh: false, own: [], ownSp: 0 };
 const $app = document.getElementById('app'), $layer = document.getElementById('layer');
@@ -466,7 +466,7 @@ function viewSheet() {
       <h2>App</h2>
       ${B.sw('gsw', 'sound', 'Geluid', state.sound)}
       ${B.sw('gsw', 'buzz', 'Trillen', state.buzz)}
-      ${B.kanSchudden ? B.sw('gsw', 'schud', 'Schudden om te gooien', state.schud, state.schudNee && !state.schud ? 'De telefoon geeft geen toestemming' : '') : ''}
+      ${B.schudSw()}
       ${state.screen === 'game' ? `<h2>Speler erbij</h2><div class="field"><input id="add-player" placeholder="Naam" maxlength="16" autocomplete="off" aria-label="Naam nieuwe speler"><button class="ghost" data-act="add-player">Erbij</button></div>` : ''}
       <button class="ghost" data-act="sheet" data-v="melden">Bug of idee melden</button>
       <button class="ghost" data-act="sheet" data-v="changelog">Wat is er nieuw</button>
@@ -519,7 +519,7 @@ let trillers = [];
 function trilMee(durs) { trillers.forEach(clearTimeout); if (!stil.matches) trillers = durs.map(d => setTimeout(() => B.rolling && buzz(Math.round(B.rnd(9, 22))), d * .6)); }
 
 /* ---------- vegen (dice3d.js) en schudden: tikken op de gooiknop ---------- */
-const schudden = () => state.schud && state.mode === 'app' && B.kanSchudden;
+const schudden = () => state.mode === 'app' && B.schudt();
 function gooi() {
   if (state.screen !== 'game' || ui.sheet || ui.over || ui.tel || B.rolling) return;
   const k = $app.querySelector('.bottom [data-act=throw],.bottom [data-act=spare]'); if (!k) return;
@@ -527,10 +527,10 @@ function gooi() {
 }
 document.addEventListener('veeg', gooi);
 // Geen toestemming: geen melding over de stenen heen, het staat bij de schakelaar in de instellingen.
-const geenSchud = () => { state.schud = false; state.schudNee = true; render(); };
+const geenSchud = () => { B.say('Schudden staat uit: geen toestemming.', 4000); render(); };
 
 /* ---------- acties ---------- */
-const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, mode: state.mode, sound: state.sound, buzz: state.buzz, schud: state.schud, schudNee: state.schudNee, seen: state.seen, geveegd: state.geveegd });
+const keepSet = () => ({ names: state.players.map(p => p.name), rules: state.rules, mode: state.mode, sound: state.sound, buzz: state.buzz, seen: state.seen, geveegd: state.geveegd });
 const fbCtx = () => state.screen === 'game' ? `ronde ${state.round}, ${state.mode}${geen() ? ', geen straf' : ''}` : state.screen;
 B.fbInit('30er', VERSION, fbCtx);
 const acts = {
@@ -598,6 +598,7 @@ const acts = {
   rule(el) { pushUndo(); R()[el.dataset.k] = el.dataset.v; },
   'rule-n'(el) { pushUndo(); R()[el.dataset.k] = +el.dataset.v; },
   rsw(el) { pushUndo(); R()[el.dataset.k] = !R()[el.dataset.k]; },
+  schudsw() { B.schudOm(); },
   gsw(el) { state[el.dataset.k] = !state[el.dataset.k]; B.prefs.sound = state.sound; B.prefs.buzz = state.buzz; if (el.dataset.k === 'sound' && state.sound) sfx.tick(); if (el.dataset.k === 'buzz') buzz(40); },
   rstep(el) {
     pushUndo(); const k = el.dataset.k; if (k !== 'max') { R()[k] = Math.max(0, R()[k] + +el.dataset.d); return; }
