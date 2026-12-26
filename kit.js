@@ -39,7 +39,7 @@ function buoySvg(skin) {
 }
 B.buoySvg = buoySvg;
 // Een boei deint even en komt tot rust (uitdeinen in boei.css). Ligt hij stil, dan zet een aanraking of een beurtwissel hem weer aan.
-B.dein = () => document.querySelectorAll('.buoy svg,.embleem svg').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'finished') a.play(); }));
+B.dein = () => { B.sea.wek(); document.querySelectorAll('.buoy svg,.embleem svg').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'finished') a.play(); })); };
 document.addEventListener('pointerdown', B.dein, { passive: true });
 /* De kant met één oog is een boei (idee van Julius), behalve in de Mexico-skin: daar blijft het een rood oog.
    oog1 is de binnenkant van de boei (200 bij 200), om in een andere svg te zetten. De CSS-steen krijgt hem als --oog1. */
@@ -283,7 +283,7 @@ B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
 B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b><span class="kroon">${I.crown}</span></span><span class="lab">${o.lab}</span><h1 class="${chunk(o.naam) > 13 || o.naam.length > 34 ? 'lang' : ''}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1><p class="lead">${o.lead}</p></header>`);
-B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
+B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${won ? 1 : i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
 B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b class="${chunk(a[1]) > 11 ? 'lang' : ''}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 /* Uitslag delen als afbeelding. eind onthoudt wat op het eindscherm staat; beeld.js tekent het.
    Zet B.deelRij() op het eindscherm, B.deelBlad() in het menu 'deel' en ...B.deelActs(...) bij de acts.
@@ -405,14 +405,14 @@ function vrijePlek(el) {
   const blad = document.querySelector('#layer :is(.sheet,.bak)'), eerste = document.querySelector('#app :is(.top .ic,.hubpill)');
   const h = el.offsetHeight, b = el.offsetWidth, l = (innerWidth - b) / 2, boven = blad ? blad.getBoundingClientRect().top - h - 8 : 0;
   if (boven >= 8) return boven;
-  const vakken = [...document.querySelectorAll((blad ? '#layer' : '#app') + ' :is(' + BEZET + ',h2)')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const vakken = [...document.querySelectorAll((blad ? '#layer' : '#app') + ' :is(' + BEZET + ',h2)')].map(e => { const r = e.getBoundingClientRect(); r.telt = e.closest('.p') ? 1 : 4; return r; }).filter(r => r.width); // moet het, dan liever over een spelersrij dan over een knop of de worp
   const doeken = blad ? [] : [...document.querySelectorAll('#app canvas:not(.glasvlak),#app :is(.dstage,.dz)')].map(e => e.getBoundingClientRect()); // over het voorwerp mag, maar liever niet
   const van = eerste ? Math.max(8, eerste.getBoundingClientRect().top) : 12;
   let plek = van, min = Infinity;
   for (let y = van; y <= innerHeight - h - 16 && min; y += 4) {
     const dekt = r => Math.max(0, Math.min(l + b, r.right) - Math.max(l, r.left)) * Math.max(0, Math.min(y + h + 4, r.bottom) - Math.max(y - 4, r.top));
     let som = 0;
-    for (const r of vakken) som += dekt(r);
+    for (const r of vakken) som += dekt(r) * r.telt;
     for (const r of doeken) som += dekt(r) / 5;
     if (som < min) { min = som; plek = y; }
   }
@@ -647,9 +647,10 @@ void main() {
   }
   // Dezelfde tekenaar als tekst, voor een worker: new Function(golven.bron)() geeft golven terug.
   golven.bron = `const VERT=${JSON.stringify(VERT)},FRAG=${JSON.stringify(FRAG)};return ${golven}`;
-  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, pauseWhen: f => { paused = f; }, opStap: f => { stappen.push(f); } };
+  const S = { W: 0, H: 0, dpr: 1, t: 0, golven, start, stop, wek, pauseWhen: f => { paused = f; }, opStap: f => { stappen.push(f); } };
   const stappen = []; // opStap(f): f(t) na elke stap van de golven, voor wie meeloopt (het glas)
   let on = false, klok = 0, paused = () => false;
+  let tijd = performance.now(), vorig = 0, vaart = 1, raak = 0; // tijd van de golven zelf: loopt trager en staat stil als niemand iets doet
   // Tekent op een canvas. Gebruikt niets van hierbuiten, want hij draait ook in de worker.
   const tekenaar = (doek, golven) => {
     const gl = doek.getContext('webgl', { alpha: false, antialias: false, depth: false });
@@ -675,13 +676,18 @@ void main() {
   function size() { S.dpr = Math.min(2, window.devicePixelRatio || 1); S.W = sea.clientWidth; S.H = sea.clientHeight; }
   function draw(t) { S.t = t; if (S.W) teken(t, S.W, S.H, S.dpr); for (const f of stappen) f(t); }
   // Zo'n 20 stappen per seconde, op een klok: met requestAnimationFrame loopt de browser elk beeldje de hele pagina na.
+  // Raakt niemand het scherm aan, dan komen de golven na 20 s in een paar tellen tot rust. wek() zet ze weer in beweging.
   function loop() {
-    klok = setTimeout(loop, 48);
-    if (!document.hidden && !paused()) draw(performance.now());
+    const nu = performance.now(), dt = Math.min(100, nu - vorig); vorig = nu; klok = setTimeout(loop, 48);
+    if (document.hidden || paused()) return;
+    vaart = Math.max(0, Math.min(1, vaart + (nu - raak < 20000 ? dt / 800 : -dt / 5000)));
+    tijd += dt * vaart * vaart * (3 - 2 * vaart); draw(tijd);
+    if (!vaart) { clearTimeout(klok); klok = 0; }
   }
-  function start() { sea.style.display = ''; size(); draw(performance.now()); if (!reduced && !on) { on = true; klok = setTimeout(loop, 48); } startGlas(); }
-  function stop() { on = false; clearTimeout(klok); sea.style.display = 'none'; }
-  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(performance.now()); } });
+  function wek() { raak = performance.now(); if (on && !klok) { vorig = raak; klok = setTimeout(loop, 48); } }
+  function start() { sea.style.display = ''; size(); draw(tijd); if (!reduced && !on) { on = true; wek(); } startGlas(); }
+  function stop() { on = false; clearTimeout(klok); klok = 0; sea.style.display = 'none'; }
+  window.addEventListener('resize', () => { if (on || reduced) { size(); draw(tijd); } });
   return S;
 })();
 B.sea = SeaBg;

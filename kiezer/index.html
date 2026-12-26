@@ -60,7 +60,7 @@
 .kb .tol{transform:scale(var(--schaal,1));will-change:transform,opacity;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
 /* deinen: dezelfde baan als een schub van de golven (kit.js), op de plek van de boei (--fase). Alleen translate en rotate,
    dus de videokaart doet het alleen. --d: de straal van een schub */
-.kb :is(.tol,.nr),.spook{animation:deint 8.5s linear var(--fase,0s) infinite}
+.kb :is(.tol,.nr){animation:deint 8.5s linear var(--fase,0s) infinite}
 @keyframes deint{0%,100%{translate:calc(var(--d)*.104) 0;rotate:1.5deg}12.5%{translate:calc(var(--d)*.074) calc(var(--d)*.134);rotate:1.06deg}25%{translate:0 calc(var(--d)*.19);rotate:0deg}37.5%{translate:calc(var(--d)*-.074) calc(var(--d)*.134);rotate:-1.06deg}50%{translate:calc(var(--d)*-.104) 0;rotate:-1.5deg}62.5%{translate:calc(var(--d)*-.074) calc(var(--d)*-.134);rotate:-1.06deg}75%{translate:0 calc(var(--d)*-.19);rotate:0deg}87.5%{translate:calc(var(--d)*.074) calc(var(--d)*-.134);rotate:1.06deg}}
 /* de schaduw ligt los onder de boei: als filter op iets dat draait, rekent de telefoon hem elk beeldje opnieuw uit */
 .kb .tol::before{content:"";position:absolute;inset:-8%;top:-1%;bottom:-15%;background:var(--schaduw) 0 0/100% 100%;transition:transform .3s}
@@ -113,7 +113,7 @@
 .vraag b{font-family:var(--display);font-weight:600;font-size:var(--t48);line-height:1;text-wrap:balance}
 .vraag span{max-width:30ch;font-size:var(--t17);line-height:1.35;color:rgb(244 239 226 / .8);text-wrap:balance}
 .spook{width:132px;height:132px;opacity:.55}
-.spook svg{display:block;width:100%;height:100%}
+.spook svg{display:block;width:100%;height:100%;animation:uitdeinen 9s ease-in-out forwards}
 .telling{max-width:34ch;padding:10px 18px;border-radius:22px;text-wrap:balance;background:rgb(10 21 42 / .72);font:600 var(--t17)/1.3 var(--ui)}
 .foot2 .telling{margin-left:auto;padding:4px 16px;min-height:44px;display:grid;place-items:center;text-align:center;font-size:var(--t15);line-height:1.2}
 @media (max-width:349px){.foot2 .telling{padding-inline:8px}}
@@ -155,7 +155,7 @@
 const B = window.BOEI, esc = B.esc, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.2.0';
 const CHANGELOG = [
-  { v: '0.2.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst wat er gekozen wordt, dan de straf.', 'Nieuwe straf: een spies, een fles met een rietje erin.', 'De uitslag is groter en komt in stappen: de kleur, dan de straf. Een tik slaat de opbouw over.', 'De boeien deinen mee met de golven en zakken in als je erop drukt.', 'Bij Volgorde staan de nummers groter in de boeien. Kop of munt en Afvallen noemen de hele uitslag.', 'Sluit je Kiezer, dan open je hem weer op het water. Na drie uur begint hij opnieuw, met je laatste keuzes ingevuld.', 'Het blad met de uitslag ligt naast de boeien en nummers, niet eroverheen.', 'Herladen? Neergezette boeien en de laatste uitslag liggen er nog.', 'Knoppen zijn te lezen op elke kleur water en minstens 44 hoog.', 'Op de computer sleep je boeien met de muis.', 'Kortere, zakelijke teksten.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.2.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst wat er gekozen wordt, dan de straf.', 'Nieuwe straf: een spies, een fles met een rietje erin.', 'De uitslag is groter en komt in stappen: de kleur, dan de straf. Een tik slaat de opbouw over.', 'De boeien deinen mee met de golven en zakken in als je erop drukt.', 'Bij Volgorde staan de nummers groter in de boeien. Kop of munt en Afvallen noemen de hele uitslag.', 'Sluit je Kiezer, dan open je hem weer op het water. Na drie uur begint hij opnieuw, met je laatste keuzes ingevuld.', 'Het blad met de uitslag ligt naast de boeien en nummers, niet eroverheen.', 'Herladen? Neergezette boeien en de laatste uitslag liggen er nog.', 'Knoppen zijn te lezen op elke kleur water en minstens 44 hoog.', 'Op de computer sleep je boeien met de muis.', 'Kortere, zakelijke teksten.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'Touwen lopen om andere boeien heen.'] },
   { v: '0.1.2', d: '25 dec 2026', items: ['Vloeiender terwijl de boei kiest, ook met veel vingers op het scherm.'] },
   { v: '0.1.1', d: '25 dec 2026', items: ['Kleurt het water, dan kleuren de knoppen mee: het glas is nu echt doorzichtig.', 'Op de telefoon begin je altijd met vingers: vasthouden, en loslaten haalt je boei weg. Boeien neerzetten geldt alleen voor die keer.'] },
   { v: '0.1.0', d: '25 dec 2026', items: ['Eerste versie (idee van Guus en Julius). Vinger erop, en de boei kiest: één, een paar, teams, koppels, een volgorde of afvallen.'] }
@@ -367,12 +367,17 @@ function gekozen(bs, wat, veilig) {
 function touwen(meteen) {
   const groepen = []; boeien.forEach(b => { if (b.g != null) (groepen[b.g] = groepen[b.g] || []).push(b); }); if (!groepen.length) return;
   $water.querySelector('.touw:not(.uit)')?.remove();
-  const lijn = groepen.map(g => g.map(b => ({ nu: b.nu, x: b.x + (b.dx || 0), y: b.y + (b.dy || 0) }))).map(g => {
+  const punt = b => ({ nu: b.nu, x: b.x + (b.dx || 0), y: b.y + (b.dy || 0) }), leden = groepen.map(g => g.map(punt)), alle = leden.flat();
+  const lijn = leden.map(g => {
     const rij = [g[0]], over = g.slice(1); // steeds naar de dichtstbijzijnde
     while (over.length) { const a = rij[rij.length - 1]; over.sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)); rij.push(over.shift()); }
     const d = rij.slice(1).map((b, i) => { // van ring tot ring, licht doorgezakt
-      const a = rij[i], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, s = Math.min(straal() * .75 * (+$water.style.getPropertyValue('--schaal') || 1), l / 2), dx = (b.x - a.x) / l * s, dy = (b.y - a.y) / l * s;
-      return `M${a.x + dx} ${a.y + dy}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + 18} ${b.x - dx} ${b.y - dy}`; }).join('');
+      const a = rij[i], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, r = straal() * (+$water.style.getPropertyValue('--schaal') || 1), s = Math.min(r * .75, l / 2), ex = (b.x - a.x) / l, ey = (b.y - a.y) / l;
+      // Ligt er een andere boei op de lijn, dan buigt het touw eromheen: de kleinste bocht die vrij blijft.
+      const anderen = alle.filter(o => o.nu !== a.nu), raakt = c => anderen.reduce((n, o) => { for (let t = .1; t < .95; t += .1) { const q = 2 * t * (1 - t) * c; if (Math.hypot(a.x + (b.x - a.x) * t - ey * q - o.x, a.y + (b.y - a.y) * t + ex * q - o.y) < r + 6) return n + 1; } return n; }, 0);
+      let bocht = 0, mis = raakt(0); for (let c = 20; mis && c <= 320; c += 20) for (const k of [c, -c]) { const n = raakt(k); if (n < mis) { mis = n; bocht = k; } }
+      const zak = bocht ? 0 : 18;
+      return `M${a.x + ex * s} ${a.y + ey * s}Q${(a.x + b.x) / 2 - ey * bocht} ${(a.y + b.y) / 2 + ex * bocht + zak} ${b.x - ex * s} ${b.y - ey * s}`; }).join('');
     return `<g style="--k:${g[0].nu.hex}">${['onder', 'lijn', 'slag'].map(c => `<path class="${c}" d="${d}"/>`).join('')}</g>`;
   }).join('');
   $water.insertAdjacentHTML('afterbegin', `<svg class="touw ${meteen ? 'ligt' : ''}" aria-hidden="true">${lijn}</svg>`);
@@ -443,7 +448,7 @@ function toonAlles() {
    midden, en liever niet over een touw of een team dat niet gekozen is (vaag). */
 function plaats() {
   const u = uitslag, el = $app.querySelector('.uitslag'), v = el.parentNode.getBoundingClientRect(), t = u.naam.length, m = straal() * 2, max = Math.min(v.width - 32, 420);
-  const maten = u.plat ? [[48, 30], [48, 22], [30, 22]] // [naam, straf, strook]
+  const maten = u.plat ? [[48, 48], [48, 30], [48, 22], [30, 22]] // [naam, straf, strook]
     : [...(t > 9 ? [] : [[60, 48]]), ...(t > 30 ? [[30, 48]] : [[48, 48], [48, 30], [48, 30, 1]]), [30, 30], [30, 30, 1], ...(R().straf === 'verras' ? [] : [[30, 22, 1]])];
   const n = el.querySelector('.u-naam'), s = el.querySelector('.u-straf'), gemeten = {}, lijn = document.createRange();
   Object.assign(el.style, { animation: 'none', transition: 'none' }); el.dataset.klaar = ''; // stil bij het opmeten
@@ -462,21 +467,21 @@ function plaats() {
   const y0 = offY() + v.top;
   // Een gekozen boei of een nummer onder de knoppen drijft het veld in.
   for (const b of zicht) { const y = b.y - y0; duw(b, 0, b.nr || b.g != null || (u.op && u.op.includes(b)) ? Math.max(36, Math.min(v.height - 36, y)) - y : 0); }
-  const zacht = [...punten.map(p => [p.x, p.y - y0, 10]), ...zicht.filter(b => b.el.classList.contains('vaag')).map(b => [b.x, b.y - y0, m / 2])];
+  const zacht = punten.map(p => [p.x, p.y - y0, 10]), vaag = zicht.filter(b => b.el.classList.contains('vaag')).map(b => [b.x, b.y - y0, m / 2]);
   const hard = k => zicht.filter(b => !b.el.classList.contains('vaag')).flatMap(b => {
     const x = b.x + b.dx - v.left, y = b.y + b.dy - y0, op = u.op && u.op.includes(b);
     return [[x, y, m / 2 * k * (op ? 1.22 : 1) + 9, b], ...(b.nr ? [[x, y + (b.el.classList.contains('laag') ? .61 : -.61) * m * k, 40, b]] : [])]; });
   const doel = u.x == null ? null : [u.x, u.y], raak = (er, x, y, w, h) => er.reduce((s, [bx, by, br]) => s + Math.max(0, br - Math.hypot(bx - Math.max(x, Math.min(x + w, bx)), by - Math.max(y, Math.min(y + h, by)))), 0);
-  let beste = null;
-  for (const { k, i, j } of [[1, 0], [.82, 1], [.7, 3.5], [.58, 6]].flatMap(([k, kost]) => maten.flatMap((_, i) => breedtes.map((_, j) => ({ k, i, j, kost: kost + i * 2 + j * .6 })))).sort((a, b) => a.kost - b.kost)) {
+  let beste = null, na = 0;
+  for (const { k, i, j, kost: prijs } of [[1, 0], [.82, 1], [.7, 3.5], [.58, 6]].flatMap(([k, kost]) => maten.flatMap((_, i) => breedtes.map((_, j) => ({ k, i, j, kost: kost + i * 2 + j * .6 })))).sort((a, b) => a.kost - b.kost)) {
     const vorm = gemeten[[i, j]] === undefined ? gemeten[[i, j]] = meet(i, j) : gemeten[[i, j]]; if (!vorm) continue;
     const { w, h } = vorm, er = hard(k), ruim = v.width - 32 - w;
     for (let i = 0; i <= 16; i++) for (let y = 4; y <= Math.max(4, v.height - h - 4); y += 6) {
       const x = 16 + ruim * i / 16, op = raak(er, x, y, w, h);
-      const kost = op * 1e3 + raak(zacht, x, y, w, h) * 10 + (doel ? Math.hypot(x - doel[0], y - doel[1]) : Math.abs(y + h / 2 - v.height / 2) + Math.abs(x + w / 2 - v.width / 2) * .5);
-      if (!beste || kost < beste.kost) beste = { kost, op, k, vorm, x: Math.round(x), y };
+      const dof = raak(vaag, x, y, w, h), kost = op * 1e3 + dof * 40 + prijs * 40 + raak(zacht, x, y, w, h) * 10 + (doel ? Math.hypot(x - doel[0], y - doel[1]) : Math.abs(y + h / 2 - v.height / 2) + Math.abs(x + w / 2 - v.width / 2) * .5);
+      if (!beste || kost < beste.kost) beste = { kost, op, dof, k, vorm, x: Math.round(x), y };
     }
-    if (!beste.op) break;
+    if (!beste.op && (!beste.dof || ++na > 8)) break; // ligt hij alleen over een gedimde boei, dan nog een paar maten proberen
   }
   el.style.animation = ''; if (u.bezig) delete el.dataset.klaar;
   const { vorm: f, k } = beste, er = hard(k), { x, y } = beste, rechts = x + f.w, beneden = y + f.h; let over = 0;

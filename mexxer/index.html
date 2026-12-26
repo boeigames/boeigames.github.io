@@ -41,7 +41,10 @@
 :root .stage{flex-wrap:wrap;gap:12px 16px;justify-content:center}
 .dg .stage .buoy{width:116px;height:116px}
 :root .stage .turnhead{flex:1 1 min-content;max-width:100%;padding:0}
-.stage .turnhead .av{display:none}
+/* de munt staat naast de naam, of erboven als de naam lang is */
+.dg .stage .turnhead{gap:6px 10px}
+.dg .stage .turnhead .av{width:32px;height:32px;font-size:var(--t17)}
+@media (max-width:349px),(max-height:660px){.dg .stage .turnhead .av{display:none}.dg .stage .buoy{width:92px;height:92px}.dg .stage .buoy .hole{gap:0}.dg .stage .buoy .num.num{font-size:var(--t30);line-height:1}}
 :root .rank .tag{font-size:var(--t12)}
 :root .over .rank li{padding-block:8px}
 /* stukjes naast elkaar met een punt ertussen; op een nieuwe regel valt de punt buiten beeld */
@@ -80,7 +83,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList;
 const VERSION = '0.13.0';
 const CHANGELOG = [
-  { v: '0.13.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'De straf is slokken of een bak, met de inzet erbij, of een spies.', 'Spelen zonder straf: de app telt dan wie de meeste rondes verliest.', 'Een maximum aan slokken, bij Meer regels. Standaard is er geen.', 'Gooien kan ook door over de stenen te vegen.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over. De knop noemt wie er daarna gooit.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'Bij een worp staat of je nu de laagste bent, en voor je worp wat de laagste is.', 'Bij gelijke straf wint wie de minste bakken en spiesen heeft.', 'Het Mexico-thema heeft dezelfde letters en onderdelen als het gewone thema.', 'De regels heten Delft en Groningen in plaats van 015 en 050.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.13.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'De straf is slokken of een bak, met de inzet erbij, of een spies.', 'Spelen zonder straf: de app telt dan wie de meeste rondes verliest.', 'Een maximum aan slokken, bij Meer regels. Standaard is er geen.', 'Gooien kan ook door over de stenen te vegen.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over. De knop noemt wie er daarna gooit.', 'Trilling als een steen landt, en geluid bij eigen stenen.', 'Bij een worp staat of je nu de laagste bent, en voor je worp wat de laagste is.', 'Bij gelijke straf wint wie de minste bakken en spiesen heeft.', 'Het Mexico-thema heeft dezelfde letters en onderdelen als het gewone thema.', 'De regels heten Delft en Groningen in plaats van 015 en 050.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Fix: na herladen liggen de stenen weer op de goede kant.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De munt van de speler staat bij de naam.', 'Na twintig seconden zonder aanraking komen de golven tot rust. Een tik zet ze weer in beweging.'] },
   { v: '0.12.1', d: '25 dec 2026', items: ['Soepeler: schuiven hapert niet meer, de stenen staan sneller klaar en de app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.12.0', d: '24 dec 2026', items: ['Dubbel 1: je gooit beide stenen opnieuw, in plaats van dat er een 1 blijft liggen. Standaard bij 015, bij Instellingen om te zetten (gemeld door Julius).', 'Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.11.1', d: '20 dec 2026', items: ['De boei op de steen heeft een zachte schaduw, zodat hij beter loskomt van de crème steen.'] },
@@ -343,12 +346,12 @@ function opdracht() {
   const r = state.r, d = r.d, c = d.last, low = laagste();
   if (state.mode === 'eigen') return r.dubbel ? 'gelijk laagste, kies je nieuwe worp' : 'kies je worp';
   if (rolt()) return 'gooit';
-  if (!c) return !state.geveegd ? 'tik of veeg over de stenen' : r.dubbel ? 'gelijk laagste' : low == null ? 'begint de ronde' : `de laagste is ${label(r.ids.slice(0, r.i).map(id => r.res[id].c).find(x => rank(x) === low))}`;
+  if (!c) return !state.geveegd ? 'tik of veeg over de stenen' : r.dubbel ? 'gelijk laagste' : low == null ? 'gooi de stenen' : `de laagste is ${label(r.ids.slice(0, r.i).map(id => r.res[id].c).find(x => rank(x) === low))}`;
   if (geen31(c)) return geen() ? '31 telt niet' : `geef ${bij(1)} weg`;
   if (isMex(c)) return zonderInzet() ? 'de hoogste worp' : hooguit(r.stake + 1) === hooguit(r.stake) ? 'de inzet staat op het maximum' : R().mexPlus ? `inzet ${R().mexPlus * (r.dubbel && R().mexDubbelOver ? 2 : 1)} erbij` : 'de hoogste worp';
   const nu = low == null ? '' : rank(c) < low ? 'nu de laagste' : rank(c) === low ? 'gelijk met de laagste' : 'niet de laagste';
   if (canStop()) return 'stoppen mag';
-  return [canRoll(d) && d.free ? 'gratis worp' : '', nu].filter(Boolean).join(', ') || '21 is Mex, de hoogste worp';
+  return [canRoll(d) && d.free ? 'gratis worp' : '', nu].filter(Boolean).join(', ') || (canRoll(d) ? 'gooi nog een keer' : 'dit blijft staan');
 }
 function viewDice() {
   const r = state.r, d = r.d, c = d.last, rolling = rolt();
@@ -383,20 +386,20 @@ function viewGrid() {
 const rijtje = a => (a = a.filter(Boolean)).length ? `<span class="rijtje">${a.map(t => `<span>${t}</span>`).join(' ')}</span>` : '';
 function viewGame() {
   const r = state.r, p = cur(), d = r.d, punch = ui.punch; ui.punch = false;
-  const low = r.i > 1 ? laagste() : null, app = state.mode === 'app';
+  const app = state.mode === 'app';
   const erbij = zonderInzet() ? 0 : r.stake - inzet();
   return `<main class="spel schuif">${B.top(WM, undo.length)}
   <section class="stage">
-    <div class="buoy ${punch ? 'punch' : ''}" style="--glow:${erbij * 9};--num:${erbij >= 2 ? '#f0a59c' : erbij > 0 ? 'var(--gold)' : 'var(--cream)'}" role="img" aria-label="${geen() ? 'Ronde ' + state.round : `${spies() ? 'Straf' : 'Inzet'} ${straf(hooguit(r.stake))}`}">
-      ${B.buoySvg('boei')}<span class="hole"><span class="lbl">${geen() ? 'Ronde' : spies() ? 'Spies' : 'Inzet'}</span><strong class="num">${geen() ? state.round : hooguit(r.stake)}</strong></span></div>
+    <div class="buoy ${punch ? 'punch' : ''}" style="--glow:${erbij * 9};--num:${erbij >= 2 ? '#f0a59c' : erbij > 0 ? 'var(--gold)' : 'var(--cream)'}" role="img" aria-label="${zonderInzet() ? 'Ronde ' + state.round : 'Inzet ' + straf(hooguit(r.stake))}">
+      ${B.buoySvg('boei')}<span class="hole"><span class="lbl">${zonderInzet() ? 'Ronde' : 'Inzet'}</span><strong class="num">${zonderInzet() ? state.round : hooguit(r.stake)}</strong></span></div>
     ${B.beurt(p, opdracht())}
   </section>
   <p class="vh" role="status">${rolt() ? '' : `${esc(p.name)}: ${app && d.last ? label(d.last) + ', ' : ''}${opdracht()}.`}</p>
   ${app ? viewDice() : viewGrid()}
-  ${B.strook([...(geen() ? [] : [['Ronde', state.round]]), app ? ['Worp', `${d.n} van ${maxNow()}`] : ['Worpen', maxNow()], ...(r.dubbel && R().mexDubbelOver && !zonderInzet() ? [['Mex', 'dubbel']] : [])])}
+  ${B.strook([...(zonderInzet() ? [] : [['Ronde', state.round]]), app ? ['Worp', `${d.n} van ${maxNow()}`] : ['Worpen', maxNow()], ...(r.dubbel && R().mexDubbelOver && !zonderInzet() ? [['Mex', 'dubbel']] : [])])}
   <ul class="list">${state.players.map(q => {
-    const i = r.ids.indexOf(q.id), res = r.res[q.id], isLow = res && rank(res.c) === low;
-    const tags = (q.id === r.ids[0] ? '<em class="tag">opzetter</em>' : '') + (isLow ? '<em class="tag warn">laagste</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '') + (q.id === state.honderd && ridder() ? `<em class="tag win">${HN()}</em>` : '');
+    const i = r.ids.indexOf(q.id), res = r.res[q.id];
+    const tags = (q.id === r.ids[0] && r.i ? '<em class="tag">opzetter</em>' : '') + (q.out ? '<em class="tag dim">gestopt</em>' : '') + (q.id === state.honderd && ridder() ? `<em class="tag win">${HN()}</em>` : '');
     const sub = rijtje([res ? `Gooide <b>${label(res.c)}</b>` : i > r.i ? 'Nog gooien' : '', ...ook(q)]) || '&nbsp;', n = q[veld()];
     return B.prow(q, { tags, sub, num: n, unit: geen() ? 'verloren' : eenh(n) }); }).join('')}</ul>
   </main>
@@ -586,7 +589,7 @@ const acts = {
   none() { return false; },
   n(el) { ui.n = +el.dataset.v; },
   out(el) { enter(+el.dataset.c, setsMax() ? ui.n : maxNow()); },
-  roll() { if (B.rolling) { B.skip(); return false; } B.audio(); roll(); },
+  roll() { if (B.rolling) { B.skip(); return false; } state.geveegd = true; B.audio(); roll(); },
   skip() { B.skip(); return false; },
   // onclick="" op .dstage: zonder maakt WebKit van een tik geen klik
   tafel() { if (B.rolling || !canRoll(state.r.d)) return acts.skip(); state.geveegd = true; return acts.roll(); }, // altijd dezelfde naam, dan blijven de stenen staan

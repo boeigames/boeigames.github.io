@@ -513,7 +513,7 @@ td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:v
 .rank li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--rule)}
 .rank li:first-child{border-top:1px solid var(--rule)}
 .rank .pos{flex:none;width:20px;font-family:var(--mono);font-weight:700;color:var(--gold)}
-.rank .n{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rank .n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rank .s{font-family:var(--mono);font-weight:700;font-size:23px}
 .rank li.dead .s{color:var(--danger)}
 .awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
@@ -721,7 +721,7 @@ html:not([data-skin="mexico"]) .f1 i{width:219%;border-radius:0;background:var(-
 .deal .pstep output{font-size:20px}
 .left{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .left b{font-family:var(--mono);font-weight:700;font-size:44px;line-height:1;color:var(--danger)}
-.left b.zero{color:var(--ok)}
+.left b.zero{color:var(--cream)}
 .chartbox svg{width:100%;height:auto;display:block}
 .chartbox text{font-size:13.5px;font-weight:600} /* op het smalste scherm nog 11 */
 @media (prefers-reduced-motion:reduce){.dz,.read b.pop{animation:none!important;transition:none!important}}
@@ -1358,7 +1358,7 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 .straf{display:flex;flex-direction:column;gap:8px}
 .keuzes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .keuze{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:116px;padding:14px 16px;border-radius:22px;background:var(--vlak,var(--panel));box-shadow:inset 0 0 0 .5px var(--lijn,var(--rule));color:var(--fg);text-align:left;transition:transform .3s,background-color .2s,box-shadow .2s}
-.keuze>svg{width:40px;height:40px;margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.keuze>svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .keuze b{margin-top:8px;font-size:var(--t22);font-weight:600;line-height:1.15}
 .keuze.plat{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center} /* alleen op een rij: plat, met het beeld links */
 .keuze.plat>svg{grid-row:1/3;margin:0}
@@ -1389,6 +1389,7 @@ button.set:active>.sw::after,.sw:active::after{scale:1.12}
 /* ---------- de uitslag (B.uitslag in kit.js) ----------
    In stappen: wat er gebeurde, stilte, de naam (.4s), de straf (.8s), de rest. De tijden horen bij NAAM_NA en verder in kit.js. */
 .bakwrap:has(>.onthul){grid-template-columns:minmax(0,1fr);align-items:safe center;overflow-y:auto;overscroll-behavior:none;padding:48px 16px 16px} /* bij veel namen schuift het blad; boven blijft er plek voor het stempel */
+.glas .bakwrap:has(>.onthul){background:rgb(3 9 20 / .6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)} /* de naam erachter is niet te lezen voor hij in de uitslag staat */
 :root .onthul{gap:12px;padding:28px 22px 22px}
 :root .onthul .lab{padding-right:100px;font-size:var(--t15);line-height:1.3}
 :root .onthul h2{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;outline:0;font-family:var(--display);font-weight:600;letter-spacing:0;text-transform:none;color:var(--fg);text-wrap:balance}

@@ -32,6 +32,14 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - TOEPer: de uitslag toont de juiste stand, de grafieken zijn leesbaar op een telefoon, en "wie past" heeft geen kruisje meer.
 - BOXer: Gooi is een brede knop onderaan. Herladen tijdens het rollen geeft dezelfde worp. Elk klepje heeft een eigen toon, en de trilling volgt hoe hard de stenen vallen.
 - Kiezer: de uitslag staat naast de gekozen boei in plaats van eroverheen, en blijft staan na herladen.
+- Twintig seconden zonder aanraking: de golven en de krokodil komen rustig tot stilstand en er wordt niets meer getekend. Een tik zet ze weer in beweging (`B.sea.wek`, `wek` in `croc.js`).
+- Mexxer en 30er: de munt van de speler staat bij de naam, net als in de andere dobbelspellen.
+- 30er: tijdens het optellen blijft de lijst op de oude stand, tot de uitslag er is.
+- Krokodiller: de kop en de kaak vallen niet meer buiten beeld.
+- TOEPer: de limiet staat bovenaan bij Meer regels.
+- Kiezer: touwen lopen om andere boeien heen, en de uitslag ontwijkt ook de boeien die niet gekozen zijn.
+- Gedeelde winst: wie gelijk bovenaan staat, staat op plek 1.
+- Startscherm: een tegel geeft een tik en een korte trilling, tenzij geluid of trilling in een spel uit staat.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
 - Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).

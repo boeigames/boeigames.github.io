@@ -20,8 +20,8 @@
 <style>
 .glas .cover .wm{margin-top:0;font-size:clamp(36px,12vw,52px);letter-spacing:.015em}
 .crocslot{position:relative;width:100%;height:clamp(300px,52vh,480px)}
-/* hij staat dicht op de rand van zijn vak: daar vervaagt hij in de golven */
-.dg .crocslot canvas{-webkit-mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000)}
+/* het beeld loopt boven en onder een stukje door buiten zijn vak en vervaagt daar, zodat kop en kaak niet afgesneden zijn */
+.dg .crocslot #croc{top:-34px;bottom:auto;height:calc(100% + 58px);--m:linear-gradient(#0000,#000 16px,#000 calc(100% - 44px),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}
 .cover .crocslot{width:calc(100% + 32px);height:clamp(210px,36vh,330px);margin:0 -16px}
 #croc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
 .crocwait{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t15);color:var(--mut)}
@@ -31,7 +31,7 @@
 .dg .strip div{display:flex;align-items:baseline;justify-content:center;gap:10px}
 .dg .strip dd{margin:0;white-space:nowrap}
 @media (max-width:349px){.dg .strip div{gap:8px}:root .dg .strip.strip dd{font-size:var(--t22)}}
-@media (max-height:620px){.dg .crocslot{height:50vh}:root .om .keuze.keuze.keuze{min-height:92px;padding:12px}.om .keuze.keuze>svg{width:32px;height:32px}}
+@media (max-height:620px){.dg .crocslot{height:50vh}.dg .crocslot #croc{top:-14px;height:calc(100% + 34px);--m:linear-gradient(#0000,#000 14px,#000 calc(100% - 18px),#0000)}:root .om .keuze.keuze.keuze{min-height:92px;padding:12px}.om .keuze.keuze>svg{width:32px;height:32px}}
 /* De tanden als knoppen: te zien als de 3D niet werkt of als je met een toetsenbord speelt, en altijd voor de schermlezer. */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;padding:0 16px}
 .tgrid button{height:48px;border-radius:14px 14px 22px 22px;background:var(--cream);color:var(--ink);font-size:var(--t17);font-weight:600}
@@ -59,7 +59,7 @@
 const B = window.BOEI, esc = B.esc, andList = B.andList, sfx = B.sfx, buzz = B.buzz, say = B.say;
 const VERSION = '0.8.0';
 const CHANGELOG = [
-  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies. Of kies geen straf: dan telt alleen de stand.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Tikken drukt een tand in. Vasthouden vergroot en wijst aan: schuiven kiest een andere, loslaten drukt in, wegschuiven annuleert.', 'De stand verandert pas als de kaak dicht is.', ' Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.'] },
+  { v: '0.8.0', d: '25 dec 2026', items: ['Starten gaat in twee stappen: eerst de spelers, dan de straf.', 'Nieuwe straf: een spies. Of kies geen straf: dan telt alleen de stand.', 'De uitslag toont eerst de naam en dan de straf. Een tik slaat de opbouw over.', 'De tanden staan verder uit elkaar en dichterbij. Tikken drukt een tand in. Vasthouden vergroot en wijst aan: schuiven kiest een andere, loslaten drukt in, wegschuiven annuleert.', 'De stand verandert pas als de kaak dicht is.', 'Geluid en trilling lopen op naarmate er minder tanden over zijn.', 'De uitslag is te delen als afbeelding, vanaf het eindscherm.', 'De stand begint bovenaan met wie er het beste voor staat, net als op het eindscherm.', 'Namen husselen, grotere letters en grotere knoppen.', 'Kortere, zakelijke teksten.', 'Het scherm blijft aan zolang je speelt. Na tien minuten zonder aanraking mag het uit.', 'Wie je hier invult, staat klaar in de andere spellen. En andersom.', 'Wie drinkt staat er groot, zodat je het aan de overkant van de tafel leest.', 'Menu\'s schuiven open en dicht, en je veegt ze naar beneden weg.', 'De kop en de kaak vallen niet meer buiten beeld.', 'Na twintig seconden zonder aanraking komen de golven en de krokodil tot rust. Een tik zet ze weer in beweging.'] },
   { v: '0.7.3', d: '25 dec 2026', items: ['De krokodil staat er eerder en houdt de knoppen niet meer op. De app verbruikt bijna niets als er niets gebeurt.'] },
   { v: '0.7.2', d: '24 dec 2026', items: ['Naam wijzigen gaat nu bovenaan het spelersmenu: tik op de naam (gemeld door Julius).'] },
   { v: '0.7.1', d: '20 dec 2026', items: ['Snel tikken of knijpen zoomt niet meer in, zodat de app op zijn plek blijft.'] },

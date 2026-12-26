@@ -557,13 +557,22 @@ export async function createCroc(canvas, opts = {}) {
 
   /* ---------- animatielus ---------- */
   const clock = new THREE.Clock();
+  let wanted = false;
   const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), dummy = new THREE.Object3D(), shakeV = new THREE.Vector3();
   let running = false, raf = 0, om = false;
+  // Raakt niemand hem aan, dan komt hij na 20 s in een paar tellen tot rust en stopt het tekenen. wek() laat hem weer drijven.
+  let tijd = 0, vaart = 1, raak = performance.now(), slaapt = false;
+  const wek = () => { raak = performance.now(); if (slaapt) { slaapt = false; if (wanted && !document.hidden) start(); } };
+  for (const e of ['pointerdown', 'pointermove']) canvas.addEventListener(e, wek);
   function tick() {
     raf = requestAnimationFrame(tick);
     // Drijft hij alleen wat, dan is om het andere beeldje genoeg. Gebeurt er iets, dan elk beeldje.
     om = !om; if (om && !down && loep.z === 1 && !tension && !shakeAmt && Math.abs(jaw.v) < 0.1 && tailKick <= 0 && teeth.every(tt => Math.abs(tt.y.v) < 0.05)) return;
-    const dt = Math.min(clock.getDelta(), 1 / 20), t = rustig ? 0 : clock.elapsedTime;
+    const dt = Math.min(clock.getDelta(), 1 / 20), bezig = !!down || loep.z !== 1 || tension > 0 || shakeAmt > 0 || tailKick > 0 || Math.abs(jaw.v) > 0.1 || teeth.some(tt => Math.abs(tt.y.v) > 0.05);
+    if (bezig) raak = performance.now();
+    vaart = Math.max(0, Math.min(1, vaart + (performance.now() - raak < 20000 ? dt : -dt / 5)));
+    if (!rustig) tijd += dt * vaart * vaart * (3 - 2 * vaart);
+    const t = tijd;
     const sub = 6, h = dt / sub;
     // kaak
     const idle = closed ? 0 : 0.018 * Math.sin(t * 1.7) + 0.008 * Math.sin(t * 4.3);
@@ -599,7 +608,7 @@ export async function createCroc(canvas, opts = {}) {
       tt.m.material.color.lerpColors(wit, goud, tt.glow); tt.m.material.emissive.setHex(0xc8a25a); tt.m.material.emissiveIntensity = tt.glow * 0.3; zetTand(tt);
     });
     // ogen: knipperen, kijken
-    if (!rustig) blinkT -= dt;
+    if (!rustig && vaart === 1) blinkT -= dt; // niet meer knipperen als hij tot rust komt: anders blijft hij met dichte ogen liggen
     if (blinkT < 0) { blinkT = 2.5 + Math.random() * 4; eyes.forEach(e => { e.lidX.v -= 22; }); }
     const lookTarget = lookAt && !rustig ? lookAt.g.getWorldPosition(tmpV) : camera.position;
     eyes.forEach(e => {
@@ -624,6 +633,7 @@ export async function createCroc(canvas, opts = {}) {
     shakeV.set((Math.random() - 0.5) * sa, (Math.random() - 0.5) * sa, (Math.random() - 0.5) * sa);
     placeCamera(shakeV);
     draw();
+    if (!vaart) { slaapt = true; stop(); }
   }
   // Twee passen: eerst de schim onder water, dan alles boven de waterlijn eroverheen. De bek steekt altijd boven water uit, de poten nooit.
   function draw() {
@@ -634,10 +644,9 @@ export async function createCroc(canvas, opts = {}) {
     scene.overrideMaterial = null; boven.forEach(o => { o.visible = true; }); legs.forEach(l => { l.g.visible = false; }); overlays.forEach((o, k) => { o.visible = vis[k]; });
     renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; scene.matrixWorldAutoUpdate = false; renderer.render(scene, camera); scene.matrixWorldAutoUpdate = true;
   }
-  function start() { if (running) return; running = true; clock.getDelta(); tick(); }
+  function start() { if (running || slaapt) return; running = true; clock.getDelta(); tick(); }
   function stop() { running = false; cancelAnimationFrame(raf); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (wanted) start(); });
-  let wanted = false;
 
   const ro = new ResizeObserver(() => { resize(); if (!running) { placeCamera(); draw(); } });
   resize(); placeCamera();
@@ -652,9 +661,9 @@ export async function createCroc(canvas, opts = {}) {
   return {
     start() { wanted = true; start(); },
     stop() { wanted = false; stop(); },
-    press, reset, setPressed, setClosed,
-    setTeeth(n) { if (n !== teeth.length) { buildTeeth(n); clipAll(); setPressed([...pressed]); } },
-    frame: kader,
+    press(...a) { wek(); return press(...a); }, reset(...a) { wek(); return reset(...a); }, setPressed(l) { wek(); setPressed(l); }, setClosed(c) { wek(); setClosed(c); },
+    setTeeth(n) { wek(); if (n !== teeth.length) { buildTeeth(n); clipAll(); setPressed([...pressed]); } },
+    frame(f) { wek(); kader(f); },
     get busy() { return tension > 0; },
     view, target,
     pickAt(x, y) { return pick({ clientX: x, clientY: y }); },
