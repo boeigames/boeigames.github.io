@@ -88,6 +88,7 @@ body.shake #app{animation:shake .42s}
 .av{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fbf6ea;font-family:var(--display);font-weight:700;font-size:22px;line-height:1;letter-spacing:0;text-align:center;font-variant-numeric:lining-nums;
   position:relative;background:linear-gradient(color-mix(in srgb,var(--c),#fff 16%),var(--c) 60%);
   box-shadow:inset 0 .75px 0 color-mix(in srgb,var(--c),#fff 55%),0 2.5px 0 color-mix(in srgb,var(--c),#000 45%),0 6px 9px rgb(2 8 20 / .35)}
+.av i{font-style:normal;font-size:.76em;letter-spacing:-.02em} /* twee letters */
 /* de binnenring; een rond verloop laat de videokaart haperen zodra de lijst voor het eerst schuift */
 .av::before{content:"";position:absolute;inset:8.5%;border-radius:50%;box-shadow:inset 0 0 0 1.15px color-mix(in srgb,var(--c),#fff 50%)}
 .big{width:100%;padding:17px 16px 16px;border-radius:4px;background:var(--btn);color:var(--btn-fg);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.16em;text-transform:uppercase;box-shadow:inset 0 0 0 3px var(--btn), inset 0 0 0 4px color-mix(in srgb,var(--btn-fg) 45%,transparent);transition:transform .08s, filter .08s}
@@ -866,7 +867,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 
 /* spelerskaarten */
 .glas .p{border-radius:26px}
-.glas .p:has(.p-main:active){transform:scale(.985)}
+.glas .p:has(.p-main:active){transform:scale(.985);background-color:rgb(255 255 255 / .12)}
 .glas .p.now{--rand:rgb(232 200 140 / .75);background:rgb(214 172 92 / .12)}
 .glas .p.pover{--rand:rgb(233 144 134 / .6)}
 .glas .p.moved{--rand:rgb(232 200 140 / .75)}
@@ -898,6 +899,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .big.hot{background:var(--rood-diep);color:#fff;--rand:rgb(255 200 190 / .35)}
 .glas :is(.sheet,.geen-webgl) .big:not(.hot),.geen-webgl.glas .big:not(.hot){background:#d6ae62;--rand:rgb(255 240 210 / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px var(--rand)}
 .glas .sheet .big:active{background-color:#e0bb72}
+.glas .sheet .big.big[disabled]{background:rgb(255 255 255 / .1);--rand:rgb(255 255 255 / .22);box-shadow:inset 0 0 0 .5px var(--rand)}
 
 /* zolang het glas er nog niet is: dekkend goud, anders is de tekst even niet te lezen */
 .glas .big:not(.hot,[data-lens]){background-color:#cbac76}
@@ -955,7 +957,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .names .x[disabled]{visibility:hidden}
 .glas .names li.erbij{padding:0}
 .glas .names .erbij button{flex:1;gap:12px;min-height:52px;padding:0 12px;border:0;border-radius:0;background:none;font-weight:400;text-align:left}
-.glas .erbij svg{box-sizing:border-box;width:36px;height:36px;padding:9px;border-radius:50%;background:var(--vulling);stroke-width:2.2}
+.glas .erbij svg{box-sizing:border-box;width:38px;height:38px;padding:10px;border-radius:50%;background:var(--vulling);stroke-width:2.2}
 .glas .names .erbij button:active,.glas .rij:active{background:rgb(255 255 255 / .06)}
 .glas .rij{gap:14px;border:0;border-radius:0;background:none;font-weight:400}
 .glas .groep>*+*{border-top:.5px solid var(--lijn)}
@@ -1222,6 +1224,7 @@ body.rol{height:auto;min-height:100%;overflow:visible;overflow-x:clip}
 .glas .cl li.now h4::after{content:"Nu";padding:5px 8px;border-radius:999px;font-size:var(--t12);font-weight:600;letter-spacing:0;text-transform:none}
 .glas .left b{font-family:var(--display);font-size:48px}
 .glas .deal .n{font-weight:500}
+.glas .deal .pstep button{color:var(--fg)}
 
 /* dialoog: wie drinkt, armoede (matglas zoals een blad, het stempel blijft) */
 .glas .bakwrap{background:rgb(3 9 20 / .5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}

@@ -49,6 +49,12 @@ Ronde naar aanleiding van het onderzoek naar de winnaars van de Apple Design Awa
 - Het woordmerk heeft in het spel dezelfde kleuren als op het voorblad.
 - Schudden om te gooien is één keuze voor alle spellen (`B.schudt`, `B.schudSw`), standaard aan. Weiger je de toestemming op de iPhone, dan gaat het overal uit en komt de vraag niet terug.
 - Startscherm: een tegel geeft een tik en een korte trilling, en een open spel hervatten klinkt voller, tenzij geluid of trilling in een spel uit staat.
+- Beginnen spelers met dezelfde letter, dan staan er twee letters op de munt (`B.av`). Een gelijke stand krijgt in elk menu dezelfde plaats.
+- Startscherm: de tik bij het openen van een spel is nu echt te horen, de pagina wacht erop (hooguit 0,4 s). De kaarten op de tegel van TOEPer zijn die van het voorblad.
+- TOEPer: in ronde 1 staat boven de knop "Vier kaarten elk, de laatste slag telt."
+- Mexxer: bij de laatste worp zegt pas de uitslag wie de laagste is.
+- Krokodiller: een open tand vlak naast een ingedrukte is overal raak. Op lage schermen blijven de ogen in beeld.
+- BOXer: het grote cijfer staat altijd boven je vinger. De doos op het beginscherm komt na 20 seconden tot rust.
 
 ## Startscherm 0.17.1, TOEPer 2.11.1, Mexxer 0.12.1, 30er 0.10.3, Krokodiller 0.7.3, BOXer 0.3.2, Kiezer 0.1.2 (25 december 2026)
 - Sneller en zuiniger, met hetzelfde uiterlijk. Gemeten met een vier keer vertraagde processor: in rust is de hoofddraad 1 à 8% van de tijd bezig (was 12 à 90%), en 3D blokkeert de pagina bij het laden niet meer (was 1,3 tot 3,2 seconde bij BOXer en Krokodiller).

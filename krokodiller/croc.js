@@ -423,7 +423,7 @@ export async function createCroc(canvas, opts = {}) {
   const rustig = !!opts.rustig; // minder beweging: hij ligt stil, alleen tanden en kaak bewegen
   const loep = { z: 1, x: 0, y: 0, doel: 1 };
   function placeCamera(shake) {
-    const asp = W / H, d = view.dist * Math.max(1, view.vul / asp);
+    const asp = W / H, d = view.dist * Math.max(1, view.vul / asp) * (frame === 'game' && H < 340 ? 1.09 : 1); // laag scherm: iets verder weg, dan blijven de ogen heel
     camera.position.set(target.x + d * Math.cos(view.pitch) * Math.sin(view.yaw), target.y + d * Math.sin(view.pitch), target.z + d * Math.cos(view.pitch) * Math.cos(view.yaw));
     if (shake) camera.position.add(shake);
     camera.lookAt(target);
@@ -501,11 +501,12 @@ export async function createCroc(canvas, opts = {}) {
     return best;
   }
   // Midden op een tand die al in is: dubbel getikt. Dan niet de buurtand pakken, want die is voor de volgende speler.
+  // Ligt een open tand dichterbij, dan is die bedoeld.
   function opIngedrukt(e) {
     const r = canvas.getBoundingClientRect(), max = Math.min(18, tussen() * loep.z * 0.45);
-    return teeth.some(t => pressed.has(t.i) && [t.h - t.y.x, t.h].some(y => { // waar hij stond en waar hij nu is
-      const v = t.g.localToWorld(new THREE.Vector3(0, y, 0)).project(camera); return Math.hypot((v.x + 1) / 2 * r.width - e.clientX + r.left, (1 - v.y) / 2 * r.height - e.clientY + r.top) < max;
-    }));
+    const ver = (t, ...ys) => Math.min(...ys.map(y => { const v = t.g.localToWorld(new THREE.Vector3(0, y, 0)).project(camera); return Math.hypot((v.x + 1) / 2 * r.width - e.clientX + r.left, (1 - v.y) / 2 * r.height - e.clientY + r.top); }));
+    const dicht = Math.min(max, ...teeth.filter(t => !pressed.has(t.i)).map(t => ver(t, t.h / 2, t.h)));
+    return teeth.some(t => pressed.has(t.i) && ver(t, t.h - t.y.x, t.h) < dicht); // waar hij stond en waar hij nu is
   }
   // Kleinste afstand op het scherm tussen twee buren als ze omhoog staan, zonder vergroting.
   function tussen() {

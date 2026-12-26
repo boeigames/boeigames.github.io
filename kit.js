@@ -6,7 +6,19 @@ B.prefs = { sound: true, buzz: true };
 for (const e of ['gesturestart', 'gesturechange']) document.addEventListener(e, ev => ev.preventDefault(), { passive: false });
 B.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
-B.ini = n => (/^Speler (\d+)$/.exec(String(n).trim()) || [])[1] || (String(n).trim()[0] || '?').toUpperCase(); // Speler 2 krijgt een 2
+// Op de munt: de eerste letter, bij Speler 2 een 2. Beginnen er meer spelers met dezelfde letter, dan komt er een letter bij waarin
+// ze verschillen, zodat kleur nooit het enige verschil is. B.spelers zet elk spel bij het tekenen.
+B.spelers = [];
+B.ini = n => {
+  const kort = x => (/^Speler (\d+)$/.exec(String(x).trim()) || [])[1] || (String(x).trim()[0] || '?').toUpperCase(), i = kort(n);
+  const zelfde = B.spelers.map(p => p.name).filter(x => kort(x) === i); if (zelfde.length < 2 || !zelfde.includes(n)) return i;
+  const bezet = new Set();
+  for (const x of zelfde) {
+    const twee = [...String(x).trim().slice(1)].filter(l => /\p{L}|\d/u.test(l)).map(l => i + l.toLowerCase()).find(t => !bezet.has(t)) || i; bezet.add(twee);
+    if (x === n) return twee;
+  }
+};
+B.av = p => { const i = B.ini(p.name); return `<span class="av">${/^\D./.test(i) ? `<i>${B.esc(i)}</i>` : B.esc(i)}</span>`; };
 const chunk = name => Math.max(1, ...String(name).split(/[\s-]+/).map(w => w.length));
 B.fs = (name, base, fit) => Math.round(base * Math.min(1, (fit || 9.5) / chunk(name)));
 /* Spelerskleuren, voor alle spellen: emaille in kobalt, oranje, zeegroen, aubergine, framboos, hemelsblauw, blad,
@@ -127,7 +139,7 @@ B.zet = (el, html, scherm) => {
     const kop = el.dataset.van && el.querySelector('[data-kop]'); if (kop) kop.focus({ preventScroll: true });
   }
   else if (l.html !== html || el.querySelector(OPNIEUW)) { const t = document.createElement('template'); t.innerHTML = html; kinderen(el, t.content); }
-  if (wie) { const nu = el.querySelector('.turnhead'); if (nu && nu.dataset.id !== wie) B.dein(); }
+  if (wie) { const nu = el.querySelector('.turnhead'); if (nu && nu.dataset.id !== wie) { B.dein(); if (B.say.zet) requestAnimationFrame(B.say.zet); } } // een melding die er nog staat, zoekt een nieuwe plek
   if (el.id === 'layer') onthul(el);
   l.html = html; l.kijker.takeRecords();
 };
@@ -283,7 +295,7 @@ B.cover = (wm, wmLabel, art, sub) => `<header class="cover binnen"><span class="
 /* Eindscherm. held: de gekroonde boei met het getal van de winnaar, zijn naam en een regel eronder.
    stand: rijen [speler, getal, gewonnen, labels, klasse]. awards: titels [naam, wie, waarvoor]. */
 B.held = o => (eind.held = o, `<header class="hero binnen"><span class="kroonboei" aria-hidden="true">${B.embleem()}<b>${o.num}</b>${o.leeg ? '' : `<span class="kroon">${I.crown}</span>`}</span><span class="lab">${o.lab}</span><h1 class="${chunk(o.naam) > 13 || o.naam.length > 34 ? 'lang' : ''}">${B.esc(o.naam.replace(/Speler (?=\d)/g, 'Speler\u00a0'))}</h1>${o.lead ? `<p class="lead">${o.lead}</p>` : ''}</header>`);
-B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${won ? 1 : i + 1}</span><span class="av">${B.esc(B.ini(p.name))}</span><span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
+B.stand = rijen => (eind.rijen = rijen, `<section class="block"><h2>Stand</h2><ol class="rank">${rijen.map(([p, s, won, tags, cls], i) => `<li class="${won ? 'won' : ''} ${cls || ''}" style="--c:${p.color}"><span class="pos">${won ? 1 : rijen.findIndex(r => r[1] === s) + 1}</span>${B.av(p)}<span class="n">${B.esc(p.name)}${tags || ''}</span><span class="s">${s}</span></li>`).join('')}</ol></section>`);
 B.awards = aw => (eind.titels = aw, aw.length) ? `<section class="block"><h2>Titels</h2><div class="awards">${aw.map(a => `<div class="award"><span class="lab">${a[0]}</span><b class="${chunk(a[1]) > 11 ? 'lang' : ''}">${B.esc(a[1])}</b><span>${a[2]}</span></div>`).join('')}</div></section>` : '';
 /* Uitslag delen als afbeelding. eind onthoudt wat op het eindscherm staat; beeld.js tekent het.
    Zet B.deelRij() op het eindscherm, B.deelBlad() in het menu 'deel' en ...B.deelActs(...) bij de acts.
@@ -320,10 +332,10 @@ B.deelActs = o => {
 const kaal = (h, tussen) => String(h == null ? '' : h).replace(/<\/em>/g, tussen).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s*·\s*/g, ', ').replace(/\s+/g, ' ').trim();
 const kaart = (p, o) => [[B.esc(p.name), ...kaal(o.tags, '|').split('|').map(t => t.trim()).filter(Boolean)].join(', '), /\d/.test(o.num) ? `${kaal(o.num)} ${kaal(o.unit)}`.trim() : '', kaal(o.sub), 'Open speler'].filter(Boolean).join('. ') + '.';
 B.prow = (p, o) => `<li class="p ${o.now ? 'now' : ''} ${p.out ? 'out' : ''}" style="--c:${p.color}"><button class="p-main" data-act="player" data-id="${p.id}" aria-label="${kaart(p, o)}">
-  <span class="av">${B.esc(B.ini(p.name))}</span><span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
+  ${B.av(p)}<span class="p-info"><span class="p-name">${B.esc(p.name)}${o.tags || ''}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ''}</span>
   <span class="p-pts"><b>${o.num}</b><small>${o.unit || ''}</small></span></button></li>`;
 // Wie er is en wat die moet doen. rechts: wat er naast mag staan; past het niet naast de naam, dan komt het eronder.
-B.beurt = (p, doet, rechts) => `<div class="turnhead" data-id="${p.id}" style="--c:${p.color}"><span class="av">${B.esc(B.ini(p.name))}</span><div><b>${vast(p.name)}</b><small>${doet}</small></div>${rechts || ''}</div>`;
+B.beurt = (p, doet, rechts) => `<div class="turnhead" data-id="${p.id}" style="--c:${p.color}">${B.av(p)}<div><b>${vast(p.name)}</b><small>${doet}</small></div>${rechts || ''}</div>`;
 // Getallen naast elkaar: [label, waarde, klasse]. Klasse heet: rood, voor als het spannend wordt.
 B.strook = rijen => `<dl class="strip">${rijen.map(([l, w, k]) => `<div><dt class="lab">${l}</dt><dd class="${k || ''}">${w}</dd></div>`).join('')}</dl>`;
 B.pstats = tiles => `<div class="pstats">${tiles.map(([l, v, w]) => `<div class="${w ? 'warn' : ''}"><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
@@ -338,7 +350,7 @@ B.chart = (hist, players) => {
   const last = hist[hist.length - 1], ends = players.map(p => ({ p, v: last[p.id] || 0 })).map(o => Object.assign(o, { ly: y(o.v) })).sort((a, b) => a.ly - b.ly);
   for (let i = 1; i < ends.length; i++) if (ends[i].ly - ends[i - 1].ly < 23) ends[i].ly = ends[i - 1].ly + 23;
   for (let i = ends.length - 1, max = H - 12; i >= 0; i--, max -= 23) { if (ends[i].ly <= max) break; ends[i].ly = max; }
-  const labels = ends.map(e => `<g style="--c:${e.p.color}"><path d="M${W - R} ${y(e.v)}L${W - R + 10} ${e.ly}" stroke="var(--c2)" stroke-width="1.5"/><circle cx="${W - R + 20}" cy="${e.ly}" r="10.5" fill="var(--c)"/><text x="${W - R + 20}" y="${e.ly + 4.7}" text-anchor="middle" fill="#f4efe2">${B.esc(B.ini(e.p.name))}</text></g><text class="num" x="${W}" y="${e.ly + 4.7}" text-anchor="end" fill="currentColor">${e.v}</text>`).join('');
+  const labels = ends.map(e => `<g style="--c:${e.p.color}"><path d="M${W - R} ${y(e.v)}L${W - R + 10} ${e.ly}" stroke="var(--c2)" stroke-width="1.5"/><circle cx="${W - R + 20}" cy="${e.ly}" r="10.5" fill="var(--c)"/><text x="${W - R + 20}" y="${e.ly + 4.7}" text-anchor="middle" fill="#f4efe2"${B.ini(e.p.name).length > 1 ? ' textLength="14" lengthAdjust="spacingAndGlyphs"' : ''}>${B.esc(B.ini(e.p.name))}</text></g><text class="num" x="${W}" y="${e.ly + 4.7}" text-anchor="end" fill="currentColor">${e.v}</text>`).join('');
   return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verloop">${grid}${lines}${labels}</svg></div>`;
 };
 
@@ -347,7 +359,7 @@ B.naar = el => { if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus(); 
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.names')) B.naar(document.getElementById('name-' + (+e.target.id.slice(5) + 1))); });
 
 // Kop van het spelersmenu: tik op de naam om hem te wijzigen. bezig = het invoerveld staat open.
-B.naamKop = (p, bezig) => `<h3 class="naamkop" style="--c:${p.color}"><span class="av">${B.esc(B.ini(p.name))}</span>${bezig
+B.naamKop = (p, bezig) => `<h3 class="naamkop" style="--c:${p.color}">${B.av(p)}${bezig
   ? `<span class="field"><input id="rename" value="${B.esc(p.name)}" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Naam wijzigen"><button class="ghost" data-act="rename" data-id="${p.id}">Klaar</button></span>`
   : `<button class="naam" data-act="naam" aria-label="${B.esc(p.name)}, naam wijzigen"><span style="font-size:${B.fs(p.name, 27, 10)}px">${B.esc(p.name)}</span>${I.pen}</button>`}</h3>`;
 // Na het tekenen aanroepen: cursor in het veld, met de oude naam geselecteerd.

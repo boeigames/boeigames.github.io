@@ -255,7 +255,7 @@ function viewSheet() {
     const ps = state.players.slice().sort((a, b) => a.bites - b.bites);
     const ch = B.chart(state.hist, state.players);
     body = `<h3>Stand</h3>
-      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
+      <ol class="rank">${ps.map(p => `<li style="--c:${p.color}"><span class="pos">${ps.findIndex(q => q.bites === p.bites) + 1}</span>${B.av(p)}<span class="n">${esc(p.name)}</span><span class="s">${p.bites}</span></li>`).join('')}</ol>
       ${ch ? `<h2>Verloop</h2>${ch}` : ''}
       <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
   }
@@ -306,6 +306,7 @@ function viewOver() {
 }
 
 function render() {
+  B.spelers = state.players;
   if (ui.busy && !ui.dicht) return; // de kaak is nog open
   document.documentElement.dataset.skin = 'boei';
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen === 'setup' && ui.stap === 2 ? 'om' : state.screen);

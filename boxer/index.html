@@ -45,6 +45,8 @@
 /* het klepje dat je aanwijst, groot boven je vinger */
 #wijs{position:fixed;z-index:9;left:0;top:0;width:64px;height:76px;margin:-80px 0 0 -32px;display:grid;place-items:center;border-radius:12px;background:#ecd5a4;color:#14233f;font-family:var(--display);font-weight:700;font-size:var(--t48);line-height:1;box-shadow:inset 0 0 0 2px #a98850,0 8px 20px rgb(2 8 20 / .5);pointer-events:none;opacity:0;transition:opacity .12s}
 #wijs.aan{opacity:1;transition:none}
+body.wijst .turnhead{opacity:.15} /* de kop maakt even plaats */
+.turnhead{transition:opacity .15s}
 #wijs.niet{background:#4d2e1d;color:var(--cream)}
 .strip{touch-action:none}
 :root .strip dd.telt{font-size:var(--t48);line-height:36px;color:var(--gold);animation:telt .22s cubic-bezier(.2,1.3,.4,1)}
@@ -251,11 +253,9 @@ function klap(kracht, wat, n) {
 const $wijs = document.getElementById('wijs'), kanOm = n => !!state.t && !state.over && !vast() && (state.t.om.includes(n) || (mogen() > 0 && state.t.open.includes(n) && n <= nog()));
 function wijs(k) {
   const toon = !!k && !ui.tel && !dicht() && (kanOm(k.n) || !magGooien()); $wijs.className = toon ? kanOm(k.n) ? 'aan' : 'aan niet' : '';
+  document.body.classList.toggle('wijst', toon);
   if (!toon) return;
-  // Komt hij tot in de kop, dan wijkt hij uit tot naast de naam en de opdracht.
-  let x = k.x; const kop = $app.querySelector('.turnhead'), l = document.createRange();
-  if (k.y - 84 < kop.getBoundingClientRect().bottom) for (const e of kop.querySelectorAll('b,small')) { l.selectNodeContents(e); x = Math.max(x, l.getBoundingClientRect().right + 40); }
-  $wijs.textContent = k.n; $wijs.style.transform = `translate(${Math.min(innerWidth - 40, Math.max(40, x))}px,${k.y}px)`;
+  $wijs.textContent = k.n; $wijs.style.transform = `translate(${Math.min(innerWidth - 40, Math.max(40, k.x))}px,${k.y}px)`;
   if (!k.eerst) { buzz(5); sfx.tik(.04, klepToon(k.n)); }
 }
 import('./doos.js').then(m => m.createDoos(cv, {
@@ -419,7 +419,7 @@ function viewSheet() {
   if (s.t === 'stand') {
     const ps = state.players.slice().sort((a, b) => a.tot - b.tot), ch = B.chart(state.hist, state.players);
     body = `<h3>Stand</h3>
-      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}</span><span class="s">${p.tot}</span></li>`).join('')}</ol>
+      <ol class="rank">${ps.map(p => `<li style="--c:${p.color}"><span class="pos">${ps.findIndex(q => q.tot === p.tot) + 1}</span>${B.av(p)}<span class="n">${esc(p.name)}</span><span class="s">${p.tot}</span></li>`).join('')}</ol>
       <p class="secnote">Punten over de afgemaakte rondes. De laagste wint.</p>
       ${ch ? `<h2>Verloop</h2>${ch}` : ''}
       <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
@@ -484,6 +484,7 @@ function viewOver() {
 }
 
 function render() {
+  B.spelers = state.players;
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen === 'setup' && ui.stap === 2 ? 'om' : state.screen);
   B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (state.over ? state.over.t : ''));
   zetDoos(); mountDoos(); kijk();

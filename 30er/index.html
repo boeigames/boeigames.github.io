@@ -57,7 +57,7 @@
 .tray button:active{opacity:.65;scale:.9}
 .tel button:disabled{opacity:1}
 .tel button:disabled .d2{opacity:.45}
-@media (max-height:660px){:root .dstage.six{row-gap:16px;padding-block:16px 12px}.tel button{height:64px}.tel .d2{width:44px;height:44px}}
+@media (max-height:660px){:root .dstage.six{row-gap:16px;padding-block:16px 12px}.tray.leeg{display:none}.tel button{height:64px}.tel .d2{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.tray button:active{scale:none}}
 .terugsteen{align-self:center}
 /* de straf in stap 2: onder de slokken de keuze voor precies 30 */
@@ -307,7 +307,7 @@ function viewThrow() {
   const t = state.t, rolling = rolt();
   if (!rolling) legStenen(t.dice.length ? t.dice : PLEK.slice(t.kept.length).map(() => 0));
   return `${tafel(PLEK.map(i => i < t.dice.length ? steen3d(i, t.dice[i], t.sel[i] ? 'sel' : '', true) : B.cube(i, !t.dice.length && !rolling && i < 6 - t.kept.length ? '' : 'empty')).join(''), !rolling)}
-    <div class="tray" role="group" aria-label="Opzij">${t.kept.map(v => B.die2(v)).join('') || '<span>Nog niets opzij</span>'}<span class="vh">${t.kept.map(v => EEN[v]).join(', ')}</span></div>`;
+    <div class="tray${t.kept.length ? '' : ' leeg'}" role="group" aria-label="Opzij">${t.kept.map(v => B.die2(v)).join('') || '<span>Nog niets opzij</span>'}<span class="vh">${t.kept.map(v => EEN[v]).join(', ')}</span></div>`;
 }
 function throwActs() {
   const t = state.t, nSel = t.sel.filter(Boolean).length;
@@ -428,7 +428,7 @@ function viewSheet() {
     const p = cur(), tot = state.t.sp.total, g = ui.gifts, left = tot - sum(Object.values(g));
     body = `<h3>Uitdelen <em>${tot}</em></h3>
       <div class="left"><span>Nog te verdelen</span><b class="${left ? '' : 'zero'}">${left}</b></div>
-      <ul class="deal">${alive().map(q => `<li style="--c:${q.color}"><span class="av">${esc(B.ini(q.name))}</span><span class="n">${esc(q.name)}${q.id === p.id ? '<small>zelf</small>' : ''}</span><div class="pstep"><button class="dn" data-act="gift" data-id="${q.id}" data-d="-1" ${g[q.id] ? '' : 'disabled'} aria-label="Minder aan ${esc(q.name)}">&minus;</button><output>${g[q.id] || 0}</output><button class="up" data-act="gift" data-id="${q.id}" data-d="1" ${left ? '' : 'disabled'} aria-label="Meer aan ${esc(q.name)}">+</button></div></li>`).join('')}</ul>
+      <ul class="deal">${alive().map(q => `<li style="--c:${q.color}">${B.av(q)}<span class="n">${esc(q.name)}${q.id === p.id ? '<small>zelf</small>' : ''}</span><div class="pstep"><button class="dn" data-act="gift" data-id="${q.id}" data-d="-1" ${g[q.id] ? '' : 'disabled'} aria-label="Minder aan ${esc(q.name)}">&minus;</button><output>${g[q.id] || 0}</output><button class="up" data-act="gift" data-id="${q.id}" data-d="1" ${left ? '' : 'disabled'} aria-label="Meer aan ${esc(q.name)}">+</button></div></li>`).join('')}</ul>
       <h2>Gelijk verdelen</h2><div class="grid2"><button class="ghost" data-act="gift-even">Over de rest</button><button class="ghost" data-act="gift-even" data-v="all">Over iedereen</button></div>
       <button class="big" data-act="gift-ok" ${left ? 'disabled' : ''}>Bevestig</button>`;
     return B.sheet(body, false);
@@ -436,7 +436,7 @@ function viewSheet() {
   if (s.t === 'stand') {
     const ps = state.players.slice().sort(volgorde);
     body = `<h3>Stand</h3>
-      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${tags(p)}</span><span class="s">${p.dr}</span></li>`).join('')}</ol>
+      <ol class="rank">${ps.map(p => `<li style="--c:${p.color}"><span class="pos">${ps.findIndex(q => q.dr === p.dr) + 1}</span>${B.av(p)}<span class="n">${esc(p.name)}${tags(p)}</span><span class="s">${p.dr}</span></li>`).join('')}</ol>
       ${B.chart(state.hist, state.players) ? `<h2>Verloop</h2>${B.chart(state.hist, state.players)}` : ''}
       <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
   }
@@ -505,6 +505,7 @@ function viewOver() {
 }
 
 function render() {
+  B.spelers = state.players;
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen === 'setup' && ui.stap === 2 ? 'om' : state.screen);
   B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (ui.over && !ui.tel ? ui.over.t || 'over' : ''));
   ui.fresh = false;

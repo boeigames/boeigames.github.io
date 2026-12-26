@@ -352,6 +352,7 @@ function opdracht() {
   if (!c) return !state.geveegd ? 'tik of veeg over de stenen' : r.dubbel ? 'gelijk laagste' : low == null ? 'begint de ronde' : `de laagste is ${label(r.ids.slice(0, r.i).map(id => r.res[id].c).find(x => rank(x) === low))}`;
   if (geen31(c)) return geen() ? '31 telt niet' : `geef ${bij(1)} weg`;
   if (isMex(c)) return zonderInzet() ? 'de hoogste worp' : hooguit(r.stake + 1) === hooguit(r.stake) ? 'de inzet staat op het maximum' : R().mexPlus ? `de inzet gaat ${R().mexPlus * (r.dubbel && R().mexDubbelOver ? 2 : 1)} omhoog` : 'de hoogste worp';
+  if (!canRoll(d) && r.i === r.ids.length - 1) return 'de laatste worp'; // wie de laagste is, zegt de uitslag
   const nu = low == null ? '' : rank(c) < low ? 'nu de laagste' : rank(c) === low ? 'gelijk met de laagste' : 'niet de laagste';
   if (canStop()) return 'stoppen mag';
   return [canRoll(d) && d.free ? 'gratis worp' : '', nu].filter(Boolean).join(', ') || (canRoll(d) ? 'stoppen mag nog niet' : 'dit blijft staan');
@@ -479,7 +480,7 @@ function viewSheet() {
   if (s.t === 'stand') {
     const k = veld(), ps = state.players.slice().sort(volgorde), ch = B.chart(verloop(), state.players);
     body = `<h3>Stand</h3>
-      <ol class="rank">${ps.map((p, i) => `<li style="--c:${p.color}"><span class="pos">${i + 1}</span><span class="av">${esc(B.ini(p.name))}</span><span class="n">${esc(p.name)}${tags(p)}</span><span class="s">${p[k]}</span></li>`).join('')}</ol>
+      <ol class="rank">${ps.map(p => `<li style="--c:${p.color}"><span class="pos">${ps.findIndex(q => q[k] === p[k]) + 1}</span>${B.av(p)}<span class="n">${esc(p.name)}${tags(p)}</span><span class="s">${p[k]}</span></li>`).join('')}</ol>
       ${ch ? `<h2>Verloop</h2>${ch}` : ''}
       <h2>Log</h2><ul class="log">${state.log.slice(0, 30).map(l => `<li><span class="r">${l.r}</span>${esc(l.t)}</li>`).join('') || '<li>Nog niets.</li>'}</ul>`;
   }
@@ -541,6 +542,7 @@ function viewOver() {
 }
 
 function render() {
+  B.spelers = state.players;
   if (document.documentElement.dataset.skin !== state.skin) paint(); // ook na ongedaan maken
   B.zet($app, state.screen === 'setup' ? viewSetup() : state.screen === 'end' ? viewEnd() : viewGame(), state.screen === 'setup' && ui.stap === 2 ? 'om' : state.screen);
   B.zet($layer, viewSheet() + viewOver(), (ui.sheet ? ui.sheet.t : '') + (ui.tafel ? 'tafel' : ui.over ? ui.over.t || 'over' : ''));

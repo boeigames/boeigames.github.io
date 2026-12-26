@@ -463,7 +463,10 @@ export async function createDoos(canvas, opts = {}) {
     if (deint()) { root.rotation.set(0.012 * Math.sin(t * 0.8 + 1), 0.05 * Math.sin(t * 0.32), 0.012 * Math.sin(t * 0.63)); root.position.y = 0.05 * Math.sin(t * 0.9); } else { root.rotation.set(0, 0, 0); root.position.y = 0; }
     pas(yaw, pitch);
   }
+  // Op het beginscherm deint de doos. Raakt niemand het scherm aan, dan komt hij na 20 s tot rust, net als de golven.
+  let deining = 0, deinVaart = 1, raak = performance.now();
   const deint = () => zicht.stand === 'cover' && !rustig;
+  addEventListener('pointerdown', () => { raak = performance.now(); if (deint()) wek(); }, { passive: true });
   function resize() {
     const r = canvas.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
     W = r.width; H = r.height; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -674,10 +677,11 @@ export async function createDoos(canvas, opts = {}) {
   const beweegt = () => !!(hand || worp || zwaai || zicht.van || spoor.ps.length || feestje.t >= 0) || kleppen.some(k => !k.rust || k.druk !== k.drukDoel) || stenen.some(s => s.naar || s.s !== s.sDoel);
   function tel(nu) {
     raf = 0; const druk = beweegt();
-    if (druk || vuil || deint()) raf = requestAnimationFrame(tel); else return;
+    if (druk || vuil || deint() && deinVaart) raf = requestAnimationFrame(tel); else return;
     // Deint hij alleen wat, dan is om het andere beeldje genoeg.
     om = !om; if (!druk && !vuil && om) return;
     const dt = vorige ? Math.min((nu - vorige) / 1000, 1 / 20) : 1 / 60; vorige = nu; vuil = false;
+    if (deint()) { deinVaart = Math.max(0, Math.min(1, deinVaart + (nu - raak < 20000 ? dt : -dt / 5))); deining += dt * deinVaart * deinVaart * (3 - 2 * deinVaart); }
     kleppen.forEach(k => stapKlep(k, dt));
     if (zwaai) stapZwaai(dt);
     if (hand) stapHand(dt);
@@ -694,7 +698,7 @@ export async function createDoos(canvas, opts = {}) {
     }
     stapFeest(dt); tekenSpoor(nuMs());
     if (zicht.van && (zicht.t = Math.min(1, zicht.t + dt / 0.75)) === 1) zicht.van = null;
-    plaatsCamera(nu / 1000); renderer.render(scene, camera);
+    plaatsCamera(deining); renderer.render(scene, camera);
   }
   function halt() { cancelAnimationFrame(raf); raf = 0; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else wek(); });
@@ -718,7 +722,7 @@ export async function createDoos(canvas, opts = {}) {
   function toonLigt(l, plek = l.length > 1 ? RUST : [[0, 0.5, 0]], draai = [0.35, -0.2]) { for (let i = 0; i < 2; i++) if (i < l.length) direct(stenen[i], plek[i], quat(standVoor(l[i], draai[i]))); else weg(stenen[i], true); }
 
   const doos = {
-    start() { if (gewild) return; gewild = true; if (vuil || beweegt() || deint()) wek(); },   // niets veranderd: het beeld staat er nog
+    start() { if (gewild) return; gewild = true; if (vuil || beweegt() || deint() && deinVaart) wek(); },   // niets veranderd: het beeld staat er nog
     stop() { gewild = false; halt(); laatVinger(); if (hand && !zwaai) laatZakken(); },
     frame(f) {
       if (f === zicht.stand) return;
