@@ -80,6 +80,7 @@
 .kb.weg .kring{animation:kring .9s ease-out 1}
 .kb.op .tol{transform:scale(calc(1.22*var(--schaal,1)))}
 .kb.vaag .tol{opacity:.22}
+.kb.vaag.onder{opacity:0}
 .kb.vaag .kring{display:none}
 .kb.op .gloed{opacity:.6}
 /* het nummer staat in de boei, en met de vingers er nog op boven de ring: daar zie je het ook */
@@ -494,7 +495,9 @@ function plaats() {
     const kan = [[x - bij(0, 1), 0], [rechts + bij(0, -1), 0], [0, y - bij(1, 1)], [0, beneden + bij(1, -1)]].filter(([a, c]) => mx + a > 24 && mx + a < v.width - 24 && my + c > 24 && my + c < v.height - 24);
     if (!kan.length) { if (!dof) over++; continue; }
     const botst = ([a, c]) => zicht.some(o => o !== b && Math.hypot(b.x + b.dx + a - o.x - o.dx, b.y + b.dy + c - o.y - o.dy) < m * k) ? 1e4 : 0; // liever niet op een andere boei
-    const [dx, dy] = kan.sort((p, q) => Math.hypot(...p) + botst(p) - Math.hypot(...q) - botst(q))[0]; duw(b, b.dx + dx, b.dy + dy);
+    const [dx, dy] = kan.sort((p, q) => Math.hypot(...p) + botst(p) - Math.hypot(...q) - botst(q))[0];
+    if (dof && botst([dx, dy])) { b.el.classList.add('onder'); continue; } // nergens plek: een gedimde boei gaat onder in plaats van op een ander
+    duw(b, b.dx + dx, b.dy + dy);
   }
   if (k < 1 || zicht.some(b => b.dx || b.dy)) touwen(rustig || !u.bezig);
   Object.assign(u, { x, y, vorm: `--n:var(--t${f.a});--st:var(--t${f.b});width:${f.w}px`, strook: f.strook, dekt: u.plat && over > 0 });
